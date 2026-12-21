@@ -65,9 +65,12 @@ function searchRecentQueryOptions() {
   });
 }
 
-function entityName(entity: EntityData): string {
+/** An unnamed row still says what it is: "Untitled task". */
+export function searchRecentName(entity: EntityData): string {
   const name = 'name' in entity ? entity.name : undefined;
-  return typeof name === 'string' && name.trim() ? name : t('tasks.untitled');
+  if (typeof name === 'string' && name.trim()) return name;
+  const kind = entity.type.replace(/_/g, ' ');
+  return `${t('tasks.untitled')} ${kind}`;
 }
 
 function entityUpdated(entity: EntityData): string | undefined {
@@ -139,9 +142,13 @@ export function SearchRecent(props: {
                     data-search-recent-row=""
                     onClick={(event) => open(entity, event)}
                   >
-                    <EntityIcon entity={entity} class="size-4 shrink-0" />
+                    {/* A person's avatar icon fills its box: the box keeps it
+                        icon-sized so the name keeps its room. */}
+                    <span class="flex size-4 shrink-0 items-center justify-center">
+                      <EntityIcon entity={entity} class="size-4 shrink-0" />
+                    </span>
                     <span class="min-w-0 flex-1 truncate">
-                      {entityName(entity)}
+                      {searchRecentName(entity)}
                     </span>
                     <span class="shrink-0 text-xs text-ink-extra-muted">
                       {entityUpdated(entity)}

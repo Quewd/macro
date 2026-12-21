@@ -16,7 +16,10 @@ import type { EntityDisplay } from '../context/activity-context';
 export function EntityMention(props: {
   entityId: string;
   display: EntityDisplay;
+  /** The row is the deletion itself: "deleted an item", not "a deleted item". */
+  deletion?: boolean;
 }) {
+  const missing = () => props.display.missingKind?.();
   const mentionMarkdown = () => {
     const blockName = props.display.blockOrFileType();
     if (!blockName) return undefined;
@@ -28,6 +31,16 @@ export function EntityMention(props: {
   };
 
   return (
+    <Show
+      when={!missing()}
+      fallback={
+        <span class="truncate text-ink-muted">
+          {props.deletion
+            ? `${/^[aeiou]/.test(missing() ?? '') ? 'an' : 'a'} ${missing()}`
+            : `a deleted ${missing()}`}
+        </span>
+      }
+    >
     <Show
       when={mentionMarkdown()}
       fallback={
@@ -44,6 +57,7 @@ export function EntityMention(props: {
           singleLine
         />
       )}
+    </Show>
     </Show>
   );
 }

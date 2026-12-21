@@ -4,10 +4,10 @@ import type { ActivityScope } from '../core/event';
 
 export const SCOPE_TABS: { value: ActivityScope; label: string }[] = [
   { value: 'mine', label: 'You' },
-  { value: 'team', label: 'Team' },
+  { value: 'team', label: 'Everyone' },
 ];
 
-/** The You / Team switch, as view tabs after the split header title. */
+/** The You / Everyone switch, as view tabs after the split header title. */
 export function ActivityScopeTabs(props: {
   value: ActivityScope;
   onChange: (scope: ActivityScope) => void;

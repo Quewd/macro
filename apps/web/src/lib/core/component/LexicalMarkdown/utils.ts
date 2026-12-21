@@ -1392,6 +1392,27 @@ const $singleLineNode = (node: ElementNode): ElementNode | null => {
   return p;
 };
 
+const CUT_LINE_TAIL = /[\s,;:\u2013\u2014-]+$/;
+
+/**
+ * A line cut short of the message ends on a word and an ellipsis, never on
+ * the comma or colon that led into the rest: "Hey @name…", not "Hey @name,".
+ */
+export function $endCutLine(line: ElementNode) {
+  let last = line.getLastDescendant();
+  while ($isTextNode(last)) {
+    const trimmed = last.getTextContent().replace(CUT_LINE_TAIL, '');
+    if (trimmed) {
+      last.setTextContent(trimmed);
+      break;
+    }
+    const previous = last.getPreviousSibling();
+    last.remove();
+    last = previous;
+  }
+  line.append($createTextNode('\u2026'));
+}
+
 /** A one-line preview has no room for a card with its own controls. */
 function $replaceAccountManagerCardsWithText(parent: ElementNode) {
   for (const child of parent.getChildren()) {
@@ -1408,6 +1429,7 @@ export function forceSingleLine(editor: LexicalEditor) {
     () => {
       const root = $getRoot();
       const rootChildren = root.getChildren();
+      const fullText = root.getTextContent().trim();
 
       let firstChild: ElementNode | null = null;
 
@@ -1424,6 +1446,9 @@ export function forceSingleLine(editor: LexicalEditor) {
       if (firstChild) {
         root.append(firstChild);
         $replaceAccountManagerCardsWithText(firstChild);
+        if (firstChild.getTextContent().trim().length < fullText.length) {
+          $endCutLine(firstChild);
+        }
       } else {
         root.append($createParagraphNode().append($createTextNode('')));
       }

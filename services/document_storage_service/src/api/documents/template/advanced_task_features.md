@@ -1,25 +1,15 @@
-# Task creation
+# Make a task
 
-In addition to creating a task with `c -> t` or by typing `/task`, you can turn any checkbox list into a list of tasks by selecting the rows and clicking the `Tasks` button. Here, try it below:
+Press `c` then `t`, or type `/task` anywhere you write.
 
-- [ ] stop
-- [ ] drop
-- [ ] roll
+# Turn a message into a task
 
-Similarly, any Channel message can be turned into a task, by hovering the message and clicking the `Task` button.
+Open a message's hover menu in Chat and press the task button. The task links back to the message, so the reason for the work stays with it.
 
-# GitHub integration
+# Track it
 
-Quewd tasks integrate with GitHub: as you create, review, and merge branches, the task automatically moves to “In Progress,” “In Review,” or “Done,” and the task records which pull request is associated with it.
+Set the status and due date at the top of the task. The clock counts down to the due date, and the task shows in your Quew until it is done.
 
-To connect your GitHub, go to [the Connections page](https://quewd.com/app/settings/connections) in Settings. 
+# Ask iQ
 
-To associate a task with a branch, simply copy a task's branch name, with its special Quewd identifier, and use that as your branch name. There's a button for that under the task title, or press `cmd+k` and search "Copy branch name". 
-
-# Quewd MCP
-
-[Connect the Quewd MCP](https://quewd.com/app/settings/mcp-server) to your coding agent to give your agent direct access to your tasks.
-
-# Cloud Agent Integration
-
-In the Info Panel (which lives on the right when there is enough room, or behind the info button in the top-right at narrower width), in the Actions section, you'll find tools for integrating your tasks with outside agents. You can copy the task as a prompt, or even open up a cloud agent with the press of a button.
+Ask **iQ** to break a plan into tasks, or to sum up where a task stands.

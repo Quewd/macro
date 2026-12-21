@@ -38,7 +38,6 @@ export function markdownHeaderMenu(
     actions.history,
     actions.wideMode,
     actions.askQuewd,
-    actions.codeActions,
     actions.share,
   ];
 }

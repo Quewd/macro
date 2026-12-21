@@ -48,21 +48,22 @@ import {
 import { InlineTaskGithubPullRequests } from './InlineTaskGithubPullRequests';
 import { InlineTaskProperties } from './InlineTaskProperties';
 import { InlineTaskTimeLogged } from './InlineTaskTimeLogged';
+import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { MarkdownEditor } from './MarkdownEditor';
 import { useMarkdownName } from './MarkdownNameProvider';
-import {
-  MARKDOWN_OUTLINE_INSET,
-  MARKDOWN_OUTLINE_WIDTH,
-  MarkdownOutline,
-  outlineFitsGutter,
-  useMarkdownOutline,
-} from './MarkdownOutline';
 import { SkillDescriptionField } from './SkillDescriptionField';
 import { shouldAutofocusDocument } from './should-autofocus-document';
 import { TaskDuplicateMatchPill } from './TaskDuplicateMatches';
 import { TaskPageHead } from './TaskPageHead';
 import { TitleEditor } from './TitleEditor';
 import { registerMarkdownCommands } from './useMarkdownCommands';
+
+const TASK_HEAD_STATUS = [SYSTEM_PROPERTY_IDS.STATUS];
+const TASK_HEAD_DUE = [SYSTEM_PROPERTY_IDS.DUE_DATE];
+const TASK_HEAD_PROPERTIES = [...TASK_HEAD_STATUS, ...TASK_HEAD_DUE];
+// The due date pill read as the header's large date (legacy order page).
+const TASK_HEAD_DUE_PILL =
+  'h-auto min-h-0 border-transparent bg-transparent px-0 py-0 text-[28px] max-sm:text-2xl font-bold leading-[34px] max-sm:leading-[30px] uppercase tracking-[-0.6px] tabular-nums [&_*]:max-w-none';
 
 /**
  * Whether the Lexical state debugger panel is open, persisted across reloads so
@@ -121,10 +122,6 @@ export function Notebook(props: {
   let notebookRef!: HTMLDivElement;
   let commentMarginRef: HTMLDivElement | undefined;
   let contentRef!: HTMLDivElement;
-  // Escape the notebook's isolated stacking context so the menu covers editor
-  // handles, while remaining inside the block so app chrome still covers it.
-  const outlinePortalMount = () =>
-    notebookRef.closest<HTMLElement>('.portal-scope') ?? notebookRef;
 
   const [width, setWidth] = createSignal<number>();
   // A desktop task fills its pane, so its pinned discussion box sits at the
@@ -135,13 +132,8 @@ export function Notebook(props: {
     ({ height }) => setPaneHeight(height)
   );
   const [leftFloatX, setLeftFloatX] = createSignal(0);
-  const [contentInset, setContentInset] = createSignal(0);
   const commentBreakpoints = createSizeBreakpoints(width, CommentBreakpoints);
   const canUseLexicalStateDebugger = useCanUseLexicalStateDebugger();
-  const outline = useMarkdownOutline({
-    editor: () => md.editor,
-    enabled: () => outlineFitsGutter(contentInset()) && !isMobile(),
-  });
 
   const hasComment = createMemo(() => {
     if (!ENABLE_MARKDOWN_COMMENTS) return false;
@@ -234,15 +226,13 @@ export function Notebook(props: {
       const { width, left } = notebookRef.getBoundingClientRect();
       setWidth(width);
       const content = contentRef.getBoundingClientRect();
-      setContentInset(content.left - left);
       setLeftFloatX(content.right - left + GapTargetWidth);
     };
     const { observe } = makeResizeObserver(observeCallback);
     observeCallback();
     observe(notebookRef);
     // A comment layout change resizes the text column without resizing the
-    // notebook, and it is the column's own geometry the outline is placed
-    // against.
+    // notebook.
     observe(contentRef);
   });
 
@@ -407,22 +397,6 @@ export function Notebook(props: {
 
   return (
     <div class={containerClasses()} ref={notebookRef}>
-      <Show when={outline.show()}>
-        <div
-          class="pointer-events-none absolute inset-y-0 z-1"
-          style={{
-            left: `${MARKDOWN_OUTLINE_INSET}px`,
-            width: `${MARKDOWN_OUTLINE_WIDTH}px`,
-          }}
-        >
-          <MarkdownOutline
-            editor={() => md.editor}
-            outline={outline}
-            portalMount={outlinePortalMount}
-            scrollContainer={() => md.scrollContainer}
-          />
-        </div>
-      </Show>
       <div
         class={contentDivClasses()}
         ref={contentRef}
@@ -465,14 +439,27 @@ export function Notebook(props: {
               with the due date and status, Details (pills and body),
               Activity (the discussion), and the pinned composer. */}
           <div class="task-page-stack">
+            {/* Status and the due date show once, in the header, where
+                they are also edited (audit #19). */}
             <TaskPageHead
               title={<TitleEditor autoFocusOnMount={props.autoFocus} />}
+              status={<InlineTaskProperties only={TASK_HEAD_STATUS} />}
+              due={
+                <InlineTaskProperties
+                  only={TASK_HEAD_DUE}
+                  pillClass={TASK_HEAD_DUE_PILL}
+                  iconClass="hidden"
+                />
+              }
             />
             <ParamsProvider state={params}>
               <section class="task-page-card" aria-label="Details">
                 <h2 class="task-page-card-title">Details</h2>
                 <div class="mb-4 flex flex-row flex-wrap items-center gap-2 text-sm empty:hidden">
-                  {properties()}
+                  <InlineTaskProperties exclude={TASK_HEAD_PROPERTIES} />
+                  <InlineTaskTimeLogged />
+                  <InlineTaskGithubPullRequests />
+                  <TaskDuplicateMatchPill />
                 </div>
                 {editor()}
               </section>

@@ -1,4 +1,5 @@
 import { EntityIcon as CoreEntityIcon } from '@core/component/EntityIcon';
+import { useChannelLookup } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { tryQuewdId, useDisplayName } from '@core/user';
 import { useAllProperties } from '@property/editor/hooks/useAllProperties';
@@ -35,6 +36,12 @@ export type EntityDisplay = {
   isLoading: Accessor<boolean>;
   blockOrFileType: Accessor<string | null>;
   linkParams: Accessor<Record<string, string> | undefined>;
+  /**
+   * What the entity is, in a word ("item", "channel"), when it no longer
+   * exists for the viewer; undefined while it does or is loading. Rows then
+   * say "a deleted item" instead of naming it "Deleted" or "Channel".
+   */
+  missingKind?: Accessor<string | undefined>;
 };
 
 /** What a row asks its host to open. The host decides how. */
@@ -131,7 +138,8 @@ function appActivityContext(): ActivityContext {
         return databaseEntityDisplay(entityId, databasesQuery);
       }
       if (type === 'FORM') return formEntityDisplay(entityId);
-      return usePropertyEntityDisplay(entityId, () => type);
+      const display = usePropertyEntityDisplay(entityId, () => type);
+      return { ...display, missingKind: missingKindOf(entityId, type, display) };
     },
     propertyDefinition: (propertyId) => {
       const definitions = useAllProperties();
@@ -144,6 +152,31 @@ function appActivityContext(): ActivityContext {
 }
 
 /** A form's name from its own detail, which any respondent can read. */
+// A document row may be a task or a doc; once it is gone it is an "item".
+const PREVIEW_KINDS: Partial<Record<ActivityDisplayEntityType, string>> = {
+  DOCUMENT: 'item',
+  CHAT: 'chat',
+};
+
+/**
+ * A channel the directory no longer has, or a document or chat whose
+ * preview finished without access, is gone for the viewer.
+ */
+function missingKindOf(
+  entityId: Accessor<string>,
+  type: ActivityDisplayEntityType,
+  display: ReturnType<typeof usePropertyEntityDisplay>
+): Accessor<string | undefined> {
+  if (type === 'CHANNEL') {
+    const lookup = useChannelLookup(entityId);
+    return () => (lookup().status === 'missing' ? 'channel' : undefined);
+  }
+  const kind = PREVIEW_KINDS[type];
+  if (!kind) return () => undefined;
+  return () =>
+    !display.isLoading() && !display.hasPreviewAccess() ? kind : undefined;
+}
+
 function formEntityDisplay(entityId: Accessor<string>): EntityDisplay {
   const detail = useFormDetailQuery(entityId);
   return {

@@ -1,3 +1,8 @@
+import {
+  agentDisplayName,
+  isQuewdAgentId,
+  MACRO_AGENT_NAME,
+} from '@core/constant/quewdAgent';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { enablePasswords } from '@core/constant/featureFlags';
@@ -55,12 +60,16 @@ function userName(userId: string): string | undefined {
 
 function senderName(notification: UnifiedNotification): string | undefined {
   const metadata = notification.notification_metadata;
+  // The first-party agent is iQ, whatever name its notification carries.
+  if (isQuewdAgentId(notification.sender_id ?? undefined)) {
+    return MACRO_AGENT_NAME;
+  }
   // Bots and agents have no user id; they name themselves in the metadata.
   if (
     'senderDisplayName' in metadata.content &&
     metadata.content.senderDisplayName
   ) {
-    return metadata.content.senderDisplayName;
+    return agentDisplayName(metadata.content.senderDisplayName);
   }
   // GitHub senders keep their GitHub login, even when linked to Quewd.
   if (isGithubNotificationType(metadata.tag)) {

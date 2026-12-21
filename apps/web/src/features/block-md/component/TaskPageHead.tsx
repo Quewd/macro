@@ -65,16 +65,34 @@ function firstOptionId(property: Property | undefined) {
  * to, the title, the due date large with the status beside it, and the time
  * bar. Display only: every value is still edited in the Details pills.
  */
-export function TaskPageHead(props: { title: JSX.Element }) {
+export function TaskPageHead(props: {
+  title: JSX.Element;
+  status?: JSX.Element;
+  due?: JSX.Element;
+}) {
   const { documentId } = useMarkdownDocument();
   const { properties } = useEntityProperties(documentId(), 'TASK', false);
-  return <TaskPageHeadView title={props.title} properties={properties} />;
+  return (
+    <TaskPageHeadView
+      title={props.title}
+      properties={properties}
+      status={props.status}
+      due={props.due}
+    />
+  );
 }
 
 /** The header card from the task's properties alone (also used by fixtures). */
 export function TaskPageHeadView(props: {
   title: JSX.Element;
   properties: () => Property[];
+  /**
+   * The task's editable Status pill. Given, it is the page's one status: the
+   * Details row leaves it out and the header shows no second status.
+   */
+  status?: JSX.Element;
+  /** The task's editable Due Date pill, the page's one due date. */
+  due?: JSX.Element;
 }) {
   const properties = () => props.properties();
   const now = useSecondClock();
@@ -157,9 +175,16 @@ export function TaskPageHeadView(props: {
           )}
         </Show>
         <span class="task-page-head-name">{assigneeName()}</span>
-        <span class="quew-card-pill" data-tone={pill().tone}>
-          {pill().label}
-        </span>
+        <Show
+          when={props.status}
+          fallback={
+            <span class="quew-card-pill" data-tone={pill().tone}>
+              {pill().label}
+            </span>
+          }
+        >
+          <div class="flex shrink-0 items-center">{props.status}</div>
+        </Show>
       </div>
       <div class="task-page-head-title">{props.title}</div>
       <div class="task-page-head-due">
@@ -171,12 +196,19 @@ export function TaskPageHeadView(props: {
                 ? 'Due'
                 : 'Expected delivery'}
           </div>
-          <div class="task-page-head-date">{dueText()}</div>
+          <Show
+            when={props.due}
+            fallback={<div class="task-page-head-date">{dueText()}</div>}
+          >
+            <div class="flex min-w-0 items-center">{props.due}</div>
+          </Show>
         </div>
-        <div class="text-right">
-          <div class="task-page-head-label">Status</div>
-          <div class="task-page-head-status">{statusLabel()}</div>
-        </div>
+        <Show when={!props.status}>
+          <div class="text-right">
+            <div class="task-page-head-label">Status</div>
+            <div class="task-page-head-status">{statusLabel()}</div>
+          </div>
+        </Show>
       </div>
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />
