@@ -263,7 +263,6 @@ export const TASK_SORT_OPTIONS = buildSortOptions([
   'updated_at',
   'created_at',
   'status',
-  'priority',
 ]);
 
 export const DOCUMENT_SORT_OPTIONS = buildSortOptions([
