@@ -212,13 +212,29 @@ const START_DATE_SORTS: readonly TaskSortId[] = [
   'start_date_latest',
 ];
 
+/**
+ * Sorts the menus no longer offer: tasks show no priority anywhere (Eric
+ * 12-20). They stay in TASK_SORT_OPTIONS so a saved view still has a label.
+ */
+const RETIRED_TASK_SORTS: readonly TaskSortId[] = ['priority'];
+
 /** The sort choices offered: Start date ones only with start dates on. */
 export function taskSortOptions(startDates: boolean) {
-  return startDates
-    ? TASK_SORT_OPTIONS
-    : TASK_SORT_OPTIONS.filter(
-        (option) => !START_DATE_SORTS.includes(option.id)
-      );
+  return TASK_SORT_OPTIONS.filter(
+    (option) =>
+      !RETIRED_TASK_SORTS.includes(option.id) &&
+      (startDates || !START_DATE_SORTS.includes(option.id))
+  );
+}
+
+/** A retired sort from a URL or saved view runs as the default, Due soonest. */
+export function withoutRetiredTaskSort(
+  sort: SortSelection<TaskSortId>[]
+): SortSelection<TaskSortId>[] {
+  const primary = sort[0];
+  return primary && RETIRED_TASK_SORTS.includes(primary.id)
+    ? [{ id: 'due_date_earliest' }]
+    : sort;
 }
 
 /** The grouping choices offered: Start date only with start dates on. */

@@ -1,5 +1,9 @@
 import { type Accessor, mergeProps, splitProps } from 'solid-js';
-import { withoutStartDateGrouping, withoutStartDateSort } from '../constants';
+import {
+  withoutRetiredTaskSort,
+  withoutStartDateGrouping,
+  withoutStartDateSort,
+} from '../constants';
 import type { TasksViewState } from '../types';
 
 type StartDateSettings = Pick<
@@ -10,7 +14,8 @@ type StartDateSettings = Pick<
 /**
  * `state` as a view runs it: once start dates are known to be off, a start
  * grouping, sort or filter from a URL or saved view gives way to the tab's
- * grouping, the Updated sort and no filter, while `state` keeps them.
+ * grouping, the Updated sort and no filter, while `state` keeps them. A
+ * retired sort (Priority) always runs as the default Due soonest.
  */
 export function withStartDateFallback<T extends StartDateSettings>(
   state: T,
@@ -26,7 +31,9 @@ export function withStartDateFallback<T extends StartDateSettings>(
         : state.groupBy;
     },
     get sort() {
-      return off() ? withoutStartDateSort(state.sort) : state.sort;
+      // A retired sort (Priority) runs as the default whatever the setting.
+      const sort = withoutRetiredTaskSort(state.sort);
+      return off() ? withoutStartDateSort(sort) : sort;
     },
     get startDate() {
       return off() ? undefined : state.startDate;
