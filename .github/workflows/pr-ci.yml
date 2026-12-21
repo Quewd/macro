@@ -514,6 +514,8 @@ jobs:
               - '**/CLAUDE.md'
               - '.agents/rules/**'
               - 'nix/tauri-desktop.nix'
+              - 'infra/**'
+              - 'tooling/seed_cli/**'
               - 'static_assets/schema.graphql'
               - 'sgconfig.yml'
               - '.github/actions/teardown-nix/**'

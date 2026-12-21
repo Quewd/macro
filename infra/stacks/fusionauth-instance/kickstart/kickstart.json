@@ -1,7 +1,7 @@
 {
   "apiKeys": [
     {
-      "key": "bf69486b-4733-4954-a44e-2e1b5f2c8a91",
+      "key": "local-fusionauth-api-key-not-a-secret",
       "description": "Local Development API Key"
     }
   ],

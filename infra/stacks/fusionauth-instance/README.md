@@ -31,7 +31,7 @@ Important Keys:
 ```
 username: admin@quewd.com
 password: macroIsGreat!
-api-key: bf69486b-4733-4954-a44e-2e1b5f2c8a91
+api-key: local-fusionauth-api-key-not-a-secret
 ```
 
 ## Sign-in validation error message

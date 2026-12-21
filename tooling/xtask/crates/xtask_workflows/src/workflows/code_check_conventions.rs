@@ -34,6 +34,10 @@ pub const PATHS: &[RepoGlob<'static>] = &[
     xtask_paths::repo_glob!(".agents/rules/**"),
     // checks/checks/python/native_build_inputs.py reads the desktop builds' Nix source lists.
     xtask_paths::repo_glob!("nix/tauri-desktop.nix"),
+    // checks/checks/python/no_dead_fusionauth_key.py reads every tracked file;
+    // the FusionAuth kickstart and key copies live under these two.
+    xtask_paths::repo_glob!("infra/**"),
+    xtask_paths::repo_glob!("tooling/seed_cli/**"),
     // Read at compile time by cache-schema and listed in both desktop Nix source lists.
     xtask_paths::repo_glob!("static_assets/schema.graphql"),
     xtask_paths::repo_glob!("sgconfig.yml"),

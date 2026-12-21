@@ -93,7 +93,7 @@ insert_local_fusionauth_variables:
     exit 1
   fi
 
-  API_KEY="bf69486b-4733-4954-a44e-2e1b5f2c8a91"
+  API_KEY="local-fusionauth-api-key-not-a-secret"
   APPLICATION_ID=$(pulumi stack output macroApplicationClientId -s local)
   TENANT_ID=$(pulumi stack output defaultTenantId -s local)
 
