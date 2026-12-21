@@ -12,6 +12,8 @@ pub mod media;
 pub mod models;
 #[cfg(feature = "pg")]
 pub mod pg;
+#[cfg(feature = "axum")]
+pub mod portal;
 pub mod reader;
 #[cfg(feature = "axum")]
 pub mod review;

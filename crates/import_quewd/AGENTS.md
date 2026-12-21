@@ -32,3 +32,12 @@ page says the link has moved. Load the table with `scripts/share-snapshot.sql`
 `scripts/load_manifest.py MANIFEST OWNER ORG | psql` links every project, folder and file of one org from a
 read-only snapshot of quewd.com's database (stored in R2 `quewd-backups/quewd-app/manifest-*.jsonl.gz`).
 Same row ids and upsert as the sync; never deletes. Proof: `08_DOCS/proof/quewd-v2/cutover-import/`.
+
+## Client portal (`/quewd/portal*`)
+
+`POST /quewd/portal-links {brandId}` (owner) makes one live link per client and
+revokes the old one plus every review link it opened (`quewd_portal_review`).
+`GET /quewd/portal/{token}` and `POST /quewd/portal/{token}/review` are public:
+they show and open only files inside the client's folder (`Clients/<brand name
+or slug>`, exact, one level under Clients) of that owner, never a lookalike
+folder. Checks: `--test portal` (must-not-break test).

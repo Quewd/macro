@@ -107,6 +107,23 @@ where
             delete(crate::review::delete_handler::<S, Auth>),
         )
         .route(
+            "/quewd/portal-links",
+            get(crate::portal::status_handler::<S, Auth>)
+                .post(crate::portal::create_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/portal-links/{brand_id}",
+            delete(crate::portal::revoke_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/portal/{token}",
+            get(crate::portal::view_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/portal/{token}/review",
+            post(crate::portal::open_handler::<S, Auth>),
+        )
+        .route(
             "/quewd/folders",
             post(crate::drive::new_folder_handler::<S, Auth>),
         )
