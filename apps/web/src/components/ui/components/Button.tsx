@@ -33,8 +33,9 @@ const buttonFrames = {
   ),
   outline:
     'bg-transparent text-ink-muted border-border-secondary bg-none shadow-none',
+  // In the phone header's floating islands, icons draw at full strength.
   ghost:
-    'bg-button-tertiary-bg text-ink-muted border-transparent bg-none shadow-none',
+    'bg-button-tertiary-bg text-ink-muted in-data-header-island:text-ink border-transparent bg-none shadow-none',
   row: 'bg-button-tertiary-bg text-ink border-transparent bg-none shadow-none',
   danger: 'bg-button-danger-bg text-failure border-transparent shadow-button',
   'danger-ghost':

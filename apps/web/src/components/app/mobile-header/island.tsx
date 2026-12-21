@@ -4,8 +4,7 @@ import { type ComponentProps, splitProps } from 'solid-js';
 /**
  * A floating pill in the touch header, on the same Layer depth as the rest of
  * the floating chrome (dock, accessories) so `island` surface colors match.
- * The touch header ignores taps outside islands. Its icons draw at full
- * strength over the page, as ChatGPT's do.
+ * The touch header ignores taps outside islands.
  */
 export function MobileHeaderIsland(props: ComponentProps<'div'>) {
   const [local, rest] = splitProps(props, ['class', 'children']);
@@ -16,7 +15,7 @@ export function MobileHeaderIsland(props: ComponentProps<'div'>) {
         {...rest}
         data-header-island
         class={cn(
-          'island pointer-events-auto flex h-10 min-w-0 shrink-0 items-center gap-1 rounded-full px-3 empty:hidden [&_button]:text-ink',
+          'island pointer-events-auto flex h-10 min-w-0 shrink-0 items-center gap-1 rounded-full px-3 empty:hidden',
           local.class
         )}
       >
