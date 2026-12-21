@@ -108,7 +108,9 @@ describe('PostHog without a project key', () => {
     const { PostHog } = await import('posthog-js');
     const init = vi
       .spyOn(PostHog.prototype, 'init')
-      .mockImplementation(() => undefined);
+      .mockImplementation(function (this: InstanceType<typeof PostHog>) {
+        return this;
+      });
 
     const { analytics } = await import('./analytics');
 
