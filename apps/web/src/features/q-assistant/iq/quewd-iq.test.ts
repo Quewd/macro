@@ -144,3 +144,28 @@ it('starts moving again when its page is put back', () => {
   tick(3);
   expect(frames.count).toBe(drawn + 3);
 });
+
+it('pauses while scrolled out of view and moves again when back', () => {
+  let see: (entries: { isIntersecting: boolean }[]) => void = () => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: typeof see) {
+        see = callback;
+      }
+      observe() {}
+      disconnect() {}
+    }
+  );
+  mountIQ(host(), 'liquid');
+  tick(2);
+  see([{ isIntersecting: false }]);
+  tick(2);
+  const drawn = frames.count;
+  tick(3);
+  expect(frames.count).toBe(drawn);
+  expect(queue).toHaveLength(0);
+  see([{ isIntersecting: true }]);
+  tick(3);
+  expect(frames.count).toBe(drawn + 3);
+});

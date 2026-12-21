@@ -39,6 +39,10 @@ type Live = {
   kick: () => void;
   /** Wakes the loop when the canvas gets a size again (shown, re-attached). */
   watch?: ResizeObserver;
+  /** Pauses the loop while the canvas is scrolled out of view. */
+  sight?: IntersectionObserver;
+  /** False while `sight` says the canvas is out of view. */
+  inView: boolean;
 };
 
 /** Eased state for the canvas drawings, as Eric's `stEase` keeps it. */
@@ -99,9 +103,10 @@ const newEase = (): Ease => ({
 
 /**
  * Run `draw` every frame on `c` until the mount stops. A still mount draws
- * once (again on `kick`). While `c` is off the page or has no size (`draw`
- * returns false) nothing runs; a resize observer starts it again when `c`
- * has a size. Without one, it tries again next frame.
+ * once (again on `kick`). While `c` is off the page, has no size (`draw`
+ * returns false) or is scrolled out of view, nothing runs; a resize or
+ * intersection observer starts it again. Without them, it tries again next
+ * frame.
  */
 function loop(
   c: HTMLCanvasElement,
@@ -109,7 +114,7 @@ function loop(
   draw: (now: number) => boolean
 ) {
   const fr = (now: number) => {
-    if (live.stopped) return;
+    if (live.stopped || !live.inView) return;
     const drawn = c.isConnected && draw(now);
     if (!drawn && live.watch) return;
     if (!live.still || !drawn) live.frame = requestAnimationFrame(fr);
@@ -122,6 +127,15 @@ function loop(
   if (typeof ResizeObserver !== 'undefined') {
     live.watch = new ResizeObserver(() => live.kick());
     live.watch.observe(c);
+  }
+  if (typeof IntersectionObserver !== 'undefined') {
+    live.sight = new IntersectionObserver((entries) => {
+      const seen = entries.some((entry) => entry.isIntersecting);
+      if (seen === live.inView) return;
+      live.inView = seen;
+      if (seen) live.kick();
+    });
+    live.sight.observe(c);
   }
   live.frame = requestAnimationFrame(fr);
 }
@@ -679,6 +693,7 @@ export function mountIQ(
     stopped: false,
     frame: 0,
     kick: () => {},
+    inView: true,
   };
   el.classList.add('qiq');
   el.innerHTML = '';
@@ -697,6 +712,7 @@ export function mountIQ(
       live.stopped = true;
       cancelAnimationFrame(live.frame);
       live.watch?.disconnect();
+      live.sight?.disconnect();
       el.innerHTML = '';
       el.classList.remove('qiq', 'talk', 'listen', 'type', 'still');
       el.style.position = '';
