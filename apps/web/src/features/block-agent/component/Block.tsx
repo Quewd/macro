@@ -10,8 +10,8 @@ import {
   QHero,
 } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
-import { setPickerOpen } from '@app/features/q-assistant/mascot/composer-draft';
-import { IQMascotTop } from '@app/features/q-assistant/mascot/IQMascotTop';
+import { setPickerOpen } from '@app/features/q-assistant/iq/composer-activity';
+import { IQTop } from '@app/features/q-assistant/iq/IQTop';
 import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -399,11 +399,11 @@ function AgentBlockContent(props: {
               <Show when={qThread()}>
                 <QHero
                   mark={
-                    <IQMascotTop>
+                    <IQTop>
                       <QNeedsYou
                         notificationSource={props.notificationSource}
                       />
-                    </IQMascotTop>
+                    </IQTop>
                   }
                 />
               </Show>
