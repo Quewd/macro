@@ -22,6 +22,11 @@
   transform: translate(0, 0);
 }
 
+/* The resting pill's mic and Yap (or Send) sit over the editor's right end. */
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor {
+  padding-right: 6.5rem;
+}
+
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-attachments {
   visibility: hidden;
 }

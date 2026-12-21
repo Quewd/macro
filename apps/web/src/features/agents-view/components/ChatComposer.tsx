@@ -766,12 +766,15 @@ export function ChatComposer(props: {
               <Show when={props.onAttachFiles}>{attachControl()}</Show>
               <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
                 <div class="min-w-0">{props.selector}</div>
-                <DictationButton
-                  dictation={dictation}
-                  disabled={disabled()}
-                  allowTouch
-                />
-                {sendControl()}
+                {/* At rest these live on the pill instead; one copy at a time. */}
+                <Show when={!collapsed()}>
+                  <DictationButton
+                    dictation={dictation}
+                    disabled={disabled()}
+                    allowTouch
+                  />
+                  {sendControl()}
+                </Show>
               </div>
             </MobileComposerControls>
           </MobileComposerRoot>

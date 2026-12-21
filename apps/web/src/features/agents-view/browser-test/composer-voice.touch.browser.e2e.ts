@@ -1,5 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
 
+// A fake microphone, so a mic press on the pill starts a real recording session.
+test.use({
+  launchOptions: {
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+    ],
+  },
+  permissions: ['microphone'],
+});
+
 async function mockServices(page: Page) {
   // Never reach a real service; the composer needs none to lay out.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) =>
@@ -67,3 +79,39 @@ for (const [name, query] of [
     await expect(send).toHaveCount(0);
   });
 }
+
+test.describe('the resting phone pill', () => {
+  test('its Send and mic act from rest without opening the composer', async ({
+    page,
+  }) => {
+    await mockServices(page);
+    await page.goto('/?compact');
+    const pill = page.getByRole('group', { name: 'Voice and send' });
+    const expanded = page.locator('[data-composer-expanded]');
+    const restAgain = async () => {
+      await page.touchscreen.tap(195, 24);
+      await expect(expanded).toHaveCount(0);
+    };
+
+    await page.getByRole('textbox').tap();
+    await page.keyboard.type('hi');
+    await restAgain();
+    await pill.getByRole('button', { name: 'Send' }).tap();
+    // The first send asks once for AI consent; the press reached Send.
+    await page.getByRole('button', { name: 'Agree and continue' }).tap();
+    await expect(page.getByText('Started iQ: hi')).toHaveCount(1);
+    await expect(expanded).toHaveCount(0);
+    await expect(
+      pill.getByRole('button', { name: 'Yap', exact: true })
+    ).toBeVisible();
+
+    // Opened once before, the pill's mic still records instead of opening it.
+    await page.getByRole('textbox').tap();
+    await restAgain();
+    await pill.getByRole('button', { name: 'Start dictation' }).tap();
+    await expect(
+      page.getByRole('button', { name: 'Cancel dictation' })
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel dictation' }).tap();
+  });
+});
