@@ -66,7 +66,11 @@ import {
   type SetStoreFunction,
   type Store,
 } from 'solid-js/store';
-import { TASK_DEFAULT_GROUP_BY, withoutRetiredTaskFacets } from './constants';
+import {
+  retiredTaskFacetsOf,
+  TASK_DEFAULT_GROUP_BY,
+  withoutRetiredTaskFacets,
+} from './constants';
 import { toTaskBoardGrouping } from './core/task-board';
 import { taskListGroupBy } from './core/task-card-face';
 import type { DateBucketBoundaries } from './core/task-due-date';
@@ -302,6 +306,17 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     ? withSplitPanelOwner(ownedSlot('view-state'), createState)
     : createState();
   const viewSettings = withStartDateFallback(persistedState, startDatesOff);
+  // Retired facets (Priority) stay stored but never run: read once per
+  // change, so the selection keeps its identity between reads.
+  const runningFacets = createMemo(() =>
+    withoutRetiredTaskFacets(viewSettings.facets)
+  );
+  const keepRetiredFacets = (
+    facets: TasksViewState['facets']
+  ): TasksViewState['facets'] => ({
+    ...facets,
+    ...retiredTaskFacetsOf(persistedState.facets),
+  });
   // Rollout fallbacks must not overwrite saved tab or layout selections.
   const state = mergeProps(viewSettings, {
     get savedViewActive() {
@@ -332,7 +347,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
       return persistedState.tab;
     },
     get facets() {
-      return withoutRetiredTaskFacets(viewSettings.facets);
+      return runningFacets();
     },
   });
 
@@ -822,7 +837,10 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
 
   const setFacets = (facets: TasksViewState['facets']) => {
     closeTask();
-    setState('facets', reconcile(normalizeFacetSelection(facets)));
+    setState(
+      'facets',
+      reconcile(normalizeFacetSelection(keepRetiredFacets(facets)))
+    );
   };
   // Written in place, without closing the open task: nothing the person did.
   useDropDeletedTags({
@@ -831,12 +849,14 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
       setState(
         'facets',
         reconcile(
-          normalizeFacetSelection({
-            ...state.facets,
-            tags: (state.facets.tags ?? []).filter(
-              (id) => !deleted.includes(id)
-            ),
-          })
+          normalizeFacetSelection(
+            keepRetiredFacets({
+              ...state.facets,
+              tags: (state.facets.tags ?? []).filter(
+                (id) => !deleted.includes(id)
+              ),
+            })
+          )
         )
       ),
     enabled: () => !state.savedViewActive,
@@ -848,7 +868,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     closeTask();
     setState(
       'facets',
-      reconcile(normalizeFacetSelection({ tags: [optionId] }))
+      reconcile(
+        normalizeFacetSelection(keepRetiredFacets({ tags: [optionId] }))
+      )
     );
   };
 
@@ -856,7 +878,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     closeTask();
     setState(
       'facets',
-      reconcile(normalizeFacetSelection({ assignees: [userId] }))
+      reconcile(
+        normalizeFacetSelection(keepRetiredFacets({ assignees: [userId] }))
+      )
     );
   };
 

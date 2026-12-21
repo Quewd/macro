@@ -270,7 +270,7 @@ describe.each([
           dueDate: { type: 'overdue' },
           startDate: { type: 'started' },
           filters: {
-            statusOptionIds: [],
+            statusOptionIds: [PROPERTY_OPTION_IDS.STATUS.COMPLETED],
             priorityOptionIds: [PROPERTY_OPTION_IDS.PRIORITY.URGENT],
             assignees: [],
             creators: [],
@@ -353,10 +353,27 @@ describe.each([
           kind: 'saved',
           dirty: false,
         });
-        // A saved Priority filter stays stored but never runs (Eric 12-19).
+        expect(view.state.facets.status).toEqual(['completed']);
+        // A saved Priority filter stays stored but never runs (Eric 12-19),
+        // and the running selection keeps its identity between reads.
         expect(view.state.facets.priority).toBeUndefined();
+        expect(view.state.facets).toBe(view.state.facets);
+        // Toggling a filter and back leaves the stored Priority in place and
+        // the view clean: priority alone never marks it edited. (A filter
+        // change closes an open task, so only the list cases toggle.)
+        if (path === '/tasks') {
+          view.setFacets({
+            ...view.state.facets,
+            status: ['completed', 'canceled'],
+          });
+          expect(view.savedViews?.view()).toMatchObject({ dirty: true });
+          view.setFacets({ ...view.state.facets, status: ['completed'] });
+          expect(view.savedViews?.view()).toMatchObject({ dirty: false });
+          expect(view.state.facets.priority).toBeUndefined();
+        }
 
         if (edited) {
+          view.setState('facets', { status: ['canceled'] });
           view.setState('dueDate', { type: 'today' });
           expect(view.savedViews?.view()).toMatchObject({
             kind: 'saved',
@@ -375,6 +392,7 @@ describe.each([
         expect(view.state.savedViewActive).toBe(false);
         expect(view.state.tab).toBe(tab);
         expect(view.selectedTask()).toBeUndefined();
+        expect(view.state.facets.status).not.toEqual(['completed']);
         expect(view.state.facets.priority).toBeUndefined();
         expect(view.state.dueDate).toBeUndefined();
         expect(view.state.startDate).toBeUndefined();

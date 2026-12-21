@@ -234,6 +234,16 @@ export function withoutRetiredTaskFacets(
   ) as FacetSelection;
 }
 
+/**
+ * The retired facets a stored selection carries. A filter change writes them
+ * back unchanged, so editing a saved view never drops or dirties them.
+ */
+export function retiredTaskFacetsOf(facets: FacetSelection): FacetSelection {
+  return Object.fromEntries(
+    Object.entries(facets).filter(([id]) => RETIRED_TASK_FACETS.includes(id))
+  ) as FacetSelection;
+}
+
 /** The sort choices offered: Start date ones only with start dates on. */
 export function taskSortOptions(startDates: boolean) {
   return TASK_SORT_OPTIONS.filter(
