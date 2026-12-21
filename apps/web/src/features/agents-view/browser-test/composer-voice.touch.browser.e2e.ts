@@ -115,3 +115,70 @@ test.describe('the resting phone pill', () => {
     await page.getByRole('button', { name: 'Cancel dictation' }).tap();
   });
 });
+
+test('the resting pill shows a long draft as exactly one line', async ({
+  page,
+}) => {
+  await mockServices(page);
+  await page.goto('/?compact');
+  await page.getByRole('textbox').tap();
+  await page.keyboard.type(
+    'This is a long draft to check that the resting pill shows one line only'
+  );
+  await page.touchscreen.tap(195, 24);
+  await expect(page.locator('[data-composer-expanded]')).toHaveCount(0);
+  // Every line box of the draft is either wholly inside the pill's visible
+  // text area or wholly outside it: no sliver of a second line at the edge.
+  const measured = await page.evaluate(() => {
+    const surface = document.querySelector('[data-agent-composer="chat"]');
+    const scroll = surface?.querySelector('[data-composer-scroll]');
+    const editor = surface?.querySelector('[data-lexical-editor]');
+    if (!surface || !scroll || !editor) throw new Error('No resting pill');
+    const a = surface.getBoundingClientRect();
+    const b = scroll.getBoundingClientRect();
+    const top = Math.max(a.top, b.top);
+    const bottom = Math.min(a.bottom, b.bottom);
+    // Line boxes of the text itself, not the paragraphs around it.
+    const lines: DOMRect[] = [];
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      lines.push(...range.getClientRects());
+    }
+    const shown = lines.filter((r) => r.height > 0);
+    const cut = shown
+      .filter(
+        (r) =>
+          (r.top < bottom - 0.5 && r.bottom > bottom + 0.5) ||
+          (r.top < top - 0.5 && r.bottom > top + 0.5)
+      )
+      .map(
+        (r) =>
+          `${Math.round(r.top)}-${Math.round(r.bottom)} vs ${Math.round(top)}-${Math.round(bottom)}`
+      );
+    const visibleLines = new Set(
+      shown
+        .filter((r) => r.top >= top - 0.5 && r.bottom <= bottom + 0.5)
+        .map((r) => Math.round(r.top))
+    ).size;
+    return { cut, visibleLines };
+  });
+  expect(measured).toEqual({ cut: [], visibleLines: 1 });
+
+  // Opened, the whole draft wraps over its lines again.
+  await page.getByRole('textbox').tap();
+  await expect(page.locator('[data-composer-expanded]')).toHaveCount(1);
+  const openLines = await page.evaluate(() => {
+    const editor = document.querySelector('[data-lexical-editor]');
+    if (!editor) throw new Error('No editor');
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    return new Set(
+      [...range.getClientRects()]
+        .filter((r) => r.height > 0 && r.height < 40)
+        .map((r) => Math.round(r.top))
+    ).size;
+  });
+  expect(openLines).toBeGreaterThan(1);
+});

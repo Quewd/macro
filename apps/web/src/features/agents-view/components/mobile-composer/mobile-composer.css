@@ -28,6 +28,18 @@
   padding-right: calc(var(--composer-rest-actions-width, 0px) + 1.25rem);
 }
 
+/* At rest a draft reads as one line, ending in an ellipsis; opening the
+   composer shows all of it again. */
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > :not(:first-child) {
+  display: none;
+}
+
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-attachments {
   visibility: hidden;
 }
