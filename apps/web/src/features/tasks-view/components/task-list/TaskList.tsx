@@ -633,10 +633,8 @@ export function TaskList(props: TaskListProps) {
                             onTimestampWidthChange={setTimestampHeaderWidth}
                           />
                         </Show>
-                        <Show when={props.listStart}>
-                          {(start) => (
-                            <GridContentRow>{start()}</GridContentRow>
-                          )}
+                        <Show when={props.listStart !== undefined}>
+                          <GridContentRow>{props.listStart}</GridContentRow>
                         </Show>
                       </>
                     }
