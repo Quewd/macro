@@ -129,6 +129,8 @@ const agentMocks = vi.hoisted(() => ({
   currentTeam: { team: { id: 'team-1' } } as { team: { id: string } } | null,
   isTeamOwner: false,
   isTeamAdmin: false,
+  /** The admin panel permission that shows developer settings. */
+  developer: true,
 }));
 
 const avatarMocks = vi.hoisted(() => ({ upload: vi.fn() }));
@@ -259,6 +261,7 @@ vi.mock('@queries/team/teams', () => ({
 
 vi.mock('@core/context/user', () => ({
   useUserId: () => () => agentMocks.currentUserId,
+  useHasPermission: () => () => agentMocks.developer,
 }));
 
 vi.mock('@core/component/Toast/Toast', () => ({
@@ -368,6 +371,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  agentMocks.developer = true;
   device.touch = false;
   avatarMocks.upload.mockReset();
   apiKeyMocks.query.data = undefined;
@@ -575,6 +579,22 @@ describe('Agents', () => {
       agentMocks.query.isPending = false;
       agentMocks.query.isSuccess = true;
     }
+  });
+
+  it('keeps Cursor, own-agent setup and coding sessions from a normal account', () => {
+    agentMocks.developer = false;
+    render(() => (
+      <Agents
+        onCursor={vi.fn()}
+        onSetUpRuntime={vi.fn()}
+        onManageRuntimes={vi.fn()}
+      />
+    ));
+    expect(screen.queryByRole('button', { name: 'Connect Cursor' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Set up your own agent' })
+    ).toBeNull();
+    expect(screen.queryByText('Coding sessions')).toBeNull();
   });
 
   it('offers Cursor and own-agent setup above the list', () => {

@@ -273,7 +273,7 @@ it('shows members the stages without letting them change anything', () => {
   state.role = 'member';
   render(() => <Crm />);
 
-  expect(screen.getByText(/Only team admins can change them/)).toBeTruthy();
+  expect(screen.getByText(/Only admins can change them/)).toBeTruthy();
   expect(screen.getByText('Demo')).toBeTruthy();
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Customize' })).toBeNull();

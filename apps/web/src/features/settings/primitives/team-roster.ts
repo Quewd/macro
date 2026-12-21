@@ -26,8 +26,15 @@ export function sortTeamMembers(members: TeamMember[]): TeamMember[] {
   });
 }
 
+/**
+ * The member's name. Someone who never set one goes by their email's local
+ * part, so Members lists people rather than addresses; `memberEmail` then
+ * shows the full address under it.
+ */
 export function memberName(member: TeamMember) {
-  return getDisplayName(tryQuewdId(member.user_id));
+  return getDisplayName(tryQuewdId(member.user_id), {
+    emailFallback: 'local-part',
+  });
 }
 
 /** The member's email, when their name is something else. */

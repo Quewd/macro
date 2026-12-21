@@ -148,14 +148,14 @@ export function BillingSettingsView(props: {
                     }
                   >
                     <p class="text-ink-extra-muted text-xs">
-                      Your seat is billed through your team. Team admins choose
-                      each seat's plan in{' '}
+                      Your plan is paid for by the people you work with. Their
+                      admins choose each person's plan in{' '}
                       <a
                         class="text-link hover:text-link-hover"
                         href="/app/settings/team-members"
                         onClick={props.onTeamSettings}
                       >
-                        Team settings
+                        People settings
                       </a>
                       .
                     </p>
@@ -167,8 +167,8 @@ export function BillingSettingsView(props: {
                     }
                   >
                     <p class="text-ink-extra-muted text-xs">
-                      You're on the free plan. Only the owner can upgrade, and
-                      the upgrade covers every member.
+                      You're on the free plan. Only the plan's owner can upgrade
+                      it.
                     </p>
                   </Match>
                   <Match
@@ -187,7 +187,7 @@ export function BillingSettingsView(props: {
                         href="/app/settings/team-members"
                         onClick={props.onTeamSettings}
                       >
-                        Team settings
+                        People settings
                       </a>
                     </p>
                   </Match>

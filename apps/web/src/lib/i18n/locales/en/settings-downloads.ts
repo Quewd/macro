@@ -2,8 +2,8 @@ export default {
   title: 'Downloads',
   description: 'Get Quewd on your computer and your phone.',
   descriptionInDesktopApp: 'Get Quewd on your phone.',
-  desktopTitle: 'Desktop app (Alpha)',
-  desktopDownload: 'Download Quewd Alpha',
+  desktopTitle: 'Desktop app',
+  desktopDownload: 'Download Quewd',
   macosRequirement:
     'Requires macOS 14 (Sonoma) or later on a Mac with Apple silicon.',
   macosIntelRequirement:

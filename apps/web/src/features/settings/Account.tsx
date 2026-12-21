@@ -188,16 +188,27 @@ function ProfilePictureRow(props: { userId: string }) {
           <Show
             when={profilePictureUrl()}
             fallback={
-              // No picture: a filled circle that stands out from the surface,
-              // with the upload icon always visible. The whole circle uploads.
+              // No picture: the avatar everyone else sees (the initial), with
+              // a small upload badge. The whole circle uploads.
               <span
                 tabindex="0"
                 role="button"
                 aria-label="Upload profile picture"
                 onClick={pickProfilePicture}
-                class="flex size-full items-center justify-center rounded-full bg-edge text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="group relative block size-full rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <IconUpload class="size-5" />
+                <span class="block size-full overflow-hidden rounded-full">
+                  <UserIcon
+                    id={props.userId}
+                    isDeleted={false}
+                    size="fill"
+                    suppressClick
+                    showTooltip={false}
+                  />
+                </span>
+                <span class="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border border-edge bg-panel text-ink-muted transition-colors group-hover:text-ink">
+                  <IconUpload class="size-3.5" />
+                </span>
               </span>
             }
           >
@@ -470,24 +481,24 @@ export function Account() {
         </SettingsRow>
       </SettingsCard>
 
-      {/* Deliberately quiet and outside a card, so it isn't mistaken for
-          Log out. */}
-      <SettingsRow
-        class="px-5"
-        label="Delete account"
-        description="Permanently delete your account and all associated data."
-      >
-        <Button
-          variant="danger"
-          size="sm"
-          onClick={() => {
-            resetDeleteFlow();
-            setShowDeleteModal(true);
-          }}
+      {/* Its own card like Log out above; the red button keeps it apart. */}
+      <SettingsCard>
+        <SettingsRow
+          label="Delete account"
+          description="Permanently delete your account and all associated data."
         >
-          Delete account
-        </Button>
-      </SettingsRow>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              resetDeleteFlow();
+              setShowDeleteModal(true);
+            }}
+          >
+            Delete account
+          </Button>
+        </SettingsRow>
+      </SettingsCard>
       <Dialog
         open={showDeleteModal()}
         onOpenChange={(open) => {

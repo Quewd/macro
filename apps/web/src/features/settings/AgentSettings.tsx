@@ -21,8 +21,12 @@ export function AgentSettings(props: {
   const [page, setPage] = createSignal<AgentSettingsPage>(
     searchParams.pair ? 'runtimes' : (props.initialSection ?? 'agents')
   );
+  // Machines opened as its own settings tab has no page to go back to; it
+  // gets a back link only once reached from Agents.
+  const [cameFromAgents, setCameFromAgents] = createSignal(false);
   const navigate = (next: AgentSettingsPage) => {
     props.onCloseCreate?.();
+    if (next !== 'agents') setCameFromAgents(true);
     setPage(next);
   };
   const showAgents = () => navigate('agents');
@@ -53,7 +57,7 @@ export function AgentSettings(props: {
         <RuntimePairingPage onClose={showAgents} />
       </Match>
       <Match when={activePage() === 'runtimes'}>
-        <Harness onBack={showAgents} />
+        <Harness onBack={cameFromAgents() ? showAgents : undefined} />
       </Match>
     </Switch>
   );

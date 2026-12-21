@@ -159,7 +159,7 @@ export function BillingPlanCard(props: {
           }
         >
           <p class="text-xs text-ink-extra-muted">
-            Upgrades your whole team: one seat for each member.
+            Upgrades everyone you work with: one seat for each member.
           </p>
         </Show>
         <Show
@@ -175,8 +175,8 @@ export function BillingPlanCard(props: {
                 <Match
                   when={props.endsTrial && props.state.teamRole === 'owner'}
                 >
-                  Ends the team's free trial: every seat is charged today at
-                  full price.
+                  Ends the free trial for everyone: every seat is charged today
+                  at full price.
                 </Match>
                 <Match when={props.endsTrial}>
                   Ends your free trial: charged today at full price.
@@ -185,8 +185,8 @@ export function BillingPlanCard(props: {
             </Show>
             <Show when={props.state.teamRole === 'owner'}>
               {' '}
-              This moves only your seat; teammates' plans are set per seat in
-              Team settings.
+              This moves only your seat; other members' plans are set per seat
+              in People settings.
             </Show>
           </p>
         </Show>

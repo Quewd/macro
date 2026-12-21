@@ -27,6 +27,7 @@ import {
   QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -197,6 +198,7 @@ export function Agents(props: {
   const messageAgent = (id: string) =>
     agentDm?.open(id === MACRO_AGENT_BOT_ID ? MACRO_NEW_BOT_ID : id);
   const agentList = tourTarget(AGENTS_TOUR.agentList);
+  const developer = useShowsDeveloperSettings();
   // A create request already waiting opens the form on first render, so the
   // list never flashes before it.
   const pendingCreate = untrack(agentSettingsRequest);
@@ -436,11 +438,15 @@ export function Agents(props: {
           title={t('settingsAgents.title')}
           description={t('settingsAgents.description')}
         >
-          <AgentSetupStrips
-            onCursor={props.onCursor}
-            onSetUpRuntime={props.onSetUpRuntime}
-            onManageRuntimes={props.onManageRuntimes}
-          />
+          {/* Cursor, local agents and coding sessions are developer
+              settings, behind the admin check like the Advanced pages. */}
+          <Show when={developer()}>
+            <AgentSetupStrips
+              onCursor={props.onCursor}
+              onSetUpRuntime={props.onSetUpRuntime}
+              onManageRuntimes={props.onManageRuntimes}
+            />
+          </Show>
           <section ref={agentList} aria-label={t('settingsAgents.yourAgents')}>
             <SettingsSurface class="flex flex-col gap-2 p-5 touch:p-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
@@ -505,7 +511,9 @@ export function Agents(props: {
             </SettingsSurface>
           </section>
 
-          <CodingPreferencesSetting />
+          <Show when={developer()}>
+            <CodingPreferencesSetting />
+          </Show>
           <AutoArchiveSetting />
           <VoiceSetting />
         </SettingsPage>

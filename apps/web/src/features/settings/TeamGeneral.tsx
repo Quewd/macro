@@ -1,11 +1,9 @@
-import { toast } from '@core/component/Toast/Toast';
 import {
   getLinkShareScope,
   LINK_SHARE_SCOPE_OPTIONS,
   type LinkShareScope,
   NO_LINK_SHARE,
 } from '@core/component/TopBar/linkShare';
-import { getWebOrigin } from '@core/util/webOrigin';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
 import {
   useDeleteTeamMutation,
@@ -13,10 +11,9 @@ import {
   usePatchTeamMutation,
 } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
-import { Button, CopyButton, Dialog, Panel, Tabs, Tooltip } from '@ui';
+import { Button, Dialog, Panel, Tabs, Tooltip } from '@ui';
 import {
   CheckIcon,
-  CopyIcon,
   LoadingIcon as SpinnerIcon,
   TrashIcon,
   CloseIcon as XIcon,
@@ -29,11 +26,8 @@ import {
   SettingsSection,
 } from './primitives';
 import { teamNameSchema, useTeamViewer } from './Team';
-import {
-  buildTeamTaskAutolinkTargetUrl,
-  getTeamSlugError,
-  normalizeTeamSlugInput,
-} from './teamSlug';
+import { teamDisplayName, useOwnDisplayName } from './team-display-name';
+import { getTeamSlugError, normalizeTeamSlugInput } from './teamSlug';
 
 /** Disabled field shown to non-owners, with a tooltip explaining why it's locked.
  *  The muted look comes from `settings-input`'s `:disabled` styling. */
@@ -93,6 +87,9 @@ export function TeamGeneral(props: { team: TeamSummary }) {
 
   const patchTeamMutation = usePatchTeamMutation();
   const deleteTeamMutation = useDeleteTeamMutation();
+  const ownName = useOwnDisplayName();
+  // A placeholder name ("Example") reads as the viewer's own name instead.
+  const shownName = () => teamDisplayName(props.team.name, ownName());
   const leaveTeamMutation = useLeaveTeamMutation();
   const [showLeaveTeamModal, setShowLeaveTeamModal] = createSignal(false);
 
@@ -218,21 +215,6 @@ export function TeamGeneral(props: { team: TeamSummary }) {
     setTeamSlugError(undefined);
   };
 
-  const handleCopyGithubAutolinkUrl = async () => {
-    const targetUrl = buildTeamTaskAutolinkTargetUrl(
-      props.team.slug,
-      getWebOrigin()
-    );
-    try {
-      await navigator.clipboard.writeText(targetUrl);
-      return true;
-    } catch (error) {
-      console.error('Failed to copy GitHub autolink URL', error);
-      toast.failure('Couldn’t copy GitHub autolink URL');
-      return false;
-    }
-  };
-
   const handleDeleteTeam = () => {
     if (!props.team.id) return;
 
@@ -302,7 +284,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 when={isOwner()}
                 fallback={
                   <ReadOnlyField
-                    value={props.team.name}
+                    value={shownName()}
                     tooltip="Only the owner can change the name."
                   />
                 }
@@ -342,7 +324,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
 
             <SettingsRow
               label="Slug"
-              description="Short code in task references like ENG-42 (GitHub, branch names)."
+              description="Short code in task references like ENG-42."
               hideDescriptionOnMobile
             >
               <Show
@@ -397,26 +379,6 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               </Show>
             </SettingsRow>
 
-            <SettingsRow
-              label="GitHub autolink"
-              description={
-                <>
-                  Use <code>{props.team.slug}-</code> as the reference prefix in
-                  GitHub, then paste this target URL.
-                </>
-              }
-              hideDescriptionOnMobile
-            >
-              <CopyButton
-                variant="secondary"
-                size="sm"
-                onClick={handleCopyGithubAutolinkUrl}
-                icon={<CopyIcon class="size-4" />}
-              >
-                Copy target URL
-              </CopyButton>
-            </SettingsRow>
-
             <Show when={isAdminOrOwner()}>
               <SettingsRow
                 label="Default link sharing"
@@ -458,8 +420,8 @@ export function TeamGeneral(props: { team: TeamSummary }) {
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
               Are you sure you want to delete{' '}
-              <span class="font-medium">{props.team.name}</span>? This action
-              cannot be undone and all members will lose access.
+              <span class="font-medium">{shownName()}</span>? This action cannot
+              be undone and all members will lose access.
             </p>
             <p class="text-sm text-ink-muted">
               Type{' '}
@@ -514,7 +476,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
           </Panel.Header>
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
-              Leave <span class="font-medium">{props.team.name}</span>? You will
+              Leave <span class="font-medium">{shownName()}</span>? You will
               lose access to its channels and anything shared only with its
               members. A member can invite you back.
             </p>

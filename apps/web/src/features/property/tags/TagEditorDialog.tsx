@@ -234,7 +234,7 @@ export function TagEditorDialog(props: {
                   options={[
                     {
                       value: 'team',
-                      label: 'Team',
+                      label: 'Shared',
                       disabled: !props.teamAvailable,
                     },
                     { value: 'user', label: 'Personal' },

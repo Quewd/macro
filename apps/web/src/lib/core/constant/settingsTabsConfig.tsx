@@ -33,9 +33,7 @@ import {
 import { type Component, createMemo } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useHasPermission } from '../context/user';
-import { isMobile } from '../mobile/isMobile';
 import { isNativeMobilePlatform } from '../mobile/isNativeMobilePlatform';
-import { isTouchDevice } from '../mobile/isTouchDevice';
 import { getPlatform, isPlatform } from '../util/platform';
 import { DEV_MODE_ENV, ENABLE_EMAIL } from './featureFlags';
 import { PERMISSION_IDS } from './permissions';
@@ -430,15 +428,35 @@ export const settingsSlugToTab = (
 };
 
 /**
+ * Developer pages: machines and their credentials, the MCP server, API keys,
+ * account managers and bots. Only people with the admin panel see them; a
+ * normal account's settings hold none of them.
+ */
+export const DEVELOPER_SETTINGS_TABS: ReadonlySet<SettingsTab> =
+  new Set<SettingsTab>([
+    'Harness',
+    'Agent',
+    'API Keys',
+    'Account Managers',
+    'Bots',
+  ]);
+
+/** Whether the viewer sees developer settings: the admin panel check. */
+export const useShowsDeveloperSettings = () =>
+  useHasPermission(PERMISSION_IDS.WRITE_ADMIN_PANEL);
+
+/**
  * Returns a predicate gating which settings tabs are available given feature
- * flags and platform. This is the single gate that the settings panel and the
+ * flags and platform. Phone and desktop list the same pages. This is the single gate that the settings panel and the
  * app sidebar both rely on — keep tab rendering guarded by it so we never
  * surface a tab the panel won't render.
  */
 export const useSettingsTabAvailable = () => {
   const hasAdminPanel = useHasPermission(PERMISSION_IDS.WRITE_ADMIN_PANEL);
+  const developer = useShowsDeveloperSettings();
 
   return (tab: SettingsTab): boolean => {
+    if (DEVELOPER_SETTINGS_TABS.has(tab) && !developer()) return false;
     switch (tab) {
       case 'Appearance':
       case 'Account':
@@ -453,11 +471,7 @@ export const useSettingsTabAvailable = () => {
       case 'Calendar':
       case 'Calls':
         return true;
-      // Issuing and copying a key is desk work, and the mobile sheet has no
-      // good place for a one-time secret.
       case 'API Keys':
-        return !isMobile();
-      // Cutting off a manager can't wait for a desktop.
       case 'Account Managers':
         return true;
       case 'Team':
@@ -471,14 +485,12 @@ export const useSettingsTabAvailable = () => {
       case 'Connected':
         return true;
       case 'Shortcuts':
-        return !isTouchDevice();
-      // Phones, tablets and the mobile apps have no Downloads page: the
-      // desktop installers don't run there, and a phone can't scan its own
-      // screen.
+        return true;
+      // The mobile apps have no Downloads page; a phone browser lists the
+      // same pages as a desktop one.
       case 'Downloads':
         return (
           !isNativeMobilePlatform() &&
-          !isTouchDevice() &&
           // The desktop app's page holds only the phone app.
           (MOBILE_APP_PUBLISHED || !isPlatform('desktop'))
         );
@@ -490,10 +502,9 @@ export const useSettingsTabAvailable = () => {
       case 'Harness':
       case 'Agents':
         return true;
-      // Touch hides the Agents sidebar that lists Routines on desktop, so
-      // phones and tablets reach the list here, beside Agents.
+      // Listed beside Agents on every device.
       case 'Routines':
-        return isTouchDevice();
+        return true;
       case 'Bots':
         return true;
       case 'Mobile':

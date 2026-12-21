@@ -15,6 +15,7 @@ import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { Show, Suspense } from 'solid-js';
 import { useMobileSettings } from './context/mobile-settings';
 import { MobileSettingsSheet } from './MobileSettingsSheet';
+import { useSettingsSheetAddress } from './mobile-settings-address';
 import { SettingsTabContent } from './SettingsTabContent';
 import { useTeamSettingsGroups } from './teamSettingsGroups';
 
@@ -31,6 +32,7 @@ export function MobileSettings() {
   const email = useEmail();
   const name = useOwnUserName();
   const logout = useLogout();
+  useSettingsSheetAddress(settings.open, settings.page);
   const displayName = () => {
     const value = name();
     return (
