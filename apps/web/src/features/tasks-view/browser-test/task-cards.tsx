@@ -20,6 +20,7 @@ import { render } from 'solid-js/web';
 import { QuewCardLayout } from '../components/task-list/QuewCardLayout';
 import { createMinuteClock } from '../components/task-list/QuewCardParts';
 import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
+import type { TaskCardMediaDeps } from '../components/task-list/use-task-card-media';
 import { createDateBucketBoundaries } from '../core/task-due-date';
 
 const HOUR = 3_600_000;
@@ -108,6 +109,30 @@ function task(
   } as unknown as TaskEntityWithProperties;
 }
 
+/** The task's linked files (Relevant Docs), in link order. */
+function withLinks(
+  entity: TaskEntityWithProperties,
+  files: string[]
+): TaskEntityWithProperties {
+  const linked = {
+    id: `links-${entity.id}`,
+    definition: {
+      ...definition(
+        SYSTEM_PROPERTY_IDS.RELEVANT_DOCUMENTS,
+        'Relevant Docs',
+        'ENTITY'
+      ),
+      is_multi_select: true,
+      specific_entity_type: 'DOCUMENT',
+    },
+    value: {
+      type: 'EntityReference',
+      value: files.map((id) => ({ entity_type: 'DOCUMENT', entity_id: id })),
+    },
+  } as unknown as SoupProperty;
+  return { ...entity, properties: [...(entity.properties ?? []), linked] };
+}
+
 const GROUPS: {
   id: string;
   label: string;
@@ -130,14 +155,22 @@ const GROUPS: {
     id: 'next_24_hours',
     label: 'Due in the next 24 hours',
     tasks: [
-      task(
-        2,
-        'Color pass on product demo',
-        S.NOT_STARTED,
-        NOW + 5 * HOUR,
-        'jon.reyes'
+      // Its linked picture is gone: the card keeps its clock.
+      withLinks(
+        task(
+          2,
+          'Color pass on product demo',
+          S.NOT_STARTED,
+          NOW + 5 * HOUR,
+          'jon.reyes'
+        ),
+        ['file-gone']
       ),
-      task(3, 'Thumbnail set for launch', S.IN_REVIEW, NOW + 20 * HOUR),
+      // A PDF first, then the still: the card shows the first picture.
+      withLinks(
+        task(3, 'Thumbnail set for launch', S.IN_REVIEW, NOW + 20 * HOUR),
+        ['file-brief', 'file-still']
+      ),
     ],
   },
   {
@@ -146,6 +179,11 @@ const GROUPS: {
     tasks: [
       task(4, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
       task(9, 'Brand intro, final cut', S.COMPLETED, NOW + 30 * HOUR),
+      // A linked video: the card shows its first frame.
+      withLinks(
+        task(10, 'Launch teaser, first cut', S.IN_PROGRESS, NOW + 60 * HOUR),
+        ['file-teaser']
+      ),
     ],
   },
   {
@@ -169,7 +207,27 @@ const STILL = `data:image/svg+xml;utf8,${encodeURIComponent(
     '<path d="M0 112 L44 64 L78 98 L100 78 L136 112 L136 136 L0 136 Z" fill="rgb(14,40,72)"/>' +
     '</svg>'
 )}`;
-const MEDIA: Record<string, string> = { 'Thumbnail set for launch': STILL };
+
+// The linked files as the Assets lookups would answer: a PDF, a picture, a
+// video and a picture whose file is gone. No backend.
+const FILES: Record<string, { fileType: string; url: string }> = {
+  'file-brief': { fileType: 'pdf', url: 'about:blank' },
+  'file-still': { fileType: 'png', url: STILL },
+  'file-teaser': {
+    fileType: 'webm',
+    url: new URL('./teaser.webm', import.meta.url).href,
+  },
+  'file-gone': { fileType: 'jpg', url: '/missing/file-gone.jpg' },
+};
+const MEDIA_READS: TaskCardMediaDeps = {
+  preview: (id) => () => ({
+    id,
+    loading: false,
+    accessible: id in FILES,
+    fileType: FILES[id]?.fileType,
+  }),
+  signedUrl: async (id) => FILES[id]?.url,
+};
 
 const PAGES = [
   task(7, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
@@ -235,7 +293,7 @@ function Fixture() {
                       entity={entity}
                       calendar={() => calendar}
                       now={now}
-                      mediaUrl={MEDIA[entity.name]}
+                      mediaReads={MEDIA_READS}
                       unread={false}
                       isShared={false}
                       hasNotifications={false}

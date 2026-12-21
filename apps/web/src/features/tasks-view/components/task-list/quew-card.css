@@ -343,7 +343,8 @@
   border-radius: 12px;
   background: color-mix(in srgb, var(--quew-card-muted-ink) 14%, transparent);
 }
-.quew-card-media img {
+.quew-card-media img,
+.quew-card-media video {
   display: block;
   width: 100%;
   height: 100%;

@@ -36,6 +36,7 @@ import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { EntityRowTags } from '@property/tags';
 import type { Property, PropertyApiValues } from '@property/types';
 import { isDateProperty } from '@property/utils';
+import { getEntityValues } from '@property/utils/typeGuards';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
@@ -61,6 +62,10 @@ import {
   TASK_GRID_COLUMNS,
   type TaskGridColumn,
 } from './task-grid-template';
+import {
+  type TaskCardMediaDeps,
+  useTaskCardMedia,
+} from './use-task-card-media';
 import './quew-card.css';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
@@ -112,9 +117,12 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
   /**
    * The card's picture (legacy `generationThumbnailUrl`): a still of the
    * task's media. Shown at the right of the first two rows in place of the
-   * clock, only when there is one.
+   * clock, only when there is one. Without it the card shows the first image
+   * or video among the task's linked files (Relevant Docs), if any.
    */
   mediaUrl?: string | null;
+  /** Reads for the linked-file picture; the Assets lookups by default. */
+  mediaReads?: TaskCardMediaDeps;
 };
 
 /**
@@ -243,7 +251,21 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     saveOther: (property, value) => saveOne(property, value),
   });
 
+  const linkedMedia = useTaskCardMedia(() => {
+    const linked = propertyMap().get(SYSTEM_PROPERTY_IDS.RELEVANT_DOCUMENTS);
+    return linked ? getEntityValues(linked) : [];
+  }, props.mediaReads);
+  const media = () => {
+    if (props.mediaUrl) return { url: props.mediaUrl, kind: 'image' as const };
+    const url = linkedMedia.url();
+    const kind = linkedMedia.kind();
+    return url && kind ? { url, kind } : undefined;
+  };
   const [failedMedia, setFailedMedia] = createSignal<string | null>(null);
+  const shownMedia = () => {
+    const m = media();
+    return m && failedMedia() !== m.url ? m : undefined;
+  };
 
   const updatedTitle = () => {
     const updated = props.entity.sortTs ?? props.entity.updatedAt;
@@ -396,7 +418,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
             hours, "+" once late). With no due date the task waits on order
             requirements; the clock starts once a due date is set. */}
         <Show
-          when={props.mediaUrl && failedMedia() !== props.mediaUrl}
+          when={shownMedia()}
+          keyed
           fallback={
             <Entity.Slot placement="timer" class="quew-card-timer">
               <div class="quew-card-clock">
@@ -411,21 +434,40 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
             </Entity.Slot>
           }
         >
-          {/* Legacy: the media replaces the clock; a link that fails to load
-              falls back to the clock. */}
-          <div class="quew-card-media" data-testid="quew-card-media">
-            <img
-              src={props.mediaUrl ?? ''}
-              alt=""
-              width={68}
-              height={68}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              onError={() => setFailedMedia(props.mediaUrl ?? null)}
-              data-testid="quew-card-thumbnail"
-            />
-          </div>
+          {(m) => (
+            // Legacy: the media replaces the clock; a link that fails to load
+            // falls back to the clock. A video shows its first frame.
+            <div class="quew-card-media" data-testid="quew-card-media">
+              <Show
+                when={m.kind === 'video'}
+                fallback={
+                  <img
+                    src={m.url}
+                    alt=""
+                    width={68}
+                    height={68}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    onError={() => setFailedMedia(m.url)}
+                    data-testid="quew-card-thumbnail"
+                  />
+                }
+              >
+                <video
+                  src={`${m.url}#t=0.1`}
+                  width={68}
+                  height={68}
+                  muted
+                  playsinline
+                  preload="metadata"
+                  aria-hidden="true"
+                  onError={() => setFailedMedia(m.url)}
+                  data-testid="quew-card-thumbnail"
+                />
+              </Show>
+            </div>
+          )}
         </Show>
 
         <Entity.Slot placement="bar" class="quew-card-bar">

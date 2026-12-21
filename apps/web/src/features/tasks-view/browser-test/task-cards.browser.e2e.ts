@@ -129,8 +129,29 @@ for (const mobile of [false, true]) {
         top: 16,
         right: 16,
       });
+      // The first picture among the linked files: the PDF linked before the
+      // still is skipped.
+      await expect(media.locator('img')).toHaveAttribute(
+        'src',
+        /^data:image\/svg/
+      );
+      // A linked video shows its first frame in the same slot.
+      const teaser = card('Launch teaser, first cut');
+      await expect(
+        teaser.locator('[data-testid="quew-card-media"] video')
+      ).toBeVisible();
+      await expect
+        .poll(() =>
+          teaser
+            .locator('video')
+            .evaluate((v: HTMLVideoElement) => v.readyState >= 2)
+        )
+        .toBe(true);
+      await expect(teaser.locator('.quew-card-clock')).toHaveCount(0);
+      // A linked picture that fails to load gives the clock back.
+      await expect(clock('Color pass on product demo')).toBeVisible();
       await expect(grid.locator('[data-testid="quew-card-media"]')).toHaveCount(
-        1
+        2
       );
       // Completed: legacy's "Complete" at the clock's size, green; full bar.
       const complete = clock('Brand intro, final cut').locator(
