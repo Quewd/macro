@@ -35,10 +35,13 @@ pub type ToolImageGenerationToolContext =
     image_generation::inbound::toolset::ImageGenerationToolContext<ToolImageGenerationService>;
 
 /// Compose static file uploads and document reference reads for image generation.
+/// Every image the tool makes is recorded in the requesting person's Studio
+/// History in `pool`, exactly like one made in Studio.
 pub fn build_image_generation_tool_context(
     documents: &ToolDocumentToolContext,
     generator: Arc<dyn image_generation::domain::ports::ImageGenerator>,
     recorder: Arc<dyn ai_usage::UsageRecorder>,
+    pool: sqlx::PgPool,
 ) -> anyhow::Result<ToolImageGenerationToolContext> {
     // Local service URLs address the API container, while public file bytes
     // live in the static-file bucket. Providers receive bytes from this reader.
@@ -55,9 +58,13 @@ pub fn build_image_generation_tool_context(
         InternalApiKey::new()?.to_string(),
         quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
     );
-    Ok(build_with_cdn(
-        documents, generator, recorder, cdn_base, storage,
-    ))
+    let history = studio_generations::domain::service::StudioImageHistory::new(
+        studio_generations::outbound::pg_studio_repo::PgStudioRepo::new(pool),
+    );
+    Ok(
+        build_with_cdn(documents, generator, recorder, cdn_base, storage)
+            .with_history(Arc::new(history)),
+    )
 }
 
 fn build_with_cdn(

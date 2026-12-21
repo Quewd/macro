@@ -778,6 +778,7 @@ pub async fn build_tool_service_context_from_env(
             &document_tool_context,
             build_image_generator_from_env(),
             recorder.clone(),
+            pool.clone(),
         )?,
         cognition_tool_context: build_cognition_tool_context()?,
         message_tool_context: crate::tool_context::build_message_tool_context(

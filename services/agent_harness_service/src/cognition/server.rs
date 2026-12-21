@@ -882,6 +882,7 @@ pub async fn build(
             &document_tool_context,
             ai_tools::build_image_generator_from_env(),
             recorder.clone(),
+            db.clone(),
         )?,
         message_tool_context: ai_tools::build_message_tool_context(&document_tool_context),
         document_tool_context: document_tool_context.clone(),

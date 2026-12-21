@@ -1508,6 +1508,7 @@ dependencies = [
  "static_file",
  "static_file_service_client",
  "strum 0.27.2",
+ "studio_generations",
  "sync_service_client",
  "system_properties",
  "teams",
@@ -21663,6 +21664,7 @@ dependencies = [
 name = "studio_generations"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "async-trait",
  "axum",
  "chrono",
