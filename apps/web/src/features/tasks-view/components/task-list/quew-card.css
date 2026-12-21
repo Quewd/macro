@@ -30,10 +30,14 @@
   margin-inline: auto;
   padding-block: 8px;
 }
-/* Phones: the card fills the column, 16px from the screen edges. */
+/* Phones: the card fills the column, 16px from the screen edges, as on
+ * legacy (the list itself already keeps 4px). */
 @media (max-width: 640px) {
   .soup-list-entity.quew-card-row {
     padding-inline: 16px;
+  }
+  .quew-card-list .soup-list-entity.quew-card-row {
+    padding-inline: 12px;
   }
 }
 
@@ -52,8 +56,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
   grid-template-rows: 24px 36px 24px;
+  /* Row 1's right cell is empty on the legacy card; the person row may run
+   * into it so a name and its tags never clip on a phone. */
   grid-template-areas:
-    'person .'
+    'person person'
     'stat timer'
     'bar bar';
   gap: 8px 16px;
@@ -151,7 +157,13 @@
   min-width: 0;
   flex: 0 1 auto;
 }
+/* The name's cell is as wide as the name (the narrow-list rule makes it fill
+ * the row), so the tags sit right after it, like legacy's chip. */
+.quew-card-person > .property-root {
+  width: auto;
+}
 .quew-card-person .list-property-cell {
+  width: auto;
   gap: 6px;
   padding: 0;
   border-radius: 8px;
@@ -173,7 +185,7 @@
 }
 .quew-card-tags {
   display: flex;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   align-items: center;
   min-width: 0;
   overflow: hidden;
