@@ -517,3 +517,33 @@ async fn no_download_before_approval_and_decisions_stay_on_their_link() {
         .unwrap();
     wipe(&db, &who).await;
 }
+
+/// Not a check: serves the real routes over this test database for the
+/// browser run of the client-link flow (`review-link.browser.e2e.ts`).
+/// `REVIEW_SERVE_PORT=8897 cargo test ... --test review serve_for_browser -- --ignored`
+/// The bearer token is the person's name; one owner file is linked.
+#[tokio::test]
+#[ignore = "serves until stopped; run by hand for the browser test"]
+async fn serve_for_browser() {
+    #[expect(clippy::disallowed_methods, reason = "set by the person running it")]
+    let port = std::env::var("REVIEW_SERVE_PORT").expect("set REVIEW_SERVE_PORT");
+    let (router, db) = app().await;
+    wipe(&db, &["br-owner"]).await;
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1")
+        .bind(uid("br-owner"))
+        .execute(&db)
+        .await
+        .unwrap();
+    link(
+        &db,
+        "br-owner",
+        "file",
+        "cmxreviewfile0000000000001",
+        json!({"name": "Spring promo v1.webm", "mime": "video/webm", "bucket": "media", "key": "clips/spring-promo.webm"}),
+    )
+    .await;
+    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{port}"))
+        .await
+        .unwrap();
+    axum::serve(listener, router).await.unwrap();
+}
