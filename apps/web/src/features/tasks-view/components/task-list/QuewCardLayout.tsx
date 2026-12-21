@@ -129,6 +129,10 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
  * A task row drawn as the task card, on desktop and phone: the same controls
  * as the grid row, without priority.
  */
+/** The phone swipe surface under a card: clear, with the card's 28px radius,
+ * so no square panel shows behind the card's rounded corners. */
+export const QUEW_CARD_SWIPE_SURFACE = 'bg-transparent rounded-[28px]';
+
 export function QuewCardLayout(props: QuewCardLayoutProps) {
   const entity = () => props.entity;
   const viewerId = useUserId();
