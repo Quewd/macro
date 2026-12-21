@@ -2,7 +2,11 @@ import type { CrmContactEntity } from '@entity';
 import { createRoot } from 'solid-js';
 import { describe, expect, it } from 'vitest';
 import { createSortState } from '../create-sort-state';
-import { SORT_CONFIGS } from './sort-options';
+import {
+  SORT_CONFIGS,
+  TASK_SORT_OPTIONS,
+  withoutRetiredSoupSort,
+} from './sort-options';
 
 function contact(
   id: string,
@@ -65,4 +69,24 @@ describe('the name sort', () => {
       dispose();
     });
   });
+});
+
+// Eric 12-20, "no High/Medium/Low": tasks show no priority anywhere, so the
+// soup view's task Sort menu (desktop dropdown and phone drawer) drops it.
+it('the soup task Sort menu offers no Priority', () => {
+  const values = TASK_SORT_OPTIONS.map((option) => option.value);
+  expect(values).not.toContain('priority');
+  expect(values).toEqual(['viewed_at', 'updated_at', 'created_at', 'status']);
+});
+
+it('a stored Priority sort runs as the default Updated, at every level', () => {
+  expect(withoutRetiredSoupSort(['priority'])).toEqual(['updated_at']);
+  expect(withoutRetiredSoupSort(['status', 'priority'])).toEqual(['status']);
+  expect(withoutRetiredSoupSort(['priority', 'updated_at', 'name'])).toEqual([
+    'updated_at',
+    'name',
+  ]);
+  const kept = ['created_at'];
+  expect(withoutRetiredSoupSort(kept)).toBe(kept);
+  expect(withoutRetiredSoupSort([])).toEqual([]);
 });

@@ -35,6 +35,7 @@ import { SoupSearchbar } from '@app/features/next-soup/soup-view/filters-bar/sou
 import { UnifiedFilterDropdown } from '@app/features/next-soup/soup-view/filters-bar/unified-filter-dropdown';
 import { useFilterRefinements } from '@app/features/next-soup/soup-view/filters-bar/use-filter-refinements';
 import { SoupSectionHeader } from '@app/features/next-soup/soup-view/section-header';
+import { withoutRetiredSoupSort } from '@app/features/next-soup/soup-view/sort-options';
 import { SoupRowMetadataProvider } from '@app/features/next-soup/soup-view/soup-row-metadata-provider';
 import { useSoupView } from '@app/features/next-soup/soup-view/soup-view-context';
 import { SoupViewCreateButton } from '@app/features/next-soup/soup-view/soup-view-create-button';
@@ -342,7 +343,10 @@ export const SoupView = (props: SoupViewProps) => {
       // notified order they serve (see `clientSort`). Ignore any sort
       // persisted back when the control was reachable: honoring it would pin
       // the list to an order the user can no longer change.
-      let initialSortIds = contentId === 'home' ? ['updated_at'] : sortPref();
+      let initialSortIds =
+        contentId === 'home'
+          ? ['updated_at']
+          : withoutRetiredSoupSort(sortPref());
       if (initialSortIds.length === 0) {
         initialSortIds = props.initialClientSort ?? ['updated_at'];
       }

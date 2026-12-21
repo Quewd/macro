@@ -258,12 +258,27 @@ export const DEFAULT_SORT_OPTIONS = buildSortOptions([
   'created_at',
 ]);
 
+// No Priority: tasks show no priority anywhere (Eric 12-20).
 export const TASK_SORT_OPTIONS = buildSortOptions([
   'viewed_at',
   'updated_at',
   'created_at',
   'status',
 ]);
+
+/** Sorts no menu offers any more; a stored one gives way (Eric 12-20). */
+const RETIRED_SOUP_SORTS: readonly string[] = ['priority'];
+
+/**
+ * A stored sort preference as the view runs it: retired sorts drop out at
+ * every level, and when one led, the default Updated leads in its place.
+ */
+export function withoutRetiredSoupSort<T extends string>(ids: T[]): T[] {
+  const kept = ids.filter((id) => !RETIRED_SOUP_SORTS.includes(id));
+  if (kept.length === ids.length) return ids;
+  if (!RETIRED_SOUP_SORTS.includes(ids[0] ?? '')) return kept;
+  return ['updated_at' as T, ...kept.filter((id) => id !== 'updated_at')];
+}
 
 export const DOCUMENT_SORT_OPTIONS = buildSortOptions([
   'viewed_at',
