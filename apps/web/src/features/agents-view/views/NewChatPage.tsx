@@ -783,7 +783,13 @@ export function NewChatPage(props: {
           </div>
         </div>
       }
-      modeSwitch={<ComposerModeSwitch mode={mode()} onModeChange={setMode} />}
+      // On touch only Home carries Chat / Code, matching the desktop Home;
+      // other touch composers stay as they were.
+      modeSwitch={
+        !isTouchDevice() || props.homeLayout ? (
+          <ComposerModeSwitch mode={mode()} onModeChange={setMode} />
+        ) : undefined
+      }
       // Code keeps its repository picker under the composer.
       drawer={
         coding() ? (
