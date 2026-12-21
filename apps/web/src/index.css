@@ -2492,10 +2492,16 @@ html:not([data-theme-light='true']):not([data-modality='mouse']):not([data-modal
 
   /* 44px touch targets without changing layout: small buttons and links grow
      an invisible hit area to 44px. Only elements that are already positioned
-     (`relative`/`absolute`) get it, so nothing re-anchors. */
+     (`relative`/`absolute`) get it, so nothing re-anchors. Glass controls are
+     left out: their ::after is the visible rim, which this would stretch into
+     a taller outline around the control (clipped by scroll rows); Button's
+     own ::before already gives them the 44px hit area. */
   html[data-mobile-web]
     :is(button, [role='button'], [role='tab'], [role='menuitem'], a[href]):is(.relative, .absolute):not(
-      [data-no-hit-area]
+      [data-no-hit-area],
+      [class~='glass'],
+      [class~='touch:glass'],
+      [class~='mobile:glass']
     )::after {
     content: '';
     position: absolute;
