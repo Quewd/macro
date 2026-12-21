@@ -28,11 +28,13 @@ export function QThreadWelcome(props: {
   topClearance?: number;
   children: JSX.Element;
 }) {
-  const { messages, pending, session, turn } = useAgentSession();
+  const { messages, metadata, pending, session, turn } = useAgentSession();
   const empty = () =>
     qThreadIsEmpty({
       pending: pending(),
-      loaded: session() !== undefined,
+      // The session row lingers across a thread switch; metadata is cleared
+      // with the messages and comes back with them, so it marks a real load.
+      loaded: session() !== undefined && metadata() !== undefined,
       turn: turn(),
       messages: messages().length,
     });

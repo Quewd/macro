@@ -94,6 +94,13 @@ describe('lightsSidebarRow', () => {
     expect(lightsSidebarRow('documents', 'document')).toBe(true);
   });
 
+  it('lights the row an opened item came from, and no other', () => {
+    expect(lightsSidebarRow('mail', 'email')).toBe(true);
+    expect(lightsSidebarRow('channels', 'email')).toBe(false);
+    expect(lightsSidebarRow('companies', 'company')).toBe(true);
+    expect(lightsSidebarRow('documents', 'company')).toBe(false);
+  });
+
   it('lights no row for a page that has none (audit #5)', () => {
     for (const page of [
       'calendar',

@@ -165,9 +165,6 @@ const SECTION_VIEWS: Partial<Record<NavSectionId, readonly string[]>> = {
   assets: ['folders'],
 };
 
-/** Items whose list has no side-panel row: they light none. */
-const ROWLESS_ITEMS = new Set(['company']);
-
 /**
  * Whether a side-panel row is lit for the open page. A row lights for its own
  * page, a view of it, and an item opened inside it (a task in quewd., a
@@ -177,12 +174,14 @@ const ROWLESS_ITEMS = new Set(['company']);
  * one icon means one thing).
  */
 export function lightsSidebarRow(railId: string, pageId: string): boolean {
+  // An opened item lights the row of the list it came from (an email lights
+  // Mail, a company Companies) and only that one; hidden rows light nothing.
+  const item = NAV_ITEM_PAGES[pageId];
+  if (item) return item.back === railId;
   const section = navSectionForRailId(railId);
   if (!section) return false;
   if (section.pages[0] === pageId) return true;
-  if (SECTION_VIEWS[section.id]?.includes(pageId)) return true;
-  if (ROWLESS_ITEMS.has(pageId)) return false;
-  return NAV_ITEM_PAGES[pageId]?.section === section.id;
+  return SECTION_VIEWS[section.id]?.includes(pageId) ?? false;
 }
 
 /** Whether a page is a section's bell, a button of its own under the section. */

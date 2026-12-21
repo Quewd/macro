@@ -97,7 +97,7 @@ export function Login(props: { signupMode?: boolean }) {
         }
         onSignIn={() => navigate(signInHref(location.search))}
         onAgentSignup={() => navigate('/signup/agent')}
-        onSignUp={() => navigate(`/signup${location.search}`)}
+        onSignUp={() => navigate(`/signup${signUpSearch(location.search)}`)}
         // Sign-in's surface holds while the session resolves, so signing in
         // never shows the app's bare background before the page it opens.
         pending={() => <OnboardingPending />}
@@ -198,4 +198,13 @@ function PostLoginRedirect(props: {
     navigate(props.target, { replace: true });
   });
   return <OnboardingPending />;
+}
+
+/** Where sign-in was headed carries over to sign-up; its one-time tokens and errors do not. */
+export function signUpSearch(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete('token');
+  params.delete('sso_error');
+  const kept = params.toString();
+  return kept ? `?${kept}` : '';
 }

@@ -142,7 +142,14 @@ export function AuthView(props: {
         <LoginCard
           compact={props.compact}
           agentSignup={props.intent === 'agent-signup'}
-          onSignUp={props.intent === 'login' ? props.onSignUp : undefined}
+          // Offered while choosing how to sign in, not once a code or password
+          // for an existing account is being entered.
+          onSignUp={
+            props.intent === 'login' &&
+            (login.step() === 'choose' || login.step() === 'email')
+              ? props.onSignUp
+              : undefined
+          }
         >
           <Stepper
             step={STEP_INDEX[login.step()]}

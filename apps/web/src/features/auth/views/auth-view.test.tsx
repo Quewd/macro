@@ -112,6 +112,18 @@ describe('sign-up link', () => {
     expect(signUp).toHaveBeenCalledOnce();
   });
 
+  it('is gone once a code is being entered', async () => {
+    setup();
+    click('Continue with email');
+    await typeEmail('visitor@example.com');
+    click('Continue');
+    await emailCodeInstead();
+    await screen.findByText('visitor@example.com');
+    expect(
+      screen.queryByRole('button', { name: 'Create an account' })
+    ).toBeNull();
+  });
+
   it('the agent signup page does not', () => {
     setup({ intent: 'agent-signup' });
     expect(

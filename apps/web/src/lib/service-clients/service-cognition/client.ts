@@ -296,8 +296,9 @@ export async function generateTitle(text: string): Promise<string | undefined> {
 /**
  * Whether the completions proxy can answer. On Quewd's server its OpenAI key is
  * a placeholder, so every call comes back 401 and logs a console error (site
- * audit #13, 2026-12-21). Background callers (auto-organize) skip it until a
- * real key is set; set this to true then.
+ * audit #13, 2026-12-21). Until a real key is set, dcsCompletion answers
+ * "unavailable" without calling it, and background callers (auto-organize)
+ * skip it; set this to true then.
  */
 export const DCS_COMPLETIONS_READY = false;
 
@@ -311,6 +312,11 @@ export async function dcsCompletion(
     ResultError<FetchWithTokenErrorCode | DcsCompletionErrorCode>[]
   >
 > {
+  if (!DCS_COMPLETIONS_READY) {
+    return err([
+      { code: 'OPENAI_ERROR', message: 'Completions are not set up yet' },
+    ]);
+  }
   let response: Response;
   try {
     response = await platformFetch(`${dcsHost}/chat/completions`, {
