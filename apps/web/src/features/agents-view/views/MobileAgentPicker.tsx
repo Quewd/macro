@@ -6,6 +6,7 @@ import {
 } from '@core/component/AI/component/input/modelCatalog';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
 import { modelLabel } from '@core/component/AI/constant/model-label';
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
@@ -70,8 +71,14 @@ export function MobileAgentPicker(props: AgentPickerProps) {
     );
   // Every local agent kind (Claude Code, Codex, Hermes...) is listed with its
   // logo, saved or not, as on desktop; picking an unsaved one opens its setup.
+  // Setting up a local agent opens Machines, a developer setting.
+  const developer = useShowsDeveloperSettings();
   const setupChoices = () =>
-    localAgentSetupChoices(props.agents).filter((agent) => matches(agent.name));
+    developer()
+      ? localAgentSetupChoices(props.agents).filter((agent) =>
+          matches(agent.name)
+        )
+      : [];
   const searchLabel = () =>
     browsing() || showAll()
       ? 'Search models'

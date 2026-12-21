@@ -32,7 +32,7 @@ import {
 } from '@ui/icons';
 import { type Component, createMemo } from 'solid-js';
 import { match } from 'ts-pattern';
-import { useHasPermission } from '../context/user';
+import { useHasPermission, useUserInfo } from '../context/user';
 import { isNativeMobilePlatform } from '../mobile/isNativeMobilePlatform';
 import { getPlatform, isPlatform } from '../util/platform';
 import { DEV_MODE_ENV, ENABLE_EMAIL } from './featureFlags';
@@ -442,6 +442,15 @@ export const DEVELOPER_SETTINGS_TABS: ReadonlySet<SettingsTab> =
   ]);
 
 /** Whether the viewer sees developer settings: the admin panel check. */
+/**
+ * Whether the viewer's permissions have loaded, so a hidden developer page
+ * is known to be hidden rather than not yet shown.
+ */
+export const useSettingsPermissionsKnown = () => {
+  const userInfo = useUserInfo();
+  return () => userInfo() !== undefined;
+};
+
 export const useShowsDeveloperSettings = () =>
   useHasPermission(PERMISSION_IDS.WRITE_ADMIN_PANEL);
 

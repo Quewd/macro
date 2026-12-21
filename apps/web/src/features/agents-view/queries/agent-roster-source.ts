@@ -1,3 +1,4 @@
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import { useAgentsQuery } from '@queries/agents/agents';
 import { useAgentModelsQuery } from '@queries/agents/models';
 import { useCursorApiKeyStatusQuery } from '@queries/auth/cursor-api-key';
@@ -39,6 +40,14 @@ export function createAgentRosterSource(): AgentRosterSource {
   );
 
   const agents = () => (agentsQuery.isSuccess ? agentsQuery.data : []);
+  // Setting up Cursor or a paired machine is a developer setting: without it,
+  // only Cursor and own-machine agents that already work are listed.
+  const developer = useShowsDeveloperSettings();
+  const runsWithoutSetup = (agent: RosterAgent) =>
+    developer() ||
+    (agent.harness !== 'cursor' && agent.harness !== 'macrod') ||
+    agent.runtime.connected ||
+    agent.needsRuntimeAccess === true;
   const roster = createMemo(() =>
     buildAgentRoster({
       agents: agents(),
@@ -54,7 +63,7 @@ export function createAgentRosterSource(): AgentRosterSource {
             ? (cursorDefaults.data.currentModel ?? undefined)
             : undefined))
         : undefined,
-    })
+    }).filter(runsWithoutSetup)
   );
 
   return {

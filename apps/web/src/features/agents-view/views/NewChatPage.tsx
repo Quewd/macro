@@ -21,6 +21,7 @@ import { chatAttachmentMentionToMarkdown } from '@core/component/AI/util/chatAtt
 import { ComposerGreeting } from '@core/component/ComposerGreeting';
 import { usePaywallState } from '@core/constant/PaywallState';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -138,6 +139,7 @@ export function NewChatPage(props: {
   const billing = useAiBillingSummaryQuery();
   const usage = createChatUsage();
   const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
   const recentAgents = createMemo(() => createRecentAgentSelections(userId()));
   const repositories = createRecentRepositories(userId());
   const preferredInmem = createMemo(() => createPreferredInmemModel(userId()));
@@ -442,7 +444,10 @@ export function NewChatPage(props: {
     }
     // Both land on Settings → Runtimes: Cursor to save an API key, macrod to
     // re-pair its runtime.
-    if (agent.harness === 'cursor' || agent.harness === 'macrod') {
+    if (
+      (agent.harness === 'cursor' || agent.harness === 'macrod') &&
+      isTabAvailable('Harness')
+    ) {
       openSettings('Harness');
     }
   };

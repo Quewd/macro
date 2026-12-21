@@ -28,6 +28,16 @@ const host = vi.hoisted(() => ({
   openSettings: vi.fn(),
   openAgentsPage: vi.fn(),
 }));
+// These cover a developer's setup (Cursor, paired machines): every
+// developer settings page is open to this viewer.
+vi.mock('@core/constant/settingsTabsConfig', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@core/constant/settingsTabsConfig')
+  >()),
+  useSettingsTabAvailable: () => () => true,
+  useShowsDeveloperSettings: () => () => true,
+}));
+
 vi.mock('@core/context/user', () => ({
   useUserId: () => () => 'user',
 }));

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const permission = vi.hoisted(() => ({ admin: false }));
 vi.mock('../context/user', () => ({
   useHasPermission: () => () => permission.admin,
+  useUserInfo: () => () => ({}),
 }));
 const touch = vi.hoisted(() => ({ on: false }));
 vi.mock('../mobile/isTouchDevice', () => ({ isTouchDevice: () => touch.on }));
