@@ -439,3 +439,26 @@ pub async fn handler(
     )
         .into_response())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::STARTER_TASKS;
+
+    /// Tasks show no priority (Eric 12-19), so the onboarding docs never
+    /// teach it; the intro names the status and the due date instead.
+    #[test]
+    fn starter_task_docs_never_mention_priority() {
+        for task in &STARTER_TASKS {
+            assert!(
+                !task.template.to_lowercase().contains("priority"),
+                "{} still mentions priority",
+                task.name
+            );
+        }
+        assert!(
+            STARTER_TASKS[0]
+                .template
+                .contains("Tasks have a *status* and a *due date.*")
+        );
+    }
+}

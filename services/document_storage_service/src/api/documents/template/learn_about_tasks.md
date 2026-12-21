@@ -1,7 +1,7 @@
 Tasks are, essentially, *fancy* documents. They carry everything a regular document does, plus:
 
 - **You can *assign* tasks.** If you assign someone a task, a notification appears in their inbox.
-- __Tasks have a *status* and a *priority.*__ You'll see these in the pills beneath the task title, as well as anywhere a task is mentioned.
+- __Tasks have a *status* and a *due date.*__ You'll see these in the pills beneath the task title, as well as anywhere a task is mentioned.
 - **Tasks live in the *Tasks View*.** Navigate to Tasks View with `g -> t` to see all your tasks.
 
 Create a task with `c -> t` or by typing `/task`.
