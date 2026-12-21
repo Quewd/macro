@@ -8,6 +8,7 @@ import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/secti
 import { useNavigationPanelSearch } from '@app/components/view-shell/navigation-panel';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { onTreeKeyDown } from '@app/components/view-shell/tree-keys';
+import { useMenuHasFilter } from '@app/components/view-shell/view-filter-opener';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
 import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu';
@@ -967,11 +968,16 @@ function DriveTutorials() {
 function DriveSidebarFilter() {
   const { state } = useDriveView();
   const filters = useDriveFilters();
+  // The controls menu's Filter is the page's one filter control when shown.
+  const menuHasFilter = useMenuHasFilter();
   const filterable = () => {
     const { location } = state.value();
-    return !(
-      location.kind === 'tab' &&
-      (location.tab === 'trash' || location.tab === 'starred')
+    return (
+      !menuHasFilter() &&
+      !(
+        location.kind === 'tab' &&
+        (location.tab === 'trash' || location.tab === 'starred')
+      )
     );
   };
   return (

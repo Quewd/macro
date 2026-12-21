@@ -11,6 +11,7 @@ import {
   NavigationPanelSearch,
 } from '@app/components/view-shell/NavigationPanelSlots';
 import { useNavigationPanelHost } from '@app/components/view-shell/navigation-panel';
+import { useMenuHasFilter } from '@app/components/view-shell/view-filter-opener';
 import { useProjectSavedViews } from '@app/features/projects/context/project-saved-views-context';
 import { t } from '@app/lib/i18n';
 import {
@@ -131,11 +132,15 @@ export function TaskViewBreadcrumbItem() {
 /** The side panel's Filter, Search and New while the task list is open. */
 function TasksPanelControls(props: TasksHeaderProps) {
   const { state, setState } = useTasksView();
+  // View options' Filter is the page's one filter control when it has one.
+  const menuHasFilter = useMenuHasFilter();
   return (
     <>
-      <NavigationPanelActions>
-        <TasksPanelFilter />
-      </NavigationPanelActions>
+      <Show when={!menuHasFilter()}>
+        <NavigationPanelActions>
+          <TasksPanelFilter />
+        </NavigationPanelActions>
+      </Show>
       <NavigationPanelSearch
         label="Search Quews"
         value={state.search}

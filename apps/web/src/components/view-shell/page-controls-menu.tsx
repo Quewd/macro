@@ -11,8 +11,16 @@ import {
   SortIcon,
   AgentIcon as SparkleIcon,
 } from '@ui/icons';
-import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
+import {
+  createEffect,
+  createSignal,
+  For,
+  type JSX,
+  onMount,
+  Show,
+} from 'solid-js';
 import type { ListControlOption } from './ListDropdowns';
+import { registerMenuFilter } from './view-filter-opener';
 
 /** One single-choice view option (layout, sort, group) in the page's menu. */
 export type PageControlsChoice = {
@@ -100,6 +108,10 @@ function activate(host: HTMLElement | undefined) {
  */
 export function PageControlsMenu(props: PageControlsMenuProps) {
   const [open, setOpen] = createSignal(false);
+  // With a Filter row here, the side panel's funnel is a second one.
+  createEffect(() => {
+    if (props.filter) registerMenuFilter();
+  });
   const subRows = new Map<string, HTMLElement>();
   const [asking, setAsking] = createSignal(false);
   let trigger: HTMLButtonElement | undefined;
