@@ -361,7 +361,7 @@ describe('Quew and Explore on the rail', () => {
     ]);
     expect(items.slice(0, 4).map((item) => item.label)).toEqual([
       'Home',
-      'quewd',
+      'quewd.',
       'Explore',
       'Quips',
     ]);

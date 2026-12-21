@@ -101,3 +101,23 @@ export function hasSelectorOptions(
 ) {
   return options.model || options.effort || options.speed;
 }
+
+/**
+ * Whether the picker opens straight on the model list instead of its card.
+ * Auto always does. So does a free plan's model with nothing to set (no
+ * thinking levels or speeds): its card only said "Not available for this
+ * model", which read as a picker that opens nothing, while the list shows
+ * every model, the paid ones with Upgrade.
+ */
+export function opensOnModelList(choice: {
+  model?: string;
+  customAgent: boolean;
+  effortOptions: number;
+  speeds: readonly string[];
+  /** The plan lacks some models (they are listed locked). */
+  lockedModels: boolean;
+}): boolean {
+  if (choice.model?.toLowerCase() === 'auto') return true;
+  if (!choice.lockedModels || choice.customAgent) return false;
+  return choice.effortOptions < 2 && speedChoices(choice.speeds).length < 2;
+}

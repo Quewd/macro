@@ -1,10 +1,11 @@
 import { SearchOperatorText } from '@app/components/view-shell/search-operator-text';
+import { docsLink } from '@app/constants/docs-links';
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { openExternalUrl } from '@core/util/url';
 import { buttonClasses, cn, HoverCard } from '@ui';
 import { OpenExternalIcon as ExternalIcon, InfoIcon } from '@ui/icons';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 
 /** An operator written out as an example, beside what it finds. */
 export type SearchTip = { operator: string; finds: string };
@@ -72,7 +73,10 @@ export function SearchTipsButton(props: {
       <HoverCard
         as="button"
         triggerAriaLabel={t('searchOperators.allOperators')}
-        triggerOnClick={() => openExternalUrl(props.docsUrl)}
+        triggerOnClick={() => {
+          const url = docsLink(props.docsUrl);
+          if (url) openExternalUrl(url);
+        }}
         triggerClass={cn(
           buttonClasses({ variant: 'ghost', size: 'icon-sm' }),
           props.class
@@ -86,8 +90,14 @@ export function SearchTipsButton(props: {
             onMouseDown={keepFieldFocus}
           >
             <SearchTipList tips={props.tips} class="px-2" />
-            <div class="my-2 border-t border-edge-muted" />
-            <SearchDocsLink url={props.docsUrl} />
+            <Show when={docsLink(props.docsUrl)}>
+              {(url) => (
+                <>
+                  <div class="my-2 border-t border-edge-muted" />
+                  <SearchDocsLink url={url()} />
+                </>
+              )}
+            </Show>
           </div>
         }
       >
@@ -127,12 +137,16 @@ export function SearchTipsSheet(props: {
             <MobileDrawer.Section>
               <SearchTipList tips={props.tips} class="gap-y-4 p-3 text-base" />
             </MobileDrawer.Section>
-            <MobileDrawer.Section>
-              <MobileDrawer.Item onClick={() => openExternalUrl(props.docsUrl)}>
-                <ExternalIcon aria-hidden="true" class="size-5 shrink-0" />
-                {t('searchOperators.allOperators')}
-              </MobileDrawer.Item>
-            </MobileDrawer.Section>
+            <Show when={docsLink(props.docsUrl)}>
+              {(url) => (
+                <MobileDrawer.Section>
+                  <MobileDrawer.Item onClick={() => openExternalUrl(url())}>
+                    <ExternalIcon aria-hidden="true" class="size-5 shrink-0" />
+                    {t('searchOperators.allOperators')}
+                  </MobileDrawer.Item>
+                </MobileDrawer.Section>
+              )}
+            </Show>
           </MobileDrawer.ScrollBody>
         </MobileDrawer.Content>
       </MobileDrawer.Portal>

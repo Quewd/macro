@@ -2,6 +2,7 @@ import { StickyVirtualizer } from '@app/components/list/StickyVirtualizer';
 import { ListHeaderSearch } from '@app/components/view-shell/ListHeader';
 import { SearchTipsButton } from '@app/components/view-shell/search-tips';
 import {
+  docsLink,
   LIST_VIEW_DOCS_URL,
   SEARCH_OPERATORS_DOCS_URL,
 } from '@app/constants/docs-links';
@@ -417,7 +418,7 @@ export const SoupView = (props: SoupViewProps) => {
 
   const docsUrl = createMemo(() => {
     const view = activeListView();
-    return view ? LIST_VIEW_DOCS_URL[view] : undefined;
+    return view ? docsLink(LIST_VIEW_DOCS_URL[view]) : undefined;
   });
 
   // Touch header rows above the pills: a page title on the phone website,

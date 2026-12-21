@@ -26,6 +26,7 @@ function setup(
 ) {
   const verified = vi.fn();
   const signIn = vi.fn();
+  const signUp = vi.fn();
   const { fake } = renderWithFakeAuth(
     () => (
       <AuthView
@@ -40,6 +41,7 @@ function setup(
         showMicrosoft={options.showMicrosoft}
         onVerified={verified}
         onSignIn={signIn}
+        onSignUp={signUp}
         signupJourney={options.signupJourney}
         signedIn={(user) => (
           <p data-testid="signed-in">
@@ -50,7 +52,7 @@ function setup(
     ),
     options.world
   );
-  return { fake, verified, signIn };
+  return { fake, verified, signIn, signUp };
 }
 
 /** As `setup`, but the session code can arrive after the view has mounted. */
@@ -102,6 +104,33 @@ const typeCode = async (value: string) =>
   fireEvent.input(await screen.findByLabelText(/code/i), {
     target: { value },
   });
+
+describe('sign-up link', () => {
+  it('sign-in offers a new visitor sign-up', () => {
+    const { signUp } = setup();
+    click('Create an account');
+    expect(signUp).toHaveBeenCalledOnce();
+  });
+
+  it('is gone once a code is being entered', async () => {
+    setup();
+    click('Continue with email');
+    await typeEmail('visitor@example.com');
+    click('Continue');
+    await emailCodeInstead();
+    await screen.findByText('visitor@example.com');
+    expect(
+      screen.queryByRole('button', { name: 'Create an account' })
+    ).toBeNull();
+  });
+
+  it('the agent signup page does not', () => {
+    setup({ intent: 'agent-signup' });
+    expect(
+      screen.queryByRole('button', { name: 'Create an account' })
+    ).toBeNull();
+  });
+});
 
 describe('agent signup', () => {
   it('asks for an agent account by email', async () => {

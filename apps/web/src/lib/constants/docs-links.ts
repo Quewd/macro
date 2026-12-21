@@ -1,5 +1,17 @@
 import type { ListView } from '@app/constants/list-views';
 
+/**
+ * Whether Quewd's documentation site is up. Until it is (Eric, 2026-12-21:
+ * hide Documentation until docs exist), every docs button and link in the app
+ * is hidden: `docsLink` gives no address, and a caller shows nothing for none.
+ */
+export const DOCS_PUBLISHED = false;
+
+/** A docs address to show, or nothing while the docs are not published. */
+export function docsLink(url: string | undefined): string | undefined {
+  return DOCS_PUBLISHED ? url : undefined;
+}
+
 /** Base URL for Quewd's public documentation. Every docs link builds on it. */
 export const DOCS_BASE = 'https://quewd.com/docs';
 

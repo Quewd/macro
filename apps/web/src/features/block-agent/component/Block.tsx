@@ -86,6 +86,7 @@ import { AgentSessionReadMarker } from './AgentSessionReadMarker';
 import { ArchivedSessionFooter } from './ArchivedSessionFooter';
 import { useAgentSessionHeader } from './agent-session-header';
 import { MergedChatsNotice } from './MergedChatsNotice';
+import { QThreadWelcome } from './q-thread-welcome';
 import { StaleRuntimeCredentialNotice } from './StaleRuntimeCredentialNotice';
 import { AgentSidePanelSections } from './sidepanel/AgentSidePanelSections';
 import { Transcript } from './Transcript';
@@ -411,10 +412,17 @@ function AgentBlockContent(props: {
                 class="flex min-h-0 flex-1 @min-[900px]/agent-session:pr-(--details-clearance)"
               >
                 <AgentConnections>
-                  <Transcript
-                    searchTarget={searchTarget()}
-                    topClearance={qThread() ? Q_HERO_CLEARANCE : undefined}
-                  />
+                  <Show
+                    when={qThread()}
+                    fallback={<Transcript searchTarget={searchTarget()} />}
+                  >
+                    <QThreadWelcome topClearance={Q_HERO_CLEARANCE}>
+                      <Transcript
+                        searchTarget={searchTarget()}
+                        topClearance={Q_HERO_CLEARANCE}
+                      />
+                    </QThreadWelcome>
+                  </Show>
                 </AgentConnections>
               </AgentPanelClearance>
               {/* The mobile composer owns the bottom accessory; the session

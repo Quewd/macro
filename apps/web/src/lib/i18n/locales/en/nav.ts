@@ -9,7 +9,7 @@ export default {
   email: 'Email',
   chat: 'Chat',
   channels: 'Channels',
-  tasks: 'quewd',
+  tasks: 'quewd.',
   explore: 'Explore',
   quips: 'Quips',
   calendar: 'Calendar',

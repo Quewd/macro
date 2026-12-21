@@ -45,6 +45,10 @@ import {
 } from './tests/select-helpers';
 
 const device = vi.hoisted(() => ({ touch: false }));
+const plan = vi.hoisted(() => ({ paid: true }));
+vi.mock('@core/auth/license', () => ({
+  useHasPaidAccess: () => () => plan.paid,
+}));
 vi.mock('@core/mobile/isTouchDevice', () => ({
   isTouchDevice: () => device.touch,
 }));
@@ -373,6 +377,7 @@ beforeAll(() => {
 beforeEach(() => {
   agentMocks.developer = true;
   device.touch = false;
+  plan.paid = true;
   avatarMocks.upload.mockReset();
   apiKeyMocks.query.data = undefined;
   apiKeyMocks.save.mockReset();
@@ -533,6 +538,15 @@ describe('Agents', () => {
       client.clear();
     }
   );
+
+  it("names iQ's model as the composer does on a free plan", () => {
+    plan.paid = false;
+    render(() => <Agents {...agentsPageProps} />);
+    const list = screen.getByRole('region', { name: 'Your agents' });
+    expect(
+      within(list).getByText('In Quewd · Gemini 4 Hydrogen · All channels')
+    ).toBeTruthy();
+  });
 
   it('lists the built-in global iQ agent as a shared agent', () => {
     render(() => <Agents {...agentsPageProps} />);

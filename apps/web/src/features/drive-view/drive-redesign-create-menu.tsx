@@ -5,6 +5,7 @@ import {
   type CreatableName,
   useCreatableEnabled,
 } from '@app/features/command/Launcher';
+import { newMenuBlocks } from '@app/features/command/new-menu-items';
 import { useImportedUpload } from '@app/features/quewd-data/imported-upload';
 import {
   quewdFolderId,
@@ -74,7 +75,8 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
         (block) => block.blockName === blockName
       );
       if (!found || !isEnabled(found.blockName)) return [];
-      return [found];
+      // Assets' New lists what the sidebar's New does (#8).
+      return newMenuBlocks([found]);
     });
 
   return (

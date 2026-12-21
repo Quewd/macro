@@ -26,7 +26,8 @@ describe('agentSetupMarkdown', () => {
       markdownParts(markdown).flatMap((part) =>
         part.t === 'link' ? [part.url] : []
       )
-    ).toEqual(['https://quewd.com/docs', 'https://app.test/done']);
+      // No docs link while the docs site is not up (DOCS_PUBLISHED).
+    ).toEqual(['https://app.test/done']);
   });
 
   it('says an issued token was shown before and still links to confirming', () => {

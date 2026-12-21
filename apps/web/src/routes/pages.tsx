@@ -8,6 +8,7 @@ import {
   BookingReceiptPage,
   PublicBookingPage,
 } from '@app/features/scheduling/public-booking';
+import { ROUTER_BASE } from '@app/lib/constants/routerBase';
 import { useRouteParams } from '@app/lib/split-router';
 import { publishLoginSuccess } from '@core/auth/login-events';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
@@ -16,6 +17,7 @@ import LogoIcon from '@icon/quewd-logo.svg';
 import { Navigate, useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 import { onCleanup, onMount } from 'solid-js';
+import { legacyAddressTarget } from './legacy-addresses';
 import {
   bookingReceiptRoute,
   EMAIL_SIGNUP_CALLBACK_PATH,
@@ -164,8 +166,14 @@ const PageNotFound = lazy(async () => ({
   default: (await import('@app/features/public-site/views/page-not-found'))
     .PageNotFound,
 }));
-/** An address nothing handles: the 404 page, with a way home. */
-export const PageNotFoundRoutePage = () => <PageNotFound />;
+/**
+ * An address nothing handles: an old app address goes to its page now (or
+ * Home); anything else is the 404 page, with a way home.
+ */
+export const PageNotFoundRoutePage = () => {
+  const target = legacyAddressTarget(window.location.pathname, ROUTER_BASE);
+  return target ? <Navigate href={target} /> : <PageNotFound />;
+};
 
 const PortfolioPage = lazy(async () => ({
   default: (await import('@app/features/public-site/views/portfolio-page'))

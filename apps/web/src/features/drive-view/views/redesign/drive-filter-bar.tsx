@@ -1,5 +1,8 @@
 import { ListFilterDropdown } from '@app/components/view-shell';
-import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
+import {
+  registerMenuFilter,
+  registerViewFilter,
+} from '@app/components/view-shell/view-filter-opener';
 import {
   type ConsolidatedFilter,
   ConsolidatedFilterChip,
@@ -452,6 +455,8 @@ export function DriveControlsMenu(props: {
  */
 function FilterOpener(props: { open: () => void; close: () => void }) {
   registerViewFilter(props.open);
+  // The controls menu's Filter row is the page's one filter control.
+  registerMenuFilter();
   const { close } = props;
   // After the teardown: a write during it would wake memos being disposed.
   onCleanup(() => queueMicrotask(close));

@@ -240,7 +240,7 @@ export function TasksSidebar() {
       class="relative"
     >
       <SidebarCreateHeader
-        title="Quew"
+        title={t('nav.tasks')}
         createAction={
           !isTouchDevice() ? (
             <TasksCreateAction presentation="sidebar" />
