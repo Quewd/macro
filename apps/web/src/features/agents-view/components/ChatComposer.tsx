@@ -659,7 +659,7 @@ export function ChatComposer(props: {
                           {attachControl()}
                         </div>
                       </Show>
-                      <Show when={!isTouchDevice() && props.modeSwitch}>
+                      <Show when={props.modeSwitch}>
                         {(modeSwitch) => (
                           <div
                             data-composer-controls

@@ -6,12 +6,14 @@ import { globalSplitManager } from '@app/signal/splitLayout';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import { Dropdown } from '@ui';
+import { cn, Dropdown } from '@ui';
 import { CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
 import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
+import { createPanelItems } from './panel-items';
+import { useNavItemGates } from './use-nav-item-gates';
 
 /** The open page's id, or an opened item's type. */
 function currentPage(): string | undefined {
@@ -23,7 +25,11 @@ function currentPage(): string | undefined {
  * The panel's title: the destination in use, opening a menu of all of them
  * with a check on that one.
  */
-export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
+export function ViewSwitcher(props: {
+  items: readonly SidebarNextNavItem[];
+  /** Places the trigger, e.g. centred in the phone's top bar. */
+  class?: string;
+}) {
   const analytics = useAnalytics();
   const layout = useSplitLayout();
   const iqOpen = useIqOpen();
@@ -73,7 +79,7 @@ export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
       <Dropdown.Trigger
         variant="ghost"
         size="sm"
-        class="w-max min-w-0 max-w-full"
+        class={cn('w-max min-w-0 max-w-full', props.class)}
         data-view-switcher=""
       >
         <span class="truncate sidebar-title font-semibold text-ink">
@@ -105,4 +111,14 @@ export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
       </Dropdown.Content>
     </Dropdown>
   );
+}
+
+/**
+ * The side panel's title menu on its own, with the panel's destinations: the
+ * phone's Home bar shows the same "Home ▾" menu as the desktop side panel.
+ */
+export function PanelViewSwitcher(props: { class?: string }) {
+  const gates = useNavItemGates();
+  const items = createPanelItems(gates);
+  return <ViewSwitcher items={items()} class={props.class} />;
 }

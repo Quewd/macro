@@ -31,7 +31,6 @@ import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import { Button, cn } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
 import {
-  createMemo,
   createSignal,
   For,
   Match,
@@ -41,7 +40,6 @@ import {
   Suspense,
   Switch,
 } from 'solid-js';
-import { match } from 'ts-pattern';
 import { startNewChat } from '../start-new-chat';
 import { setTitleBarControlsEnd } from '../title-bar-layout';
 import { useNavigationUnread } from '../use-navigation-unread';
@@ -51,12 +49,9 @@ import { ListNav, type ListNavProps } from './list-nav';
 import { NavGlyph } from './nav-glyph';
 import {
   ASSETS_NAV_ID,
-  isNavItemAvailable,
-  SIDEBAR_NEXT_NAV_ITEMS,
   type SidebarNextNavItem,
-  visibleNavItems,
 } from './nav-items';
-import { navSectionForRailId } from './nav-map';
+import { createPanelItems } from './panel-items';
 import {
   createPanelHandover,
   hasPanelControls,
@@ -121,14 +116,6 @@ function AssetsListNav(props: ListNavProps) {
   );
 }
 
-/** Tasks wears the quewd wordmark; Messages' row is Chat. Home stays Home —
- * iQ is its own row (`IqRow`), added right after Home. */
-function panelRow(item: SidebarNextNavItem): SidebarNextNavItem {
-  return match(item.id)
-    .with('tasks', () => ({ ...item, wordmark: 'quewd' as const }))
-    .with('channels', () => ({ ...item, label: t('nav.chat') }))
-    .otherwise(() => item);
-}
 
 /** The assistant row: opens the person's one ongoing Q thread in the split,
  * the way the phone menu's iQ row does. Home sits above it and opens the
@@ -179,22 +166,6 @@ function IqRow() {
         />
       </span>
     </Button>
-  );
-}
-
-/**
- * The panel's destinations in order: the person's rail order, with each
- * section's bell (Messages: Notifications) right under it.
- */
-function createPanelItems(gates: ReturnType<typeof useNavItemGates>) {
-  // Memoized so an unread change doesn't remount the rows.
-  return createMemo(() =>
-    visibleNavItems(gates()).flatMap((item): SidebarNextNavItem[] => {
-      const bellId = navSectionForRailId(item.id)?.bell;
-      const bell = SIDEBAR_NEXT_NAV_ITEMS.find((entry) => entry.id === bellId);
-      const row = panelRow(item);
-      return bell && isNavItemAvailable(bell, gates()) ? [row, bell] : [row];
-    })
   );
 }
 

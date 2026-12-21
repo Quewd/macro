@@ -3,9 +3,9 @@ import {
   ViewShell,
   ViewSidebar,
 } from '@app/components/view-shell';
-import { ComposerModeTitle } from '@app/features/agents-view/components/ComposerModeItems';
 import { t } from '@app/lib/i18n';
 import { DebugSuspense } from '@channel/DebugSuspense';
+import { PanelViewSwitcher } from '@components/app/sidebar-next/view-switcher';
 import { MobileWebSearchButton } from '@components/app/mobile/MobileWebSearchButton';
 import { MobileWebTopBar } from '@components/app/mobile/mobile-web-menu-parts';
 import { DragDropWrapper } from '@core/component/AI/component/DragDrop';
@@ -23,7 +23,9 @@ export function HomeChatStart() {
     <ChatInputProvider>
       <Show when={isMobileWeb()}>
         <MobileWebTopBar
-          title={<ComposerModeTitle title={t('nav.home')} />}
+          // The desktop side panel's "Home ▾" destination menu, so both
+          // surfaces open the same menu; Chat / Code sits in the composer.
+          title={<PanelViewSwitcher class="pointer-events-auto mx-auto" />}
           trailing={<MobileWebSearchButton />}
         />
       </Show>
