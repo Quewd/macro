@@ -1037,7 +1037,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     <Show
                       when={searchOpen() || display.isSearching()}
                       fallback={
-                        <div class="flex min-h-11 min-w-0 items-center gap-1">
+                        <div class="flex min-h-11 min-w-0 items-center gap-0.5">
                           {/* LEFT: side panel, big Back / Forward, title */}
                           <ViewSidebar.Toggle
                             action="expand"
@@ -1075,7 +1075,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           <Show
                             when={hasLocationMenu()}
                             fallback={
-                              <h1 class="max-w-36 min-w-0 shrink truncate px-1 text-sm font-semibold text-ink">
+                              <h1 class="max-w-36 min-w-0 shrink truncate px-0.5 text-sm font-semibold text-ink">
                                 {currentTitle()}
                               </h1>
                             }

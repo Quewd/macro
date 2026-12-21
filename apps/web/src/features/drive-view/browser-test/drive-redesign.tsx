@@ -182,6 +182,7 @@ import { createDriveList } from '../primitives/drive-list';
 import { createDriveState } from '../primitives/drive-state';
 import { createDriveUndoManager } from '../primitives/drive-undo';
 import { createDriveViewPreferences } from '../primitives/drive-view-preferences';
+import { createTrashMenuRegistry } from '../primitives/trash-menu';
 import type { DriveTrashSource } from '../queries/drive-trash';
 import { DriveRedesignMobileWorkspace } from '../views/mobile/drive-redesign-mobile';
 import { DriveRedesignGrid } from '../views/redesign/drive-redesign-grid';
@@ -198,7 +199,6 @@ import {
   DriveSidebarFooter,
 } from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
-import { createTrashMenuRegistry } from '../primitives/trash-menu';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
 import { landingItemMenu } from '../views/shared/drive-landing-menus';
 import { useDriveCategoryCards } from '../views/shared/use-drive-category-cards';

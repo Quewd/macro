@@ -72,6 +72,7 @@ import {
 } from './primitives/drive-route-state';
 import { createDriveState } from './primitives/drive-state';
 import { createDriveViewPreferences } from './primitives/drive-view-preferences';
+import { createTrashMenuRegistry } from './primitives/trash-menu';
 import { useDriveAgents } from './primitives/use-drive-agents';
 import { createDriveDataSource } from './queries/drive-data-source';
 import { createDriveFolderContentsSource } from './queries/drive-folder-contents';
@@ -84,7 +85,6 @@ import { createDriveTrashSource } from './queries/drive-trash';
 import { documentsTour } from './tour';
 import { DriveLoading, DriveWorkspace } from './views/drive-workspace';
 import { SignedOutDriveWorkspace } from './views/signed-out-drive-workspace';
-import { createTrashMenuRegistry } from './primitives/trash-menu';
 
 export type DriveViewProps = { initialFacets?: FacetSelection };
 

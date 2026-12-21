@@ -187,8 +187,7 @@ export function DriveControlsMenu(props: {
   showSort: boolean;
 }) {
   const { state, sidebar } = useDriveView();
-  const { host, selectedEntities, preferences, trashMenu } =
-    useDriveRedesign();
+  const { host, selectedEntities, preferences, trashMenu } = useDriveRedesign();
   const filters = useDriveFilters();
   const askAi = createDriveAskAi(host.askAi, 'drive-ask-ai');
   const [open, setOpen] = createSignal(false);

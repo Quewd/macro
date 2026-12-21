@@ -195,7 +195,9 @@ export function DriveRedesignTrash() {
   onCleanup(
     registerTrashMenu({
       label: () =>
-        trash.hasMore() ? t('drive.emptyTrashLoadedLabel') : t('drive.emptyTrash'),
+        trash.hasMore()
+          ? t('drive.emptyTrashLoadedLabel')
+          : t('drive.emptyTrash'),
       enabled: () =>
         unfilteredHierarchy().topLevel.length > 0 && !busy() && !isSearching(),
       run: () => fireAndForget(emptyTrash(), 'drive-trash-empty-menu'),
