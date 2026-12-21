@@ -2,9 +2,9 @@ import { webviewFetch } from '@core/util/platformFetch';
 import { z } from 'zod';
 
 // Klipy keys are meant to ship in the client: its terms require requests to
-// come from the user's browser, not a proxy.
-const KLIPY_API_KEY =
-  'FKijCGbLIyeSWaLowRX53mFAkpjDPZ3S8ncEw1AENQdL4tj0CQFpu37JmJaMluHG';
+// come from the user's browser, not a proxy. The key comes from the build
+// environment (VITE_KLIPY_API_KEY) so it is not kept in the repository; a build
+// without it has no GIF search and makes no Klipy requests.
 // Klipy serves Tenor's v2 API shape.
 const KLIPY_BASE_URL = 'https://api.klipy.com/v2';
 const MEDIA_FILTER = 'gif,tinygif,nanogif,mediumgif';
@@ -53,17 +53,33 @@ function toGif(result: z.infer<typeof resultSchema>): Gif | null {
   };
 }
 
-async function fetchGifs(
+/** The Klipy request URL, or null when no key is configured. */
+export function klipyUrl(
+  key: string,
   endpoint: 'search' | 'featured',
   params: Record<string, string>
-): Promise<Gif[]> {
+): string | null {
+  if (!key) return null;
   const query = new URLSearchParams({
-    key: KLIPY_API_KEY,
+    key,
     media_filter: MEDIA_FILTER,
     contentfilter: CONTENT_FILTER,
     ...params,
   });
-  const response = await webviewFetch(`${KLIPY_BASE_URL}/${endpoint}?${query}`);
+  return `${KLIPY_BASE_URL}/${endpoint}?${query}`;
+}
+
+async function fetchGifs(
+  endpoint: 'search' | 'featured',
+  params: Record<string, string>
+): Promise<Gif[]> {
+  const url = klipyUrl(
+    import.meta.env.VITE_KLIPY_API_KEY ?? '',
+    endpoint,
+    params
+  );
+  if (!url) return [];
+  const response = await webviewFetch(url);
   if (!response.ok) {
     throw new Error(`Klipy API error: ${response.status}`);
   }
