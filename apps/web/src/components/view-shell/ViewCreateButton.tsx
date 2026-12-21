@@ -120,14 +120,17 @@ export function ViewCreateButton(
   ]);
   const inNavigation = useInNavigationPanel();
   const hosted = useNavigationPanelHost();
-  // A New in the title row goes to the side panel when the page has one
-  // there; without it (a second split, a popover) it stays in the row, so a
+  // With the side panel there, a page's New is the panel's (its sidebar or a
+  // `panel` New gives it), so a toolbar New in the title row shows nothing.
+  // Without the panel (a second split, a popover) it stays in the row, so a
   // page never loses its New.
   const inTitleRow = useInTitleRowExtras();
-  const presentation = () =>
-    inTitleRow() && local.presentation !== 'sidebar' && hosted()
-      ? 'panel'
-      : local.presentation;
+  const givenToPanel = () =>
+    inTitleRow() &&
+    hosted() &&
+    local.presentation !== 'sidebar' &&
+    local.presentation !== 'panel';
+  const presentation = () => local.presentation;
   const sidebar = () => presentation() === 'sidebar';
   const inPanel = () =>
     presentation() === 'panel' ? hosted() : sidebar() && inNavigation();
@@ -176,7 +179,7 @@ export function ViewCreateButton(
       <Match when={inPanel()}>
         <PagePanelNew {...rest} aria-label={label()} />
       </Match>
-      <Match when={presentation() !== 'panel'}>
+      <Match when={presentation() !== 'panel' && !givenToPanel()}>
         <Button
           {...(sidebar() ? sidebarRest() : rest)}
           onClick={

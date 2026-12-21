@@ -168,5 +168,28 @@ for (const [device, viewport] of [
       await shot(page, `${device}-legacy-open`);
       expect(await firstRowTop(page)).toBe(before);
     });
+
+    test('with a side panel, New sits there once and nowhere else', async ({
+      page,
+    }) => {
+      await page.goto(`${FIXTURE}?hosted`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const news = page.getByRole('button', { name: 'New task' });
+      await expect(news).toHaveCount(1);
+      await expect(
+        page.locator('[data-side-panel-new]').getByRole('button', {
+          name: 'New task',
+        })
+      ).toHaveCount(1);
+      await page.locator('[data-page-controls-menu]').click();
+      await page.waitForTimeout(300);
+      // The open menu hides the page from the accessibility tree.
+      await expect(
+        page.getByRole('button', { name: 'New task', includeHidden: true })
+      ).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      await expect(news).toHaveCount(1);
+    });
   });
 }

@@ -19,6 +19,7 @@ import { createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { ListFilterDropdown } from '../ListDropdowns';
 import { ListHeader, ListHeaderSearch } from '../ListHeader';
+import { navigationPanel } from '../navigation-panel';
 import {
   PageControlsAnchor,
   type PageControlsApi,
@@ -35,6 +36,8 @@ import { ViewShell } from '../ViewShell';
  * panel), to check it too floats and moves nothing.
  */
 const legacy = new URLSearchParams(location.search).has('legacy');
+/** `?hosted`: the window's side panel is there, holding the page's New. */
+const hosted = new URLSearchParams(location.search).has('hosted');
 const TASKS = [
   'Cut the promo to 30s',
   'Send v2 to the client',
@@ -84,6 +87,14 @@ function Page() {
   );
   return (
     <SplitPanelContext.Provider value={panel}>
+      {/* The page's own New for the side panel, as a page's sidebar gives it. */}
+      <Show when={hosted}>
+        <ViewCreateButton
+          presentation="panel"
+          aria-label="New task"
+          onClick={() => {}}
+        />
+      </Show>
       <div
         ref={attachHotkeys}
         tabIndex={-1}
@@ -263,8 +274,26 @@ function Page() {
 
 render(
   () => (
-    <div ref={(element) => attachGlobalDOMScope(element)}>
-      <Page />
+    <div
+      ref={(element) => attachGlobalDOMScope(element)}
+      class={hosted ? 'flex' : undefined}
+    >
+      <Show when={hosted}>
+        <aside
+          ref={(element) => navigationPanel.setElement(element)}
+          aria-label="Side panel"
+          class="w-60 shrink-0 bg-page p-2"
+        >
+          <div
+            ref={(element) => navigationPanel.setCreateSlot(element)}
+            data-side-panel-new=""
+            class="flex flex-wrap gap-1"
+          />
+        </aside>
+      </Show>
+      <div class="min-w-0 flex-1">
+        <Page />
+      </div>
     </div>
   ),
   document.getElementById('root')!
