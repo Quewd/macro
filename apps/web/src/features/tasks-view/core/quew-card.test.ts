@@ -18,6 +18,15 @@ describe('quewCardStatus', () => {
     expect(quewCardStatus({ status: 'completed', due: late, now: NOW })).toBe(
       'Completed'
     );
+    // Legacy: the completed line carries when ("Completed Oct 30, 2:53 PM").
+    expect(
+      quewCardStatus({
+        status: 'completed',
+        now: NOW,
+        completedAt: '2026-10-30T14:53:00Z',
+        timeZone: 'UTC',
+      })
+    ).toBe('Completed Oct 30, 2:53 PM');
     expect(quewCardStatus({ status: 'canceled', due: late, now: NOW })).toBe(
       'Cancelled'
     );

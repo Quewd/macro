@@ -78,6 +78,7 @@ for (const mobile of [false, true]) {
       await status('Color pass on product demo').toBe('Not started');
       await status('Cut 30s UGC ad, v2').toBe('Due Monday, 1:50 PM');
       await status('Thumbnail set for launch').toBe('Delivered');
+      await status('Brand intro, final cut').toBe('Completed Dec 19, 12:20 PM');
       await expect(
         card('Cut 30s UGC ad, v2').locator('.quew-card-title')
       ).toHaveText('Cut 30s UGC ad, v2');
@@ -102,6 +103,20 @@ for (const mobile of [false, true]) {
       await expect(clock('Thumbnail set for launch')).toHaveText(
         'Awaiting completion'
       );
+      // Completed: legacy's "Complete" at the clock's size, green; full bar.
+      const complete = clock('Brand intro, final cut').locator(
+        '[data-state="complete"]'
+      );
+      await expect(complete).toHaveText('Complete');
+      expect(
+        await complete.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return [cs.fontSize, cs.fontWeight];
+        })
+      ).toEqual([mobile ? '14px' : '16px', '600']);
+      await expect(
+        card('Brand intro, final cut').locator('.quew-bar')
+      ).toHaveAttribute('data-tone', 'success');
 
       // The clock runs: a minute later it reads a minute less.
       await page.clock.runFor(60_000);

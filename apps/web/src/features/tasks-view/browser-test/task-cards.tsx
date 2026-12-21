@@ -99,6 +99,11 @@ function task(
     fileType: 'md',
     subType: { type: 'task', is_completed: status === S.COMPLETED },
     createdAt: new Date(NOW - 48 * HOUR).toISOString(),
+    // Completed work was last changed when it was completed (2 hours ago).
+    updatedAt:
+      status === S.COMPLETED
+        ? new Date(NOW - 2 * HOUR).toISOString()
+        : undefined,
     properties,
   } as unknown as TaskEntityWithProperties;
 }
@@ -138,7 +143,10 @@ const GROUPS: {
   {
     id: 'next_2_5_days',
     label: 'Due in the next 2\u20135 days',
-    tasks: [task(4, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR)],
+    tasks: [
+      task(4, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
+      task(9, 'Brand intro, final cut', S.COMPLETED, NOW + 30 * HOUR),
+    ],
   },
   {
     id: 'no_due_date',

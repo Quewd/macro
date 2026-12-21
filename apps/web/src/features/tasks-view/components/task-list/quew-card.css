@@ -330,19 +330,47 @@
 .quew-card-clock-empty[data-state='complete'] {
   color: var(--quew-card-success);
 }
-/* No due date: "Waiting on order requirements" in the clock's place, in
- * full; it takes the row's two lines when the column is narrow. */
-.quew-card-clock:has([data-state='waiting']) {
-  height: 36px;
-  overflow: visible;
-  line-height: 18px;
-  white-space: normal;
+/* No due date: "Waiting on order requirements" in the clock's place, on one
+ * line at the clock's size like legacy's "Awaiting brief" (the column grows
+ * to fit it); on phones it takes the row's two lines. */
+.quew-card:has(.quew-card-clock-empty[data-state='waiting']) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .quew-card-clock-empty[data-state='waiting'] {
   display: block;
-  font-size: 14px;
-  line-height: 18px;
-  text-wrap: balance;
+  white-space: nowrap;
+}
+@container u-list (max-width: 480px) {
+  .quew-card:has(.quew-card-clock-empty[data-state='waiting']) {
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+  .quew-card-clock:has([data-state='waiting']) {
+    height: 36px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .quew-card-clock-empty[data-state='waiting'] {
+    font-size: 14px;
+    line-height: 18px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 480px) {
+  .quew-card:has(.quew-card-clock-empty[data-state='waiting']) {
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+  .quew-card-clock:has([data-state='waiting']) {
+    height: 36px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .quew-card-clock-empty[data-state='waiting'] {
+    font-size: 14px;
+    line-height: 18px;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 .quew-countdown {
   font-variant-numeric: tabular-nums;

@@ -99,9 +99,17 @@ export function quewCardStatus(input: {
   wholeDay?: boolean;
   /** The viewer asked for the work (owner, not an assignee): legacy's client side. */
   viewerIsClient?: boolean;
+  /** When the work was completed: legacy reads "Completed Oct 30, 2:53 PM". */
+  completedAt?: DateInput;
 }): string {
   if (input.status === 'canceled') return 'Cancelled';
-  if (input.status === 'completed') return 'Completed';
+  if (input.status === 'completed') {
+    const completed = quewCardTimestamp(input.completedAt ?? null);
+    if (completed === null) return 'Completed';
+    const date = new Date(completed);
+    const day = cardFormatter('monthDay', input.timeZone).format(date);
+    return `Completed ${day}, ${cardTime(date, input.timeZone)}`;
+  }
   // Legacy (quew-card-status.ts): handed over reads "Delivered" to the one
   // doing the work and "Ready to review" to the one who asked for it.
   if (input.status === 'in_review')

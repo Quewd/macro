@@ -173,6 +173,11 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       timeZone: timeZone(),
       wholeDay: !dueHasTime(),
       viewerIsClient: viewerIsClient(),
+      // The row's last change: for completed work, when it was completed.
+      completedAt:
+        statusKind() === 'completed'
+          ? (props.entity.updatedAt ?? undefined)
+          : undefined,
     })
   );
   // The bar's window starts when the work starts: the start date, or for work
