@@ -158,6 +158,14 @@ const ExternalRouteView = lazyNamed(
   () => import('@app/features/external-view/route-views'),
   'ExternalRouteView'
 );
+const ClientsRouteView = lazyNamed(
+  () => import('@app/features/clients/route-views'),
+  'ClientsRouteView'
+);
+const ClientRouteView = lazyNamed(
+  () => import('@app/features/clients/route-views'),
+  'ClientRouteView'
+);
 const OrdersRouteView = lazyNamed(
   () => import('@app/features/orders/route-views'),
   'OrdersRouteView'
@@ -589,6 +597,16 @@ registerComponent(
 registerComponent(
   'orders',
   () => <OrdersRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'clients',
+  () => <ClientsRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'client',
+  () => <ClientRouteView />,
   () => composableLayout()
 );
 registerComponent(

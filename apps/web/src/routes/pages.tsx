@@ -22,6 +22,7 @@ import {
   formRespondRoute,
   INBOX_LINK_CALLBACK_PATH,
   listingRoute,
+  portalRoute,
   profileRoute,
   publicBookingRoute,
   reviewRoute,
@@ -210,6 +211,15 @@ const SharePage = lazy(async () => ({
 export function ShareRoutePage() {
   const params = useRouteParams(shareRoute);
   return <SharePage token={params.token} />;
+}
+
+const PortalPage = lazy(async () => ({
+  default: (await import('@app/features/clients/views/portal-page')).PortalPage,
+}));
+
+export function PortalRoutePage() {
+  const params = useRouteParams(portalRoute);
+  return <PortalPage token={params.token} />;
 }
 
 /** The named form `/share/<token>/<title>/<shareId>` carries the token last. */

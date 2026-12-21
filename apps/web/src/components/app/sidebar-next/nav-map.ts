@@ -116,7 +116,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     },
     placement: 'top',
     // Clients (Quewd's companies) and passwords are kept with the drive.
-    pages: ['documents', 'folders', 'companies', 'passwords'],
+    pages: ['documents', 'folders', 'companies', 'passwords', 'clients'],
   },
   {
     id: 'profile',
@@ -141,6 +141,7 @@ export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   email: { section: 'messages', panel: 'details', back: 'mail' },
   chat: { section: 'home', panel: 'none', back: 'home' },
   company: { section: 'assets', panel: 'details', back: 'companies' },
+  client: { section: 'assets', panel: 'details', back: 'clients' },
   'quips-person': { section: 'quips', panel: 'none', back: 'quips' },
   'quips-post': { section: 'quips', panel: 'none', back: 'quips' },
 };

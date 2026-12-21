@@ -191,6 +191,12 @@ export const shareRoute = defineRoute({
   externalSearch: '*',
 });
 
+/** A client's portal: their projects and files, opened without an account. */
+export const portalRoute = defineRoute({
+  id: 'public-portal',
+  path: 'portal/:token',
+});
+
 /** One file's review page: quewd.com/assets/<id>/review is sent here. */
 export const reviewRoute = defineRoute({
   id: 'review',
@@ -976,6 +982,20 @@ export const externalRoute = defineRoute({
 });
 
 /** Marketplace orders the person bought or sells. */
+/** The owner's clients (quewd.com brands). */
+export const clientsRoute = defineRoute({
+  id: 'view-clients',
+  path: 'clients',
+});
+
+/** One client: its projects, files, Quew and portal link. */
+export const clientRoute = defineRoute({
+  id: 'view-client',
+  path: 'clients/:brandId',
+  params: z.object({ brandId: z.string().min(1) }),
+  remountKey: ({ brandId }) => brandId,
+});
+
 export const ordersRoute = defineRoute({
   id: 'view-orders',
   path: 'orders',

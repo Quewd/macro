@@ -9,6 +9,7 @@ import { useNavigationPanelSearch } from '@app/components/view-shell/navigation-
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { onTreeKeyDown } from '@app/components/view-shell/tree-keys';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
+import { clientsContent } from '@app/features/clients/client-navigation';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
 import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
@@ -37,6 +38,7 @@ import {
 } from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -329,6 +331,7 @@ export function DriveRedesignSidebarContent(props: {
   const { state, sidebar, actions } = useDriveView();
   const { inlineEdit, host } = useDriveRedesign();
   const panel = useSplitPanel();
+  const layout = useSplitLayout();
 
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -707,6 +710,21 @@ export function DriveRedesignSidebarContent(props: {
             {foldersState(
               <>
                 {newFolderRow(() => clientsRoot()?.id ?? '')}
+                {/* The Clients page: each client's projects, files, Quew and portal. */}
+                <ViewSidebar.Item
+                  title={t('clients.allClients')}
+                  onClick={() => {
+                    layout.openWithSplit(clientsContent());
+                    props.onNavigate?.();
+                  }}
+                >
+                  <ViewSidebar.Icon>
+                    <UsersIcon class="size-4" aria-hidden="true" />
+                  </ViewSidebar.Icon>
+                  <span class="truncate" data-testid="assets-all-clients">
+                    {t('clients.allClients')}
+                  </span>
+                </ViewSidebar.Item>
                 {folderTree(() => categories().clients)}
                 <QuewdCategoryRows
                   category="clients"

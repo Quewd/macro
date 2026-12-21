@@ -55,6 +55,8 @@ import {
   ChannelDetailRouteView,
   ChannelsRouteView,
   CheckoutRouteView,
+  ClientRouteView,
+  ClientsRouteView,
   CompaniesRouteView,
   DriveCallRouteView,
   DriveDetailView,
@@ -105,6 +107,7 @@ import {
   OldAuthLinkRedirect,
   OnboardingPage,
   PageNotFoundRoutePage,
+  PortalRoutePage,
   PortfolioRoutePage,
   PrivacyRoutePage,
   ProfileRoutePage,
@@ -147,6 +150,8 @@ import {
   channelInviteRoute,
   channelsSplitRoute,
   checkoutRoute,
+  clientRoute,
+  clientsRoute,
   codersRoute,
   companiesRoute,
   crmItemRoute,
@@ -205,6 +210,7 @@ import {
   ordersRoute,
   pageNotFoundRoute,
   passwordsRoute,
+  portalRoute,
   portfolioRoute,
   prDetailRoute,
   privacyRoute,
@@ -316,6 +322,7 @@ export function appRouteElements(): JSX.Element {
         <Route definition={profileRoute} component={ProfileRoutePage} />
         <Route definition={listingRoute} component={ListingRoutePage} />
         <Route definition={shareRoute} component={ShareRoutePage} />
+        <Route definition={portalRoute} component={PortalRoutePage} />
         <Route definition={shareNamedRoute} component={ShareNamedRoutePage} />
         <Route definition={authVerifyRoute} component={OldAuthLinkRedirect} />
         <Route
@@ -544,6 +551,8 @@ export function appRouteElements(): JSX.Element {
           component={BookingLinksRouteView}
         />
         <Route definition={ordersRoute} component={OrdersRouteView} />
+        <Route definition={clientsRoute} component={ClientsRouteView} />
+        <Route definition={clientRoute} component={ClientRouteView} />
         <Route
           definition={teleprompterRoute}
           component={TeleprompterRouteView}
