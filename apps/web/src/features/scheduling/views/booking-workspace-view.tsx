@@ -44,6 +44,7 @@ import { BookingsDateRange } from '../components/bookings-date-range';
 import { OwnerBadge } from '../components/owner-badge';
 import { useScheduling } from '../context/scheduling-context';
 import { reportDate, shiftReportDate } from '../core/insights';
+import { showsOwnerPicker } from '../core/scheduling-scopes';
 import { createBookingPageLeave } from '../primitives/create-booking-page-leave';
 import { createSchedulingOwner } from '../primitives/create-scheduling-owner';
 import { OwnerSettingsSection } from './owner-settings-section';
@@ -319,51 +320,53 @@ export function BookingWorkspaceView(props: {
             </div>
           </ViewSidebar.Header>
           <ViewSidebar.Content>
-            <ViewSidebar.Section
-              id="owner"
-              label={t('viewMenus.calendarOwner')}
-              pinned
-            >
-              <ViewSidebar.Nav
-                aria-label="Booking calendar owner"
-                class="max-h-[calc(4*var(--sidebar-row-height)+3*var(--sidebar-row-gap))] overflow-y-auto overscroll-none touch:max-h-[calc(11rem+3*var(--sidebar-row-gap))]"
+            <Show when={showsOwnerPicker(scopes())}>
+              <ViewSidebar.Section
+                id="owner"
+                label={t('viewMenus.calendarOwner')}
+                pinned
               >
-                <For each={scopes()}>
-                  {(scope) => (
-                    <ViewSidebar.Item
-                      active={selectedOwnerId() === scope.id}
-                      aria-current={
-                        selectedOwnerId() === scope.id ? 'true' : undefined
-                      }
-                      title={
-                        scope.teamId ? scope.name : t('viewMenus.personal')
-                      }
-                      disabled={isSaving()}
-                      {...pressHandlers(() => selectOwner(scope.id))}
-                    >
-                      <ViewSidebar.Icon>
-                        <Show
-                          when={selectedOwnerId() === scope.id}
-                          fallback={
-                            <Show
-                              when={scope.teamId}
-                              fallback={<UserIcon class="size-4" />}
-                            >
-                              <UsersIcon class="size-4" />
-                            </Show>
-                          }
-                        >
-                          <CheckIcon class="size-4 text-accent" />
-                        </Show>
-                      </ViewSidebar.Icon>
-                      <span class="truncate">
-                        {scope.teamId ? scope.name : 'Personal'}
-                      </span>
-                    </ViewSidebar.Item>
-                  )}
-                </For>
-              </ViewSidebar.Nav>
-            </ViewSidebar.Section>
+                <ViewSidebar.Nav
+                  aria-label="Booking calendar owner"
+                  class="max-h-[calc(4*var(--sidebar-row-height)+3*var(--sidebar-row-gap))] overflow-y-auto overscroll-none touch:max-h-[calc(11rem+3*var(--sidebar-row-gap))]"
+                >
+                  <For each={scopes()}>
+                    {(scope) => (
+                      <ViewSidebar.Item
+                        active={selectedOwnerId() === scope.id}
+                        aria-current={
+                          selectedOwnerId() === scope.id ? 'true' : undefined
+                        }
+                        title={
+                          scope.teamId ? scope.name : t('viewMenus.personal')
+                        }
+                        disabled={isSaving()}
+                        {...pressHandlers(() => selectOwner(scope.id))}
+                      >
+                        <ViewSidebar.Icon>
+                          <Show
+                            when={selectedOwnerId() === scope.id}
+                            fallback={
+                              <Show
+                                when={scope.teamId}
+                                fallback={<UserIcon class="size-4" />}
+                              >
+                                <UsersIcon class="size-4" />
+                              </Show>
+                            }
+                          >
+                            <CheckIcon class="size-4 text-accent" />
+                          </Show>
+                        </ViewSidebar.Icon>
+                        <span class="truncate">
+                          {scope.teamId ? scope.name : 'Personal'}
+                        </span>
+                      </ViewSidebar.Item>
+                    )}
+                  </For>
+                </ViewSidebar.Nav>
+              </ViewSidebar.Section>
+            </Show>
             <ViewSidebar.Section
               id="views"
               label={t('viewMenus.schedulingViews')}

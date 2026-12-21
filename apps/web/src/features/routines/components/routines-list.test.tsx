@@ -257,6 +257,13 @@ describe('routines list', () => {
     expect(screen.queryByText(/templates/i)).toBeNull();
   });
 
+  it('says the same words on touch as on desktop when there are none', () => {
+    device.touch = true;
+    setup({ rows: [] });
+    expect(screen.getByText('Nothing is running yet')).toBeTruthy();
+    expect(screen.queryByText('No routines yet')).toBeNull();
+  });
+
   describe('with suggestions', () => {
     function withDiscover(unseen = true) {
       const onSeen = vi.fn();

@@ -579,7 +579,7 @@ registerComponent(
 registerComponent(
   'booking-links',
   () => <BookingLinksRouteView />,
-  () => composableLayout()
+  () => composableLayout(true)
 );
 registerComponent(
   'external',
@@ -589,7 +589,7 @@ registerComponent(
 registerComponent(
   'orders',
   () => <OrdersRouteView />,
-  () => composableLayout()
+  () => composableLayout(true)
 );
 registerComponent(
   'teleprompter',

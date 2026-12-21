@@ -1,6 +1,6 @@
 import type { RemoteFlag } from '@core/constant/featureFlags';
 import { describe, expect, it } from 'vitest';
-import { resolveDefaultPage } from './default-page';
+import { landingNavItemGates, resolveDefaultPage } from './default-page';
 
 /** A rail with most items shown, to exercise ordering and gates. */
 const RAIL_HIDDEN_IDS = ['calls', 'reviews', 'booking-links', 'activity'];
@@ -27,5 +27,14 @@ describe('resolveDefaultPage', () => {
       answer
     );
     expect(page.id).toBe('mail');
+  });
+
+  it('never offers Pull requests, a developer tool, even with its flag on', () => {
+    expect(landingNavItemGates(() => true).showReviews).toBe(false);
+    const page = resolveDefaultPage(
+      { hidden: new Set<string>(), order: ['reviews', 'mail'] },
+      () => true
+    );
+    expect(page.id).not.toBe('reviews');
   });
 });
