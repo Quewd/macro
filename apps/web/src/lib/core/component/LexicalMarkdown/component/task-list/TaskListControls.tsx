@@ -24,7 +24,6 @@ import {
   getTaskPriorityOptionId,
   getTaskStatusOptionId,
 } from '@entity/utils/task-properties';
-import Flag from '@icon/system/regular/flag.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { useSoupItemsQuery } from '@queries/soup/items';
 import { cn } from '@ui';
@@ -57,9 +56,6 @@ import {
   effectiveItem,
   type NormalizedSettings,
   normalizeSettings,
-  PRIORITY_LABELS,
-  PRIORITY_OPTION_ID,
-  PRIORITY_ORDER,
   planChecklist,
   STATUS_LABELS,
   STATUS_OPTION_ID,
@@ -199,7 +195,8 @@ function TaskListEntryControls(props: {
   );
 }
 
-type TaskListFilterGroupId = 'status' | 'priority' | 'assignees' | 'due';
+// No Priority filter: tasks show no priority (Eric 2026-12-19).
+type TaskListFilterGroupId = 'status' | 'assignees' | 'due';
 
 export function TaskListBar(props: {
   plan: () => ChecklistPlan;
@@ -257,23 +254,6 @@ export function TaskListBar(props: {
               class="size-3.5"
             />
           ),
-        })),
-      },
-      {
-        id: 'priority',
-        label: 'Priority',
-        options: PRIORITY_ORDER.map((priority) => ({
-          id: priority,
-          label: PRIORITY_LABELS[priority],
-          icon: () =>
-            priority === 'none' ? (
-              <Flag class="size-3.5 text-ink-extra-muted" />
-            ) : (
-              <PropertyValueIcon
-                optionId={PRIORITY_OPTION_ID[priority]}
-                class="size-3.5"
-              />
-            ),
         })),
       },
       ...(assigneeOptions().length > 0

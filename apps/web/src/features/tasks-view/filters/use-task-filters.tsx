@@ -29,11 +29,7 @@ import {
 import { useAiTaskFilterPlan } from '../queries/ai-task-filter-plan';
 import { useTasksView } from '../tasks-view-context';
 import type { AiTaskFilterCatalog } from './ai-task-filter';
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-  TASK_VIEWER,
-} from './task-facets';
+import { TASK_STATUS_OPTIONS, TASK_VIEWER } from './task-facets';
 import { taskPeopleSource, taskViewerOption } from './task-people-options';
 import {
   taskProjectSource,
@@ -47,7 +43,7 @@ const AI_FILTER_UNAVAILABLE_MESSAGE =
 const AI_FILTER_UNREADABLE_MESSAGE =
   'The AI reply could not be read. Try rephrasing your request.';
 const AI_FILTER_NOTHING_MATCHED_MESSAGE =
-  'Nothing in that request maps to a filter. Try naming a status, priority, person, or tag.';
+  'Nothing in that request maps to a filter. Try naming a status, person, or tag.';
 
 export type TaskFilterGroupId =
   | 'status'
@@ -150,22 +146,6 @@ export function useTaskFilters() {
         options: withUnavailable(
           'status',
           TASK_STATUS_OPTIONS.map((option) => ({
-            ...option,
-            icon: () => (
-              <PropertyValueIcon
-                optionId={option.propertyOptionId}
-                class="size-3.5"
-              />
-            ),
-          }))
-        ),
-      },
-      {
-        id: 'priority',
-        label: t('viewMenus.priority'),
-        options: withUnavailable(
-          'priority',
-          TASK_PRIORITY_OPTIONS.map((option) => ({
             ...option,
             icon: () => (
               <PropertyValueIcon

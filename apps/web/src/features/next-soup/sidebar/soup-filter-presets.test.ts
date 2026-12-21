@@ -23,7 +23,6 @@ afterEach(() => {
   mocks.calendarSearchEnabled = true;
 });
 
-import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { parseSearchFilters } from '../core/search-filters';
 import { compileSearchQuery } from '../core/search-query';
 import {
@@ -124,7 +123,8 @@ describe('task view presets', () => {
       and: ['task', 'my-tasks'],
       or: ['task-not-started', 'task-in-progress', 'task-in-review'],
     });
-    expect(preset?.groupBy).toBe(`property:${SYSTEM_PROPERTY_IDS.PRIORITY}`);
+    // No Priority grouping: tasks show no priority (Eric 12-19).
+    expect(preset?.groupBy).toBeUndefined();
     expect(
       compileGraphqlFilters(queryStateFrom(preset?.filters ?? {}))
         .documentFilter

@@ -97,7 +97,9 @@ export function createProjectCollection(capabilities: {
   const query = debouncedDependent(search, 150);
   const status = () => settings().status;
   const setStatus = (status: string) => updateSettings({ status });
-  const priority = () => settings().priority;
+  // Projects show no priority (Eric 2026-12-19): a stored Priority filter
+  // or grouping runs as none, with no control left to clear it.
+  const priority = () => '';
   const setPriority = (priority: string) => updateSettings({ priority });
   const dueBefore = () => settings().dueBefore;
   const setDueBefore = (dueBefore: string) => updateSettings({ dueBefore });
@@ -108,7 +110,8 @@ export function createProjectCollection(capabilities: {
   const sort = () => settings().sort;
   const setSort = (sort: ProjectCollectionSettings['sort']) =>
     updateSettings({ sort });
-  const groupBy = () => settings().groupBy;
+  const groupBy = (): ProjectListGroupBy =>
+    settings().groupBy === 'priority' ? 'none' : settings().groupBy;
   const setGroupBy = (groupBy: ProjectListGroupBy) =>
     updateSettings({ groupBy });
   const [scrollOffset, setScrollOffset] = createSignal(

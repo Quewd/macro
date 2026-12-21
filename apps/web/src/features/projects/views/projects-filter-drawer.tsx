@@ -21,6 +21,7 @@ export const PROJECT_SORT_OPTIONS = [
     },
   },
 ] as const;
+/** No Priority grouping: projects show no priority (Eric 2026-12-19). */
 export const PROJECT_GROUP_OPTIONS = [
   {
     id: 'none',
@@ -32,12 +33,6 @@ export const PROJECT_GROUP_OPTIONS = [
     id: 'status',
     get label() {
       return t('viewMenus.status');
-    },
-  },
-  {
-    id: 'priority',
-    get label() {
-      return t('viewMenus.priority');
     },
   },
   {

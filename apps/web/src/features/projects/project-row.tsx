@@ -3,7 +3,6 @@ import { useProjectsContext } from './context/projects-context';
 import '@app/features/tasks-view/components/task-list/task-list.css';
 import { isMobile } from '@core/mobile/isMobile';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import PriorityIcon from '@icon/system/regular/chart-bar.svg';
 import StatusIcon from '@icon/system/regular/circle-dashed.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
@@ -51,11 +50,6 @@ export function ProjectListHeader(props: {
           label="Status"
           area="status"
           narrowIcon={<StatusIcon class="size-4" />}
-        />
-        <ListColumnHeader
-          label="Priority"
-          area="priority"
-          narrowIcon={<PriorityIcon class="size-4" />}
         />
         <ListColumnHeader
           label="Assignees"

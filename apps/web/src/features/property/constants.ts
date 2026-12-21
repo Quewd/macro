@@ -11,6 +11,18 @@ export { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from './identifiers';
 export const NUMBER_DECIMAL_PLACES = 4;
 
 /**
+ * Properties no task or project screen shows, offers or edits. The values stay
+ * stored and in the API; only the interface drops them. Priority (Eric
+ * 2026-12-19: "High Medium Low We don't need that").
+ */
+export const HIDDEN_PROPERTY_DEFINITION_IDS: readonly string[] = [
+  SYSTEM_PROPERTY_IDS.PRIORITY,
+];
+
+export const isHiddenPropertyDefinition = (definitionId: string) =>
+  HIDDEN_PROPERTY_DEFINITION_IDS.includes(definitionId);
+
+/**
  * Builtin property definition IDs by block type.
  * These properties are automatically attached to entities of this block type
  * and cannot be removed. Order matches backend (display order).
@@ -41,7 +53,6 @@ const DEFAULT_PINNED_PROPERTIES_BY_BLOCK: Partial<
 > = {
   task: [
     SYSTEM_PROPERTY_IDS.STATUS,
-    SYSTEM_PROPERTY_IDS.PRIORITY,
     SYSTEM_PROPERTY_IDS.ASSIGNEES,
     SYSTEM_PROPERTY_IDS.DUE_DATE,
   ],

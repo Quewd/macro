@@ -17,7 +17,6 @@ export function ProjectTitleMenuView(props: ProjectTitleMenuViewProps) {
           props.actions.rename,
           props.actions.saveTemplate,
           props.actions.status,
-          props.actions.priority,
           props.actions.share,
           props.actions.remove,
         ]}

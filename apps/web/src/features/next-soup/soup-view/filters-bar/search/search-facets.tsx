@@ -22,10 +22,7 @@ import { PropertyValueIcon } from '@property/component/propertyValue/PropertyVal
 import { createContactResolution } from '@queries/contacts/lookup-query';
 import { useContactDirectoryScope } from '@queries/contacts/use-directory';
 import { type Accessor, createEffect, createMemo, type JSX } from 'solid-js';
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from '../../../core/search-options';
+import { TASK_STATUS_OPTIONS } from '../../../core/search-options';
 import { useInboxPicker } from '../inbox-picker';
 import type { SearchableOptionSourceFactory } from '../option-source';
 import type { SearchableOption } from '../searchable-multi-select';
@@ -451,20 +448,6 @@ export function useSearchFacets(
     onChange: controller.setTaskStatus,
   });
 
-  const taskPriority = multiFacet({
-    id: 'task-priority',
-    label: 'Priority',
-    neutralLabel: 'Any priority',
-    placeholder: 'Filter by priority...',
-    options: () =>
-      TASK_PRIORITY_OPTIONS.map((option) => ({
-        ...option,
-        icon: optionIcon(option.id),
-      })),
-    activeIds: controller.taskPriority,
-    onChange: controller.setTaskPriority,
-  });
-
   const taskAssignee: SearchFacetVM = {
     ...multiFacet({
       id: 'task-assignee',
@@ -537,14 +520,7 @@ export function useSearchFacets(
       case 'calls':
         return [type, callIn, callFrom, callStatus, ...tagFacets()];
       case 'task':
-        return [
-          type,
-          taskStatus,
-          taskPriority,
-          taskAssignee,
-          taskCreatedBy,
-          ...tagFacets(),
-        ];
+        return [type, taskStatus, taskAssignee, taskCreatedBy, ...tagFacets()];
       case 'document-or-file':
       case 'agent':
       case 'folders':

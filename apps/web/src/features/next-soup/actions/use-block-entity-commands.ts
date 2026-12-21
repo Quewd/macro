@@ -128,7 +128,6 @@ export const useBlockEntityCommands = (
     allProperties().find(({ id }) => id === propertyId);
 
   const status = () => propertyById(SYSTEM_PROPERTY_IDS.STATUS);
-  const priority = () => propertyById(SYSTEM_PROPERTY_IDS.PRIORITY);
   const assignees = () => propertyById(SYSTEM_PROPERTY_IDS.ASSIGNEES);
 
   const getEntity = (): EntityData | undefined => {
@@ -618,26 +617,6 @@ export const useBlockEntityCommands = (
       condition: () => {
         const entity = getEntity();
         return entity !== undefined && addTagAction.canExecute(entity);
-      },
-      displayPriority: 10,
-      tags: [HotkeyTags.SelectionModification],
-    }).withGroup(group);
-
-    // Set priority - 'shift+cmd+p'
-    registerHotkey({
-      hotkey: ['shift+cmd+p'],
-      hotkeyToken: TOKENS.entity.action.priority,
-      scopeId,
-      description: () => t('entityActions.setPriority'),
-      keyDownHandler: () => {
-        openPropertyEditorIfSelected('direct', priority());
-        return true;
-      },
-      condition: () => {
-        const entity = getEntity();
-        return (
-          entity !== undefined && isTaskEntity(entity) && Boolean(priority())
-        );
       },
       displayPriority: 10,
       tags: [HotkeyTags.SelectionModification],

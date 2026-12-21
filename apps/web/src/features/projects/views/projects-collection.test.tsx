@@ -417,7 +417,6 @@ describe('project row context menu', () => {
       'Open in new split',
       'Rename',
       'Set status',
-      'Set priority',
       'Copy Link',
       'Copy ID',
       'Share',
@@ -542,7 +541,6 @@ describe('project row context menu', () => {
       'Rename',
       'Status: Not Started',
       'Status: Completed',
-      'Priority: High',
       'Copy Link',
       'Copy ID',
       'Share',
@@ -573,7 +571,7 @@ describe('project row context menu', () => {
     expect(entries()).toContain('Rename');
 
     await openMenu('Roadmap');
-    expect(entries()).toEqual(['Set status', 'Set priority', 'Delete']);
+    expect(entries()).toEqual(['Set status', 'Delete']);
     fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Set status' }), {
       key: 'ArrowRight',
     });

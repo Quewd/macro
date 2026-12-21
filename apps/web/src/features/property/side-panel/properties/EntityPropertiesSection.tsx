@@ -11,6 +11,7 @@ import { Modals } from '@property/component/modal';
 import { ProjectLinkPill } from '@property/component/ProjectLinkPill';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { SourceLinkPill } from '@property/component/SourceLinkPill';
+import { HIDDEN_PROPERTY_DEFINITION_IDS } from '@property/constants';
 import {
   PropertiesProvider,
   type PropertySaveHandler,
@@ -155,11 +156,16 @@ export function EntityPropertiesSection(props: EntityPropertiesSectionProps) {
   // definition the entity doesn't carry yet. Hidden definitions are
   // dropped first.
   const mergedProperties = createMemo(() => {
-    const hiddenDefinitionIds = new Set(props.hidePropertyDefinitionIds ?? []);
+    const hiddenDefinitionIds = new Set([
+      ...(props.hidePropertyDefinitionIds ?? []),
+      ...HIDDEN_PROPERTY_DEFINITION_IDS,
+    ]);
     const fetched = properties().filter(
       (property) => !hiddenDefinitionIds.has(property.propertyDefinitionId)
     );
-    const defaults = props.defaultProperties?.() ?? [];
+    const defaults = (props.defaultProperties?.() ?? []).filter(
+      (property) => !hiddenDefinitionIds.has(property.propertyDefinitionId)
+    );
     const fetchedDefinitionIds = new Set(
       fetched.map((property) => property.propertyDefinitionId)
     );

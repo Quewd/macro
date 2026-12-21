@@ -6,7 +6,6 @@ export type TaskGridColumnId =
   | 'indicator'
   | 'content'
   | 'status'
-  | 'priority'
   | 'initiative'
   | 'assignees'
   | 'dueDate'
@@ -17,7 +16,6 @@ const COLUMN_WIDTHS: Record<TaskGridColumnId, string> = {
   indicator: '1rem',
   content: 'minmax(0, 100%)',
   status: 'var(--task-col-status, 7rem)',
-  priority: 'var(--task-col-priority, 7rem)',
   initiative: 'var(--task-col-initiative, 8rem)',
   assignees: 'var(--task-col-assignees, 7rem)',
   dueDate: 'var(--task-col-due-date, 8.5rem)',
@@ -44,16 +42,6 @@ export const TASK_GRID_COLUMNS = [
     specificEntityType: null,
     sortKey: 'status',
     width: COLUMN_WIDTHS.status,
-  },
-  {
-    id: 'priority',
-    label: 'Priority',
-    defId: SYSTEM_PROPERTY_IDS.PRIORITY,
-    dataType: DataType.SELECT_STRING,
-    isMultiSelect: false,
-    specificEntityType: null,
-    sortKey: 'priority',
-    width: COLUMN_WIDTHS.priority,
   },
   TASK_DUE_DATE_COLUMN,
   {
@@ -87,7 +75,6 @@ export const DEFAULT_TASK_GRID_COLUMNS = [
   'indicator',
   'content',
   'status',
-  'priority',
   'dueDate',
   'initiative',
   'assignees',
@@ -95,7 +82,8 @@ export const DEFAULT_TASK_GRID_COLUMNS = [
   'timestamp',
 ] as const satisfies readonly TaskGridColumnId[];
 
-/** Task rows edit Status and Priority beside the title and show the creator last. */
+/** Task rows edit Status beside the title and show the creator last. No
+ * Priority anywhere on tasks or projects (Eric 2026-12-19). */
 export const TASK_LIST_COLUMNS = [
   'indicator',
   'content',

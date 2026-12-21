@@ -34,12 +34,8 @@ describe('searchOperatorCompletions', () => {
       'status:in_progress',
       'status:in_review',
     ]);
-    expect(inserts('priority:')).toEqual([
-      'priority:urgent',
-      'priority:high',
-      'priority:medium',
-      'priority:low',
-    ]);
+    // Tasks show no priority (Eric 12-19): its values are never offered.
+    expect(inserts('priority:')).toEqual([]);
   });
 
   it('offers a kind by the other name it takes that is being typed', () => {
@@ -330,7 +326,7 @@ describe('searchOperatorCompletions', () => {
       'status:unattended',
     ]);
     expect(inserts('type:call priority:')).toEqual([]);
-    expect(inserts('type:task priority:h')).toEqual(['priority:high']);
+    expect(inserts('type:task priority:h')).toEqual([]);
     expect(
       inserts('type:task type:call status:'),
       'tasks or calls, so the statuses of both'

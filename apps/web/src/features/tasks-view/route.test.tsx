@@ -353,10 +353,10 @@ describe.each([
           kind: 'saved',
           dirty: false,
         });
-        expect(view.state.facets.priority).toEqual(['urgent']);
+        // A saved Priority filter stays stored but never runs (Eric 12-19).
+        expect(view.state.facets.priority).toBeUndefined();
 
         if (edited) {
-          view.setState('facets', { priority: ['low'] });
           view.setState('dueDate', { type: 'today' });
           expect(view.savedViews?.view()).toMatchObject({
             kind: 'saved',
@@ -388,7 +388,7 @@ describe.each([
           kind: 'saved',
           dirty: false,
         });
-        expect(view.state.facets.priority).toEqual(['urgent']);
+        expect(view.state.facets.priority).toBeUndefined();
         expect(view.state.dueDate).toEqual({ type: 'overdue' });
         expect(view.state.startDate).toEqual({ type: 'started' });
         expect(view.state.layout).toBe('board');

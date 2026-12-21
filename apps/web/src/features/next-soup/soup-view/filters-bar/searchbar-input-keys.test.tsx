@@ -376,17 +376,19 @@ it('takes the highlighted suggestion, or the first, on Tab', async () => {
   press({ key: 'End' });
   editor.update(
     () => {
-      const node = $createTextNode('priority:');
+      const node = $createTextNode('status:');
       $getRoot().getFirstChildOrThrow<ParagraphNode>().append(node);
       node.select();
     },
     { discrete: true }
   );
-  await waitFor(() => expect(screen.getAllByRole('option').length).toBe(4));
+  await waitFor(() => expect(screen.getAllByRole('option').length).toBe(5));
   press({ key: 'ArrowDown' });
   press({ key: 'ArrowDown' });
   press({ key: 'Tab' });
-  await waitFor(() => expect(textOf(editor)).toBe('type:task priority:high '));
+  await waitFor(() =>
+    expect(textOf(editor)).toBe('type:task status:in_progress ')
+  );
 });
 
 // As in Mail's field, rows open on a token with none highlighted, so Enter

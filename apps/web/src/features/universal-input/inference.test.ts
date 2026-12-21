@@ -1,9 +1,6 @@
 import { UniversalInputRequestError } from '@service-agent-harness/universal-input-error';
 import { beforeEach, expect, it, vi } from 'vitest';
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from '../next-soup/core/search-options';
+import { TASK_STATUS_OPTIONS } from '../next-soup/core/search-options';
 import { createInferenceSource } from './inference';
 
 const { extract } = vi.hoisted(() => ({ extract: vi.fn() }));
@@ -184,10 +181,6 @@ it('supplies the shared search option catalog and a manually selected type', asy
         {
           name: 'Status',
           options: TASK_STATUS_OPTIONS.map((option) => option.label),
-        },
-        {
-          name: 'Priority',
-          options: TASK_PRIORITY_OPTIONS.map((option) => option.label),
         },
       ],
       searchType: 'task',

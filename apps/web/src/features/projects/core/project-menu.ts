@@ -44,7 +44,7 @@ export function projectMenuGroups(
           ...(single ? (['rename'] as const) : []),
           ...(single && surface.appearance ? (['change-icon'] as const) : []),
           ...(surface.status ? (['status'] as const) : []),
-          ...(surface.priority ? (['priority'] as const) : []),
+          // No Set priority: projects show no priority (Eric 2026-12-19).
         ]
       : [],
     single

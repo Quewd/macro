@@ -187,7 +187,6 @@ export const useEntityActionHotkeys = (
   const propertyById = (propertyId: string) =>
     allProperties().find(({ id }) => id === propertyId);
   const status = () => propertyById(SYSTEM_PROPERTY_IDS.STATUS);
-  const priority = () => propertyById(SYSTEM_PROPERTY_IDS.PRIORITY);
   const assignees = () => propertyById(SYSTEM_PROPERTY_IDS.ASSIGNEES);
 
   const openPropertyEditorIfSelected = (
@@ -836,29 +835,6 @@ export const useEntityActionHotkeys = (
       if (condition && !condition()) return false;
       const entities = getEntitiesForAction();
       return entities.length > 0 && entities.every(addTagAction.canExecute);
-    },
-    scopeId,
-  }).withGroup(group);
-
-  // Set priority - shift+cmd+p
-  registerHotkey({
-    hotkey: ['shift+cmd+p'],
-    hotkeyToken: TOKENS.entity.action.priority,
-    tags: [HotkeyTags.SelectionModification],
-    displayPriority: 10,
-    description: () => t('entityActions.setPriority'),
-    keyDownHandler: () => {
-      openPropertyEditorIfSelected('direct', priority());
-      return true;
-    },
-    condition: () => {
-      if (condition && !condition()) return false;
-      const entities = getEntitiesForAction();
-      return (
-        entities.length > 0 &&
-        entities.every(isTaskEntity) &&
-        Boolean(priority())
-      );
     },
     scopeId,
   }).withGroup(group);

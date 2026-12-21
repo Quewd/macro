@@ -46,15 +46,6 @@ export function MobileProjectRow(props: ProjectRowProps) {
               />
             )}
           </Show>
-          <Show when={propertyFor(SYSTEM_PROPERTY_IDS.PRIORITY)}>
-            {(property) => (
-              <PropertyIconControl
-                property={property()}
-                canEdit={canEdit()}
-                onSave={props.onSave}
-              />
-            )}
-          </Show>
           <Show when={propertyFor(SYSTEM_PROPERTY_IDS.ASSIGNEES)}>
             {(property) => (
               <PropertyControl.Root

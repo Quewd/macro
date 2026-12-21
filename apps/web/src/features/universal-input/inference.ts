@@ -1,10 +1,7 @@
 import { type Span, Telemetry } from '@quewd/observability';
 import { universalInputClient } from '@service-agent-harness/universal-input';
 import { UniversalInputRequestError } from '@service-agent-harness/universal-input-error';
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from '../next-soup/core/search-options';
+import { TASK_STATUS_OPTIONS } from '../next-soup/core/search-options';
 import type { InputCapabilities } from './context/capabilities';
 import type { InputPhase } from './context/telemetry';
 import { type InputFailure, InputInferenceError } from './core/failure';
@@ -89,12 +86,6 @@ export function createInferenceSource(
                   {
                     name: 'Status',
                     options: TASK_STATUS_OPTIONS.map((option) => option.label),
-                  },
-                  {
-                    name: 'Priority',
-                    options: TASK_PRIORITY_OPTIONS.map(
-                      (option) => option.label
-                    ),
                   },
                 ]
               : [];

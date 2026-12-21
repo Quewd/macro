@@ -132,16 +132,13 @@ export function ProjectsCollection(props: {
       : undefined;
   };
   const filters = (): ListFilterGroup<FilterGroup, string>[] => [
-    ...(['status', 'priority'] as const).map((id) => ({
+    // No Priority filter: projects show no priority (Eric 2026-12-19).
+    ...(['status'] as const).map((id) => ({
       id,
-      label: id === 'status' ? 'Status' : 'Priority',
+      label: 'Status',
       selectionMode: 'single' as const,
       options:
-        definition(
-          id === 'status'
-            ? SYSTEM_PROPERTY_IDS.STATUS
-            : SYSTEM_PROPERTY_IDS.PRIORITY
-        )?.options?.flatMap((option) =>
+        definition(SYSTEM_PROPERTY_IDS.STATUS)?.options?.flatMap((option) =>
           option.value.type === 'string'
             ? [
                 {

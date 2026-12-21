@@ -125,7 +125,6 @@ describe('task filter resolution', () => {
         facets: {
           status: ['in-progress'],
           assignees: ['macro|person@example.com'],
-          priority: ['high'],
           tags: ['tag-design'],
         },
         search: 'billing',

@@ -24,7 +24,7 @@ const definition = (
   owner: { scope: 'system' },
 });
 
-it('orders composer properties like tasks while preserving supported status and priority options', () => {
+it('orders composer properties like tasks, keeps status options and leaves Priority out', () => {
   const status = definition(
     SYSTEM_PROPERTY_IDS.STATUS,
     'Status',
@@ -65,11 +65,9 @@ it('orders composer properties like tasks while preserving supported status and 
   ]);
   expect(result.map((property) => property.displayName)).toEqual([
     'Status',
-    'Priority',
     'Assignees',
     'Due date',
   ]);
   expect(result[0].options).toEqual(statusWithOption.property_options);
-  expect(result[1].options).toEqual(priorityWithOption.property_options);
   expect(result.every((property) => property.value === null)).toBe(true);
 });

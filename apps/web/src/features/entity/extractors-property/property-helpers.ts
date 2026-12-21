@@ -12,11 +12,10 @@ import { TASK_STATUS_OPTIONS } from '../utils/task-properties';
 const EPOCH_ZERO = new Date(0);
 
 /**
- * Sort order for key properties (status, priority, assignees)
+ * Sort order for key properties (status, assignees; never priority)
  */
 const PROPERTY_SORT_ORDER = [
   SYSTEM_PROPERTY_IDS.STATUS,
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
 ] as const;
 
@@ -428,7 +427,7 @@ export function withTaskProject(
 }
 
 /**
- * Sort properties by the defined sort order (status, priority, assignees first)
+ * Sort properties by the defined sort order (status, assignees first)
  */
 function sortProperties(properties: Property[]): Property[] {
   return [...properties].sort((a, b) => {
@@ -453,7 +452,7 @@ function sortProperties(properties: Property[]): Property[] {
 }
 
 /**
- * Filter properties to only include key properties (status, priority, assignees)
+ * Filter properties to only include key properties (status, assignees; never priority)
  */
 function filterKeyProperties(properties: Property[]): Property[] {
   return properties.filter((prop) =>

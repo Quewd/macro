@@ -23,7 +23,8 @@ describe('project collection', () => {
       collection.setSort('created');
       expect(filters()).toMatchObject({
         status: 'status-option',
-        priority: 'priority-option',
+        // A Priority filter never runs: projects show no priority.
+        priority: undefined,
         assignee: 'first-user',
         sort: 'created',
         descending: true,
@@ -76,7 +77,7 @@ describe('project collection', () => {
         assignee: 'first-user',
         owner: undefined,
         status: 'active',
-        priority: 'high',
+        priority: undefined,
       });
       expect(enabled()).toBe(true);
       collection.setMine(false);

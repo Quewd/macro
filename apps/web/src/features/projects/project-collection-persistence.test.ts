@@ -42,7 +42,7 @@ it('restores collection grouping, filters, collapsed groups, focus and scroll af
       }),
     }));
   const first = mount();
-  first.collection.setGroupBy('priority');
+  first.collection.setGroupBy('status');
   first.collection.setMine(true);
   first.collection.setStatus('active');
   first.collection.setPriority('high');
@@ -61,10 +61,11 @@ it('restores collection grouping, filters, collapsed groups, focus and scroll af
   );
   first.dispose();
   const second = mount();
-  expect(second.collection.groupBy()).toBe('priority');
+  expect(second.collection.groupBy()).toBe('status');
   expect(second.collection.mine()).toBe(true);
   expect(second.collection.status()).toBe('active');
-  expect(second.collection.priority()).toBe('high');
+  // A stored Priority filter never runs: projects show no priority.
+  expect(second.collection.priority()).toBe('');
   expect(second.collection.dueBefore()).toBe('2026-10-01');
   expect(second.collection.dueAfter()).toBe('2026-09-01');
   expect(second.collection.search()).toBe('launch');

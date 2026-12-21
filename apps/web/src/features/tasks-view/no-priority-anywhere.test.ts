@@ -1,0 +1,116 @@
+/**
+ * Tasks and projects show no priority anywhere (Eric 2026-12-19: "High
+ * Medium Low We don't need that"). One check per interface surface that used
+ * to offer it; the stored values and the API are untouched.
+ */
+
+import { searchOperatorCompletions } from '@app/features/next-soup/core/search-operator-completions';
+import { SOUP_FILTERS } from '@app/features/next-soup/filters/configs';
+import {
+  TASK_GROUP_OPTIONS,
+  withoutRetiredSoupGroup,
+} from '@app/features/next-soup/soup-view/group-options';
+import { projectMenuGroups } from '@app/features/projects/core/project-menu';
+import { PROJECT_PROPERTY_IDS } from '@app/features/projects/queries/project-properties';
+import { PROJECT_GROUP_OPTIONS } from '@app/features/projects/views/projects-filter-drawer';
+import {
+  PROJECT_GRID_COLUMNS,
+  PROJECT_TOUCH_GRID_COLUMNS,
+} from '@app/features/projects/views/shared/project-row-content';
+import { DEFAULT_TASK_COMPOSER_PROPERTY_IDS } from '@app/features/task-composer/property-defaults';
+import { normalizeSettings } from '@core/component/LexicalMarkdown/plugins/checklist-controls/model';
+import { getSortedKeyProperties } from '@entity/extractors-property/property-helpers';
+import {
+  getDefaultPinnedProperties,
+  HIDDEN_PROPERTY_DEFINITION_IDS,
+} from '@property/constants';
+import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
+import type { Property } from '@property/types';
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_TASK_GRID_COLUMNS,
+  TASK_GRID_COLUMNS,
+} from './components/task-list/task-grid-template';
+import { withoutRetiredTaskFacets } from './constants';
+
+const PRIORITY = SYSTEM_PROPERTY_IDS.PRIORITY;
+
+describe('no priority on any task or project screen', () => {
+  it('has no Priority column in task or project rows', () => {
+    expect(TASK_GRID_COLUMNS.map((column) => column.id)).not.toContain(
+      'priority'
+    );
+    expect(DEFAULT_TASK_GRID_COLUMNS).not.toContain('priority');
+    expect(PROJECT_GRID_COLUMNS).not.toContain('priority');
+    expect(PROJECT_TOUCH_GRID_COLUMNS).not.toContain('priority');
+  });
+
+  it('offers no Priority grouping, and a stored one opens ungrouped', () => {
+    expect(TASK_GROUP_OPTIONS.map((option) => option.value)).not.toContain(
+      `property:${PRIORITY}`
+    );
+    expect(withoutRetiredSoupGroup(`property:${PRIORITY}`)).toBeUndefined();
+    expect(withoutRetiredSoupGroup('project')).toBe('project');
+    expect(PROJECT_GROUP_OPTIONS.map((option) => option.id)).not.toContain(
+      'priority'
+    );
+  });
+
+  it('offers no Priority filter, and drops a stored one', () => {
+    expect(
+      SOUP_FILTERS.map((filter) => filter.id).filter((id) =>
+        id.includes('priority')
+      )
+    ).toEqual([]);
+    expect(SOUP_FILTERS.map((filter) => filter.id)).not.toContain(
+      'task-urgent'
+    );
+    expect(
+      withoutRetiredTaskFacets({ priority: ['high'], status: ['done'] })
+    ).toEqual({ status: ['done'] });
+    expect(
+      normalizeSettings({ filters: { priority: ['high'] } }).filters.priority
+    ).toEqual([]);
+  });
+
+  it('never suggests the priority: search operator', () => {
+    const values = {
+      people: [],
+      tags: [],
+      inboxes: [],
+      ownInboxes: [],
+      channels: [],
+    };
+    const inserts = (text: string) =>
+      searchOperatorCompletions(text, values).map((row) => row.insert);
+    expect(inserts('pri')).toEqual([]);
+    expect(inserts('type:task priority:')).toEqual([]);
+  });
+
+  it('has no Set priority in a project menu', () => {
+    const groups = projectMenuGroups([{ access: 'owner' } as never], {
+      splits: true,
+      tabs: true,
+      share: true,
+      status: true,
+      priority: true,
+    });
+    expect(groups.flat()).not.toContain('priority');
+    expect(groups.flat()).toContain('status');
+  });
+
+  it('keeps Priority out of property panels, pickers, pins and composers', () => {
+    expect(HIDDEN_PROPERTY_DEFINITION_IDS).toContain(PRIORITY);
+    expect(getDefaultPinnedProperties('task')).not.toContain(PRIORITY);
+    expect(DEFAULT_TASK_COMPOSER_PROPERTY_IDS).not.toContain(PRIORITY);
+    expect(PROJECT_PROPERTY_IDS).not.toContain(PRIORITY);
+    const property = (propertyDefinitionId: string) =>
+      ({ propertyDefinitionId }) as Property;
+    expect(
+      getSortedKeyProperties([
+        property(PRIORITY),
+        property(SYSTEM_PROPERTY_IDS.STATUS),
+      ]).map((p) => p.propertyDefinitionId)
+    ).toEqual([SYSTEM_PROPERTY_IDS.STATUS]);
+  });
+});

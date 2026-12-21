@@ -1,4 +1,4 @@
-import type { SortDefinition } from '@app/features/soup';
+import type { FacetSelection, SortDefinition } from '@app/features/soup';
 import {
   compareSoupNames,
   type SortSelection,
@@ -217,6 +217,22 @@ const START_DATE_SORTS: readonly TaskSortId[] = [
  * 12-20). They stay in TASK_SORT_OPTIONS so a saved view still has a label.
  */
 const RETIRED_TASK_SORTS: readonly TaskSortId[] = ['priority'];
+
+/** Filters the menus no longer offer, for the same reason as the sorts. */
+const RETIRED_TASK_FACETS: readonly string[] = ['priority'];
+
+/**
+ * A stored selection without the retired filters: a saved Priority filter
+ * would otherwise hide tasks with no control left to clear it.
+ */
+export function withoutRetiredTaskFacets(
+  facets: FacetSelection
+): FacetSelection {
+  if (!RETIRED_TASK_FACETS.some((id) => id in facets)) return facets;
+  return Object.fromEntries(
+    Object.entries(facets).filter(([id]) => !RETIRED_TASK_FACETS.includes(id))
+  ) as FacetSelection;
+}
 
 /** The sort choices offered: Start date ones only with start dates on. */
 export function taskSortOptions(startDates: boolean) {

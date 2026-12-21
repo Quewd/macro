@@ -10,6 +10,7 @@ import {
   type ParentProps,
   useContext,
 } from 'solid-js';
+import { HIDDEN_PROPERTY_DEFINITION_IDS } from '../constants';
 import { openPropertyEditor } from '../editor/state/propertyEditor';
 import type { Property, PropertyApiValues } from '../types';
 
@@ -141,7 +142,10 @@ export function PropertiesProvider(props: PropertiesProviderProps) {
       'selector',
       undefined,
       {
-        hiddenDefinitionIds: props.selectorHiddenDefinitionIds?.(),
+        hiddenDefinitionIds: [
+          ...(props.selectorHiddenDefinitionIds?.() ?? []),
+          ...HIDDEN_PROPERTY_DEFINITION_IDS,
+        ],
         onPropertyAdded: (definitionIds) => {
           if (!definitionIds?.length) {
             props.onPropertyAdded();

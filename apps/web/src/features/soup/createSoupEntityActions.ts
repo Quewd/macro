@@ -75,7 +75,6 @@ import UserIcon from '@icon/system/regular/user.svg';
 import SignalIcon from '@icon/system/regular/wave-sine.svg';
 import NoiseIcon from '@icon/system/regular/waveform.svg';
 import XCircleIcon from '@icon/system/regular/x-circle.svg';
-import PriorityHighIcon from '@icon/wide-priority-high.svg';
 import type { NotificationMuteMenuProps } from '@notifications/components/NotificationMuteMenu';
 import type { NotificationSettingsMenuProps } from '@notifications/components/NotificationSettingsMenu';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
@@ -459,7 +458,7 @@ export function createSoupEntityActions(
       }
     }
 
-    // Middle group: Rename, Archive, Set status/priority/assignee, Move to
+    // Middle group: Rename, Archive, Set status/assignee, Move to
     // folder, Duplicate, Copy Link, Copy Branch Name, Copy ID, GitHub, Share
     const middleItems: SoupEntityActionItem[] = [];
 
@@ -634,12 +633,6 @@ export function createSoupEntityActions(
           t('entityActions.setStatus'),
           TOKENS.entity.action.status,
           TaskInProgressIcon,
-        ],
-        [
-          SYSTEM_PROPERTY_IDS.PRIORITY,
-          t('entityActions.setPriority'),
-          TOKENS.entity.action.priority,
-          PriorityHighIcon,
         ],
         [
           SYSTEM_PROPERTY_IDS.ASSIGNEES,

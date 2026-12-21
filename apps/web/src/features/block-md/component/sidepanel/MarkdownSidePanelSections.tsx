@@ -217,12 +217,11 @@ function PropertiesSectionContent(props: {
   );
 }
 
-// Side-panel ordering: Status, Priority, Assignees pinned to the top so the
+// Side-panel ordering: Status, Assignees pinned to the top so the
 // most-frequently scanned task properties always sit in the same place; the
 // remaining properties keep their incoming order below.
 const PINNED_ORDER: readonly string[] = [
   SYSTEM_PROPERTY_IDS.STATUS,
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
   SYSTEM_PROPERTY_IDS.PROJECT,
 ];

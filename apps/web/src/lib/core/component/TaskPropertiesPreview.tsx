@@ -32,7 +32,6 @@ import { DocumentPreviewIconSkeleton } from './DocumentPreviewSkeleton';
 
 const TASK_PREVIEW_PROPERTIES = [
   SYSTEM_PROPERTY_IDS.STATUS,
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
 ];
 

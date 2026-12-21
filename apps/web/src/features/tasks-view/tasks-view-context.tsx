@@ -66,7 +66,7 @@ import {
   type SetStoreFunction,
   type Store,
 } from 'solid-js/store';
-import { TASK_DEFAULT_GROUP_BY } from './constants';
+import { TASK_DEFAULT_GROUP_BY, withoutRetiredTaskFacets } from './constants';
 import { toTaskBoardGrouping } from './core/task-board';
 import { taskListGroupBy } from './core/task-card-face';
 import type { DateBucketBoundaries } from './core/task-due-date';
@@ -330,6 +330,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     },
     get tab(): TasksTab {
       return persistedState.tab;
+    },
+    get facets() {
+      return withoutRetiredTaskFacets(viewSettings.facets);
     },
   });
 

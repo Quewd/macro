@@ -12,7 +12,6 @@ import type { SoupProperty } from '@service-storage/generated/schemas/soupProper
 /** Same left-to-right order as the task composer and project detail. */
 export const PROJECT_PROPERTY_IDS: string[] = [
   SYSTEM_PROPERTY_IDS.STATUS,
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
   SYSTEM_PROPERTY_IDS.DUE_DATE,
 ];
@@ -23,7 +22,6 @@ export const PROJECT_PROPERTY_IDS: string[] = [
  */
 const PROJECT_VALUE_IDS: string[] = [
   SYSTEM_PROPERTY_IDS.STATUS,
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
   SYSTEM_PROPERTY_IDS.START_DATE,
   SYSTEM_PROPERTY_IDS.DUE_DATE,

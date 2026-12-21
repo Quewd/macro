@@ -61,7 +61,6 @@ import {
   assignedToMeFilter,
   assigneeFilter,
   myTasksFilter,
-  TASK_PRIORITY_FILTERS,
   TASK_STATUS_FILTERS,
 } from './task';
 
@@ -107,7 +106,7 @@ export const SOUP_FILTERS = [
   searchSupportedFilter,
   ...ENTITY_TYPE_FILTERS,
   ...TASK_STATUS_FILTERS,
-  ...TASK_PRIORITY_FILTERS,
+  // No Priority filters (Eric 12-19): a stored one is dropped as unknown.
   ...DOCUMENT_CONTEXTUAL_FILTERS,
   ...FILE_TYPE_FILTERS,
 ] as const;

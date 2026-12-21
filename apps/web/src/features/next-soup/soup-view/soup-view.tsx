@@ -34,6 +34,7 @@ import { SoupViewContextSort } from '@app/features/next-soup/soup-view/filters-b
 import { SoupSearchbar } from '@app/features/next-soup/soup-view/filters-bar/soup-view-search-bar';
 import { UnifiedFilterDropdown } from '@app/features/next-soup/soup-view/filters-bar/unified-filter-dropdown';
 import { useFilterRefinements } from '@app/features/next-soup/soup-view/filters-bar/use-filter-refinements';
+import { withoutRetiredSoupGroup } from '@app/features/next-soup/soup-view/group-options';
 import { SoupSectionHeader } from '@app/features/next-soup/soup-view/section-header';
 import { withoutRetiredSoupSort } from '@app/features/next-soup/soup-view/sort-options';
 import { SoupRowMetadataProvider } from '@app/features/next-soup/soup-view/soup-row-metadata-provider';
@@ -335,7 +336,10 @@ export const SoupView = (props: SoupViewProps) => {
         additionalEntities: props.additionalEntities,
       });
 
-      const initialGroupBy = persistedGroupBy ?? props.initialGroupBy;
+      // A stored Priority grouping opens ungrouped (Eric 12-19).
+      const initialGroupBy = withoutRetiredSoupGroup(
+        persistedGroupBy ?? props.initialGroupBy
+      );
 
       // The inbox exposes no sort control on either desktop (the toolbar
       // hides SoupViewContextSort) or mobile, so its order is fixed: update

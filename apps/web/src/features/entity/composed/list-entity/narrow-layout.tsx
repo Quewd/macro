@@ -63,27 +63,21 @@ export function NarrowLayout(props: ParentProps<LayoutProps>) {
           compactTask() && 'gap-1'
         )}
       >
-        <Show
-          when={isTaskEntity(props.entity) ? props.entity : undefined}
-          fallback={
-            <div class="size-4 shrink-0">
-              <Show
-                when={props.icon}
-                fallback={
-                  <Entity.Icon
-                    entity={props.entity}
-                    streamState={props.streamState}
-                  />
-                }
-              >
-                {props.icon}
-              </Show>
-            </div>
-          }
-        >
-          {(task) => (
-            <TaskPropertyControl entity={task()} property="priority" />
-          )}
+        {/* Tasks lead with their status, never a priority (Eric 2026-12-19). */}
+        <Show when={!isTaskEntity(props.entity)}>
+          <div class="size-4 shrink-0">
+            <Show
+              when={props.icon}
+              fallback={
+                <Entity.Icon
+                  entity={props.entity}
+                  streamState={props.streamState}
+                />
+              }
+            >
+              {props.icon}
+            </Show>
+          </div>
         </Show>
         <Show when={isTaskEntity(props.entity) ? props.entity : undefined}>
           {(task) => (

@@ -533,8 +533,8 @@ it('unpins an implicit task default without dropping the other defaults', async 
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: 'Unpin Status' })).toBeNull()
   );
+  // Priority (task-1) is never a default pin: tasks show no priority.
   expect(editor.getEditorState().read($getPinnedProperties)).toEqual([
-    taskProperties[1].propertyId,
     taskProperties[2].propertyId,
     'pending:project',
   ]);
@@ -600,14 +600,18 @@ it("leaves Companies and Contacts out of a document's title Add property for peo
   setup();
 
   await fireEvent.click(screen.getByRole('button', { name: 'Add property' }));
+  // Priority is never offered either: tasks show no priority.
   expect(mocks.open.mock.lastCall?.[3]?.hiddenDefinitionIds).toEqual([
     SYSTEM_PROPERTY_IDS.COMPANIES,
     SYSTEM_PROPERTY_IDS.CONTACTS,
+    SYSTEM_PROPERTY_IDS.PRIORITY,
   ]);
 
   setCanUseCrm(true);
   await fireEvent.click(screen.getByRole('button', { name: 'Add property' }));
-  expect(mocks.open.mock.lastCall?.[3]?.hiddenDefinitionIds).toEqual([]);
+  expect(mocks.open.mock.lastCall?.[3]?.hiddenDefinitionIds).toEqual([
+    SYSTEM_PROPERTY_IDS.PRIORITY,
+  ]);
 });
 
 it('updates task title chips in place when the properties emit new objects', async () => {
@@ -668,16 +672,14 @@ it('keeps all task title pins cleared after serialization and reopening', async 
       expect(screen.queryByRole('button', { name: `Unpin ${name}` })).toBeNull()
     );
   }
-  // Only the hidden Priority pin (task-1) is left: it has no button to clear.
-  expect(editor.getEditorState().read($getStoredPinnedProperties)).toEqual([
-    'task-1',
-  ]);
+  // Priority is never a default pin, so nothing is left.
+  expect(editor.getEditorState().read($getStoredPinnedProperties)).toEqual([]);
   const saved = editor.getEditorState().toJSON();
   cleanup();
   const reopened = setup(taskProperties, saved);
-  expect(reopened.getEditorState().read($getStoredPinnedProperties)).toEqual([
-    'task-1',
-  ]);
+  expect(reopened.getEditorState().read($getStoredPinnedProperties)).toEqual(
+    []
+  );
   expect(screen.queryByRole('button', { name: /^Unpin / })).toBeNull();
   expect(mocks.properties()).toEqual(taskProperties);
 });

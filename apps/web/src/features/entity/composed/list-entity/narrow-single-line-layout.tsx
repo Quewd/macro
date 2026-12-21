@@ -3,7 +3,6 @@ import { EntityType } from '@service-properties/generated/schemas/entityType';
 import { cn } from '@ui';
 import { Match, Show, Switch } from 'solid-js';
 import { Entity } from '../../entity';
-import { TaskPropertyControl } from '../../extractors-property/task-property-control';
 import {
   isChannelEntity,
   isChannelMessageEntity,
@@ -58,11 +57,6 @@ export function NarrowSingleLineLayout(props: LayoutProps) {
         placement="title"
         class="ph-no-capture flex min-w-0 items-center gap-2 truncate"
       >
-        <Show when={isTaskEntity(props.entity) && props.entity}>
-          {(task) => (
-            <TaskPropertyControl entity={task()} property="priority" />
-          )}
-        </Show>
         <div class="size-4 shrink-0">
           <Show
             when={props.icon}

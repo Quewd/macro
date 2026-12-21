@@ -14,7 +14,7 @@ describe('projectMenuGroups', () => {
   it('offers every action to a single owned project', () => {
     expect(projectMenuGroups([{ access: 'owner' }], surface)).toEqual([
       ['open-in-split'],
-      ['rename', 'status', 'priority'],
+      ['rename', 'status'],
       ['copy-link', 'copy-id', 'share'],
       ['delete'],
     ]);
@@ -23,7 +23,7 @@ describe('projectMenuGroups', () => {
   it('lets editors change but not delete a project', () => {
     expect(projectMenuGroups([{ access: 'edit' }], surface)).toEqual([
       ['open-in-split'],
-      ['rename', 'status', 'priority'],
+      ['rename', 'status'],
       ['copy-link', 'copy-id', 'share'],
     ]);
   });
@@ -41,10 +41,10 @@ describe('projectMenuGroups', () => {
   it('limits a selection to actions every project allows', () => {
     expect(
       projectMenuGroups([{ access: 'owner' }, { access: 'owner' }], surface)
-    ).toEqual([['status', 'priority'], ['delete']]);
+    ).toEqual([['status'], ['delete']]);
     expect(
       projectMenuGroups([{ access: 'owner' }, { access: 'edit' }], surface)
-    ).toEqual([['status', 'priority']]);
+    ).toEqual([['status']]);
     expect(
       projectMenuGroups([{ access: 'owner' }, { access: 'view' }], surface)
     ).toEqual([]);
@@ -77,10 +77,7 @@ describe('projectMenuGroups', () => {
     ).toEqual([['delete']]);
     expect(
       projectMenuGroups([{ access: 'edit' }], { ...limited, priority: true })
-    ).toEqual([
-      ['rename', 'priority'],
-      ['copy-link', 'copy-id'],
-    ]);
+    ).toEqual([['rename'], ['copy-link', 'copy-id']]);
   });
 });
 

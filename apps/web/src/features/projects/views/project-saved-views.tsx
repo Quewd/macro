@@ -65,7 +65,8 @@ function ProjectViewSummary(props: {
           group: {
             none: t('viewMenus.groupNone'),
             status: t('viewMenus.status'),
-            priority: t('viewMenus.priority'),
+            // A saved Priority grouping runs ungrouped (Eric 2026-12-19).
+            priority: t('viewMenus.groupNone'),
             assignee: t('viewMenus.assignee'),
           }[props.config.settings.groupBy],
         })}
@@ -80,9 +81,6 @@ function ProjectViewSummary(props: {
       </p>
       <Show when={props.config.settings.status}>
         <p>{t('viewMenus.statusFilterApplied')}</p>
-      </Show>
-      <Show when={props.config.settings.priority}>
-        <p>{t('viewMenus.priorityFilterApplied')}</p>
       </Show>
       <Show when={props.config.settings.mine}>
         <p>{t('viewMenus.assignedToMe')}</p>

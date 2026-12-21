@@ -36,7 +36,7 @@ export function ReportPerson(props: { userId: string }): JSX.Element {
 }
 
 /**
- * A task's priority then status, by the Tasks list row's own controls and
+ * A task's status (never a priority), by the Tasks list row's own controls and
  * spacing: a phone's narrow row on phones, the list row elsewhere. They only
  * show here, as a task's status does on the timeline: a press opens the row.
  */
@@ -56,11 +56,6 @@ function ReportTaskLead(props: { task: ReportTask }): JSX.Element {
     <span
       class={cn('flex shrink-0 items-center', isMobile() ? 'gap-1' : 'gap-2')}
     >
-      <TaskPropertyControl
-        entity={entity()}
-        property="priority"
-        canEdit={false}
-      />
       <span
         class={cn(
           'flex shrink-0 items-center',

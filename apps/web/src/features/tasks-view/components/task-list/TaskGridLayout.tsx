@@ -265,10 +265,6 @@ export function TaskGridLayout(props: TaskGridLayoutProps) {
                 class="w-full min-w-0 overflow-hidden"
                 contentClass="flex min-w-full items-center gap-2"
               >
-                <TaskPropertyControl
-                  entity={props.entity}
-                  property="priority"
-                />
                 <div class="-mr-1 flex shrink-0 items-center touch:-mr-2">
                   <TaskPropertyControl
                     entity={props.entity}

@@ -16,7 +16,6 @@ import {
   SEARCH_OPERATOR_CALL_STATUSES,
   SEARCH_OPERATOR_FILE_TYPES,
   SEARCH_OPERATOR_NAMES,
-  SEARCH_OPERATOR_PRIORITIES,
   SEARCH_OPERATOR_TASK_STATUSES,
   SEARCH_OPERATOR_TYPES,
   type SearchOperatorName,
@@ -26,6 +25,12 @@ import {
   searchOperatorTypeNames,
   splitOperatorTerms,
 } from './search-operators';
+
+/**
+ * Operators the field never suggests: tasks show no priority anywhere (Eric
+ * 2026-12-19), so `priority:` is neither offered nor completed.
+ */
+const UNSUGGESTED_OPERATOR_NAMES: readonly SearchOperatorName[] = ['priority'];
 
 /**
  * The rows the Search field offers under it while an operator is typed at
@@ -406,8 +411,10 @@ function offeredRows(
               },
             ]
           : []),
-        ...SEARCH_OPERATOR_NAMES.filter((name) =>
-          startsWith(name, typing.prefix)
+        ...SEARCH_OPERATOR_NAMES.filter(
+          (name) =>
+            !UNSUGGESTED_OPERATOR_NAMES.includes(name) &&
+            startsWith(name, typing.prefix)
         ).map((name) => ({ kind: 'name' as const, name, insert: `${name}:` })),
         ...named.people.flatMap((person) =>
           (['from', 'assignee'] as const).map((name) => ({
@@ -448,89 +455,88 @@ function offeredRows(
               })
             ),
           ];
-    return match(name)
-      .with('type', () => [
-        ...typeRows(value),
-        ...listed(name, SEARCH_OPERATOR_FILE_TYPES, value),
-      ])
-      .with('status', () =>
-        listed(
-          name,
-          [
-            ...(narrowedTo('task') ? SEARCH_OPERATOR_TASK_STATUSES : []),
-            ...(narrowedTo('call') ? SEARCH_OPERATOR_CALL_STATUSES : []),
-          ],
-          value
-        )
-      )
-      .with('priority', () =>
-        listed(
-          name,
-          narrowedTo('task') ? SEARCH_OPERATOR_PRIORITIES : [],
-          value
-        )
-      )
-      .with('assignee', 'author', 'from', people)
-      .with('tag', () =>
-        values.tags
-          .filter((tag) => startsWith(nameAsTyped(tag), value))
-          .map(
-            (tag): SearchOperatorCompletion => ({
-              kind: 'tag',
-              text: tag,
-              insert: `tag:${asSearchValue(nameAsTyped(tag))}`,
-            })
+    return (
+      match(name)
+        .with('type', () => [
+          ...typeRows(value),
+          ...listed(name, SEARCH_OPERATOR_FILE_TYPES, value),
+        ])
+        .with('status', () =>
+          listed(
+            name,
+            [
+              ...(narrowedTo('task') ? SEARCH_OPERATOR_TASK_STATUSES : []),
+              ...(narrowedTo('call') ? SEARCH_OPERATOR_CALL_STATUSES : []),
+            ],
+            value
           )
-      )
-      .with('inbox', () =>
-        values.inboxes
-          .filter((inbox) => startsWith(inbox, value))
-          .map(
-            (inbox): SearchOperatorCompletion => ({
-              kind: 'inbox',
-              text: inbox,
-              insert: `inbox:${inbox}`,
-            })
-          )
-      )
-      .with('in', () => {
-        // A channel is offered by its name typed with or without the `#`;
-        // a whole name without it already names the channel, unless it is
-        // also one of Mail's views, which `in:` names first.
-        const hashed = value.startsWith('#');
-        const typedName = hashed ? value.slice(1) : value;
-        const whole = (channel: string) =>
-          asSearchValue(nameAsTyped(channel)).toLowerCase() ===
-          typedName.toLowerCase();
-        const named = values.channels
-          .filter((channel) => startsWith(nameAsTyped(channel.name), typedName))
-          .filter(
+        )
+        // Never offered: tasks show no priority (Eric 12-19).
+        .with('priority', () => listed(name, [], value))
+        .with('assignee', 'author', 'from', people)
+        .with('tag', () =>
+          values.tags
+            .filter((tag) => startsWith(nameAsTyped(tag), value))
+            .map(
+              (tag): SearchOperatorCompletion => ({
+                kind: 'tag',
+                text: tag,
+                insert: `tag:${asSearchValue(nameAsTyped(tag))}`,
+              })
+            )
+        )
+        .with('inbox', () =>
+          values.inboxes
+            .filter((inbox) => startsWith(inbox, value))
+            .map(
+              (inbox): SearchOperatorCompletion => ({
+                kind: 'inbox',
+                text: inbox,
+                insert: `inbox:${inbox}`,
+              })
+            )
+        )
+        .with('in', () => {
+          // A channel is offered by its name typed with or without the `#`;
+          // a whole name without it already names the channel, unless it is
+          // also one of Mail's views, which `in:` names first.
+          const hashed = value.startsWith('#');
+          const typedName = hashed ? value.slice(1) : value;
+          const whole = (channel: string) =>
+            asSearchValue(nameAsTyped(channel)).toLowerCase() ===
+            typedName.toLowerCase();
+          const named = values.channels
+            .filter((channel) =>
+              startsWith(nameAsTyped(channel.name), typedName)
+            )
+            .filter(
+              (channel) =>
+                hashed ||
+                !whole(channel.name) ||
+                namesMailView(typedName.toLowerCase())
+            );
+          // A value holding `@` also names the channels of the member whose
+          // address holds it, as a name search finds them.
+          const byAddress = values.channels.filter(
             (channel) =>
-              hashed ||
-              !whole(channel.name) ||
-              namesMailView(typedName.toLowerCase())
+              !named.includes(channel) &&
+              memberAddressMatch(
+                channel.name,
+                channel.memberAddresses ?? [],
+                typedName
+              ) !== undefined
           );
-        // A value holding `@` also names the channels of the member whose
-        // address holds it, as a name search finds them.
-        const byAddress = values.channels.filter(
-          (channel) =>
-            !named.includes(channel) &&
-            memberAddressMatch(
-              channel.name,
-              channel.memberAddresses ?? [],
-              typedName
-            ) !== undefined
-        );
-        return [...named, ...byAddress].map(
-          (channel): SearchOperatorCompletion => ({
-            kind: 'channel',
-            text: channel.name,
-            insert: `in:#${asSearchValue(nameAsTyped(channel.name))}`,
-            channel,
-          })
-        );
-      })
-      .exhaustive();
+          return [...named, ...byAddress].map(
+            (channel): SearchOperatorCompletion => ({
+              kind: 'channel',
+              text: channel.name,
+              insert: `in:#${asSearchValue(nameAsTyped(channel.name))}`,
+              channel,
+            })
+          );
+        })
+        .exhaustive()
+    );
   })();
 }
 

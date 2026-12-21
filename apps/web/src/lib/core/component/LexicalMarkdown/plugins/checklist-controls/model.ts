@@ -88,7 +88,9 @@ export function normalizeSettings(
   return {
     filters: {
       status: filters?.status ?? [],
-      priority: filters?.priority ?? [],
+      // No Priority filter (Eric 2026-12-19): a stored one is dropped, as
+      // nothing is left to clear it.
+      priority: [],
       assignees: filters?.assignees ?? [],
       due: filters?.due ?? [],
     },

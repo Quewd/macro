@@ -54,8 +54,7 @@ export function buildAiTaskFilterSystemPrompt(
     'Filter groups (each is a list of option ids; an empty list means "no filter on this group"):',
     '- status: options selected are ORed together. Available:',
     formatOptions(TASK_STATUS_OPTIONS),
-    '- priority: options selected are ORed together. Available:',
-    formatOptions(TASK_PRIORITY_OPTIONS),
+    '- priority: always an empty list. Tasks have no priority filter; mention any priority request in "unresolved".',
     '- assignees: person references copied from the request; the task must have at least one of them assigned.',
     '- createdBy: person references copied from the request; the task must have been created by one of them.',
     `- Use "${TASK_VIEWER}" for "me" or "my tasks". Keep an explicitly supplied email or user id literal, even when it belongs to the requester.`,
@@ -66,12 +65,12 @@ export function buildAiTaskFilterSystemPrompt(
     '',
     'Rules:',
     '- Groups are ANDed: a task must satisfy every non-empty group.',
-    '- Filters can only include options, never exclude them. To express an exclusion on status or priority, select every other option in that group (e.g. "not completed" → every status except completed; "no low priority" → urgent, high, medium).',
+    '- Filters can only include options, never exclude them. To express an exclusion on status, select every other option in that group (e.g. "not completed" → every status except completed).',
     '- Exclusions on assignees, createdBy, or tags cannot be expressed. Leave that group empty and mention the request in "unresolved".',
     '- Never put a negated or excluded term into "search" (e.g. "no dev tasks" must not search for "dev"); never use "search" to stand in for a person or tag. Report unsupported requests in "unresolved" instead.',
-    '- Terms like "open", "active", or "unfinished" mean not-started, in-progress, and in-review. "Done" or "finished" means completed. "Important" or "critical" means urgent and high.',
+    '- Terms like "open", "active", or "unfinished" mean not-started, in-progress, and in-review. "Done" or "finished" means completed.',
     '- Match tags by name, tolerating typos, partial names, and casing. When a tag matches nothing listed, leave it out and mention it in "unresolved".',
-    '- Status, priority and tags use option ids exactly as listed. People use the original references, not invented ids.',
+    '- Status and tags use option ids exactly as listed. People use the original references, not invented ids.',
     '- "unresolved" is one short sentence addressed to the user naming the part of the request that was skipped and why. Only describe what was actually skipped; do not mention filters that were applied. Empty string when everything was mapped.',
     '- If the request has nothing to do with filtering tasks, return empty lists, an empty search, and explain in "unresolved".',
   ].join('\n');
@@ -188,8 +187,8 @@ export function resolveAiTaskFilterPlan(
   const facets: FacetSelection = {};
   const status = [...new Set(data.status)];
   if (status.length > 0) facets.status = status;
-  const priority = [...new Set(data.priority)];
-  if (priority.length > 0) facets.priority = priority;
+  // No priority filter on tasks (Eric 2026-12-19): a priority in the reply
+  // is ignored, as the prompt asks the model to report it unresolved.
   const assignees = resolvePeople(data.assignees);
   if (assignees.length > 0) facets.assignees = assignees;
   const createdBy = resolvePeople(data.createdBy);

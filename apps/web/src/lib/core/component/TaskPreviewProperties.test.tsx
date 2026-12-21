@@ -117,14 +117,14 @@ describe('task preview data ownership', () => {
       { ...status, value: ['status-2'] } as Property,
       {
         ...status,
-        propertyDefinitionId: SYSTEM_PROPERTY_IDS.PRIORITY,
-        displayName: 'Priority',
+        propertyDefinitionId: SYSTEM_PROPERTY_IDS.ASSIGNEES,
+        displayName: 'Assignees',
       } as Property,
     ]);
     expect(
       view.getByRole('button', { name: /Task status: status-2/ })
     ).toBeTruthy();
-    expect(view.container.textContent).toContain('Priority');
+    expect(view.container.textContent).toContain('Assignees');
     expect(propertiesQuery).toHaveBeenCalledTimes(1);
     expect(accessQuery).toHaveBeenCalledTimes(1);
     view.unmount();
@@ -218,8 +218,8 @@ describe('task preview data ownership', () => {
   it('keeps the focused status control and detail chips through a fresh emission', () => {
     const priority = {
       ...status,
-      propertyDefinitionId: SYSTEM_PROPERTY_IDS.PRIORITY,
-      displayName: 'Priority',
+      propertyDefinitionId: SYSTEM_PROPERTY_IDS.ASSIGNEES,
+      displayName: 'Assignees',
     } as Property;
     const [properties, setProperties] = createSignal<Property[]>([
       status,
@@ -239,7 +239,7 @@ describe('task preview data ownership', () => {
     const statusControl = view.getByRole('button', {
       name: /Task status: status-1/,
     });
-    const detailChip = view.getByText('Priority');
+    const detailChip = view.getByText('Assignees');
     statusControl.focus();
 
     setProperties([
@@ -253,24 +253,29 @@ describe('task preview data ownership', () => {
     view.unmount();
   });
 
-  it('omits the duplicate status chip from card details', () => {
+  it('omits the duplicate status chip and any priority from card details', () => {
     const priority = {
       ...status,
       propertyDefinitionId: SYSTEM_PROPERTY_IDS.PRIORITY,
       displayName: 'Priority',
+    } as Property;
+    const assignees = {
+      ...status,
+      propertyDefinitionId: SYSTEM_PROPERTY_IDS.ASSIGNEES,
+      displayName: 'Assignees',
     } as Property;
     const view = render(() => (
       <TaskPropertiesPreview
         taskId="task"
         mode="details"
         previewProperties={{
-          properties: [status, priority],
+          properties: [status, priority, assignees],
           canEdit: true,
           refetch: vi.fn(async () => {}),
         }}
       />
     ));
-    expect(view.container.textContent).toBe('Priority');
+    expect(view.container.textContent).toBe('Assignees');
     view.unmount();
   });
 
@@ -302,8 +307,9 @@ describe('task preview data ownership', () => {
         properties: [status, priority],
         canEdit: true,
       }));
-      expect(view.container.textContent).toContain('priority-1');
-      // The mention's leading icon already shows status.
+      // Tasks show no priority, and the mention's leading icon already
+      // shows status.
+      expect(view.container.textContent).not.toContain('priority-1');
       expect(view.container.textContent).not.toContain('status-1');
       expect(view.container.querySelector('section')?.dataset.canEdit).toBe(
         'true'
@@ -317,8 +323,7 @@ describe('task preview data ownership', () => {
         ],
         canEdit: false,
       }));
-      expect(view.container.textContent).toContain('priority-2');
-      expect(view.container.textContent).not.toContain('priority-1');
+      expect(view.container.textContent).not.toContain('priority-2');
       expect(view.container.querySelector('section')?.dataset.canEdit).toBe(
         'false'
       );

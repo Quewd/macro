@@ -438,7 +438,6 @@ export const VIEW_TAB_PRESETS: Record<ListView, ViewTabConfig> = {
             and: ['task', 'my-tasks'],
             or: [...OPEN_TASK_STATUS_FILTER_IDS],
           },
-          groupBy: `property:${SYSTEM_PROPERTY_IDS.PRIORITY}`,
         };
       },
       all: () => ({

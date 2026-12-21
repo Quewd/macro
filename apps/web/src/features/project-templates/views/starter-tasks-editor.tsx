@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { PropertyValuePill } from '@property/component/PropertyValuePill';
+import { isHiddenPropertyDefinition } from '@property/constants';
 import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import type { Property, PropertyApiValues } from '@property/types';
 import { isDateProperty } from '@property/utils';
@@ -246,13 +247,13 @@ function StarterTaskFields(props: {
   const shownProperties = () =>
     props.session.taskProperties().filter((property) => {
       const id = property.propertyDefinitionId;
+      if (isHiddenPropertyDefinition(id)) return false;
       if (id === SYSTEM_PROPERTY_IDS.ASSIGNEES)
         return props.task().assignee.kind === 'person';
       return (
         id === SYSTEM_PROPERTY_IDS.START_DATE ||
         id === SYSTEM_PROPERTY_IDS.DUE_DATE ||
         id === SYSTEM_PROPERTY_IDS.STATUS ||
-        id === SYSTEM_PROPERTY_IDS.PRIORITY ||
         props.task().contents.propertyIds.includes(id)
       );
     });

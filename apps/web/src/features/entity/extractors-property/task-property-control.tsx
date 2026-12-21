@@ -6,17 +6,15 @@ import { createMemo } from 'solid-js';
 import type { TaskEntityWithProperties } from '../types/entity';
 import { soupPropertyToProperty } from './property-helpers';
 
-/** Compact status and priority editors before the task title. */
+/** Compact status editor before the task title. Tasks show no priority
+ * (Eric 2026-12-19), so Status is the only property it takes. */
 export function TaskPropertyControl(props: {
   entity: Pick<TaskEntityWithProperties, 'id' | 'properties' | 'subType'>;
-  property: 'status' | 'priority';
+  property: 'status';
   /** False shows the value without offering to change it. */
   canEdit?: boolean;
 }) {
-  const definitionId = () =>
-    props.property === 'status'
-      ? SYSTEM_PROPERTY_IDS.STATUS
-      : SYSTEM_PROPERTY_IDS.PRIORITY;
+  const definitionId = () => SYSTEM_PROPERTY_IDS.STATUS;
   const property = createMemo(() =>
     soupPropertyToProperty(
       props.entity.properties?.find(
@@ -27,7 +25,7 @@ export function TaskPropertyControl(props: {
         id: `pending:${definitionId()}`,
         definition: {
           id: definitionId(),
-          display_name: props.property === 'status' ? 'Status' : 'Priority',
+          display_name: 'Status',
           data_type: 'SELECT_STRING',
           is_metadata: false,
           is_multi_select: false,
