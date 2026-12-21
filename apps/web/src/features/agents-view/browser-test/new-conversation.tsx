@@ -3,6 +3,7 @@ import { MobileSettingsProvider } from '@app/features/settings/context/mobile-se
 import { applyTheme } from '@app/features/theme/utils/themeUtils';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
+import { FloatRegionHost } from '@components/app/mobile/float-regions/FloatRegionHost';
 import { CURSOR_BOT_PRINCIPAL_ID } from '@core/constant/cursorAgent';
 import { QUEWD_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
 import { QUEWD_CODER_PRINCIPAL_ID } from '@core/constant/quewdCoder';
@@ -110,7 +111,11 @@ function Fixture() {
           {page(true)}
         </div>
       ) : (
-        page(false)
+        <>
+          {page(false)}
+          {/* On touch the page composer floats into the accessory region. */}
+          <FloatRegionHost />
+        </>
       )}
       <section aria-label="Started" class="mx-auto mt-6 max-w-2xl text-sm">
         <For each={started()}>

@@ -51,7 +51,10 @@ import { AgentComposerAddMenu } from '../../block-agent/ui/AgentComposerAddMenu'
 import { openComposerTypeahead } from '../../block-agent/ui/open-composer-typeahead';
 import { createComposerExpansion } from '../primitives/composer-expansion';
 import { MobileComposerAttachments } from './mobile-composer/attachments';
-import { MobileComposerControls } from './mobile-composer/controls';
+import {
+  MobileComposerControls,
+  MobileComposerRestActions,
+} from './mobile-composer/controls';
 import { MobileComposerDrawer } from './mobile-composer/drawer';
 import { MobileComposerEditor } from './mobile-composer/editor';
 import { MobileComposerRoot } from './mobile-composer/root';
@@ -702,12 +705,16 @@ export function ChatComposer(props: {
                             }
                           >
                             <div class="min-w-0">{props.selector}</div>
+                          </div>
+                          {/* Mic and Yap (or Send) show on touch before the
+                              first focus too, as on desktop. */}
+                          <Show when={!collapsed()}>
                             <DictationButton
                               dictation={dictation}
                               disabled={disabled()}
                               allowTouch
                             />
-                          </div>
+                          </Show>
                           {sendControl()}
                         </div>
                       </div>
@@ -745,6 +752,15 @@ export function ChatComposer(props: {
               />
             </MobileComposerAttachments>
             <MobileComposerEditor>{editorRow()}</MobileComposerEditor>
+            {/* At rest the pill still offers the mic and Yap (or Send). */}
+            <MobileComposerRestActions>
+              <DictationButton
+                dictation={dictation}
+                disabled={disabled()}
+                allowTouch
+              />
+              {sendControl()}
+            </MobileComposerRestActions>
             <MobileComposerControls>
               {/* File pickers and portaled menus must survive focus leaving the editor. */}
               <Show when={props.onAttachFiles}>{attachControl()}</Show>
