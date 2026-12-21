@@ -45,7 +45,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { lazy } from '@core/util/lazy';
 import { type ChannelEntity, ListEntityMetadataQueryProvider } from '@entity';
 import { hydrateChannelNotificationSelection } from '@queries/channel/notification-selection';
-import { useFavoritesData } from '@queries/favorites/favorites';
 import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   type Accessor,
@@ -62,7 +61,6 @@ import {
 } from 'solid-js';
 import { ChannelsViewProvider, useChannelsView } from './channels-view-context';
 import { ChannelDetailView } from './components/ChannelDetailView';
-import { MAX_PINNED_CHANNELS } from './components/ChannelPins';
 import { ChannelsMobileView } from './components/ChannelsMobileView';
 import { ChannelsTouchSidebar } from './components/ChannelsTouchSidebar';
 import { ChannelsViewMain } from './components/ChannelsViewMain';
@@ -162,19 +160,8 @@ function MobileChannelsList(props: {
     scope: () => 'recents',
     source: () => props.sources.recents,
   });
-  const favoritesData = useFavoritesData({ entityType: ['channel'] });
-  // Recents carry the latest message and unread state; the channel list
-  // covers favorites that have not surfaced in Recents yet.
-  const pinned = createMemo(() => {
-    const channelsById = new Map(
-      deduplicateChannels([props.sources.recents.items(), listChannels()]).map(
-        (channel) => [channel.id, channel]
-      )
-    );
-    return (favoritesData()?.favorites ?? [])
-      .filter((favorite) => favorite.entityType === 'channel')
-      .flatMap((favorite) => channelsById.get(favorite.entityId) ?? []);
-  });
+  // The phone lists every conversation in one list, favorites included, as
+  // the desktop list does: no separate tiles above it (audit #30).
   return (
     <Show when={!sectionsLoading()}>
       <Show
@@ -182,7 +169,7 @@ function MobileChannelsList(props: {
         fallback={
           <ChannelsMobileView
             source={mobileSearchSource}
-            pinned={pinned().slice(0, MAX_PINNED_CHANNELS)}
+            pinned={[]}
             searchQuery={mobileSearchText()}
             onClearSearch={() => SearchState.setQuery('')}
             openPreview={mobileLayout() ? undefined : openPreview}
@@ -192,7 +179,7 @@ function MobileChannelsList(props: {
         <MobileSectionsView
           sources={props.sources}
           localChannels={listChannels}
-          pinned={pinned()}
+          pinned={[]}
           openPreview={mobileLayout() ? undefined : openPreview}
         />
       </Show>

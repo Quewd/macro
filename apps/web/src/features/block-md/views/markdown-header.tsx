@@ -34,12 +34,7 @@ import {
 export function markdownHeaderMenu(
   actions: MarkdownDocumentActions
 ): BlockTool[] {
-  return [
-    actions.history,
-    actions.wideMode,
-    actions.askQuewd,
-    actions.share,
-  ];
+  return [actions.history, actions.wideMode, actions.askQuewd, actions.share];
 }
 
 /** The Markdown block's header on desktop, where the block shows a preview. */

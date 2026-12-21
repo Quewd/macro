@@ -1,11 +1,11 @@
+import { useFeatureFlag } from '@app/lib/analytics/posthog';
+import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { enablePasswords } from '@core/constant/featureFlags';
 import {
   agentDisplayName,
   isQuewdAgentId,
   MACRO_AGENT_NAME,
 } from '@core/constant/quewdAgent';
-import { useFeatureFlag } from '@app/lib/analytics/posthog';
-import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { enablePasswords } from '@core/constant/featureFlags';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import { getDisplayNameParts, tryQuewdId } from '@core/user';

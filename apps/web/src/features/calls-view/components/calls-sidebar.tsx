@@ -37,6 +37,9 @@ import {
   selectCallAudience,
 } from '../core/call-filters';
 
+/** Off until meeting notes work end to end (audit #32). */
+const GRANOLA_PROMO_ENABLED = false;
+
 type IconComponent = Component<{ class?: string }>;
 
 const TAB_ICONS: Record<string, IconComponent> = {
@@ -243,12 +246,14 @@ export function CallsSidebar(props: { onNavigate: () => void }) {
         />
       </ViewSidebar.Content>
 
-      {/* Hidden while loading so a connected user never sees it flash. */}
+      {/* Hidden while loading so a connected user never sees it flash, and
+          hidden for everyone until meeting notes work (audit #32). */}
       <Show
         when={
-          granola.status() === 'available' ||
-          granola.status() === 'disabled' ||
-          granola.status() === 'needs-reauth'
+          GRANOLA_PROMO_ENABLED &&
+          (granola.status() === 'available' ||
+            granola.status() === 'disabled' ||
+            granola.status() === 'needs-reauth')
         }
       >
         <ViewSidebar.Footer class="border-0">

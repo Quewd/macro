@@ -41,23 +41,25 @@ export function EntityMention(props: {
         </span>
       }
     >
-    <Show
-      when={mentionMarkdown()}
-      fallback={
-        <span class="inline-flex min-w-0 max-w-full items-center gap-1.5 text-ink">
-          <span class="flex shrink-0 items-center">{props.display.icon()}</span>
-          <span class="truncate">{props.display.name()}</span>
-        </span>
-      }
-    >
-      {(markdown) => (
-        <StaticMarkdown
-          markdown={markdown()}
-          theme={unifiedListMarkdownTheme}
-          singleLine
-        />
-      )}
-    </Show>
+      <Show
+        when={mentionMarkdown()}
+        fallback={
+          <span class="inline-flex min-w-0 max-w-full items-center gap-1.5 text-ink">
+            <span class="flex shrink-0 items-center">
+              {props.display.icon()}
+            </span>
+            <span class="truncate">{props.display.name()}</span>
+          </span>
+        }
+      >
+        {(markdown) => (
+          <StaticMarkdown
+            markdown={markdown()}
+            theme={unifiedListMarkdownTheme}
+            singleLine
+          />
+        )}
+      </Show>
     </Show>
   );
 }

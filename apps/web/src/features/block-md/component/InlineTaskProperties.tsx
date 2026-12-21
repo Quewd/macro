@@ -160,8 +160,7 @@ export function InlineTaskProperties(props: InlineTaskPropertiesProps = {}) {
     if (documentKind !== 'task') return visible;
     const shown = visible.filter(
       (property) =>
-        (!props.only ||
-          props.only.includes(property.propertyDefinitionId)) &&
+        (!props.only || props.only.includes(property.propertyDefinitionId)) &&
         !props.exclude?.includes(property.propertyDefinitionId)
     );
     const order: readonly string[] = [

@@ -201,11 +201,7 @@ function HomeMarkdownBreadcrumb(props: {
           itemType="document"
           name={name()}
           ops={fileOperations}
-          tools={[
-            actions.history,
-            actions.wideMode,
-            actions.askQuewd,
-          ]}
+          tools={[actions.history, actions.wideMode, actions.askQuewd]}
           entityKind={blockType()}
           entity={headerEntity()}
           permissions={menuPermissions()}

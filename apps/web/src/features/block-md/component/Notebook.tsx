@@ -20,6 +20,7 @@ import {
   restoreScrollAnchor,
   type ScrollAnchor,
 } from '@core/util/scrollAnchor';
+import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   createResizeObserver,
@@ -48,7 +49,6 @@ import {
 import { InlineTaskGithubPullRequests } from './InlineTaskGithubPullRequests';
 import { InlineTaskProperties } from './InlineTaskProperties';
 import { InlineTaskTimeLogged } from './InlineTaskTimeLogged';
-import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { MarkdownEditor } from './MarkdownEditor';
 import { useMarkdownName } from './MarkdownNameProvider';
 import { SkillDescriptionField } from './SkillDescriptionField';

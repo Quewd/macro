@@ -20,7 +20,8 @@ export function FromPill(props: FromPillProps) {
     const id = triggeredBy();
     return id ? tryQuewdId(id) : undefined;
   };
-  const displayName = () => getDisplayName(macroId());
+  const displayName = () =>
+    getDisplayName(macroId(), { emailFallback: 'local-part' });
   const email = () => getShownEmailFor(triggeredBy());
   const label = () => displayName() || email() || (triggeredBy() ?? '');
 

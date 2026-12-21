@@ -139,7 +139,10 @@ function appActivityContext(): ActivityContext {
       }
       if (type === 'FORM') return formEntityDisplay(entityId);
       const display = usePropertyEntityDisplay(entityId, () => type);
-      return { ...display, missingKind: missingKindOf(entityId, type, display) };
+      return {
+        ...display,
+        missingKind: missingKindOf(entityId, type, display),
+      };
     },
     propertyDefinition: (propertyId) => {
       const definitions = useAllProperties();
