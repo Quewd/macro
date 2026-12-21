@@ -6,6 +6,7 @@ import {
   quewCountdown,
 } from '../../core/quew-card';
 import {
+  quewCardClockFace,
   TASK_WAITING_ON_REQUIREMENTS,
   type TaskClock,
 } from '../../core/task-card-face';
@@ -109,12 +110,15 @@ export function QuewClock(props: {
  * The legacy list card's countdown (QuewCountdown, inlineFormat
  * "compactMinutes"): "2d | 4h | 12m" to the deadline, red inside the last 12
  * hours, red and "+" once late. A closed card reads its label ("Complete");
- * an open card with no due date waits on order requirements.
+ * an open card with no due date shows nothing, unless its order is missing
+ * its requirements ("Waiting on order requirements").
  */
 export function QuewCardCountdown(props: {
   due: number | null;
   now: number;
   closed: boolean;
+  /** The task carries an order that is missing its requirements. */
+  awaitingRequirements?: boolean;
   /** What a closed card's clock reads, e.g. "Complete". */
   closedLabel: string | undefined;
   /** "Complete" reads at the clock's size (legacy); other labels are captions. */
@@ -122,24 +126,32 @@ export function QuewCardCountdown(props: {
 }) {
   const remaining = (): QuewCountdown | null =>
     props.closed ? null : quewCountdown(props.due, props.now);
+  const face = () =>
+    quewCardClockFace({
+      closed: props.closed,
+      hasCountdown: remaining() !== null,
+      awaitingRequirements: props.awaitingRequirements === true,
+    });
   return (
     <Show
       when={remaining()}
       fallback={
-        <Show
-          when={!props.closed}
-          fallback={
-            <span
-              class="quew-card-clock-empty"
-              data-state={props.complete ? 'complete' : 'closed'}
-            >
-              {props.closedLabel ?? '\u2014'}
+        <Show when={face() !== 'none'}>
+          <Show
+            when={face() === 'waiting'}
+            fallback={
+              <span
+                class="quew-card-clock-empty"
+                data-state={props.complete ? 'complete' : 'closed'}
+              >
+                {props.closedLabel ?? '\u2014'}
+              </span>
+            }
+          >
+            <span class="quew-card-clock-empty" data-state="waiting">
+              {TASK_WAITING_ON_REQUIREMENTS}
             </span>
-          }
-        >
-          <span class="quew-card-clock-empty" data-state="waiting">
-            {TASK_WAITING_ON_REQUIREMENTS}
-          </span>
+          </Show>
         </Show>
       }
     >
@@ -170,9 +182,11 @@ export function QuewCardCountdown(props: {
 /** The time bar: logo circle, fill, end marker, then the track. */
 export function QuewTimeBar(props: {
   progress: QuewCardProgress;
-  /** The list card hides the marker while it waits on order requirements
-   * (legacy); the task page keeps it. */
+  /** The list card hides the marker while there is no due date (legacy);
+   * the task page keeps it. */
   hideWaitingMarker?: boolean;
+  /** The task carries an order that is missing its requirements. */
+  awaitingRequirements?: boolean;
 }) {
   const full = () => props.progress.hasFill && props.progress.percent >= 100;
   const marker = () => props.progress.marker || !props.hideWaitingMarker;
@@ -185,7 +199,9 @@ export function QuewTimeBar(props: {
           ? `${Math.floor(props.progress.percent)}% of the time to the due date has passed`
           : marker()
             ? 'No time running'
-            : 'Waiting on order requirements; the time starts with a due date'
+            : props.awaitingRequirements
+              ? 'Waiting on order requirements; the time starts with a due date'
+              : 'No due date'
       }
       data-tone={props.progress.tone}
       data-full={full() ? 'true' : undefined}
