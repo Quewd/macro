@@ -11,11 +11,13 @@ export type DriveLocation =
 
 /**
  * What the Assets root (owned tab / `folder:null`) shows. `categories` is the
- * landing that mirrors the sidebar's top-level entries as cards; `files` is the
- * top-level folder listing you reach by opening the Projects card. Reset to
- * `categories` on every navigation so opening Assets always lands on it.
+ * landing that mirrors the sidebar's top-level entries as cards; `projects` is
+ * the top-level folder listing the Projects card opens; `clients` is the
+ * Clients card before a Clients folder exists. Each has its own address and
+ * header title. Reset to `categories` on every navigation so opening Assets
+ * always lands on it.
  */
-export type DriveRootView = 'categories' | 'files';
+export type DriveRootView = 'categories' | 'projects' | 'clients';
 
 export type DriveFolder = {
   id: string;

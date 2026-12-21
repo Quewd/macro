@@ -1,97 +1,48 @@
-# Welcome to Quewd!
+# Welcome to Quewd
 
-Quewd is one fast place for all your work: messages, tasks, docs, files and AI agents, all linked together. 
+Quewd is where your videos get made: your files, your tasks, your chats and iQ, all in one place.
 
-We've prepared some starter docs to help you get a sense of the power of **Quewd**. Press `cmd + k` to take a peek!
-
-Let's walk around together and see what **Quewd** can do. As you're reading, try playing around.
-
-> **Tip:** We've pinned this doc in your sidebar, so you can come back to it any time.
+> **Tip:** This guide is pinned in your sidebar, so you can come back to it any time.
 
 ---
 
-# Unified Input
+# Assets
 
-In **Quewd**, anywhere that you can type—whether it's a document, an email, a message—you have access to a host of powerful tools.
+Assets is your drive. Everything you upload or make lives there, in folders:
 
-For example, you can always type @ to open the **mentions** menu. Go ahead, try it.
+- **Clients**: one folder per client.
+- **Projects**: one folder per project.
+- **Starred**: anything you star, for quick access.
 
-**Type @ here:**
-
-Mentions allow you to create **bidirectional links** to any document, contact, channel, etc. Anything inside of Quewd can be mentioned. 
-
-For example here is **task** mention: <m-document-mention>{"documentId":"LEARN_ABOUT_TASKS_ID","blockName":"task","documentName":"LEARN_ABOUT_TASKS_NAME","blockParams":{},"collapsed":false}</m-document-mention>. And here is the same mention, rendered as a card:
-
-<m-document-card>{"documentId":"LEARN_ABOUT_TASKS_ID","blockName":"task","documentName":"LEARN_ABOUT_TASKS_NAME","blockParams":{},"previewBox":["100%","400px"],"previewData":null}</m-document-card>
-
-Sometimes mentioning has special powers. For example, if you mention a user in a **message** or in a **document comment**, Quewd will notify that user that they've been mentioned.
-
-> **Tip:** You can see every place that a document has been mentioned in the References sections of the document's info panel.
-
-Other tools available wherever you are typing: 
-
-1. `#` to add **tags,** e.g. <m-tag>{"optionId":"DOCS_TAG_OPTION_ID","propertyDefinitionId":"DOCS_TAG_DEFINITION_ID","scope":"user","name":"DOCS_TAG_LABEL","color":"DOCS_TAG_COLOR"}</m-tag>
-2. `/` for text formatting and other tools (try typing `/task`)
-3. `:` for emojis 🦋
+Press `c` to make something new, or drop files onto Assets to upload them.
 
 ---
 
-# Learn the five most important shortcuts
+# Tasks
 
-Quewd is built to be driven from the keyboard.
+Every job is a task in **quewd.** Here is one to start with: <m-document-mention>{"documentId":"LEARN_ABOUT_TASKS_ID","blockName":"task","documentName":"LEARN_ABOUT_TASKS_NAME","blockParams":{},"collapsed":false}</m-document-mention>
 
-- `cmd + k` — jump to anything by name
-- `c` — create anything (then `d` for a doc, `t` for a task, `e` for an email, `m` for a channel, `a` for an AI chat)
-- `/` — search everything you have access to
-- `j` / `k` — move down / up in any list
-- `e` — mark done
-
-> **Note:** You won't be able to use the single-letter shortcuts if you're currently editing text. Press `escape` first to unfocus the editor, and then try pressing, for example, `c`.
-
-You'll see shortcuts for actions listed in the command menu, in tooltips when you hover buttons, or in the context menu when you right-click on an item. For a full-list of shortcuts, see [keyboard shortcuts reference](https://quewd.com/app/settings/shortcuts).
+Tasks have a status and a due date. Tag anything with `#`, e.g. <m-tag>{"optionId":"DOCS_TAG_OPTION_ID","propertyDefinitionId":"DOCS_TAG_DEFINITION_ID","scope":"user","name":"DOCS_TAG_LABEL","color":"DOCS_TAG_COLOR"}</m-tag>
 
 ---
 
-# Documents
+# Mentions
 
-Press `c` then `d` to create a document. Docs are markdown-native and collaborative in real time — multiple people can type on the same line without conflicts.
-
-Documents are *public* by default. You can click share in the corner to edit permissions or get yourself a link. Share this with a friend!
-
-There's a bunch of other fancy stuff documents can do:
-
-- Select text to comment; comments with @mentions always notify
-- Markdown auto-formatting: `#` for headings, `[]` for checklists, `>` for quotes.
-- Full version history with time-travel browsing
-- Type `/` for a bunch of fun nodes. Math? $\int_{you=0}^{you=100}(Quewd)dx$
+Type `@` anywhere you write to link a file, a task or a person. Mentioning someone in a chat or a comment lets them know.
 
 ---
 
-# Triage everything from one inbox
+# iQ
 
-Press `g` then `i` to open your unified **inbox**: emails, channel messages, task assignments, doc mentions, and agent results—all in one list.
-
-- **Signal** is what needs your attention. **Noise** is everything else (newsletters, promos), filtered by AI.
-- Move with `j`/`k`, preview with `space`, open with `enter`, and mark items as done with `e` to get to inbox zero.
+Ask iQ about your files, tasks and chats. It can sum things up, answer questions and draft for you.
 
 ---
 
-# Connect *all* your email accounts
+# Shortcuts
 
-Quewd is a full email client that syncs with Gmail and Google Workspace—no migration needed. Connect one or more accounts in **Settings**, and every message lands in a single unified inbox. When you compose, you pick which address sends.
+- `cmd + k`: jump to anything by name
+- `c`: make something new
+- `/`: search everything
+- `j` / `k`: move down and up a list
 
----
-
-# Put agents to work
-
-Press `c` then `a` to chat with **iQ**, or mention it in any channel. iQ sees what you can see (docs, emails, messages, call transcripts), so it can summarize discussions, answer questions, draft documents, and create tasks. You can also schedule **automations** (daily reminders, weekly summaries) that deliver results straight to your inbox.
-
----
-
-# Splits
-
-Quewd has a built-in window manager:
-
-- `\` or `cmd+\` — split the screen
-- `shift+h` / `shift+l` — move focus between splits
-- `shift+esc` — maximize the focused split
+The full list is in [Settings](https://quewd.com/app/settings/shortcuts).

@@ -6,6 +6,7 @@ import type { DriveLocation } from '../core/types';
 import type { DriveInlineEditState } from '../primitives/drive-inline-edit';
 import type { DriveUndoManager } from '../primitives/drive-undo';
 import type { DriveViewPreferences } from '../primitives/drive-view-preferences';
+import type { TrashMenuAction } from '../primitives/trash-menu';
 import type { DriveAgentsInfo } from '../primitives/use-drive-agents';
 import type { DriveShareProvenanceSource } from '../queries/drive-share-provenance';
 import type { DriveTrashSource } from '../queries/drive-trash';
@@ -99,6 +100,9 @@ export type DriveRedesignContextValue = {
   /** Focuses the header search bar. */
   focusSearch: () => void;
   registerFocusSearch: (handler: () => void) => () => void;
+  /** The Trash page's Empty Trash action, for the header's view menu. */
+  trashMenu: Accessor<TrashMenuAction | undefined>;
+  registerTrashMenu: (action: TrashMenuAction) => () => void;
 };
 
 const Context = createContext<DriveRedesignContextValue>();

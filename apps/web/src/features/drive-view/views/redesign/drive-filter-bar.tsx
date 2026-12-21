@@ -20,6 +20,7 @@ import {
   SortIcon as SortAscIcon,
   SortDescendingIcon as SortDescIcon,
   AgentIcon as SparkleIcon,
+  TrashIcon,
 } from '@ui/icons';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { match } from 'ts-pattern';
@@ -186,7 +187,7 @@ export function DriveControlsMenu(props: {
   showSort: boolean;
 }) {
   const { state, sidebar } = useDriveView();
-  const { host, selectedEntities, preferences } = useDriveRedesign();
+  const { host, selectedEntities, preferences, trashMenu } = useDriveRedesign();
   const filters = useDriveFilters();
   const askAi = createDriveAskAi(host.askAi, 'drive-ask-ai');
   const [open, setOpen] = createSignal(false);
@@ -243,6 +244,21 @@ export function DriveControlsMenu(props: {
             props.onFilterOpenChange(true);
           }}
         >
+          <Show when={trashMenu()}>
+            {(action) => (
+              <Dropdown.Group>
+                <Dropdown.Item
+                  data-testid="drive-empty-trash-menu"
+                  disabled={!action().enabled()}
+                  onSelect={action().run}
+                >
+                  <TrashIcon class="size-4 shrink-0" aria-hidden="true" />
+                  <span class="flex-1">{action().label()}</span>
+                </Dropdown.Item>
+              </Dropdown.Group>
+            )}
+          </Show>
+
           <Show when={props.showFilters}>
             <Dropdown.Group>
               <Dropdown.Item

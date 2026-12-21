@@ -454,17 +454,15 @@ export function ItemDetailBody(props: {
             <Show
               when={props.state.code}
               fallback={
-                <>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={props.actions.loadCode}
-                  >
-                    {props.state.codeFailed
-                      ? t('passwords.retry')
-                      : t('passwords.loadCode')}
-                  </Button>
-                </>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={props.actions.loadCode}
+                >
+                  {props.state.codeFailed
+                    ? t('passwords.retry')
+                    : t('passwords.loadCode')}
+                </Button>
               }
             >
               {(code) => (
@@ -628,7 +626,7 @@ export function FavoriteToggle(props: {
       onClick={props.onToggle}
     >
       <Show when={props.favorite} fallback={<StarIcon class="size-4" />}>
-        <StarFillIcon class="size-4 text-warning" />
+        <StarFillIcon class="size-4 text-accent" />
       </Show>
     </Button>
   );

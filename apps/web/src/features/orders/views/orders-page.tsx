@@ -1,9 +1,10 @@
+import { ViewShell } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
-import { For, Match, Show, Switch } from 'solid-js';
+import { For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   counterparty,
   formatDate,
@@ -61,40 +62,66 @@ export function OrdersPage() {
     !orders.isPending && orders.data ? sortOrders(orders.data) : [];
   const buying = () => sorted().filter((order) => order.role === 'buyer');
   const selling = () => sorted().filter((order) => order.role === 'seller');
+  // The page bar holds the title on every device, as on the other pages; the
+  // list and the empty state share one column below it.
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>
-        <div
-          class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 touch:pt-(--mobile-content-inset-top)"
-          data-testid="orders-page"
-        >
-          <h1 class="font-semibold text-ink text-xl">{t('orders.title')}</h1>
-          <Switch>
-            <Match when={orders.isPending}>
-              <div class="flex flex-col gap-2">
-                <For each={[0, 1, 2]}>
-                  {() => (
-                    <div class="skeleton-shimmer h-16 rounded-xl bg-skeleton" />
-                  )}
-                </For>
-              </div>
-            </Match>
-            <Match when={!orders.data}>
-              <p class="text-ink-muted text-sm">{t('orders.loadFailed')}</p>
-            </Match>
-            <Match when={sorted().length === 0}>
-              <EmptyStatePanel
-                title={t('orders.empty')}
-                description={t('orders.emptyBody')}
-              />
-            </Match>
-            <Match when={sorted().length > 0}>
-              <OrderSection title={t('orders.buying')} orders={buying()} />
-              <OrderSection title={t('orders.selling')} orders={selling()} />
-            </Match>
-          </Switch>
-        </div>
+        <ViewShell.Root aside={false}>
+          <ViewShell.Main class="relative" data-testid="orders-page">
+            <ViewShell.TopBar touch>
+              <ViewShell.TopBarTitle>
+                <h1 class="truncate text-sm font-semibold tracking-[-0.02em] text-ink touch:px-3 touch:text-base">
+                  {t('orders.title')}
+                </h1>
+              </ViewShell.TopBarTitle>
+            </ViewShell.TopBar>
+            <Switch>
+              <Match when={orders.isPending}>
+                <OrdersColumn>
+                  <For each={[0, 1, 2]}>
+                    {() => (
+                      <div class="skeleton-shimmer h-16 rounded-xl bg-skeleton" />
+                    )}
+                  </For>
+                </OrdersColumn>
+              </Match>
+              <Match when={!orders.data}>
+                <OrdersColumn>
+                  <p class="text-ink-muted text-sm">{t('orders.loadFailed')}</p>
+                </OrdersColumn>
+              </Match>
+              <Match when={sorted().length === 0}>
+                <EmptyStatePanel
+                  centered
+                  title={t('orders.empty')}
+                  description={t('orders.emptyBody')}
+                />
+              </Match>
+              <Match when={sorted().length > 0}>
+                <OrdersColumn>
+                  <OrderSection title={t('orders.buying')} orders={buying()} />
+                  <OrderSection
+                    title={t('orders.selling')}
+                    orders={selling()}
+                  />
+                </OrdersColumn>
+              </Match>
+            </Switch>
+          </ViewShell.Main>
+        </ViewShell.Root>
       </SplitPanel.Body>
     </SplitPanel.Root>
+  );
+}
+
+/** The one scrolling column the list, its loading rows and errors sit in. */
+function OrdersColumn(props: { children: JSX.Element }) {
+  return (
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-2 pb-6 touch:pt-(--mobile-content-inset-top)">
+        {props.children}
+      </div>
+    </div>
   );
 }

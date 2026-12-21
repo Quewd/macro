@@ -442,7 +442,29 @@ pub async fn handler(
 
 #[cfg(test)]
 mod tests {
-    use super::STARTER_TASKS;
+    use super::{HOW_TO_GUIDE_TEMPLATE, STARTER_TASKS};
+
+    /// The how-to guide is short Quewd copy: no links to a docs site that
+    /// does not exist and none of the inherited email-client and workspace
+    /// pitch.
+    #[test]
+    fn how_to_guide_is_quewd_copy() {
+        let guide = HOW_TO_GUIDE_TEMPLATE.to_lowercase();
+        for banned in [
+            "docs.quewd.com",
+            "no migration needed",
+            "google workspace",
+            "workspace",
+            "one database",
+            "unified interface",
+            "macro",
+        ] {
+            assert!(!guide.contains(banned), "guide still says {banned:?}");
+        }
+        // The mention graph and the tag still have their placeholders.
+        assert!(HOW_TO_GUIDE_TEMPLATE.contains(STARTER_TASKS[0].id_placeholder));
+        assert!(HOW_TO_GUIDE_TEMPLATE.contains("DOCS_TAG_OPTION_ID"));
+    }
 
     /// Tasks show no priority (Eric 12-19), so the onboarding docs never
     /// teach it; the intro names the status and the due date instead.

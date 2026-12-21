@@ -78,7 +78,6 @@ import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import type { DriveFolderMetadata } from '../../context/drive-source';
 import {
-  CLIENTS_FOLDER_NAME,
   resolveClientsRootId,
   splitAssetCategories,
 } from '../../core/asset-categories';
@@ -93,6 +92,7 @@ import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { useDriveFilters } from '../../filters/use-drive-filters';
 import {
+  makeClientsRoot,
   rememberClientsRoot,
   rememberedClientsRoot,
 } from '../../primitives/client-folder-tasks-app';
@@ -485,12 +485,12 @@ export function DriveRedesignSidebarContent(props: {
 
   const openProjects = () => {
     setAssetsSideView(undefined);
-    state.openRootFiles();
+    state.openProjects();
     props.onNavigate?.();
   };
   const isProjectsActive = () =>
     isTabActive('owned') &&
-    state.value().rootView === 'files' &&
+    state.value().rootView === 'projects' &&
     !state.value().facets.type?.length;
 
   const renamingSidebarId = () => {
@@ -528,12 +528,6 @@ export function DriveRedesignSidebarContent(props: {
 
   // The Clients folder being made by +, so a second + waits for its real id.
   let creatingClientsRoot: Promise<string | undefined> | undefined;
-  const makeClientsRoot = async () => {
-    const id = await host.createFolderInline(CLIENTS_FOLDER_NAME, null);
-    const userId = actions.userId();
-    if (id && userId) rememberClientsRoot(userId, id);
-    return id;
-  };
 
   /** + on Clients: a client folder, inside Clients (made first if missing). */
   const addClientFolder = async () => {
@@ -546,7 +540,10 @@ export function DriveRedesignSidebarContent(props: {
       return;
     }
     if (!rootId) {
-      creatingClientsRoot ??= makeClientsRoot();
+      creatingClientsRoot ??= makeClientsRoot(
+        host.createFolderInline,
+        actions.userId()
+      );
       rootId = await creatingClientsRoot;
       creatingClientsRoot = undefined;
     }
@@ -692,13 +689,18 @@ export function DriveRedesignSidebarContent(props: {
             count={categories().clients.length + imported.clients().length}
             active={
               !assetsSideView() &&
-              Boolean(clientsRoot()) &&
-              selectedFolder() === clientsRoot()?.id
+              (clientsRoot()
+                ? selectedFolder() === clientsRoot()?.id
+                : isTabActive('owned') && state.value().rootView === 'clients')
             }
             open={sectionOpen(CLIENTS)}
             onOpenChange={(open) => setSectionOpen(CLIENTS, open)}
             onClick={() => {
-              if (importedFolders.openClients()) props.onNavigate?.();
+              if (!importedFolders.openClients()) {
+                setAssetsSideView(undefined);
+                state.openClientsList();
+              }
+              props.onNavigate?.();
             }}
             onAdd={() =>
               fireAndForget(addClientFolder(), 'drive-sidebar-add-client')
@@ -729,39 +731,6 @@ export function DriveRedesignSidebarContent(props: {
               </>
             )}
           </CategoryRow>
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
-            <ViewSidebar.TreeItem
-              active={isTabActive('starred')}
-              label={t('drive.sidebarFavorites')}
-              expanded={favoritesOpen()}
-              onToggle={() => folders.toggle(FAVORITES)}
-              onClick={() => navigateTab('starred')}
-            >
-              <RowIcon>
-                <StarIcon class="size-4 shrink-0" aria-hidden="true" />
-              </RowIcon>
-              <span class="min-w-0 flex-1 truncate">
-                {t('drive.sidebarFavorites')}
-              </span>
-              <RowCount count={sidebar.favorites().length} />
-            </ViewSidebar.TreeItem>
-          </DriveLocationMenu>
-          {/* The one favorites spot: the person's favorites, Quewd's library
-            and the how-to videos sit under the Favorites row. */}
-          <ViewSidebar.Branch
-            open={favoritesOpen()}
-            data-drive-favorites-branch=""
-          >
-            <For each={sidebar.favorites()}>
-              {(favorite) => (
-                <DriveSidebarFavorite
-                  favorite={favorite}
-                  onNavigate={props.onNavigate}
-                />
-              )}
-            </For>
-            <DriveTutorials />
-          </ViewSidebar.Branch>
           {/* Images, Videos, Audio, Text, Sounds and the Effects all open from
             the one Media page. */}
           <ViewSidebar.Item active={isMediaActive()} onClick={selectMedia}>
@@ -839,6 +808,39 @@ export function DriveRedesignSidebarContent(props: {
               <span class="truncate">{t('drive.sidebarShared')}</span>
             </ViewSidebar.Item>
           </DriveLocationMenu>
+          <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
+            <ViewSidebar.TreeItem
+              active={isTabActive('starred')}
+              label={t('drive.sidebarFavorites')}
+              expanded={favoritesOpen()}
+              onToggle={() => folders.toggle(FAVORITES)}
+              onClick={() => navigateTab('starred')}
+            >
+              <RowIcon>
+                <StarIcon class="size-4 shrink-0" aria-hidden="true" />
+              </RowIcon>
+              <span class="min-w-0 flex-1 truncate">
+                {t('drive.sidebarFavorites')}
+              </span>
+              <RowCount count={sidebar.favorites().length} />
+            </ViewSidebar.TreeItem>
+          </DriveLocationMenu>
+          {/* The one favorites spot: the person's favorites, Quewd's library
+            and the how-to videos sit under the Favorites row. */}
+          <ViewSidebar.Branch
+            open={favoritesOpen()}
+            data-drive-favorites-branch=""
+          >
+            <For each={sidebar.favorites()}>
+              {(favorite) => (
+                <DriveSidebarFavorite
+                  favorite={favorite}
+                  onNavigate={props.onNavigate}
+                />
+              )}
+            </For>
+            <DriveTutorials />
+          </ViewSidebar.Branch>
         </Show>
       </ViewSidebar.Nav>
       <Show when={sectionsShown() && split().shared.length > 0}>

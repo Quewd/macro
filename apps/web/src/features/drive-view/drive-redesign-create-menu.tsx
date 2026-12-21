@@ -16,7 +16,7 @@ import {
   ContextMenuTrigger,
 } from '@core/component/ContextMenu';
 import { ContextMenu } from '@kobalte/core/context-menu';
-import { Dropdown } from '@ui';
+import { cn, Dropdown } from '@ui';
 import {
   FileIcon,
   FolderIcon,
@@ -168,7 +168,14 @@ export function DriveRedesignCreateMenu(props: {
         menu
         aria-label={label()}
       />
-      <Dropdown.Content class="max-h-[75vh] w-[32rem] max-w-[calc(100vw-2rem)] overflow-y-auto">
+      {/* From the sidebar the menu stays over the sidebar, under its button,
+        so it never covers the list it creates into. */}
+      <Dropdown.Content
+        class={cn(
+          'max-h-[75vh] max-w-[calc(100vw-2rem)] overflow-y-auto',
+          isToolbar() ? 'w-[32rem]' : 'w-80'
+        )}
+      >
         <DriveCreateMenuItems onStartInlineFolder={props.onStartInlineFolder} />
       </Dropdown.Content>
     </Dropdown>
