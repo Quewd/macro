@@ -6,7 +6,7 @@ import {
   createMemo,
   createSignal,
 } from 'solid-js';
-import { type IQLook, parseIQLook } from './look';
+import { type IQLook, parseIQLook, readIQLook } from './look';
 
 /** Where one person's iQ is kept on this device. */
 export function iqLookKey(userId: string) {
@@ -75,14 +75,14 @@ function syncIQLook(userId: string, store: IQLookServer): Promise<void> {
     .then((saved) => {
       if (saved === undefined) return;
       if ((picks.get(userId) ?? 0) !== picksBefore) return;
-      if (saved === null) {
-        const local = stored(userId);
-        if (local !== undefined) {
-          void store.save(parseIQLook(local)).catch(() => undefined);
-        }
+      const look = readIQLook(saved);
+      if (!look) {
+        // Nothing (or only an old mascot) on the server: this device's pick stays and goes up.
+        const local = readIQLook(stored(userId));
+        if (local) void store.save(local).catch(() => undefined);
         return;
       }
-      keep(userId, parseIQLook(saved));
+      keep(userId, look);
       setVersion((n) => n + 1);
     });
   syncs.set(userId, sync);

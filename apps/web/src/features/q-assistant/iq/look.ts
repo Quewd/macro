@@ -8,29 +8,29 @@ export type IQCharacter = 'orb' | 'floater';
 
 export type IQLook = { character: IQCharacter; style: IQKind };
 
-export const IQ_CHARACTERS: readonly { id: IQCharacter; label: string }[] = [
-  { id: 'orb', label: 'Orb' },
-  { id: 'floater', label: 'Floater' },
-];
+export const IQ_CHARACTERS = [
+  { id: 'orb', name: 'qAssistant.lookOrb' },
+  { id: 'floater', name: 'qAssistant.lookFloater' },
+] as const satisfies readonly { id: IQCharacter; name: string }[];
 
 /** Each character's four styles, in the order the picker shows them. */
-export const IQ_STYLES: Record<
-  IQCharacter,
-  readonly { kind: IQKind; label: string }[]
-> = {
+export const IQ_STYLES = {
   orb: [
-    { kind: 'core', label: 'Glass core' },
-    { kind: 'waves', label: 'Waves' },
-    { kind: 'sand', label: 'Sand' },
-    { kind: 'liquid', label: 'Liquid' },
+    { kind: 'core', name: 'qAssistant.lookCore' },
+    { kind: 'waves', name: 'qAssistant.lookWaves' },
+    { kind: 'sand', name: 'qAssistant.lookSand' },
+    { kind: 'liquid', name: 'qAssistant.lookLiquid' },
   ],
   floater: [
-    { kind: 'floater-3d', label: 'Clean 3D' },
-    { kind: 'floater-glass', label: 'Glass' },
-    { kind: 'floater-flat', label: 'Flat' },
-    { kind: 'floater-comic', label: 'Comic' },
+    { kind: 'floater-3d', name: 'qAssistant.lookFloater3d' },
+    { kind: 'floater-glass', name: 'qAssistant.lookFloaterGlass' },
+    { kind: 'floater-flat', name: 'qAssistant.lookFloaterFlat' },
+    { kind: 'floater-comic', name: 'qAssistant.lookFloaterComic' },
   ],
-};
+} as const satisfies Record<
+  IQCharacter,
+  readonly { kind: IQKind; name: string }[]
+>;
 
 /** A new person's iQ: the glass core orb. */
 export const DEFAULT_IQ_LOOK: IQLook = { character: 'orb', style: 'core' };
@@ -54,10 +54,15 @@ export function withStyle(look: IQLook, style: IQKind): IQLook {
  * character/form/face/gear/animal) is the default.
  */
 export function parseIQLook(raw: unknown): IQLook {
-  if (!raw || typeof raw !== 'object') return DEFAULT_IQ_LOOK;
+  return readIQLook(raw) ?? DEFAULT_IQ_LOOK;
+}
+
+/** A saved look, or undefined when it names no character of this iQ. */
+export function readIQLook(raw: unknown): IQLook | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
   const value = raw as Record<string, unknown>;
   const character = IQ_CHARACTERS.find((c) => c.id === value.character)?.id;
-  if (!character) return DEFAULT_IQ_LOOK;
+  if (!character) return undefined;
   const style = stylesOf(character).find((s) => s.kind === value.style)?.kind;
   return { character, style: style ?? stylesOf(character)[0].kind };
 }

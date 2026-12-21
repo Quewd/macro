@@ -133,6 +133,15 @@ describe('iQ across devices', () => {
     dispose();
   });
 
+  it('keeps this device’s pick over an old mascot on the server', async () => {
+    localStorage.setItem(iqLookKey('hal'), JSON.stringify(sand));
+    const server = serverWith({ character: 'C', form: 'full' });
+    const { choice, dispose } = await choose('hal', server);
+    await vi.waitFor(() => expect(server.save).toHaveBeenCalledWith(sand));
+    expect(choice.look()).toEqual(sand);
+    dispose();
+  });
+
   it('keeps this device’s pick when the server can’t be reached', async () => {
     localStorage.setItem(iqLookKey('hal'), JSON.stringify(comic));
     const server = {

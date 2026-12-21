@@ -3,7 +3,14 @@ import {
   QuewdWordmark,
 } from '@components/app/sidebar-next/quewd-icons';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
-import { createSignal, type JSX, onCleanup, onMount, Show } from 'solid-js';
+import {
+  children,
+  createSignal,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { startTumble, stepTumble, tumbleMatrix } from '../core/tumble';
 
@@ -94,6 +101,8 @@ export function QHero(props: { mark?: JSX.Element }) {
 }
 
 function Hero(props: { mark?: JSX.Element; span?: Span }) {
+  // Resolve the mark once: reading props.mark twice would build it twice.
+  const mark = children(() => props.mark);
   return (
     <section
       data-q-hero=""
@@ -105,7 +114,7 @@ function Hero(props: { mark?: JSX.Element; span?: Span }) {
       }
       class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)+0.375rem)]"
     >
-      <Show when={props.mark === undefined} fallback={props.mark}>
+      <Show when={mark() === undefined} fallback={mark()}>
         <div
           data-q-swirl=""
           class="relative flex size-20 items-center justify-center perspective-[400px] touch:size-16"

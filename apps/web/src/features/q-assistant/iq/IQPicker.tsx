@@ -89,7 +89,7 @@ export function IQPicker(props: {
           <For each={IQ_CHARACTERS}>
             {(character) => (
               <Tile
-                label={character.label}
+                label={t(character.name)}
                 on={props.look.character === character.id}
                 onClick={() =>
                   props.onChange(withCharacter(props.look, character.id))
@@ -108,7 +108,7 @@ export function IQPicker(props: {
           <For each={styles()}>
             {(style) => (
               <Tile
-                label={style.label}
+                label={t(style.name)}
                 on={props.look.style === style.kind}
                 onClick={() =>
                   props.onChange(withStyle(props.look, style.kind))

@@ -37,6 +37,8 @@ type Live = {
   frame: number;
   /** Draw again now (a still character redraws on a state change). */
   kick: () => void;
+  /** Wakes the loop when the canvas gets a size again (shown, re-attached). */
+  watch?: ResizeObserver;
 };
 
 /** Eased state for the canvas drawings, as Eric's `stEase` keeps it. */
@@ -96,9 +98,10 @@ const newEase = (): Ease => ({
 });
 
 /**
- * Run `draw` every frame on `c` until the mount stops or `c` leaves the page.
- * A still mount draws once (again on `kick`). `draw` returns false when the
- * canvas has no size yet, so a still mount tries again next frame.
+ * Run `draw` every frame on `c` until the mount stops. A still mount draws
+ * once (again on `kick`). While `c` is off the page or has no size (`draw`
+ * returns false) nothing runs; a resize observer starts it again when `c`
+ * has a size. Without one, it tries again next frame.
  */
 function loop(
   c: HTMLCanvasElement,
@@ -106,8 +109,9 @@ function loop(
   draw: (now: number) => boolean
 ) {
   const fr = (now: number) => {
-    if (live.stopped || !c.isConnected) return;
-    const drawn = draw(now);
+    if (live.stopped) return;
+    const drawn = c.isConnected && draw(now);
+    if (!drawn && live.watch) return;
     if (!live.still || !drawn) live.frame = requestAnimationFrame(fr);
   };
   live.kick = () => {
@@ -115,6 +119,10 @@ function loop(
     cancelAnimationFrame(live.frame);
     live.frame = requestAnimationFrame(fr);
   };
+  if (typeof ResizeObserver !== 'undefined') {
+    live.watch = new ResizeObserver(() => live.kick());
+    live.watch.observe(c);
+  }
   live.frame = requestAnimationFrame(fr);
 }
 
@@ -688,6 +696,7 @@ export function mountIQ(
     destroy: () => {
       live.stopped = true;
       cancelAnimationFrame(live.frame);
+      live.watch?.disconnect();
       el.innerHTML = '';
       el.classList.remove('qiq', 'talk', 'listen', 'type', 'still');
       el.style.position = '';

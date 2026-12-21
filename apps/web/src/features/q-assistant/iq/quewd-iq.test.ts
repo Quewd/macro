@@ -96,3 +96,51 @@ it('keeps each character’s state its own', () => {
   expect(a.classList.contains('listen')).toBe(true);
   expect(b.classList.contains('listen')).toBe(false);
 });
+
+/** A resize observer the test fires by hand. */
+function stubResizeObserver() {
+  const watchers: (() => void)[] = [];
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        watchers.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    }
+  );
+  return () => {
+    for (const watcher of watchers) watcher();
+  };
+}
+
+it('waits without drawing while the character has no size, then draws once it has one', () => {
+  const resize = stubResizeObserver();
+  const width = vi
+    .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+    .mockReturnValue(0);
+  mountIQ(host(), 'waves', { still: true });
+  tick(5);
+  expect(frames.count).toBe(0);
+  expect(queue).toHaveLength(0);
+  width.mockReturnValue(96);
+  resize();
+  tick(5);
+  expect(frames.count).toBe(1);
+});
+
+it('starts moving again when its page is put back', () => {
+  const resize = stubResizeObserver();
+  const el = host();
+  mountIQ(el, 'core');
+  tick(2);
+  el.remove();
+  tick(2);
+  expect(queue).toHaveLength(0);
+  const drawn = frames.count;
+  document.body.append(el);
+  resize();
+  tick(3);
+  expect(frames.count).toBe(drawn + 3);
+});
