@@ -32,7 +32,9 @@ for (const [device, viewport] of [
       // The title row: Share and sliders once each. With no side panel here,
       // New and Search stay in the row: a page never loses its New.
       await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(1);
-      await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'New task' })
+      ).toBeVisible();
       await shot(page, `${device}-tasks-closed`);
 
       await sliders.click();
@@ -159,7 +161,9 @@ for (const [device, viewport] of [
       await page.getByRole('button', { name: 'View options' }).click();
       await expect(page.locator('[data-title-row-extras-panel]')).toBeVisible();
       // No side panel here, so its New stays: a page never loses its New.
-      await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'New task' })
+      ).toBeVisible();
       await page.waitForTimeout(300);
       await shot(page, `${device}-legacy-open`);
       expect(await firstRowTop(page)).toBe(before);

@@ -136,9 +136,7 @@ function Page() {
                                 Saved views
                               </Dropdown.Trigger>
                               <Dropdown.Content data-saved-views-menu="">
-                                <Dropdown.Item
-                                  onSelect={() => setView('mine')}
-                                >
+                                <Dropdown.Item onSelect={() => setView('mine')}>
                                   My open Quews
                                 </Dropdown.Item>
                               </Dropdown.Content>

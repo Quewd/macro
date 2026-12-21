@@ -4,13 +4,13 @@ import {
   useViewControlHotkeys,
 } from '@app/components/view-shell';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
 import {
   PageControlsAnchor,
   type PageControlsApi,
   type PageControlsChoice,
   PageControlsMenu,
 } from '@app/components/view-shell/page-controls-menu';
-import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
 import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';

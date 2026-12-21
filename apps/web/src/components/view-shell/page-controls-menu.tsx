@@ -137,11 +137,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
 
   return (
     <>
-      <Dropdown
-        open={open()}
-        onOpenChange={setOpen}
-        placement="bottom-end"
-      >
+      <Dropdown open={open()} onOpenChange={setOpen} placement="bottom-end">
         <Dropdown.Trigger
           as={Button}
           variant="ghost"

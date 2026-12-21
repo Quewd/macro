@@ -22,8 +22,7 @@ export const ASK_IQ_INSTRUCTIONS = {
     'The user opened this agent session from their reviews list. Help them find, summarize or prioritize reviews.',
   email:
     'The user opened this agent session from their mail. Help them find, summarize, triage or reply to email.',
-  time:
-    'The user opened this agent session from their time tracking. Help them summarize or plan their time.',
+  time: 'The user opened this agent session from their time tracking. Help them summarize or plan their time.',
   activity:
     'The user opened this agent session from their sales activity list. Help them find, summarize or plan activities.',
   assets:
