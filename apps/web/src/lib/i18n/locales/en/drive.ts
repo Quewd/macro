@@ -2,7 +2,7 @@ export default {
   // Navigation & sections
   myDrive: 'My Assets',
   sidebarAll: 'All',
-  sidebarFavorites: 'Favorites',
+  sidebarFavorites: 'Starred',
   sidebarShared: 'Shared',
   sidebarProjects: 'Projects',
   sidebarQuewd: 'Quewd',
@@ -30,6 +30,7 @@ export default {
   newClientFolder: 'New client folder',
   newProjectFolder: 'New project folder',
   clientsEmpty: 'No clients yet.',
+  clientsEmptyDescription: 'Each folder you make in Clients is one client.',
   clientTaskFailed: 'Couldn’t add the task for {{name}}',
   clientTaskRetry: 'Retry',
   clientsRootPending: 'Clients is still saving. Try again in a moment.',

@@ -2,7 +2,10 @@ import { useViewControlHotkeys } from '@app/components/view-shell';
 import { ListHeader } from '@app/components/view-shell/ListHeader';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
 import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
-import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
+import {
+  assetsSideView,
+  setAssetsSideView,
+} from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -23,7 +26,7 @@ import {
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { folderAncestors } from '../../core/folder-tree';
-import { driveTabTitle } from '../shared/drive-tab-title';
+import { driveHeaderTitle } from '../shared/drive-tab-title';
 import {
   useAssetsSearchNative,
   useLibrarySearchFilters,
@@ -134,11 +137,12 @@ export function DriveRedesignHeader(props: {
     ];
   });
 
-  const viewTitle = () => {
-    const loc = location();
-    if (loc.kind === 'folder') return t('drive.myDrive');
-    return driveTabTitle(loc.tab);
-  };
+  const viewTitle = () =>
+    driveHeaderTitle({
+      sideView: assetsSideView(),
+      location: location(),
+      rootView: state.value().rootView,
+    });
 
   const searchPlaceholder = () => {
     if (isTrash()) return t('drive.searchTrashPlaceholder');
@@ -188,7 +192,11 @@ export function DriveRedesignHeader(props: {
         title={
           <div class="flex min-w-0 items-center gap-2.5">
             <Show
-              when={importedSegments().length === 0 && activeFolder()}
+              when={
+                importedSegments().length === 0 &&
+                !assetsSideView() &&
+                activeFolder()
+              }
               fallback={
                 <Show
                   when={importedSegments().length > 0}

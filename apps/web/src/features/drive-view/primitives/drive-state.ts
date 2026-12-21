@@ -37,7 +37,7 @@ export function createDriveState(options: {
       search: '',
     },
     // Every navigation lands on the Assets-root category landing; opening the
-    // Projects card overrides this with `files`.
+    // Projects or Clients card overrides this.
     rootView: DriveRootView = 'categories'
   ) => {
     const current = state();
@@ -96,8 +96,12 @@ export function createDriveState(options: {
     selectFolder: (id: string | null) => navigate({ kind: 'folder', id }),
 
     /** Opens the Assets-root top-level folder listing (the Projects card). */
-    openRootFiles: () =>
-      navigate({ kind: 'tab', tab: 'owned' }, undefined, 'files'),
+    openProjects: () =>
+      navigate({ kind: 'tab', tab: 'owned' }, undefined, 'projects'),
+
+    /** Opens the Clients list while no Clients folder exists yet. */
+    openClientsList: () =>
+      navigate({ kind: 'tab', tab: 'owned' }, undefined, 'clients'),
 
     /** Flips the Assets root between the category landing and the folder list. */
     setRootView: (rootView: DriveRootView) =>

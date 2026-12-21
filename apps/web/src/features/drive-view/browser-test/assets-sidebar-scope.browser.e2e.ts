@@ -45,7 +45,7 @@ test('an account without staff access sees none of Quewd’s own library rows an
   // Studio lives in Settings, not here.
   await expect(aside.getByText('Studio', { exact: true })).toHaveCount(0);
   // Favorites, Clients and Projects all start closed.
-  for (const label of ['Favorites', 'Clients', 'Projects']) {
+  for (const label of ['Starred', 'Clients', 'Projects']) {
     await expect(
       aside.getByRole('button', { name: `Expand ${label}`, exact: true })
     ).toHaveAttribute('aria-expanded', 'false');
@@ -54,7 +54,7 @@ test('an account without staff access sees none of Quewd’s own library rows an
   await expect(branch.getByText('Note')).not.toBeVisible();
   // The separate Quewd tree is gone: imported folders live in the categories.
   await aside
-    .getByRole('button', { name: 'Expand Favorites', exact: true })
+    .getByRole('button', { name: 'Expand Starred', exact: true })
     .click();
   await expect(branch.getByText('Quewd', { exact: true })).toHaveCount(0);
   // Quewd reads at the same size as every other row.

@@ -34,6 +34,7 @@ import {
 } from './drive-route';
 import { type DriveSearchParams, driveSearch } from './drive-search';
 import { linkImportedFolderToAddress } from './imported-folder-address';
+import { linkSideViewToAddress, shownSideView } from './side-view-address';
 
 type NavigationOptions = Pick<SplitNavigateOptions, 'replace'>;
 
@@ -56,6 +57,14 @@ export function createDriveRouteState(
     write: (imported) =>
       setSearch(
         { ...untrack(() => ({ ...search })), imported },
+        { mode: 'replace', history: 'push' }
+      ),
+  });
+  linkSideViewToAddress({
+    read: () => search.view,
+    write: (view) =>
+      setSearch(
+        { ...untrack(() => ({ ...search })), view },
         { mode: 'replace', history: 'push' }
       ),
   });
@@ -126,8 +135,10 @@ const routeSearch = ({
   commentId: '',
   // Read, not followed: the folder's own effect keeps the address in step.
   imported: untrack(shownQuewdFolder),
-  // The Projects card's folder list has its own address, so Back leaves it.
+  // The Projects and Clients lists have their own address, so Back leaves them.
   root: rootView,
+  // Read, not followed, as `imported`: Recordings, Media… have their own address.
+  view: untrack(shownSideView),
 });
 
 /** Restored entry state supplies UI state; the current URL always wins selection. */

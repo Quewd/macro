@@ -628,7 +628,7 @@ export function FavoriteToggle(props: {
       onClick={props.onToggle}
     >
       <Show when={props.favorite} fallback={<StarIcon class="size-4" />}>
-        <StarFillIcon class="size-4 text-warning" />
+        <StarFillIcon class="size-4 text-accent" />
       </Show>
     </Button>
   );

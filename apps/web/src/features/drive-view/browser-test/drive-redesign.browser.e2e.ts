@@ -980,12 +980,12 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   const order = [
     'All',
     'Clients',
-    'Favorites',
     'Media',
     'Projects',
     'Recent',
     'Recordings',
     'Shared',
+    'Starred',
   ];
   const tops = await nav.getByRole('button').allInnerTexts();
   const names = tops

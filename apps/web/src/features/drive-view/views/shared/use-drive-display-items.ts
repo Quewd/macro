@@ -8,6 +8,10 @@ import type {
   DriveFolderMetadata,
   DriveSharedSection,
 } from '../../context/drive-source';
+import {
+  resolveClientsRootId,
+  rootViewItems,
+} from '../../core/asset-categories';
 import { driveFolderFilter } from '../../core/drive-filters';
 import {
   countDirectSubfolders,
@@ -26,6 +30,7 @@ import {
   type SharedSectionBucketId,
 } from '../../core/drive-share-provenance';
 import { useDriveFilters } from '../../filters/use-drive-filters';
+import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
 
 export type DriveDisplayRow = {
   id: string;
@@ -227,9 +232,18 @@ export function useDriveDisplayItems() {
     }
 
     if (loc.kind === 'tab' && loc.tab === 'owned') {
-      combined = filterRootBrowseItems(
-        combined,
-        preferences.rootMode(),
+      combined = rootViewItems(
+        filterRootBrowseItems(
+          combined,
+          preferences.rootMode(),
+          searching || filtered
+        ),
+        state.value().rootView,
+        resolveClientsRootId(
+          partitionedFolders().owned,
+          actions.userId(),
+          rememberedClientsRoot(actions.userId())
+        ),
         searching || filtered
       );
     }

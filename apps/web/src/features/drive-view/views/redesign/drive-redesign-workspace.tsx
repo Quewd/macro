@@ -106,7 +106,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
     }
     // The category cards have no row to hold the name field, so the typed
     // name would fall through to global shortcuts: open the Projects list.
-    if (display.showRootCategories()) state.setRootView('files');
+    if (display.showRootCategories()) state.setRootView('projects');
     inlineEdit.startCreateFolder({
       parentId: state.projectId() ?? null,
       surface: preferences.viewMode(),

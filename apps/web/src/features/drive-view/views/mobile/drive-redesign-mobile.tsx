@@ -19,6 +19,7 @@ import {
 import { useImportedUpload } from '@app/features/quewd-data/imported-upload';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
+  type AssetsSideView,
   assetsSideView,
   mediaOpen,
   quewdFolderId,
@@ -119,7 +120,7 @@ import {
 } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { landingItemMenu } from '../shared/drive-landing-menus';
-import { driveTabTitle } from '../shared/drive-tab-title';
+import { assetsSideViewTitle, driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
 import {
   useAssetsSearchNative,
@@ -202,7 +203,7 @@ function MobileStarredRow(props: {
           );
         }}
       >
-        <StarFillIcon class="size-4 text-warning" aria-hidden="true" />
+        <StarFillIcon class="size-4 text-accent" aria-hidden="true" />
       </Button>
     </div>
   );
@@ -557,7 +558,7 @@ function MobileDriveListRow(props: {
             </span>
             <Show when={starred()}>
               <StarFillIcon
-                class="size-3.5 shrink-0 text-warning"
+                class="size-3.5 shrink-0 text-accent"
                 aria-label={t('drive.starred')}
               />
             </Show>
@@ -705,7 +706,7 @@ function MobileDriveGridCard(props: {
             </span>
             <Show when={starred()}>
               <StarFillIcon
-                class="mt-0.5 size-3 shrink-0 text-warning"
+                class="mt-0.5 size-3 shrink-0 text-accent"
                 aria-hidden="true"
               />
             </Show>
@@ -747,16 +748,19 @@ const NO_SHEET: MobileSheet = { kind: 'none' };
  * you drill into the top-level folder listing — else the active tab's title.
  */
 function assetsMobileTitle(args: {
+  sideView: AssetsSideView | undefined;
   folderName: string | undefined;
   isRoot: boolean;
   rootView: DriveRootView;
   loc: DriveLocation;
 }): string {
+  if (args.sideView && args.sideView !== 'quewd-folder')
+    return assetsSideViewTitle(args.sideView);
   if (args.folderName) return args.folderName;
   if (args.isRoot) {
-    return args.rootView === 'files'
-      ? t('drive.sidebarProjects')
-      : t('drive.assetsRoot');
+    if (args.rootView === 'projects') return t('drive.sidebarProjects');
+    if (args.rootView === 'clients') return t('drive.sidebarClients');
+    return t('drive.assetsRoot');
   }
   if (args.loc.kind === 'folder') return t('drive.assetsRoot');
   return driveTabTitle(args.loc.tab);
@@ -886,6 +890,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
 
   const currentTitle = () =>
     assetsMobileTitle({
+      sideView: assetsSideView(),
       folderName: importedTrail().at(-1)?.name ?? activeFolder()?.name,
       isRoot: display.isMyDriveRoot(),
       rootView: state.value().rootView,
@@ -908,7 +913,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     state.selectFolder(folderId);
   };
   const atRootFiles = () =>
-    display.isMyDriveRoot() && state.value().rootView === 'files';
+    display.isMyDriveRoot() && state.value().rootView !== 'categories';
   const canGoBack = () =>
     importedTrail().length > 0 || Boolean(activeFolderId()) || atRootFiles();
   const goBack = () => {
@@ -919,7 +924,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
       else goToRoot();
       return;
     }
-    // From the Projects folder listing, Back returns to the category landing.
+    // From the Projects or Clients list, Back returns to the category landing.
     if (atRootFiles()) {
       state.setRootView('categories');
       return;
@@ -976,6 +981,8 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     if (display.shareProvenanceFailed()) return 'error' as const;
     if (display.isSearching()) return 'search' as const;
     if (display.hasFilters()) return 'filters' as const;
+    if (display.isMyDriveRoot() && state.value().rootView === 'clients')
+      return 'clients' as const;
     if (activeFolderId()) return 'folder' as const;
     if (display.isSharedTab()) return 'shared' as const;
     if (display.isRecentTab()) return 'recent' as const;
@@ -998,7 +1005,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
       return;
     }
     // The category cards have no row to hold the name field: open the list.
-    if (display.showRootCategories()) state.setRootView('files');
+    if (display.showRootCategories()) state.setRootView('projects');
     inlineEdit.startCreateFolder({
       parentId: activeFolderId() ?? null,
       surface: isGridMode() ? 'grid' : 'list',
