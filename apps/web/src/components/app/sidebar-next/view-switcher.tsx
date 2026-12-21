@@ -21,8 +21,6 @@ function currentPage(): string | undefined {
   return content?.type === 'component' ? content.id : content?.type;
 }
 
-const OWN_TITLE_PAGES = new Set(['mail', 'calls']);
-
 /**
  * The panel's title: the destination in use, opening a menu of all of them
  * with a check on that one.
@@ -56,7 +54,8 @@ export function ViewSwitcher(props: {
     if (iqOpen()) return t('nav.quewAgent');
     // Mail and Calls live under Chat but are their own places; the title
     // names them, not the section (audit #31).
-    if (page && OWN_TITLE_PAGES.has(page)) {
+    if (page === 'mail') return t('viewMenus.mail');
+    if (page === 'calls') {
       const own = SIDEBAR_NEXT_NAV_ITEMS.find((item) => item.id === page);
       if (own) return own.label;
     }
