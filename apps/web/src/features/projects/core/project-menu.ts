@@ -7,7 +7,6 @@ export type ProjectMenuItem =
   | 'rename'
   | 'change-icon'
   | 'status'
-  | 'priority'
   | 'copy-link'
   | 'copy-id'
   | 'share'
@@ -25,7 +24,6 @@ export function projectMenuGroups(
     tabs: boolean;
     share: boolean;
     status: boolean;
-    priority: boolean;
     appearance?: boolean;
   }
 ): ProjectMenuItem[][] {
@@ -44,7 +42,6 @@ export function projectMenuGroups(
           ...(single ? (['rename'] as const) : []),
           ...(single && surface.appearance ? (['change-icon'] as const) : []),
           ...(surface.status ? (['status'] as const) : []),
-          // No Set priority: projects show no priority (Eric 2026-12-19).
         ]
       : [],
     single

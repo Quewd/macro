@@ -403,11 +403,6 @@ const TASK_TRIGGER_PROPERTIES: TaskTriggerProperty[] = [
     kind: 'options',
   },
   {
-    definitionId: SYSTEM_PROPERTY_IDS.PRIORITY,
-    anyLabel: 'Any priority',
-    kind: 'options',
-  },
-  {
     definitionId: SYSTEM_PROPERTY_IDS.EFFORT,
     anyLabel: 'Any effort',
     kind: 'options',

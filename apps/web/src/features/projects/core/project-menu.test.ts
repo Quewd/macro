@@ -7,7 +7,6 @@ const surface = {
   tabs: false,
   share: true,
   status: true,
-  priority: true,
 };
 
 describe('projectMenuGroups', () => {
@@ -67,7 +66,6 @@ describe('projectMenuGroups', () => {
       tabs: false,
       share: false,
       status: false,
-      priority: false,
     };
     expect(projectMenuGroups([{ access: 'view' }], limited)).toEqual([
       ['copy-link', 'copy-id'],
@@ -75,9 +73,10 @@ describe('projectMenuGroups', () => {
     expect(
       projectMenuGroups([{ access: 'owner' }, { access: 'owner' }], limited)
     ).toEqual([['delete']]);
-    expect(
-      projectMenuGroups([{ access: 'edit' }], { ...limited, priority: true })
-    ).toEqual([['rename'], ['copy-link', 'copy-id']]);
+    expect(projectMenuGroups([{ access: 'edit' }], limited)).toEqual([
+      ['rename'],
+      ['copy-link', 'copy-id'],
+    ]);
   });
 });
 

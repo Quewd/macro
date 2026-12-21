@@ -140,7 +140,6 @@ export function createProjectRowMenus(options: {
             : [menu.entity]
         }
         status={options.definition(SYSTEM_PROPERTY_IDS.STATUS)}
-        priority={options.definition(SYSTEM_PROPERTY_IDS.PRIORITY)}
         canOpenInNewSplit={host.canOpenInNewSplit()}
         onOpenInNewSplit={(row) =>
           host.onOpen(row.project.id, { newSplit: true })

@@ -758,7 +758,6 @@ export function TaskSavedViewWarning() {
     !update.isPending && lastRequest?.isCurrent() ? update.error : null;
   const labels: Record<string, string> = {
     statusOptionIds: 'Status',
-    priorityOptionIds: 'Priority',
     assignees: 'Assignee',
     creators: 'Created by',
     tags: 'Tags',

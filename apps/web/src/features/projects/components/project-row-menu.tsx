@@ -21,7 +21,6 @@ import { RENAME_FIELD_SELECTOR } from '@entity/utils/rename-field-focus';
 import SplitIcon from '@icon/system/regular/columns.svg';
 import PaintBrushIcon from '@icon/system/regular/paint-brush.svg';
 import TaskInProgressIcon from '@icon/system/regular/task-in-progress.svg';
-import PriorityHighIcon from '@icon/wide-priority-high.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { PropertyValueIcon } from '@property/component/propertyValue';
 import type { Property } from '@property/types';
@@ -56,7 +55,6 @@ type ProjectMenuProps = {
   targets(): readonly ProjectRow[];
   /** Definitions offering the choices; their entries wait until they load. */
   status?: Property;
-  priority?: Property;
   canOpenInNewSplit: boolean;
   onOpenInNewSplit(row: ProjectRow): void;
   onChangeIcon?(row: ProjectRow): void;
@@ -131,7 +129,7 @@ function projectMenuEntries(
             id,
             label,
             property,
-            icon: id === 'status' ? TaskInProgressIcon : PriorityHighIcon,
+            icon: TaskInProgressIcon,
             options: (property.options ?? []).map((option) => ({
               id: option.id,
               label: formatOptionValue(option),
@@ -148,7 +146,6 @@ function projectMenuEntries(
       share: Boolean(props.onShare),
       appearance: Boolean(props.onChangeIcon),
       status: Boolean(props.status),
-      priority: Boolean(props.priority),
     }
   ).map((group) =>
     group.flatMap((item) =>
@@ -197,9 +194,6 @@ function projectMenuEntries(
         )
         .with('status', (id) =>
           options(id, t('entityActions.setStatus'), props.status)
-        )
-        .with('priority', (id) =>
-          options(id, t('entityActions.setPriority'), props.priority)
         )
         .with('copy-link', (id) =>
           action(

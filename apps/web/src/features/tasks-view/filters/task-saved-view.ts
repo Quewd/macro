@@ -205,16 +205,23 @@ export type TaskSavedViewRead = {
 /** Applies understood filters and reports anything omitted from the saved definition. */
 export function readTaskSavedView(value: unknown): TaskSavedViewRead {
   const parsed = taskSavedViewSchema.safeParse(value);
+  // A Priority filter never runs (tasks show no priority), so a value it
+  // can't read is no skipped setting worth reporting or blocking a save on.
   const issues: TaskSavedViewIssue[] = parsed.success
     ? []
-    : parsed.error.issues.flatMap((issue) =>
-        issue.code === 'unrecognized_keys'
-          ? issue.keys.map((key) => ({
-              path: [...issue.path.map(String), key],
-              message: 'This field is not supported.',
-            }))
-          : [{ path: issue.path.map(String), message: issue.message }]
-      );
+    : parsed.error.issues
+        .flatMap((issue) =>
+          issue.code === 'unrecognized_keys'
+            ? issue.keys.map((key) => ({
+                path: [...issue.path.map(String), key],
+                message: 'This field is not supported.',
+              }))
+            : [{ path: issue.path.map(String), message: issue.message }]
+        )
+        .filter(
+          ({ path }) =>
+            !(path[0] === 'filters' && path[1] === 'priorityOptionIds')
+        );
   const readable = readableTaskSavedViewSchema.safeParse(value);
   if (!readable.success)
     return {

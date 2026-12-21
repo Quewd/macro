@@ -21,6 +21,7 @@ import {
   PROJECT_GRID_COLUMNS,
   PROJECT_TOUCH_GRID_COLUMNS,
 } from '@app/features/projects/views/shared/project-row-content';
+import { taskTriggerProperty } from '@app/features/routines/core/routine-triggers';
 import { DEFAULT_TASK_COMPOSER_PROPERTY_IDS } from '@app/features/task-composer/property-defaults';
 import { normalizeSettings } from '@core/component/LexicalMarkdown/plugins/checklist-controls/model';
 import { getSortedKeyProperties } from '@entity/extractors-property/property-helpers';
@@ -36,6 +37,7 @@ import {
   TASK_GRID_COLUMNS,
 } from './components/task-list/task-grid-template';
 import { withoutRetiredTaskFacets } from './constants';
+import { readTaskSavedView } from './filters/task-saved-view';
 
 const PRIORITY = SYSTEM_PROPERTY_IDS.PRIORITY;
 
@@ -105,7 +107,6 @@ describe('no priority on any task or project screen', () => {
       tabs: true,
       share: true,
       status: true,
-      priority: true,
     });
     expect(groups.flat()).not.toContain('priority');
     expect(groups.flat()).toContain('status');
@@ -124,5 +125,30 @@ describe('no priority on any task or project screen', () => {
         property(SYSTEM_PROPERTY_IDS.STATUS),
       ]).map((p) => p.propertyDefinitionId)
     ).toEqual([SYSTEM_PROPERTY_IDS.STATUS]);
+  });
+
+  it('reports no skipped Priority setting and offers no Any priority', () => {
+    const read = readTaskSavedView({
+      kind: 'tasks',
+      version: 1,
+      layout: 'list',
+      groupBy: 'status',
+      sort: [{ id: 'updated_at', reversed: false }],
+      filters: {
+        statusOptionIds: [],
+        priorityOptionIds: ['not-a-priority'],
+        assignees: [],
+        creators: [],
+        tags: [],
+      },
+    });
+    expect(read.issues).toEqual([]);
+    expect(
+      taskTriggerProperty({
+        id: 'trigger',
+        kind: 'event',
+        events: ['task.priority_changed'],
+      } as Parameters<typeof taskTriggerProperty>[0])
+    ).toBeUndefined();
   });
 });

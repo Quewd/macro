@@ -45,13 +45,7 @@ type ProjectTitleMenuProps = {
 };
 
 export type ProjectTitleMenuActions = Record<
-  | 'openInNewSplit'
-  | 'rename'
-  | 'saveTemplate'
-  | 'status'
-  | 'priority'
-  | 'share'
-  | 'remove',
+  'openInNewSplit' | 'rename' | 'saveTemplate' | 'status' | 'share' | 'remove',
   BlockTool
 >;
 
@@ -221,10 +215,6 @@ export function ProjectTitleMenu(props: ProjectTitleMenuProps) {
     status: optionTool(
       SYSTEM_PROPERTY_IDS.STATUS,
       t('entityActions.setStatus')
-    ),
-    priority: optionTool(
-      SYSTEM_PROPERTY_IDS.PRIORITY,
-      t('entityActions.setPriority')
     ),
     share: {
       label: () => t('entityActions.share'),
