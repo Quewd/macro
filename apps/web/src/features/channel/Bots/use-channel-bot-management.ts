@@ -5,6 +5,7 @@ import {
 import { channelWebhookUrl } from '@channel/Bots/webhook';
 import { toast } from '@core/component/Toast/Toast';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useChannelType } from '@core/context/channels';
 import { createHotkeyGroup, registerHotkey } from '@core/hotkey/hotkeys';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -26,7 +27,10 @@ export function useChannelBotManagement(
   const channelType = useChannelType(options.channelId);
   const [inviteFocusRequest, setInviteFocusRequest] = createSignal(0);
 
-  const canManageBots = () => channelType() === ChannelTypeEnum.Private;
+  const isTabAvailable = useSettingsTabAvailable();
+  // Bots live in developer settings, so their commands follow that page.
+  const canManageBots = () =>
+    channelType() === ChannelTypeEnum.Private && isTabAvailable('Bots');
 
   const openCreateBot = () => {
     requestBotCreation(options.channelId);

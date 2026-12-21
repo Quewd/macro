@@ -290,10 +290,14 @@ export function AgentComposerAddMenu(props: {
                           }
                         : undefined
                     }
-                    onOpenQuewdMcp={() => {
-                      setTarget(undefined);
-                      settings.openSettings('Agent');
-                    }}
+                    onOpenQuewdMcp={
+                      isTabAvailable('Agent')
+                        ? () => {
+                            setTarget(undefined);
+                            settings.openSettings('Agent');
+                          }
+                        : undefined
+                    }
                     onOpenEmailSettings={() => {
                       setTarget(undefined);
                       settings.openSettings('Email');

@@ -57,7 +57,8 @@ import { useConnectionsView } from './view-state';
 
 export type IntegrationItemHosts = {
   onOpenEmailSettings: () => void;
-  onOpenQuewdMcp: () => void;
+  /** Opens the MCP server page; left out for accounts without developer settings. */
+  onOpenQuewdMcp?: () => void;
   /** Absent when the Runtimes page is unavailable. */
   onOpenLocalAgents?: () => void;
 };
@@ -561,8 +562,10 @@ export function useGranolaItem(): IntegrationItem {
  * the user's paired computers is online.
  */
 export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
-  const items: IntegrationItem[] = [
-    {
+  const items: IntegrationItem[] = [];
+  const openMcp = hosts.onOpenQuewdMcp;
+  if (openMcp) {
+    items.push({
       id: 'macro-mcp',
       name: 'Quewd MCP server',
       kind: 'mcp',
@@ -577,11 +580,11 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
           label="Set up"
           variant="neutral"
           ariaLabel="Set up Quewd in AI apps"
-          onClick={hosts.onOpenQuewdMcp}
+          onClick={openMcp}
         />
       ),
-    },
-  ];
+    });
+  }
   const openLocal = hosts.onOpenLocalAgents;
   if (!openLocal) return items;
   const harnesses = useHarnessesQuery();

@@ -1,3 +1,4 @@
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useChannel, useChannelType } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -154,6 +155,9 @@ export function ChannelParticipantsTab(props: {
       />
     </Show>
   );
+  // Webhook bots are developer settings: without them there is no Bots panel.
+  const isTabAvailable = useSettingsTabAvailable();
+  const showsBots = () => isTabAvailable('Bots');
   const bots = (inviteRequest = props.inviteBotFocusRequest) => (
     <ChannelBotsPanel
       channelId={props.channelId}
@@ -214,7 +218,7 @@ export function ChannelParticipantsTab(props: {
                 </div>
               </Panel.Body>
             </Panel>
-            {bots()}
+            <Show when={showsBots()}>{bots()}</Show>
           </div>
         </div>
       }
@@ -254,7 +258,7 @@ export function ChannelParticipantsTab(props: {
               )
             : undefined
         }
-        bots={bots}
+        bots={showsBots() ? bots : undefined}
         settings={
           canManageChannel() && supportsTeamSettings()
             ? teamSettings

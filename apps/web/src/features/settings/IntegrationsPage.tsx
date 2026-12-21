@@ -15,7 +15,9 @@ export function IntegrationsPage() {
       fallback={
         <IntegrationsView
           onOpenEmailSettings={() => openSettings('Email')}
-          onOpenQuewdMcp={() => openSettings('Agent')}
+          onOpenQuewdMcp={
+            isTabAvailable('Agent') ? () => openSettings('Agent') : undefined
+          }
           onOpenLocalAgents={
             isTabAvailable('Harness')
               ? () => setShowLocalAgents(true)

@@ -2,6 +2,7 @@ import { LIST_VIEW_DOCS_URL } from '@app/constants/docs-links';
 import { openAgentsPage } from '@app/features/agents-view/primitives/open-page';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import AtIcon from '@icon/system/regular/at.svg';
 import BookOpenIcon from '@icon/system/regular/book-open.svg';
@@ -10,6 +11,7 @@ import PaperPlaneTiltIcon from '@icon/system/regular/paper-plane-tilt.svg';
 import PlugsConnectedIcon from '@icon/system/regular/plugs-connected.svg';
 import PuzzlePieceIcon from '@icon/system/regular/puzzle-piece.svg';
 import { Hotkey } from '@ui';
+import { Show } from 'solid-js';
 import { SetupRow } from './home-rows';
 
 /*******************************************************************************
@@ -34,6 +36,7 @@ const SETUP_ROW_ARROW_CLASSES = 'size-4 shrink-0 text-ink-extra-muted' as const;
 export function ChatTipsSection() {
   const layout = useSplitLayout();
   const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
 
   return (
     <section>
@@ -66,16 +69,19 @@ export function ChatTipsSection() {
           }
           onActivate={() => openAgentsPage(layout, 'connections')}
         />
-        <SetupRow
-          icon={<PuzzlePieceIcon class="size-4" />}
-          title="Connect your own agents"
-          desc="Use Quewd as a tool from Claude Code, Cursor, or any MCP client"
-          trailing={
-            /* The arrow MUST stay BLACK. See comment at top of file. */
-            <ChevronRightIcon class={SETUP_ROW_ARROW_CLASSES} />
-          }
-          onActivate={() => openSettings('Agent')}
-        />
+        {/* The MCP server page is a developer setting. */}
+        <Show when={isTabAvailable('Agent')}>
+          <SetupRow
+            icon={<PuzzlePieceIcon class="size-4" />}
+            title="Connect your own agents"
+            desc="Use Quewd as a tool from Claude Code, Cursor, or any MCP client"
+            trailing={
+              /* The arrow MUST stay BLACK. See comment at top of file. */
+              <ChevronRightIcon class={SETUP_ROW_ARROW_CLASSES} />
+            }
+            onActivate={() => openSettings('Agent')}
+          />
+        </Show>
         <SetupRow
           icon={<BookOpenIcon class="size-4" />}
           title="Learn about the agent"

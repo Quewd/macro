@@ -3,6 +3,7 @@ import type { UserCardAction } from '@core/component/userCardActions';
 import { isBotPrincipalId, isQuewdAgentId } from '@core/constant/quewdAgent';
 import { isQuewdNewId } from '@core/constant/quewdNew';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useUserId } from '@core/context/user';
 import GearIcon from '@phosphor/gear.svg';
 import { useAgentsQuery } from '@queries/agents/agents';
@@ -27,6 +28,7 @@ export function createBotSettingsUserCardAction(
   principalId: Accessor<string | undefined>
 ): Accessor<UserCardAction | undefined> {
   const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
   const currentUserId = useUserId();
   const isBot = () => isBotPrincipalId(principalId());
   // Only a bot's card needs these lists, so a person's card never fetches
@@ -55,7 +57,9 @@ export function createBotSettingsUserCardAction(
     }
 
     const bots = botsQuery.isSuccess ? botsQuery.data : [];
-    if (bots.some((bot) => bot.id === botId)) return { type: 'bot', botId };
+    // A bot's page is in developer settings.
+    if (isTabAvailable('Bots') && bots.some((bot) => bot.id === botId))
+      return { type: 'bot', botId };
     return undefined;
   };
 

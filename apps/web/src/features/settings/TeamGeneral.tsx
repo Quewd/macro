@@ -26,7 +26,11 @@ import {
   SettingsSection,
 } from './primitives';
 import { teamNameSchema, useTeamViewer } from './Team';
-import { teamDisplayName, useOwnDisplayName } from './team-display-name';
+import {
+  isPlaceholderTeamName,
+  teamDisplayName,
+  useOwnDisplayName,
+} from './team-display-name';
 import { getTeamSlugError, normalizeTeamSlugInput } from './teamSlug';
 
 /** Disabled field shown to non-owners, with a tooltip explaining why it's locked.
@@ -105,11 +109,18 @@ export function TeamGeneral(props: { team: TeamSummary }) {
     undefined
   );
 
-  const deleteConfirmationPhrase = () => `Delete ${props.team.name}`;
+  // A placeholder name is never shown: the dialogs say "this group" and the
+  // owner's name field starts empty with the viewer's name as its hint.
+  const placeholderName = () => isPlaceholderTeamName(props.team.name);
+  const dialogName = () =>
+    placeholderName() ? 'this group' : props.team.name.trim();
+  const deleteConfirmationPhrase = () =>
+    placeholderName() ? 'Delete group' : `Delete ${props.team.name}`;
   const canDeleteTeam = () =>
     deleteConfirmation() === deleteConfirmationPhrase();
 
-  const teamNameValue = () => editingTeamName() ?? props.team.name;
+  const teamNameValue = () =>
+    editingTeamName() ?? (placeholderName() ? '' : props.team.name);
   const hasTeamNameChanged = () => {
     const editing = editingTeamName();
     return editing !== undefined && editing.trim() !== props.team.name;
@@ -304,7 +315,9 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                         e.currentTarget.blur();
                       }
                     }}
-                    placeholder="Enter a name"
+                    placeholder={
+                      placeholderName() ? shownName() : 'Enter a name'
+                    }
                     class="settings-input w-56 mobile:w-32"
                   />
                   <Show when={hasTeamNameChanged()}>
@@ -414,8 +427,8 @@ export function TeamGeneral(props: { team: TeamSummary }) {
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
               Are you sure you want to delete{' '}
-              <span class="font-medium">{shownName()}</span>? This action cannot
-              be undone and all members will lose access.
+              <span class="font-medium">{dialogName()}</span>? This action
+              cannot be undone and all members will lose access.
             </p>
             <p class="text-sm text-ink-muted">
               Type{' '}
@@ -470,7 +483,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
           </Panel.Header>
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
-              Leave <span class="font-medium">{shownName()}</span>? You will
+              Leave <span class="font-medium">{dialogName()}</span>? You will
               lose access to its channels and anything shared only with its
               members. A member can invite you back.
             </p>
