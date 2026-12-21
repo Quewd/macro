@@ -196,6 +196,8 @@ const GROUPS: {
     tasks: [
       task(5, 'How we use tasks at Quewd', S.NOT_STARTED),
       task(6, 'Intro to tasks', S.NOT_STARTED, undefined, 'sam.ortiz', false),
+      // An order still missing its requirements (awaitingRequirements).
+      task(11, 'Logo reveal order', S.NOT_STARTED, undefined, 'lee.park'),
     ],
   },
 ];
@@ -236,7 +238,12 @@ const MEDIA_READS: TaskCardMediaDeps = {
 const PAGES = [
   task(7, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
   task(8, 'How we use tasks at Quewd', S.NOT_STARTED),
+  task(12, 'Logo reveal order', S.NOT_STARTED),
 ];
+
+// Tasks whose order still waits on its requirements: the order sets the
+// card's awaitingRequirements; here the fixture does.
+const AWAITING = new Set(['Logo reveal order']);
 
 function TaskPages() {
   return (
@@ -251,6 +258,7 @@ function TaskPages() {
                   soupPropertyToProperty(sp)
                 )
               }
+              awaitingRequirements={AWAITING.has(entity.name)}
             />
           </div>
         )}
@@ -317,6 +325,7 @@ function Fixture() {
                           showHitSnippet={false}
                           setSnippetContainerRef={() => {}}
                           chars={0}
+                          awaitingRequirements={AWAITING.has(entity.name)}
                         />
                       </MaybeEntityRow>
                     </Entity.Root>

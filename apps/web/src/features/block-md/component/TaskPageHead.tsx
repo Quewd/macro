@@ -104,6 +104,11 @@ export function TaskPageHeadView(props: {
   status?: JSX.Element;
   /** The task's editable Due Date pill, the page's one due date. */
   due?: JSX.Element;
+  /**
+   * True only when the task's order is still waiting on its requirements; an
+   * undated task then says so in the clock's place. No order: nothing.
+   */
+  awaitingRequirements?: boolean;
 }) {
   const properties = () => props.properties();
   const now = useSecondClock();
@@ -165,7 +170,12 @@ export function TaskPageHeadView(props: {
     });
   // The legacy Quew clock, the same one as the task's card, in its capsule.
   const clock = createMemo(() =>
-    taskClock({ status: statusKind(), deadline: deadline(), now: now() })
+    taskClock({
+      status: statusKind(),
+      deadline: deadline(),
+      now: now(),
+      awaitingRequirements: props.awaitingRequirements === true,
+    })
   );
   const ticking = () => clock().state === 'running' || clock().state === 'late';
   const dueText = () => {
@@ -232,7 +242,8 @@ export function TaskPageHeadView(props: {
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />
       </div>
-      {/* No due date yet: the clock's place says what it waits on. */}
+      {/* No due date: the clock's place stays empty, or says the task's
+          order waits on its requirements. */}
       <Show when={ticking() || clock().state === 'waiting'}>
         <div class="task-page-head-clock">
           <QuewClock clock={clock()} variant="boxes" />

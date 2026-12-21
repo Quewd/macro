@@ -46,3 +46,26 @@ describe('task page head slots', () => {
     rendered.unmount();
   });
 });
+
+describe('task page clock with no due date', () => {
+  it('shows nothing for a task with no order', () => {
+    const r = render(() => (
+      <TaskPageHeadView title="Task" properties={() => []} />
+    ));
+    expect(r.queryByText('Waiting on order requirements')).toBeNull();
+    expect(r.container.querySelector('.quew-clock')).toBeNull();
+    r.unmount();
+  });
+
+  it('says the order waits on its requirements', () => {
+    const r = render(() => (
+      <TaskPageHeadView
+        title="Task"
+        properties={() => []}
+        awaitingRequirements
+      />
+    ));
+    expect(r.getByText('Waiting on order requirements')).toBeTruthy();
+    r.unmount();
+  });
+});

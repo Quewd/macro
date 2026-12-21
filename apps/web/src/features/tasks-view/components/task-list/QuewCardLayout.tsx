@@ -123,16 +123,22 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
   mediaUrl?: string | null;
   /** Reads for the linked-file picture; the Assets lookups by default. */
   mediaReads?: TaskCardMediaDeps;
+  /**
+   * True only when the task's order is still waiting on its requirements:
+   * then an undated card says "Waiting on order requirements". A task with
+   * no order (or a dated one) never shows it. Set from the task's order.
+   */
+  awaitingRequirements?: boolean;
 };
+
+/** The phone swipe surface under a card: clear, with the card's 28px radius,
+ * so no square panel shows behind the card's rounded corners. */
+export const QUEW_CARD_SWIPE_SURFACE = 'bg-transparent rounded-[28px]';
 
 /**
  * A task row drawn as the task card, on desktop and phone: the same controls
  * as the grid row, without priority.
  */
-/** The phone swipe surface under a card: clear, with the card's 28px radius,
- * so no square panel shows behind the card's rounded corners. */
-export const QUEW_CARD_SWIPE_SURFACE = 'bg-transparent rounded-[28px]';
-
 export function QuewCardLayout(props: QuewCardLayoutProps) {
   const entity = () => props.entity;
   const viewerId = useUserId();
@@ -419,8 +425,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </Entity.Slot>
 
         {/* Row 2, right: "1d | 4h | 12m" to the due date (red inside 12
-            hours, "+" once late). With no due date the task waits on order
-            requirements; the clock starts once a due date is set. */}
+            hours, "+" once late). With no due date it is empty, unless the
+            task's order waits on its requirements, which it then says. */}
         <Show
           when={shownMedia()}
           keyed
@@ -433,6 +439,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                   closed={clockStopped()}
                   closedLabel={clockLabel()}
                   complete={statusKind() === 'completed'}
+                  awaitingRequirements={props.awaitingRequirements === true}
                 />
               </div>
             </Entity.Slot>
@@ -475,7 +482,11 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </Show>
 
         <Entity.Slot placement="bar" class="quew-card-bar">
-          <QuewTimeBar progress={progress()} hideWaitingMarker />
+          <QuewTimeBar
+            progress={progress()}
+            hideWaitingMarker
+            awaitingRequirements={props.awaitingRequirements === true}
+          />
         </Entity.Slot>
       </ComposerSurface>
       <Suspense>
