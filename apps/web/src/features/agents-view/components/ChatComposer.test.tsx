@@ -355,7 +355,7 @@ describe('Chat session input', () => {
         )
       );
       try {
-        const hint = 'Ask anything, or type @ to mention';
+        const hint = 'Ask anything or @mention';
         expect(screen.getByTestId('editor').textContent).toBe(hint);
         vi.advanceTimersByTime(30000);
         expect(screen.getByTestId('editor').textContent).toBe(hint);
@@ -1036,7 +1036,7 @@ it.each([undefined, 'Describe what you want to build'])(
       />
     ));
     expect(screen.getByTestId('editor').textContent).toBe(
-      'Ask anything, or type @ to mention'
+      'Ask anything or @mention'
     );
   }
 );
