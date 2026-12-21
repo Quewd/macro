@@ -6,6 +6,11 @@ import { z } from 'zod';
 // environment (VITE_KLIPY_API_KEY) so it is not kept in the repository; a build
 // without it has no GIF search and makes no Klipy requests.
 // Klipy serves Tenor's v2 API shape.
+/** True when this build has a Klipy key; without one the GIF picker is hidden. */
+export function hasGifSearch(): boolean {
+  return Boolean(import.meta.env.VITE_KLIPY_API_KEY);
+}
+
 const KLIPY_BASE_URL = 'https://api.klipy.com/v2';
 const MEDIA_FILTER = 'gif,tinygif,nanogif,mediumgif';
 const CONTENT_FILTER = 'medium';
