@@ -198,6 +198,7 @@ import {
   DriveSidebarFooter,
 } from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
+import { createTrashMenuRegistry } from '../primitives/trash-menu';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
 import { landingItemMenu } from '../views/shared/drive-landing-menus';
 import { useDriveCategoryCards } from '../views/shared/use-drive-category-cards';
@@ -1624,6 +1625,7 @@ function DriveRedesignFixture() {
                                   })(),
                                   createFolderContents,
                                   ...activeSelection,
+                                  ...createTrashMenuRegistry(),
                                   focusSearch: () => focusSearchHandler?.(),
                                   registerFocusSearch: (handler) => {
                                     focusSearchHandler = handler;

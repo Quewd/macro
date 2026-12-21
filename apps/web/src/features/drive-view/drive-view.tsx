@@ -84,6 +84,7 @@ import { createDriveTrashSource } from './queries/drive-trash';
 import { documentsTour } from './tour';
 import { DriveLoading, DriveWorkspace } from './views/drive-workspace';
 import { SignedOutDriveWorkspace } from './views/signed-out-drive-workspace';
+import { createTrashMenuRegistry } from './primitives/trash-menu';
 
 export type DriveViewProps = { initialFacets?: FacetSelection };
 
@@ -386,6 +387,7 @@ function DriveComposition(props: { route: DriveRouteState }) {
     });
     const activeSelection = createDriveActiveSelection();
     let focusSearchHandler: (() => void) | undefined;
+    const trashMenuRegistry = createTrashMenuRegistry();
 
     const createFolderContents = (folderId: Accessor<string | null>) =>
       createDriveFolderContentsSource({
@@ -411,6 +413,7 @@ function DriveComposition(props: { route: DriveRouteState }) {
           today,
           createFolderContents,
           ...activeSelection,
+          ...trashMenuRegistry,
           focusSearch: () => focusSearchHandler?.(),
           registerFocusSearch: (handler) => {
             focusSearchHandler = handler;

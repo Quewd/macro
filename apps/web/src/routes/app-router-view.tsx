@@ -64,7 +64,6 @@ import {
   ExploreRouteView,
   ExternalChatRouteView,
   ExternalRouteView,
-  FoldersRouteView,
   FormRespondRoutePage,
   ForYouRouteView,
   HomeEntityDetailRouteView,
@@ -178,7 +177,6 @@ import {
   exploreRoute,
   externalChatRoute,
   externalRoute,
-  foldersRoute,
   formRespondRoute,
   forYouRoute,
   githubConnectRoute,
@@ -605,7 +603,6 @@ export function appRouteElements(): JSX.Element {
           <Route definition={crmRetiredDatabaseRoute} />
           <Route definition={crmRetiredRecordDatabasesRoute} />
         </Route>
-        <Route definition={foldersRoute} component={FoldersRouteView} />
         <Route definition={searchRoute} component={SearchRouteView} />
         <Route definition={prDetailRoute} component={PrDetailRouteView} />
         {debugRouteElements}

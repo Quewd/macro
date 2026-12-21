@@ -15,7 +15,15 @@ import {
 } from '@queries/auth/account-scope';
 import { Button, cn, confirmDialog, Tooltip } from '@ui';
 import { LoadingIcon as SpinnerIcon, TrashIcon } from '@ui/icons';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   DriveContentSkeleton,
   DriveRedesignEmptyState,
@@ -38,7 +46,7 @@ function trashIconTarget(item: DriveTrashItem): string {
 
 export function DriveRedesignTrash() {
   const { state, sidebar } = useDriveView();
-  const { trash } = useDriveRedesign();
+  const { trash, registerTrashMenu } = useDriveRedesign();
   const imported = useImportedShelf('trash', () => state.value().search);
 
   const [selectedIds, setSelectedIds] = createSignal<readonly string[]>([]);
@@ -182,6 +190,17 @@ export function DriveRedesignTrash() {
       }
     });
   };
+
+  // The header's view menu offers the same Empty Trash as the banner.
+  onCleanup(
+    registerTrashMenu({
+      label: () =>
+        trash.hasMore() ? t('drive.emptyTrashLoadedLabel') : t('drive.emptyTrash'),
+      enabled: () =>
+        unfilteredHierarchy().topLevel.length > 0 && !busy() && !isSearching(),
+      run: () => fireAndForget(emptyTrash(), 'drive-trash-empty-menu'),
+    })
+  );
 
   const allSelected = () =>
     visibleItems().length > 0 &&
