@@ -175,9 +175,10 @@ it('offers the search tips while the field is empty', () => {
   render(() => <MobileSearchInput />);
   fireEvent.click(screen.getByRole('button', { name: 'Search tips' }));
   expect(screen.getByText('Assigned to you')).toBeTruthy();
+  // The docs page it led to is not up yet (DOCS_PUBLISHED), so no link.
   expect(
-    screen.getByRole('button', { name: 'All search operators' })
-  ).toBeTruthy();
+    screen.queryByRole('button', { name: 'All search operators' })
+  ).toBeNull();
   fireEvent.input(screen.getByPlaceholderText('Search…'), {
     target: { value: 'launch' },
   });
