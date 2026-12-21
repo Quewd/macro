@@ -1,5 +1,6 @@
 import { CREATE_MENU_COMMAND_SCOPE } from '@app/constants/hotkeys';
 import { useCreateMenuBlocks } from '@app/features/command/Launcher';
+import { newMenuBlocks } from '@app/features/command/new-menu-items';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { useHotkeyInterceptor } from '@app/signal/hotkeyRoot';
@@ -41,7 +42,8 @@ export type SidebarCreateMenuProps = {
 export const SidebarCreateMenu = (props: SidebarCreateMenuProps) => {
   const analytics = useAnalytics();
   const [open, setOpen] = createSignal(false);
-  const blocks = useCreateMenuBlocks();
+  const allBlocks = useCreateMenuBlocks();
+  const blocks = () => newMenuBlocks(allBlocks());
   let selectedAction: (() => void) | undefined;
 
   const isSlim = () => props.isSlim?.() ?? false;
