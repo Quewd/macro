@@ -206,4 +206,24 @@ impl StudioRepo for PgStudioRepo {
         .await?;
         Ok(kept)
     }
+
+    #[tracing::instrument(err, skip_all)]
+    async fn clear_assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: &str,
+    ) -> Result<(), Self::Err> {
+        sqlx::query!(
+            r#"
+            UPDATE studio_settings
+            SET assets_folder_id = NULL, modified_at = now()
+            WHERE user_id = $1 AND assets_folder_id = $2
+            "#,
+            user_id.as_ref(),
+            folder_id,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
 }

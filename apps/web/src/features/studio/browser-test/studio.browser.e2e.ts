@@ -56,6 +56,7 @@ type Server = {
   generateBodies: unknown[];
   generateStatus: number;
   deleted: string[];
+  deleteStatus: number;
   assetsFolderReads: number;
   assetsCalls: string[];
   offMachine: string[];
@@ -88,6 +89,7 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
     generateBodies: [],
     generateStatus: 200,
     deleted: [],
+    deleteStatus: 204,
     assetsFolderReads: 0,
     assetsCalls: [],
     offMachine: [],
@@ -141,6 +143,9 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
         return json(200, made);
       }
       if (request.method() === 'DELETE') {
+        if (server.deleteStatus !== 204) {
+          return json(server.deleteStatus, { error: 'unavailable' });
+        }
         server.deleted.push(path.split('/').pop()!);
         server.rows = server.rows.filter((r) => !path.endsWith(r.id));
         return route.fulfill({ status: 204 });
@@ -267,8 +272,38 @@ for (const viewport of [
       await viewer.getByTestId('studio-recreate').click();
       await expect(page.getByTestId('studio-prompt')).toHaveValue(PROMPTS[0]!);
 
-      await tiles.nth(1).click();
-      await page.getByRole('button', { name: 'Remove' }).click();
+      // Remove asks first; Cancel keeps the picture.
+      const removeFromHistory = async () => {
+        await tiles.nth(1).click();
+        await viewer
+          .getByRole('button', { name: 'Remove from History' })
+          .click();
+        return page.getByRole('dialog', { name: 'Remove from History?' });
+      };
+      let confirm = await removeFromHistory();
+      await expect(confirm).toBeVisible();
+      await shot(page, '3c-remove-confirm');
+      await confirm.getByRole('button', { name: 'Cancel' }).click();
+      await expect(tiles).toHaveCount(8);
+      expect(server.deleted).toEqual([]);
+
+      // A remove the server refuses puts the picture back and says so.
+      server.deleteStatus = 503;
+      confirm = await removeFromHistory();
+      await confirm
+        .getByRole('button', { name: 'Remove', exact: true })
+        .click();
+      await expect(
+        page.getByText('Couldn’t remove it. Try again.')
+      ).toBeVisible();
+      await expect(tiles).toHaveCount(8);
+      await shot(page, '3d-remove-failed');
+
+      server.deleteStatus = 204;
+      confirm = await removeFromHistory();
+      await confirm
+        .getByRole('button', { name: 'Remove', exact: true })
+        .click();
       await expect(tiles).toHaveCount(7);
       expect(server.deleted).toEqual([row(0).id]);
 

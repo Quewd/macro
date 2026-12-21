@@ -8,6 +8,7 @@ import type {
   ActivityErrorBody,
   ActivityReports,
   AddServerRequest,
+  AssetsFolderBody,
   BatchDecisionRequest,
   BatchDecisionResponse,
   BrowseConnectorCatalogParams,
@@ -46,12 +47,17 @@ import type {
   GetChatResponse,
   GetChatsForAttachmentResponse,
   GetUserActivityParams,
+  HistoryPage,
   HttpSendChatMessageRequest,
   ImportEntitiesResponse,
   ImportNotionPageRequest,
   ImportNotionPageResponse,
   ImportSource,
+  LessonsErrorBody,
+  LessonsResponse,
+  LinkDocumentBody,
   ListImportEntitiesParams,
+  ListLessonsParams,
   ListSkillsParams,
   MemoryErrorBody,
   MemoryResponse,
@@ -78,6 +84,10 @@ import type {
   StructuredCompletionError,
   StructuredCompletionRequest,
   StructuredCompletionResponse,
+  StudioErrorBody,
+  StudioGeneration,
+  StudioHistoryParams,
+  StudioImageBody,
   TrackImportEntityRequest,
   TrackImportEntityResponse,
   UpdateConnectorRequest,
@@ -2374,7 +2384,7 @@ export const listImportEntities = async (
 
 /**
  * @summary Track an external item in the ledger: stage it as a candidate, or record a
-Macro entity already created from it. Says when the item was already
+Quewd entity already created from it. Says when the item was already
 imported, so callers do not create a duplicate.
  */
 export type trackImportEntityResponse200 = {
@@ -2898,6 +2908,120 @@ export const cancelWorkspaceHandler = async (
     status: res.status,
     headers: res.headers,
   } as cancelWorkspaceHandlerResponse;
+};
+
+/**
+ * @summary List the caller's lessons, newest first.
+ */
+export type listLessonsResponse200 = {
+  data: LessonsResponse;
+  status: 200;
+};
+
+export type listLessonsResponse500 = {
+  data: LessonsErrorBody;
+  status: 500;
+};
+
+export type listLessonsResponseSuccess = listLessonsResponse200 & {
+  headers: Headers;
+};
+export type listLessonsResponseError = listLessonsResponse500 & {
+  headers: Headers;
+};
+
+export type listLessonsResponse =
+  | listLessonsResponseSuccess
+  | listLessonsResponseError;
+
+export const getListLessonsUrl = (params?: ListLessonsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/lessons?${stringifiedParams}`
+    : `/lessons`;
+};
+
+export const listLessons = async (
+  params?: ListLessonsParams,
+  options?: RequestInit
+): Promise<listLessonsResponse> => {
+  const res = await fetch(getListLessonsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listLessonsResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listLessonsResponse;
+};
+
+/**
+ * @summary Delete one of the caller's lessons.
+ */
+export type deleteLessonResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type deleteLessonResponse404 = {
+  data: LessonsErrorBody;
+  status: 404;
+};
+
+export type deleteLessonResponse500 = {
+  data: LessonsErrorBody;
+  status: 500;
+};
+
+export type deleteLessonResponseSuccess = deleteLessonResponse204 & {
+  headers: Headers;
+};
+export type deleteLessonResponseError = (
+  | deleteLessonResponse404
+  | deleteLessonResponse500
+) & {
+  headers: Headers;
+};
+
+export type deleteLessonResponse =
+  | deleteLessonResponseSuccess
+  | deleteLessonResponseError;
+
+export const getDeleteLessonUrl = (id: string) => {
+  return `/lessons/${id}`;
+};
+
+export const deleteLesson = async (
+  id: string,
+  options?: RequestInit
+): Promise<deleteLessonResponse> => {
+  const res = await fetch(getDeleteLessonUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deleteLessonResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as deleteLessonResponse;
 };
 
 /**
@@ -3845,6 +3969,415 @@ export const structuredCompletion = async (
     status: res.status,
     headers: res.headers,
   } as structuredCompletionResponse;
+};
+
+/**
+ * @summary The Assets folder Studio saves the caller's generations into.
+ */
+export type studioGetAssetsFolderResponse200 = {
+  data: AssetsFolderBody;
+  status: 200;
+};
+
+export type studioGetAssetsFolderResponseSuccess =
+  studioGetAssetsFolderResponse200 & {
+    headers: Headers;
+  };
+
+export type studioGetAssetsFolderResponse =
+  studioGetAssetsFolderResponseSuccess;
+
+export const getStudioGetAssetsFolderUrl = () => {
+  return `/studio/assets-folder`;
+};
+
+export const studioGetAssetsFolder = async (
+  options?: RequestInit
+): Promise<studioGetAssetsFolderResponse> => {
+  const res = await fetch(getStudioGetAssetsFolderUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioGetAssetsFolderResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioGetAssetsFolderResponse;
+};
+
+/**
+ * @summary Save the Assets folder Studio saves into.
+ */
+export type studioPutAssetsFolderResponse200 = {
+  data: AssetsFolderBody;
+  status: 200;
+};
+
+export type studioPutAssetsFolderResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioPutAssetsFolderResponseSuccess =
+  studioPutAssetsFolderResponse200 & {
+    headers: Headers;
+  };
+export type studioPutAssetsFolderResponseError =
+  studioPutAssetsFolderResponse400 & {
+    headers: Headers;
+  };
+
+export type studioPutAssetsFolderResponse =
+  | studioPutAssetsFolderResponseSuccess
+  | studioPutAssetsFolderResponseError;
+
+export const getStudioPutAssetsFolderUrl = () => {
+  return `/studio/assets-folder`;
+};
+
+export const studioPutAssetsFolder = async (
+  assetsFolderBody: AssetsFolderBody,
+  options?: RequestInit
+): Promise<studioPutAssetsFolderResponse> => {
+  const res = await fetch(getStudioPutAssetsFolderUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(assetsFolderBody),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioPutAssetsFolderResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioPutAssetsFolderResponse;
+};
+
+/**
+ * @summary Forget the saved Assets folder after it was deleted there, only while it is
+still the folder named; Studio makes a new one on the next save.
+ */
+export type studioClearAssetsFolderResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type studioClearAssetsFolderResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioClearAssetsFolderResponseSuccess =
+  studioClearAssetsFolderResponse204 & {
+    headers: Headers;
+  };
+export type studioClearAssetsFolderResponseError =
+  studioClearAssetsFolderResponse400 & {
+    headers: Headers;
+  };
+
+export type studioClearAssetsFolderResponse =
+  | studioClearAssetsFolderResponseSuccess
+  | studioClearAssetsFolderResponseError;
+
+export const getStudioClearAssetsFolderUrl = () => {
+  return `/studio/assets-folder`;
+};
+
+export const studioClearAssetsFolder = async (
+  assetsFolderBody: AssetsFolderBody,
+  options?: RequestInit
+): Promise<studioClearAssetsFolderResponse> => {
+  const res = await fetch(getStudioClearAssetsFolderUrl(), {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(assetsFolderBody),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioClearAssetsFolderResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioClearAssetsFolderResponse;
+};
+
+/**
+ * @summary The caller's History, newest first.
+ */
+export type studioHistoryResponse200 = {
+  data: HistoryPage;
+  status: 200;
+};
+
+export type studioHistoryResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioHistoryResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type studioHistoryResponseSuccess = studioHistoryResponse200 & {
+  headers: Headers;
+};
+export type studioHistoryResponseError = (
+  | studioHistoryResponse400
+  | studioHistoryResponse401
+) & {
+  headers: Headers;
+};
+
+export type studioHistoryResponse =
+  | studioHistoryResponseSuccess
+  | studioHistoryResponseError;
+
+export const getStudioHistoryUrl = (params?: StudioHistoryParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/studio/generations?${stringifiedParams}`
+    : `/studio/generations`;
+};
+
+export const studioHistory = async (
+  params?: StudioHistoryParams,
+  options?: RequestInit
+): Promise<studioHistoryResponse> => {
+  const res = await fetch(getStudioHistoryUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioHistoryResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioHistoryResponse;
+};
+
+/**
+ * @summary Make a picture with Nano Banana and record it in the caller's History.
+Charged to the caller's AI allowance.
+ */
+export type studioGenerateImageResponse200 = {
+  data: StudioGeneration;
+  status: 200;
+};
+
+export type studioGenerateImageResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioGenerateImageResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type studioGenerateImageResponse402 = {
+  data: StudioErrorBody;
+  status: 402;
+};
+
+export type studioGenerateImageResponse422 = {
+  data: StudioErrorBody;
+  status: 422;
+};
+
+export type studioGenerateImageResponse502 = {
+  data: StudioErrorBody;
+  status: 502;
+};
+
+export type studioGenerateImageResponse503 = {
+  data: StudioErrorBody;
+  status: 503;
+};
+
+export type studioGenerateImageResponseSuccess =
+  studioGenerateImageResponse200 & {
+    headers: Headers;
+  };
+export type studioGenerateImageResponseError = (
+  | studioGenerateImageResponse400
+  | studioGenerateImageResponse401
+  | studioGenerateImageResponse402
+  | studioGenerateImageResponse422
+  | studioGenerateImageResponse502
+  | studioGenerateImageResponse503
+) & {
+  headers: Headers;
+};
+
+export type studioGenerateImageResponse =
+  | studioGenerateImageResponseSuccess
+  | studioGenerateImageResponseError;
+
+export const getStudioGenerateImageUrl = () => {
+  return `/studio/generations/image`;
+};
+
+export const studioGenerateImage = async (
+  studioImageBody: StudioImageBody,
+  options?: RequestInit
+): Promise<studioGenerateImageResponse> => {
+  const res = await fetch(getStudioGenerateImageUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(studioImageBody),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioGenerateImageResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioGenerateImageResponse;
+};
+
+/**
+ * @summary Remove one of the caller's History rows; its Assets copy stays.
+ */
+export type studioDeleteGenerationResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type studioDeleteGenerationResponse404 = {
+  data: StudioErrorBody;
+  status: 404;
+};
+
+export type studioDeleteGenerationResponseSuccess =
+  studioDeleteGenerationResponse204 & {
+    headers: Headers;
+  };
+export type studioDeleteGenerationResponseError =
+  studioDeleteGenerationResponse404 & {
+    headers: Headers;
+  };
+
+export type studioDeleteGenerationResponse =
+  | studioDeleteGenerationResponseSuccess
+  | studioDeleteGenerationResponseError;
+
+export const getStudioDeleteGenerationUrl = (id: string) => {
+  return `/studio/generations/${id}`;
+};
+
+export const studioDeleteGeneration = async (
+  id: string,
+  options?: RequestInit
+): Promise<studioDeleteGenerationResponse> => {
+  const res = await fetch(getStudioDeleteGenerationUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioDeleteGenerationResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioDeleteGenerationResponse;
+};
+
+/**
+ * @summary Link one of the caller's History rows to its Assets copy.
+ */
+export type studioLinkDocumentResponse200 = {
+  data: StudioGeneration;
+  status: 200;
+};
+
+export type studioLinkDocumentResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioLinkDocumentResponse404 = {
+  data: StudioErrorBody;
+  status: 404;
+};
+
+export type studioLinkDocumentResponseSuccess =
+  studioLinkDocumentResponse200 & {
+    headers: Headers;
+  };
+export type studioLinkDocumentResponseError = (
+  | studioLinkDocumentResponse400
+  | studioLinkDocumentResponse404
+) & {
+  headers: Headers;
+};
+
+export type studioLinkDocumentResponse =
+  | studioLinkDocumentResponseSuccess
+  | studioLinkDocumentResponseError;
+
+export const getStudioLinkDocumentUrl = (id: string) => {
+  return `/studio/generations/${id}`;
+};
+
+export const studioLinkDocument = async (
+  id: string,
+  linkDocumentBody: LinkDocumentBody,
+  options?: RequestInit
+): Promise<studioLinkDocumentResponse> => {
+  const res = await fetch(getStudioLinkDocumentUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(linkDocumentBody),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioLinkDocumentResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioLinkDocumentResponse;
 };
 
 /**

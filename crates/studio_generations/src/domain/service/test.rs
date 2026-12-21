@@ -100,6 +100,14 @@ impl StudioRepo for Arc<MemoryRepo> {
     ) -> Result<String, MemoryErr> {
         Ok(folder_id.to_string())
     }
+
+    async fn clear_assets_folder(
+        &self,
+        _user_id: &QuewdUserIdStr<'_>,
+        _folder_id: &str,
+    ) -> Result<(), MemoryErr> {
+        Ok(())
+    }
 }
 
 /// Stands in for the paid image model: never calls a provider.

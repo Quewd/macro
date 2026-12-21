@@ -51,6 +51,11 @@ export default {
   openInAssets: 'Open in Assets',
   remove: 'Remove from History',
   removeFailed: 'Couldn’t remove it. Try again.',
+  removeConfirmTitle: 'Remove from History?',
+  removeConfirmBody:
+    'It leaves your Studio History on every device. A copy saved in Assets stays there.',
+  removeConfirmAction: 'Remove',
+  cancel: 'Cancel',
   close: 'Close',
   assetsFolderName: 'Studio',
   tool_image_label: 'Image',

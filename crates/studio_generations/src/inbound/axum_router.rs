@@ -139,7 +139,9 @@ where
         )
         .route(
             "/studio/assets-folder",
-            get(get_assets_folder_handler::<S, Auth>).put(put_assets_folder_handler::<S, Auth>),
+            get(get_assets_folder_handler::<S, Auth>)
+                .put(put_assets_folder_handler::<S, Auth>)
+                .delete(delete_assets_folder_handler::<S, Auth>),
         )
         .with_state(state)
 }
@@ -327,6 +329,35 @@ pub async fn put_assets_folder_handler<S: StudioService, Auth: QuewdAuthorizatio
     Ok(Json(AssetsFolderBody {
         folder_id: Some(kept),
     }))
+}
+
+/// Forget the saved Assets folder after it was deleted there, only while it is
+/// still the folder named; Studio makes a new one on the next save.
+#[utoipa::path(
+    delete,
+    path = "/studio/assets-folder",
+    operation_id = "studio_clear_assets_folder",
+    tag = "studio",
+    request_body = AssetsFolderBody,
+    responses(
+        (status = 204, description = "Forgotten (or already another folder)"),
+        (status = 400, body = StudioErrorBody),
+    )
+)]
+pub async fn delete_assets_folder_handler<S: StudioService, Auth: QuewdAuthorizationService>(
+    State(state): State<StudioRouterState<S, Auth>>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    body: Result<Json<AssetsFolderBody>, JsonRejection>,
+) -> Result<StatusCode, StudioError> {
+    let Json(body) = body.map_err(|r| bad_request(&r))?;
+    let folder_id = body
+        .folder_id
+        .ok_or_else(|| StudioError::BadRequest("folderId is required".into()))?;
+    state
+        .service
+        .clear_assets_folder(&user.authorization.user.macro_user_id, folder_id)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 impl IntoResponse for StudioError {

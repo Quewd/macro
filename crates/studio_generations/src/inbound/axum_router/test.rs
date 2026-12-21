@@ -206,4 +206,28 @@ async fn the_first_saved_assets_folder_is_kept(pool: Pool<Postgres>) {
     assert_eq!(kept["folderId"], json!("folder-1"));
     let (_, other) = send(&app, "GET", "/studio/assets-folder", Some("b"), None).await;
     assert_eq!(other["folderId"], Value::Null);
+
+    // Forgetting a folder that is no longer the saved one changes nothing;
+    // forgetting the saved one lets the next save make a new folder.
+    let forget = |folder: &'static str| {
+        let app = app.clone();
+        async move {
+            send(
+                &app,
+                "DELETE",
+                "/studio/assets-folder",
+                Some("a"),
+                Some(json!({ "folderId": folder })),
+            )
+            .await
+        }
+    };
+    assert_eq!(forget("folder-2").await.0, StatusCode::NO_CONTENT);
+    let (_, kept) = send(&app, "GET", "/studio/assets-folder", Some("a"), None).await;
+    assert_eq!(kept["folderId"], json!("folder-1"));
+    assert_eq!(forget("folder-1").await.0, StatusCode::NO_CONTENT);
+    let (_, kept) = send(&app, "GET", "/studio/assets-folder", Some("a"), None).await;
+    assert_eq!(kept["folderId"], Value::Null);
+    let (_, kept) = put("folder-3").await;
+    assert_eq!(kept["folderId"], json!("folder-3"));
 }

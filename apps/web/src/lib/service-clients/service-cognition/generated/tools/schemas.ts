@@ -1526,6 +1526,12 @@ export const SearchToolResponse = z.object({
                     }),
                     raw_content: z.union([z.string(), z.null()]).optional(),
                     score: z.union([z.number(), z.null()]).optional(),
+                    media_start_ms: z
+                      .union([z.number().int().gte(0), z.null()])
+                      .optional(),
+                    media_end_ms: z
+                      .union([z.number().int().gte(0), z.null()])
+                      .optional(),
                   })
                 ),
               }),
@@ -11119,52 +11125,6 @@ export const GetEntityPropertiesResponse = z.object({
 
 export const GetLessons = z.object({ task: z.string() });
 
-export const ListLibraryItems = z.object({
-  folderId: z.union([z.string(), z.null()]).optional(),
-  nameContains: z.union([z.string(), z.null()]).optional(),
-});
-
-const LibraryFolder = z.object({
-  id: z.string(),
-  name: z.string(),
-  path: z.string(),
-});
-
-export const ListLibraryItemsResponse = z.object({
-  files: z.array(
-    z.object({
-      id: z.string(),
-      kind: z.string(),
-      mime: z.union([z.string(), z.null()]).optional(),
-      name: z.string(),
-      sizeBytes: z.union([z.number().int(), z.null()]).optional(),
-    })
-  ),
-  folder: z.union([LibraryFolder, z.null()]).optional(),
-  folders: z.array(LibraryFolder),
-  note: z.union([z.string(), z.null()]).optional(),
-  truncated: z.boolean(),
-});
-
-export const ReadLibraryFile = z.object({
-  fileId: z.string(),
-  maxChars: z.union([z.number().int(), z.null()]).optional(),
-});
-
-export const ReadLibraryFileResponse = z.object({
-  folderPath: z.union([z.string(), z.null()]).optional(),
-  id: z.string(),
-  kind: z.string(),
-  mime: z.union([z.string(), z.null()]).optional(),
-  name: z.string(),
-  note: z.union([z.string(), z.null()]).optional(),
-  sizeBytes: z.union([z.number().int(), z.null()]).optional(),
-  text: z.union([z.string(), z.null()]).optional(),
-  totalChars: z.union([z.number().int(), z.null()]).optional(),
-  truncated: z.boolean(),
-  url: z.union([z.string(), z.null()]).optional(),
-});
-
 export const LessonsForTask = z.object({
   lessons: z.array(
     z.object({
@@ -15468,7 +15428,11 @@ export const ListCalendarsToolResponse = z.object({
   calendars: z.array(
     z.object({
       provider: z.any().superRefine((x, ctx) => {
-        const schemas = [z.literal('google'), z.literal('outlook')];
+        const schemas = [
+          z.literal('google'),
+          z.literal('outlook'),
+          z.literal('icloud'),
+        ];
         const errors = schemas.reduce<z.ZodError[]>(
           (errors, schema) =>
             ((result) => (result.error ? [...errors, result.error] : errors))(
@@ -16446,6 +16410,34 @@ export const ListLabelsResponse = z.object({
     z.object({ id: z.string().uuid(), name: z.string(), type: z.string() })
   ),
   summary: z.string(),
+});
+
+export const ListLibraryItems = z.object({
+  folderId: z.union([z.string(), z.null()]).optional(),
+  nameContains: z.union([z.string(), z.null()]).optional(),
+});
+
+export const ListLibraryItemsResponse = z.object({
+  folder: z
+    .union([
+      z.object({ id: z.string(), name: z.string(), path: z.string() }),
+      z.null(),
+    ])
+    .optional(),
+  folders: z.array(
+    z.object({ id: z.string(), name: z.string(), path: z.string() })
+  ),
+  files: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      kind: z.string(),
+      mime: z.union([z.string(), z.null()]).optional(),
+      sizeBytes: z.union([z.number().int().gte(0), z.null()]).optional(),
+    })
+  ),
+  truncated: z.boolean(),
+  note: z.union([z.string(), z.null()]).optional(),
 });
 
 export const ListNotifications = z.object({
@@ -21487,6 +21479,25 @@ export const ProjectActivityResult = z.object({
     .optional(),
 });
 
+export const ReadLibraryFile = z.object({
+  fileId: z.string(),
+  maxChars: z.union([z.number().int().gte(0), z.null()]).optional(),
+});
+
+export const ReadLibraryFileResponse = z.object({
+  id: z.string(),
+  name: z.string(),
+  kind: z.string(),
+  mime: z.union([z.string(), z.null()]).optional(),
+  sizeBytes: z.union([z.number().int().gte(0), z.null()]).optional(),
+  folderPath: z.union([z.string(), z.null()]).optional(),
+  text: z.union([z.string(), z.null()]).optional(),
+  totalChars: z.union([z.number().int().gte(0), z.null()]).optional(),
+  truncated: z.boolean(),
+  url: z.union([z.string(), z.null()]).optional(),
+  note: z.union([z.string(), z.null()]).optional(),
+});
+
 export const ReadMemory = z.record(z.any());
 
 export const ExplicitMemory = z.object({
@@ -24211,6 +24222,7 @@ export const DescribeCodeTools = z
             z.literal('ai'),
             z.literal('templates'),
             z.literal('examples'),
+            z.literal('views'),
           ];
           const errors = schemas.reduce<z.ZodError[]>(
             (errors, schema) =>
@@ -24283,6 +24295,7 @@ export const CodeToolsDescription = z.object({
           z.literal('ai'),
           z.literal('templates'),
           z.literal('examples'),
+          z.literal('views'),
         ];
         const errors = schemas.reduce<z.ZodError[]>(
           (errors, schema) =>

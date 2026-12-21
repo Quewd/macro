@@ -58,6 +58,14 @@ pub trait StudioRepo: Send + Sync + 'static {
         user_id: &QuewdUserIdStr<'_>,
         folder_id: &str,
     ) -> impl Future<Output = Result<String, Self::Err>> + Send;
+
+    /// Forget the saved folder, only while it is still `folder_id` (a folder
+    /// another device saved since stays).
+    fn clear_assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: &str,
+    ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 }
 
 /// Inbound service port, used by the HTTP router.
@@ -104,4 +112,12 @@ pub trait StudioService: Send + Sync + 'static {
         user_id: &QuewdUserIdStr<'_>,
         folder_id: String,
     ) -> impl Future<Output = Result<String, StudioError>> + Send;
+
+    /// Forget the saved folder (it was deleted in Assets), only while it is
+    /// still `folder_id`.
+    fn clear_assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: String,
+    ) -> impl Future<Output = Result<(), StudioError>> + Send;
 }

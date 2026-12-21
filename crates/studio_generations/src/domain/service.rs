@@ -165,4 +165,17 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
             .await
             .map_err(internal)
     }
+
+    #[tracing::instrument(err, skip_all)]
+    async fn clear_assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: String,
+    ) -> Result<(), StudioError> {
+        validate_assets_id(&folder_id)?;
+        self.repo
+            .clear_assets_folder(user_id, &folder_id)
+            .await
+            .map_err(internal)
+    }
 }

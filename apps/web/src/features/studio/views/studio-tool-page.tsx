@@ -7,6 +7,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadImage } from '@core/util/imageActions';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { Button } from '@ui/components/Button';
+import { ConfirmDialog } from '@ui/components/ConfirmDialog';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { Composer } from '../components/composer';
@@ -69,6 +70,15 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
   );
   const [references, setReferences] = createSignal<StudioGeneration[]>([]);
   const [open, setOpen] = createSignal<StudioGeneration>();
+  const [pendingRemove, setPendingRemove] = createSignal<StudioGeneration>();
+  const confirmRemove = () => {
+    const row = pendingRemove();
+    setPendingRemove();
+    if (!row) return;
+    remove.mutate(row, {
+      onError: () => toast.failure(t('studio.removeFailed')),
+    });
+  };
 
   const rows = () =>
     history.isSuccess
@@ -81,8 +91,10 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
     return rows().find((row) => row.id === current.id) ?? current;
   };
 
-  // Every finished generation is copied into Assets as well as History.
+  // Every finished generation is copied into Assets as well as History. Only
+  // the image tool has a model here; any other tool's Generate is off.
   const runGenerate = () => {
+    if (tool().media !== 'image' || !isToolReady(tool())) return;
     generate.mutate(
       {
         prompt: prompt().trim(),
@@ -229,14 +241,24 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
           }}
           onRemove={(row) => {
             setOpen();
-            remove.mutate(row, {
-              onError: () => toast.failure(t('studio.removeFailed')),
-            });
+            setPendingRemove(row);
           }}
           saving={assets.saving}
           saveFailed={assets.failed}
           canReference={isToolReady(tool()) && tool().media === 'image'}
           canTurnToVideo={isToolReady(studioTool('video'))}
+        />
+        <ConfirmDialog
+          open={pendingRemove() !== undefined}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) setPendingRemove();
+          }}
+          title={t('studio.removeConfirmTitle')}
+          body={t('studio.removeConfirmBody')}
+          confirmLabel={t('studio.removeConfirmAction')}
+          cancelLabel={t('studio.cancel')}
+          tone="danger"
+          onConfirm={confirmRemove}
         />
       </SplitPanel.Body>
     </SplitPanel.Root>

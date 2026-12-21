@@ -8,6 +8,8 @@ const upload = vi.hoisted(() => ({
   assetsFolder: vi.fn(),
   setAssetsFolder: vi.fn(),
   linkDocument: vi.fn(),
+  clearAssetsFolder: vi.fn(),
+  getProject: vi.fn(),
 }));
 
 vi.mock('@core/util/upload', () => ({
@@ -22,7 +24,11 @@ vi.mock('../queries/client', () => ({
     assetsFolder: upload.assetsFolder,
     setAssetsFolder: upload.setAssetsFolder,
     linkDocument: upload.linkDocument,
+    clearAssetsFolder: upload.clearAssetsFolder,
   },
+}));
+vi.mock('@service-storage/client', () => ({
+  storageServiceClient: { projects: { getProject: upload.getProject } },
 }));
 
 const { saveToAssets } = await import('./save-to-assets');
@@ -106,8 +112,41 @@ describe('saveToAssets', () => {
     expect(upload.uploadFile).not.toHaveBeenCalled();
   });
 
+  it('makes a new folder once when the saved one was deleted in Assets', async () => {
+    upload.assetsFolder
+      .mockResolvedValueOnce(ok('folder-gone'))
+      .mockResolvedValueOnce(ok(null));
+    upload.getProject.mockResolvedValue(err([{ code: 'NOT_FOUND' }]));
+    upload.clearAssetsFolder.mockResolvedValue(ok({}));
+    upload.createProject.mockResolvedValue('folder-new');
+    upload.setAssetsFolder.mockResolvedValue(ok('folder-new'));
+    upload.uploadFile.mockResolvedValueOnce({ failed: true });
+    const result = await saveToAssets(GENERATION);
+    expect(result._unsafeUnwrap().documentId).toBe('doc-1');
+    expect(upload.clearAssetsFolder).toHaveBeenCalledWith('folder-gone');
+    expect(upload.uploadFile.mock.calls[1]![2]).toMatchObject({
+      projectId: 'folder-new',
+    });
+  });
+
+  it('keeps the folder when an upload fails for another reason', async () => {
+    upload.assetsFolder.mockResolvedValue(ok('folder-1'));
+    upload.getProject.mockResolvedValue(
+      ok({ projectMetadata: { deletedAt: null } })
+    );
+    upload.uploadFile.mockResolvedValue({ failed: true });
+    expect((await saveToAssets(GENERATION))._unsafeUnwrapErr()).toEqual({
+      kind: 'upload',
+    });
+    expect(upload.clearAssetsFolder).not.toHaveBeenCalled();
+    expect(upload.uploadFile).toHaveBeenCalledTimes(1);
+  });
+
   it('reports each failed step and never links a failed upload', async () => {
     upload.assetsFolder.mockResolvedValue(ok('folder-1'));
+    upload.getProject.mockResolvedValue(
+      ok({ projectMetadata: { deletedAt: null } })
+    );
     upload.uploadFile.mockResolvedValue({ failed: true });
     expect((await saveToAssets(GENERATION))._unsafeUnwrapErr()).toEqual({
       kind: 'upload',

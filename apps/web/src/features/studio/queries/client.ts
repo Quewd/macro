@@ -114,4 +114,13 @@ export const studioClient = {
     );
     return result.map((body) => body.folderId ?? folderId);
   },
+
+  /** Forget the saved folder (deleted in Assets), only while it is `folderId`. */
+  async clearAssetsFolder(folderId: string) {
+    return await fetchWithToken<ObjectLike>(`${host()}/studio/assets-folder`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folderId }),
+    });
+  },
 };

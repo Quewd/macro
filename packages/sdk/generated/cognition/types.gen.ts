@@ -67,6 +67,16 @@ export type AddServerRequest = {
 export type AiFeature = 'chat' | 'memory' | 'automation' | 'dynamic_completions_api' | 'chat_rename' | 'call_summary' | 'channel_bot' | 'ai_projection' | 'ai_editing' | 'import' | 'agent_session' | 'agent_repository_choice' | 'agent_mode_choice' | 'agent_activity_summary' | 'dictation' | 'image_generation' | 'email_focus' | 'web_search' | 'non_billable_agent_session' | 'routine_condition' | 'routine_code_upgrade' | 'email_draft_reply' | 'email_draft_reply_free';
 
 /**
+ * The Assets folder Studio saves into.
+ */
+export type AssetsFolderBody = {
+    /**
+     * The folder id; `null` before one is saved.
+     */
+    folderId?: string | null;
+};
+
+/**
  * A structured part within an assistant message.
  *
  * When the model responds with tool calls the full turn is persisted as a
@@ -604,6 +614,8 @@ export type ConnectStep = {
      */
     token: string;
     type: 'embeddedDialog';
+} | {
+    type: 'connected';
 };
 
 /**
@@ -663,6 +675,27 @@ export type Connector = {
      * What the key names.
      */
     target: ConnectorTarget;
+};
+
+/**
+ * What the user can connect here at all. An app or GitHub this
+ * deployment has no working client for is not offered, rather than
+ * offered and failing.
+ */
+export type ConnectorAvailability = {
+    /**
+     * Every catalog app can be connected.
+     */
+    apps: boolean;
+    /**
+     * Apps that connect to their vendor's own MCP server, by slug: offered
+     * without Pipedream.
+     */
+    directApps: Array<string>;
+    /**
+     * GitHub can be connected.
+     */
+    github: boolean;
 };
 
 /**
@@ -1216,6 +1249,20 @@ export type GetChatsForAttachmentResponse = {
 export type Granularity = 'day' | 'week' | 'month' | 'summary';
 
 /**
+ * One page of History, newest first.
+ */
+export type HistoryPage = {
+    /**
+     * Rows, newest first.
+     */
+    generations: Array<StudioGeneration>;
+    /**
+     * Whether older rows exist past the last one.
+     */
+    hasMore: boolean;
+};
+
+/**
  * HTTP request payload for sending a chat message.
  * Unlike the WebSocket payload, this does not include stream_id as it's generated server-side.
  */
@@ -1447,6 +1494,68 @@ export type JwtPayload = {
 };
 
 /**
+ * One lesson, as stored.
+ */
+export type Lesson = {
+    /**
+     * Who wrote it: `quew`, `claude-code`, `codex`, ...
+     */
+    agent: string;
+    confirmations: number;
+    contradictions: number;
+    createdAt: string;
+    /**
+     * What to do instead. Empty until an agent supplies the fix.
+     */
+    doInstead: string;
+    fingerprint: string;
+    id: string;
+    lastLoadedAt?: string | null;
+    /**
+     * How many times the same mistake was recorded.
+     */
+    occurrences: number;
+    /**
+     * Proven enough to load on every turn.
+     */
+    promoted: boolean;
+    /**
+     * The kind of task: `tasks`, `tool:CreateDocument`, `code:crm`, `general`.
+     */
+    scope: string;
+    source: LessonSource;
+    status: LessonStatus;
+    timesLoaded: number;
+    /**
+     * What was tried.
+     */
+    tried: string;
+    updatedAt: string;
+    /**
+     * What went wrong.
+     */
+    wentWrong: string;
+};
+
+/**
+ * Where a lesson came from.
+ */
+export type LessonSource = 'tool_failure' | 'user_correction' | 'user_rejection' | 'agent_note';
+
+/**
+ * Whether a lesson is still used.
+ */
+export type LessonStatus = 'active' | 'retired';
+
+export type LessonsErrorBody = {
+    error: string;
+};
+
+export type LessonsResponse = {
+    lessons: Array<Lesson>;
+};
+
+/**
  * Metadata for one staged Linear issue.
  */
 export type LinearIssueMeta = {
@@ -1489,11 +1598,19 @@ export type LinearIssueMeta = {
 };
 
 /**
+ * Link a History row to its copy in Assets.
+ */
+export type LinkDocumentBody = {
+    /**
+     * The Assets document id.
+     */
+    documentId: string;
+};
+
+/**
  * Defines who can access an item through its share link.
  */
 export type LinkShare = 'PUBLIC' | 'TEAM';
-
-export type QuewdUserIdStr = string;
 
 /**
  * An edit to one one-based line. A revision is required to prevent replay
@@ -2163,6 +2280,8 @@ export type Price = {
     total: number;
 };
 
+export type QuewdUserIdStr = string;
+
 /**
  * Response from [`ReadActivity`].
  */
@@ -2575,6 +2694,94 @@ export type StructuredToolActivity = {
     name: string;
     outcome: ToolOutcome;
 };
+
+/**
+ * A failed Studio request.
+ */
+export type StudioErrorBody = {
+    /**
+     * Stable failure code.
+     */
+    code: string;
+    /**
+     * What went wrong, for the person.
+     */
+    error: string;
+};
+
+/**
+ * One thing a person made in Studio.
+ */
+export type StudioGeneration = {
+    /**
+     * Shape as `width:height`, e.g. `3:4`, when one was asked for.
+     */
+    aspectRatio?: string | null;
+    /**
+     * When it was made.
+     */
+    createdAt: string;
+    /**
+     * Its copy in Assets, once saved there.
+     */
+    documentId?: string | null;
+    /**
+     * Pixel height, when known.
+     */
+    height?: number | null;
+    /**
+     * Generation id (UUIDv7).
+     */
+    id: string;
+    /**
+     * Picture, clip or sound.
+     */
+    mediaType: StudioMediaType;
+    /**
+     * The model that made it, e.g. `nano-banana`.
+     */
+    model: string;
+    /**
+     * The prompt as the person wrote it.
+     */
+    prompt: string;
+    /**
+     * Static file id, reusable as a reference image.
+     */
+    staticFileId?: string | null;
+    /**
+     * The Studio tool that made it, e.g. `image`.
+     */
+    tool: string;
+    /**
+     * Permanent URL of the media.
+     */
+    url: string;
+    /**
+     * Pixel width, when known.
+     */
+    width?: number | null;
+};
+
+/**
+ * A picture to make with Studio's image tool.
+ */
+export type StudioImageBody = {
+    aspectRatio?: null | GenerateImageAspectRatio;
+    /**
+     * Description of the image.
+     */
+    prompt: string;
+    /**
+     * Up to three reference images, in prompt order.
+     */
+    referenceImages?: Array<GenerateImageReference>;
+};
+
+/**
+ * What a generation is.
+ */
+export type StudioMediaType = 'image' | 'video' | 'audio';
 
 /**
  * One activity action returned to the AI.
@@ -3709,6 +3916,25 @@ export type AddConnectorServerResponses = {
 
 export type AddConnectorServerResponse = AddConnectorServerResponses[keyof AddConnectorServerResponses];
 
+export type ConnectorAvailabilityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/connectors/availability';
+};
+
+export type ConnectorAvailabilityErrors = {
+    401: string;
+};
+
+export type ConnectorAvailabilityError = ConnectorAvailabilityErrors[keyof ConnectorAvailabilityErrors];
+
+export type ConnectorAvailabilityResponses = {
+    200: ConnectorAvailability;
+};
+
+export type ConnectorAvailabilityResponse = ConnectorAvailabilityResponses[keyof ConnectorAvailabilityResponses];
+
 export type BrowseConnectorCatalogData = {
     body?: never;
     path?: never;
@@ -4399,6 +4625,70 @@ export type CancelWorkspaceHandlerResponses = {
 
 export type CancelWorkspaceHandlerResponse = CancelWorkspaceHandlerResponses[keyof CancelWorkspaceHandlerResponses];
 
+export type ListLessonsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Also list lessons that were contradicted and are no longer used.
+         */
+        includeRetired?: boolean;
+    };
+    url: '/lessons';
+};
+
+export type ListLessonsErrors = {
+    /**
+     * Internal server error
+     */
+    500: LessonsErrorBody;
+};
+
+export type ListLessonsError = ListLessonsErrors[keyof ListLessonsErrors];
+
+export type ListLessonsResponses = {
+    /**
+     * The caller's lessons
+     */
+    200: LessonsResponse;
+};
+
+export type ListLessonsResponse = ListLessonsResponses[keyof ListLessonsResponses];
+
+export type DeleteLessonData = {
+    body?: never;
+    path: {
+        /**
+         * The lesson id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/lessons/{id}';
+};
+
+export type DeleteLessonErrors = {
+    /**
+     * No such lesson
+     */
+    404: LessonsErrorBody;
+    /**
+     * Internal server error
+     */
+    500: LessonsErrorBody;
+};
+
+export type DeleteLessonError = DeleteLessonErrors[keyof DeleteLessonErrors];
+
+export type DeleteLessonResponses = {
+    /**
+     * Deleted
+     */
+    204: void;
+};
+
+export type DeleteLessonResponse = DeleteLessonResponses[keyof DeleteLessonResponses];
+
 export type ConnectorOauthCallbackData = {
     body?: never;
     path?: never;
@@ -4919,6 +5209,182 @@ export type StructuredCompletionResponses = {
 };
 
 export type StructuredCompletionResponse2 = StructuredCompletionResponses[keyof StructuredCompletionResponses];
+
+export type StudioClearAssetsFolderData = {
+    body: AssetsFolderBody;
+    path?: never;
+    query?: never;
+    url: '/studio/assets-folder';
+};
+
+export type StudioClearAssetsFolderErrors = {
+    400: StudioErrorBody;
+};
+
+export type StudioClearAssetsFolderError = StudioClearAssetsFolderErrors[keyof StudioClearAssetsFolderErrors];
+
+export type StudioClearAssetsFolderResponses = {
+    /**
+     * Forgotten (or already another folder)
+     */
+    204: void;
+};
+
+export type StudioClearAssetsFolderResponse = StudioClearAssetsFolderResponses[keyof StudioClearAssetsFolderResponses];
+
+export type StudioGetAssetsFolderData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/studio/assets-folder';
+};
+
+export type StudioGetAssetsFolderResponses = {
+    200: AssetsFolderBody;
+};
+
+export type StudioGetAssetsFolderResponse = StudioGetAssetsFolderResponses[keyof StudioGetAssetsFolderResponses];
+
+export type StudioPutAssetsFolderData = {
+    body: AssetsFolderBody;
+    path?: never;
+    query?: never;
+    url: '/studio/assets-folder';
+};
+
+export type StudioPutAssetsFolderErrors = {
+    400: StudioErrorBody;
+};
+
+export type StudioPutAssetsFolderError = StudioPutAssetsFolderErrors[keyof StudioPutAssetsFolderErrors];
+
+export type StudioPutAssetsFolderResponses = {
+    /**
+     * The folder kept: the one already saved, if any
+     */
+    200: AssetsFolderBody;
+};
+
+export type StudioPutAssetsFolderResponse = StudioPutAssetsFolderResponses[keyof StudioPutAssetsFolderResponses];
+
+export type StudioHistoryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only this tool's rows.
+         */
+        tool?: string;
+        /**
+         * Start after the row created at this time (with `beforeId`).
+         */
+        beforeCreatedAt?: string;
+        /**
+         * Start after this row id (with `beforeCreatedAt`).
+         */
+        beforeId?: string;
+        /**
+         * Page size, at most 100.
+         */
+        limit?: number;
+    };
+    url: '/studio/generations';
+};
+
+export type StudioHistoryErrors = {
+    400: StudioErrorBody;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+};
+
+export type StudioHistoryError = StudioHistoryErrors[keyof StudioHistoryErrors];
+
+export type StudioHistoryResponses = {
+    200: HistoryPage;
+};
+
+export type StudioHistoryResponse = StudioHistoryResponses[keyof StudioHistoryResponses];
+
+export type StudioGenerateImageData = {
+    body: StudioImageBody;
+    path?: never;
+    query?: never;
+    url: '/studio/generations/image';
+};
+
+export type StudioGenerateImageErrors = {
+    400: StudioErrorBody;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    402: StudioErrorBody;
+    422: StudioErrorBody;
+    502: StudioErrorBody;
+    503: StudioErrorBody;
+};
+
+export type StudioGenerateImageError = StudioGenerateImageErrors[keyof StudioGenerateImageErrors];
+
+export type StudioGenerateImageResponses = {
+    200: StudioGeneration;
+};
+
+export type StudioGenerateImageResponse = StudioGenerateImageResponses[keyof StudioGenerateImageResponses];
+
+export type StudioDeleteGenerationData = {
+    body?: never;
+    path: {
+        /**
+         * Generation id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/studio/generations/{id}';
+};
+
+export type StudioDeleteGenerationErrors = {
+    404: StudioErrorBody;
+};
+
+export type StudioDeleteGenerationError = StudioDeleteGenerationErrors[keyof StudioDeleteGenerationErrors];
+
+export type StudioDeleteGenerationResponses = {
+    /**
+     * Removed
+     */
+    204: void;
+};
+
+export type StudioDeleteGenerationResponse = StudioDeleteGenerationResponses[keyof StudioDeleteGenerationResponses];
+
+export type StudioLinkDocumentData = {
+    body: LinkDocumentBody;
+    path: {
+        /**
+         * Generation id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/studio/generations/{id}';
+};
+
+export type StudioLinkDocumentErrors = {
+    400: StudioErrorBody;
+    404: StudioErrorBody;
+};
+
+export type StudioLinkDocumentError = StudioLinkDocumentErrors[keyof StudioLinkDocumentErrors];
+
+export type StudioLinkDocumentResponses = {
+    200: StudioGeneration;
+};
+
+export type StudioLinkDocumentResponse = StudioLinkDocumentResponses[keyof StudioLinkDocumentResponses];
 
 export type ListManagedConnectorsData = {
     body?: never;

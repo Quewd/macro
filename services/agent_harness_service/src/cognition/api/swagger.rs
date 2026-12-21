@@ -100,6 +100,7 @@ use utoipa::OpenApi;
             studio_generations::inbound::axum_router::delete_handler,
             studio_generations::inbound::axum_router::get_assets_folder_handler,
             studio_generations::inbound::axum_router::put_assets_folder_handler,
+            studio_generations::inbound::axum_router::delete_assets_folder_handler,
             web_search::inbound::axum_router::search_handler,
             web_search::inbound::axum_router::fetch_handler,
             skills::inbound::axum_router::list_skills_handler,
