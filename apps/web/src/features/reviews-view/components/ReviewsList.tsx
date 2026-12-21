@@ -10,9 +10,8 @@ import {
   type OpenPrLink,
   PrLinkChips,
   PrLinksPending,
-  PrPriorityBadge,
 } from '@block-pr/component/PrLinks';
-import { type PrLinks, priorityTaskName } from '@block-pr/data/pr-links';
+import type { PrLinks } from '@block-pr/data/pr-links';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
@@ -120,16 +119,6 @@ function ReviewRow(props: {
           checked={props.checked}
           onChecked={props.onChecked}
           onClick={props.onClick}
-          titleLeading={
-            <Show when={props.links.linksFor(props.review)}>
-              {(links) => (
-                <PrPriorityBadge
-                  priority={links().priority}
-                  taskName={priorityTaskName(links())}
-                />
-              )}
-            </Show>
-          }
           meta={
             <Show
               when={props.links.linksFor(props.review)}

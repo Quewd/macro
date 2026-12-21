@@ -16,20 +16,12 @@ import CodexIcon from '@icon/wide-codex-ide.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
 import { Popover } from '@kobalte/core/popover';
 import GithubIcon from '@phosphor/github-logo.svg';
-import { PropertyValueIcon } from '@property/component/propertyValue';
-import { PROPERTY_OPTION_IDS } from '@property/constants';
 import { cn, Surface, Tooltip } from '@ui';
 import { ChannelIcon as HashIcon, TaskIcon as ListChecksIcon } from '@ui/icons';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';
-import {
-  PR_PRIORITY_LABELS,
-  type PrChannelOrigin,
-  type PrLinks,
-  type PrPriority,
-  type PrPriorityId,
-} from '../data/pr-links';
+import type { PrChannelOrigin, PrLinks } from '../data/pr-links';
 import {
   PR_ORIGIN_LABELS,
   PR_ORIGIN_SIGNAL_LABELS,
@@ -40,71 +32,11 @@ import {
 /** Opens a linked item; `newSplit` when the viewer asked for another split. */
 export type OpenPrLink = (content: SplitContent, newSplit: boolean) => void;
 
-const PRIORITY_OPTION_IDS: Record<Exclude<PrPriorityId, 'none'>, string> = {
-  urgent: PROPERTY_OPTION_IDS.PRIORITY.URGENT,
-  high: PROPERTY_OPTION_IDS.PRIORITY.HIGH,
-  medium: PROPERTY_OPTION_IDS.PRIORITY.MEDIUM,
-  low: PROPERTY_OPTION_IDS.PRIORITY.LOW,
-};
-
 /** Keeps a chip's pointer and key events from also activating the row under it. */
 const isolate = {
   onKeyDown: (event: KeyboardEvent) => event.stopPropagation(),
   onPointerDown: (event: PointerEvent) => event.stopPropagation(),
 };
-
-function priorityTooltip(priority: PrPriority, taskName?: string) {
-  if (priority.id === 'none') return PR_PRIORITY_LABELS.none;
-  const label = `${PR_PRIORITY_LABELS[priority.id]} priority`;
-  if (priority.source === 'label') return `${label}, from a GitHub label`;
-  return taskName ? `${label}, from ${taskName}` : label;
-}
-
-/** A priority's icon; `none` draws an empty slot. */
-export function PrPriorityIcon(props: {
-  priority: PrPriorityId;
-  class?: string;
-}) {
-  return (
-    <Show
-      when={props.priority !== 'none' && props.priority}
-      fallback={<span class={cn('inline-block size-3', props.class)} />}
-    >
-      {(id) => (
-        <PropertyValueIcon
-          optionId={PRIORITY_OPTION_IDS[id()]}
-          class={props.class}
-        />
-      )}
-    </Show>
-  );
-}
-
-/** The pull request's priority, from its linked tasks or GitHub labels. */
-export function PrPriorityBadge(props: {
-  priority: PrPriority;
-  taskName?: string;
-}) {
-  return (
-    <Show when={props.priority.id !== 'none' && props.priority.id}>
-      {(id) => (
-        <Tooltip
-          as="span"
-          label={priorityTooltip(props.priority, props.taskName)}
-          class="inline-flex size-4 shrink-0 items-center justify-center"
-        >
-          <span
-            role="img"
-            aria-label={`${PR_PRIORITY_LABELS[id()]} priority`}
-            class="inline-flex"
-          >
-            <PrPriorityIcon priority={id()} />
-          </span>
-        </Tooltip>
-      )}
-    </Show>
-  );
-}
 
 type LinkItem = {
   key: string;
@@ -333,7 +265,6 @@ export function PrLinkChips(props: {
       text: () => task.name || 'Untitled Quew',
       label: () => (
         <span class="flex min-w-0 items-center gap-1">
-          <PrPriorityIcon priority={task.priority} class="shrink-0" />
           <span
             class={cn(
               'min-w-0 truncate',

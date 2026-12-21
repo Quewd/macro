@@ -7,14 +7,9 @@ import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import { Button, cn } from '@ui';
 import { ChannelIcon as HashIcon } from '@ui/icons';
 import { type Component, For, type JSX, Match, Show, Switch } from 'solid-js';
-import {
-  PR_PRIORITY_LABELS,
-  type PrLinks,
-  priorityTaskName,
-} from '../../data/pr-links';
 import { PR_ORIGIN_LABELS, type PrOrigin } from '../../data/pr-origin';
 import { prLinksTarget, usePrLinksQuery } from '../../queries/pr-links-query';
-import { PrOriginIcon, PrPriorityIcon, prOriginDescription } from '../PrLinks';
+import { PrOriginIcon, prOriginDescription } from '../PrLinks';
 import { useOpenFromSidePanel } from './open-from-side-panel';
 import { useAgentSessionLabel } from './PrAgentSessionsSection';
 
@@ -115,17 +110,9 @@ function LinkGroup(props: { label: string; children: JSX.Element }) {
   );
 }
 
-function priorityDetail(links: PrLinks) {
-  const { priority } = links;
-  if (priority.id === 'none') return 'Link a task with a priority to set one';
-  if (priority.source === 'label') return 'From a GitHub label';
-  const task = priorityTaskName(links);
-  return task ? `From ${task}` : 'From a linked task';
-}
-
 /**
- * The tickets, customers, and channels a pull request links to, and the
- * priority they give it. Agent sessions have their own section.
+ * The tickets, customers, and channels a pull request links to. Tasks show
+ * no priority, so neither does this. Agent sessions have their own section.
  */
 export function PrLinkedWorkSection(props: {
   pullRequest?: {
@@ -179,20 +166,6 @@ export function PrLinkedWorkSection(props: {
                   </LinkGroup>
                 )}
               </Show>
-              <LinkGroup label="Priority">
-                <div class="flex h-6 items-center gap-2">
-                  <PrPriorityIcon
-                    priority={current().priority.id}
-                    class="shrink-0"
-                  />
-                  <span class="text-ink">
-                    {PR_PRIORITY_LABELS[current().priority.id]}
-                  </span>
-                </div>
-                <div class="text-ink-placeholder">
-                  {priorityDetail(current())}
-                </div>
-              </LinkGroup>
               <LinkGroup label="Tickets">
                 <Show
                   when={current().tasks.length > 0}
@@ -205,12 +178,6 @@ export function PrLinkedWorkSection(props: {
                   <For each={current().tasks}>
                     {(task) => (
                       <LinkRow
-                        leading={
-                          <PrPriorityIcon
-                            priority={task.priority}
-                            class="shrink-0"
-                          />
-                        }
                         content={{ type: 'md', id: task.id }}
                         class={cn(task.closed && 'text-ink-muted line-through')}
                       >

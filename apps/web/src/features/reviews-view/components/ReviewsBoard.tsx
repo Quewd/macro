@@ -5,13 +5,8 @@ import type {
   TaskBoardTask,
 } from '@app/features/tasks-view/core/task-board';
 import { confirmMergePullRequest } from '@block-pr/component/MergePullRequestButton';
-import {
-  PrLinkChips,
-  PrLinksPending,
-  PrPriorityBadge,
-} from '@block-pr/component/PrLinks';
+import { PrLinkChips, PrLinksPending } from '@block-pr/component/PrLinks';
 import { PrStatusIcon } from '@block-pr/component/PrStatus';
-import { priorityTaskName } from '@block-pr/data/pr-links';
 import { pullRequestFailureMessage } from '@block-pr/primitives/create-merge-pull-request-action';
 import { prDisplayName } from '@block-pr/util/prKey';
 import { ContextMenuTrigger } from '@core/component/ContextMenu';
@@ -280,14 +275,6 @@ function ReviewsBoardCard(props: {
       <div class="flex min-w-0 items-start gap-2">
         <span class="flex h-6 shrink-0 items-center gap-1">
           <PrStatusIcon status={props.review.metadata.status} />
-          <Show when={links()}>
-            {(current) => (
-              <PrPriorityBadge
-                priority={current().priority}
-                taskName={priorityTaskName(current())}
-              />
-            )}
-          </Show>
         </span>
         <button
           type="button"
