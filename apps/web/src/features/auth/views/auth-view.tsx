@@ -62,6 +62,8 @@ export function AuthView(props: {
   onSignIn?: () => void;
   /** Switches an agent from sign-up to the agent signup page. */
   onAgentSignup?: () => void;
+  /** Switches a new visitor from sign-in to sign-up. */
+  onSignUp?: () => void;
   /**
    * Shown while the session is still resolving on a cold load, instead of the
    * signed-out screens a returning visitor would otherwise see flash by.
@@ -140,6 +142,7 @@ export function AuthView(props: {
         <LoginCard
           compact={props.compact}
           agentSignup={props.intent === 'agent-signup'}
+          onSignUp={props.intent === 'login' ? props.onSignUp : undefined}
         >
           <Stepper
             step={STEP_INDEX[login.step()]}

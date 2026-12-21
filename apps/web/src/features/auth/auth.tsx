@@ -97,6 +97,7 @@ export function Login(props: { signupMode?: boolean }) {
         }
         onSignIn={() => navigate(signInHref(location.search))}
         onAgentSignup={() => navigate('/signup/agent')}
+        onSignUp={() => navigate(`/signup${location.search}`)}
         // Sign-in's surface holds while the session resolves, so signing in
         // never shows the app's bare background before the page it opens.
         pending={() => <OnboardingPending />}
