@@ -220,6 +220,11 @@ if (realPanel)
     returnFocus: () => undefined,
     listReturns: { returnToList: () => false },
     preloadContent: () => undefined,
+    // A page opened from the panel (All clients) is named on the body.
+    openWithSplit: (content: { id?: string }) => {
+      document.body.dataset.openedSplit = content.id ?? '';
+      return { status: 'unavailable' };
+    },
   } as unknown as SplitManager);
 // A made-up library as large as the real one: 25,000 folders, 115,000 files.
 const ASSETS_TREE =
@@ -1413,6 +1418,7 @@ function DriveRedesignFixture() {
     handle: {
       id: 'fixture-pane',
       isFirst: () => true,
+      isPopover: () => false,
       content: () => ({ type: 'drive', state: {} }),
     },
     isPanelActive: () => true,

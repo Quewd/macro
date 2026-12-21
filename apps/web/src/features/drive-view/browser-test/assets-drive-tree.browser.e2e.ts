@@ -682,3 +682,20 @@ test('the column header and the rows under it paint one colour, from the list to
   // ... and it is the same one.
   expect(rowColour).toBe(headerColour);
 });
+
+test('Assets > Clients opens the Clients page from its All clients row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side, 'Clients');
+  const all = side.getByTestId('assets-all-clients');
+  await expect(all).toHaveText('All clients');
+  await shot(page, 'assets-all-clients-1440');
+  await all.click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-opened-split',
+    'clients'
+  );
+});
