@@ -1,7 +1,4 @@
-import {
-  EXTERNAL_VIEW_PATH,
-  LIST_VIEW_PATHS,
-} from '@app/lib/constants/list-views';
+import { LIST_VIEW_PATHS } from '@app/lib/constants/list-views';
 
 /**
  * The old site's app addresses and the page each now lives on (site audit
@@ -19,7 +16,7 @@ const LEGACY_ADDRESSES: Record<string, string> = {
   creators: '/explore',
   community: '/explore',
   trending: '/explore',
-  connect: EXTERNAL_VIEW_PATH,
+  connect: LIST_VIEW_PATHS.home,
   studio: LIST_VIEW_PATHS.home,
   image: LIST_VIEW_PATHS.home,
   video: LIST_VIEW_PATHS.home,
