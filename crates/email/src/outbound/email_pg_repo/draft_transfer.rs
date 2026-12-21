@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod test;
 use super::{EmailPgRepo, draft, message, thread};
+use crate::domain::attachment_content_id::attachment_content_id;
 use crate::domain::{
     draft_transfer::*,
     mailbox::{MailboxError, MailboxKey},
@@ -11,7 +12,6 @@ use crate::domain::{
 use chrono::Utc;
 use sqlx::PgConnection;
 use uuid::Uuid;
-use crate::domain::attachment_content_id::attachment_content_id;
 
 fn db(error: sqlx::Error) -> EmailErr {
     super::repo_error(error)

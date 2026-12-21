@@ -1,7 +1,7 @@
 use super::EmailPgRepo;
+use crate::domain::attachment_content_id::attachment_content_ids;
 use crate::domain::{draft_attachments::*, models::UserProvider};
 use sqlx::{Postgres, Transaction};
-use crate::domain::attachment_content_id::attachment_content_ids;
 use uuid::Uuid;
 
 #[cfg(test)]
@@ -190,12 +190,7 @@ impl DraftAttachmentRepository for EmailPgRepo {
                 if row.is_none() {
                     return Err(AttachmentError::NotFound);
                 }
-                content_removal(
-                    &mut tx,
-                    draft,
-                    &attachment_content_ids(attachment_id),
-                )
-                .await?;
+                content_removal(&mut tx, draft, &attachment_content_ids(attachment_id)).await?;
                 // Inline forwarded files keep their original Content-ID.
                 let cid = sqlx::query_scalar!(
                     "SELECT content_id FROM email_attachments WHERE id = $1",
@@ -219,9 +214,10 @@ impl DraftAttachmentRepository for EmailPgRepo {
                     content_removal(
                         &mut tx,
                         draft,
-                        &upload
-                            .content_id
-                            .map_or_else(|| attachment_content_ids(attachment_id).to_vec(), |cid| vec![cid]),
+                        &upload.content_id.map_or_else(
+                            || attachment_content_ids(attachment_id).to_vec(),
+                            |cid| vec![cid],
+                        ),
                     )
                     .await?;
                 } else {

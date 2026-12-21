@@ -763,8 +763,7 @@ async fn provider_copies_of_a_drafts_own_files_match_under_either_content_id_hos
     let (_, request) = fixture(&db).await;
     let upload = Uuid::now_v7();
     sqlx::query!("INSERT INTO email_attachments_drafts(id,draft_id,file_name,content_type,sha,size,s3_key) VALUES($1,$2,'notes.txt','text/plain','sha',9,'cid-object')",upload,request.source_id).execute(&db).await.unwrap();
-    let [current, legacy] =
-        crate::domain::attachment_content_id::attachment_content_ids(upload);
+    let [current, legacy] = crate::domain::attachment_content_id::attachment_content_ids(upload);
     let other = Uuid::now_v7();
     for (cid, provider_id) in [
         (current, "copy-current"),

@@ -9,6 +9,7 @@ pub mod ports;
 mod test;
 
 use super::MailboxError;
+use crate::domain::attachment_content_id::same_attachment_content_id;
 use chrono::{Duration, Utc};
 use email_api_client::domain::models::*;
 use models::*;
@@ -669,15 +670,15 @@ fn refuse_edit(
 /// Whether the draft holds `file` as uploaded; another file under its
 /// Content-ID is a conflict.
 fn attached(attachments: &[DraftAttachment], file: &DraftFile) -> Result<bool, EmailApiError> {
-    let content_id = file.content_id.trim_matches(['<', '>']);
+    // A draft synced before the Content-ID host changed holds a generated id
+    // under the legacy host; it is the same file, not a missing one.
     let matches: Vec<_> = attachments
         .iter()
         .filter(|attachment| {
             attachment
                 .content_id
                 .as_deref()
-                .map(|value| value.trim_matches(['<', '>']))
-                == Some(content_id)
+                .is_some_and(|value| same_attachment_content_id(value, &file.content_id))
         })
         .collect();
     let found = match matches.as_slice() {

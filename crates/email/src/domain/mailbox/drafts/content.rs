@@ -1,5 +1,6 @@
 //! Freeze draft content and authorize every referenced source in the domain.
 use super::{models::*, ports::DraftMaterializer};
+use crate::domain::attachment_content_id::attachment_content_id;
 use crate::domain::{
     attachment_access::{AttachmentReadRecord, AttachmentReadRepository},
     mailbox::MailboxError,
@@ -7,12 +8,11 @@ use crate::domain::{
 use email_api_client::domain::models::{EmailApiError, ProviderId, SendRequest};
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
 use futures::future::BoxFuture;
-use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{address::ContactInfo, message::MessageToSend};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest, Sha256};
 use std::future::Future;
 use uuid::Uuid;
-use crate::domain::attachment_content_id::attachment_content_id;
 
 pub struct ReplyContext {
     pub global_id: Option<String>,

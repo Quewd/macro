@@ -29,3 +29,19 @@ pub fn attachment_content_ids(id: impl std::fmt::Display) -> [String; 2] {
         format!("{id}@{LEGACY_ATTACHMENT_CONTENT_ID_HOST}"),
     ]
 }
+
+/// Whether two Content-IDs name the same file: equal once angle brackets are
+/// trimmed, or the same generated id under the current and legacy hosts.
+pub fn same_attachment_content_id(a: &str, b: &str) -> bool {
+    let (a, b) = (a.trim_matches(['<', '>']), b.trim_matches(['<', '>']));
+    if a == b {
+        return true;
+    }
+    matches!((generated_id(a), generated_id(b)), (Some(a), Some(b)) if a == b)
+}
+
+/// The file id of a Content-ID Quewd generated, under either host.
+fn generated_id(content_id: &str) -> Option<&str> {
+    let (id, host) = content_id.rsplit_once('@')?;
+    (host == ATTACHMENT_CONTENT_ID_HOST || host == LEGACY_ATTACHMENT_CONTENT_ID_HOST).then_some(id)
+}

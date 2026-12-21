@@ -34,6 +34,9 @@ password: macroIsGreat!
 api-key: local-fusionauth-api-key-not-a-secret
 ```
 
+A local instance set up before this key changed still holds the old one and
+answers 401: reset its FusionAuth volume and run `just setup` again.
+
 ## Sign-in validation error message
 
 `update-theme-message.ts` sets `[IdentityProviderValidationException]` to

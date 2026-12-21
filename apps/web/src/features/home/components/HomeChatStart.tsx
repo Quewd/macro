@@ -5,9 +5,9 @@ import {
 } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import { DebugSuspense } from '@channel/DebugSuspense';
-import { PanelViewSwitcher } from '@components/app/sidebar-next/view-switcher';
 import { MobileWebSearchButton } from '@components/app/mobile/MobileWebSearchButton';
 import { MobileWebTopBar } from '@components/app/mobile/mobile-web-menu-parts';
+import { PanelViewSwitcher } from '@components/app/sidebar-next/view-switcher';
 import { DragDropWrapper } from '@core/component/AI/component/DragDrop';
 import { ChatInputProvider } from '@core/component/AI/context';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';

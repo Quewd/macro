@@ -47,16 +47,13 @@ import { CreateRow } from './create-row';
 import { FooterActions } from './footer-actions';
 import { ListNav, type ListNavProps } from './list-nav';
 import { NavGlyph } from './nav-glyph';
-import {
-  ASSETS_NAV_ID,
-  type SidebarNextNavItem,
-} from './nav-items';
-import { createPanelItems } from './panel-items';
+import { ASSETS_NAV_ID } from './nav-items';
 import {
   createPanelHandover,
   hasPanelControls,
   hasPanelRows,
 } from './panel-handover';
+import { createPanelItems } from './panel-items';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
 import {
   IQOutlineIcon,
@@ -115,7 +112,6 @@ function AssetsListNav(props: ListNavProps) {
     />
   );
 }
-
 
 /** The assistant row: opens the person's one ongoing Q thread in the split,
  * the way the phone menu's iQ row does. Home sits above it and opens the
