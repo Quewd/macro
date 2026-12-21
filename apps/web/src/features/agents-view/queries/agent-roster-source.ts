@@ -4,7 +4,11 @@ import { useAgentModelsQuery } from '@queries/agents/models';
 import { useCursorApiKeyStatusQuery } from '@queries/auth/cursor-api-key';
 import { useRunnableHarnessDirectoryQuery } from '@queries/harnesses/harnesses';
 import { type Accessor, createMemo } from 'solid-js';
-import { buildAgentRoster, type RosterAgent } from '../core/roster';
+import {
+  buildAgentRoster,
+  listedWithoutDeveloperSettings,
+  type RosterAgent,
+} from '../core/roster';
 
 export type AgentRosterSource = {
   /** Every agent and coder the caller can see, first-party ones first. */
@@ -44,10 +48,7 @@ export function createAgentRosterSource(): AgentRosterSource {
   // only Cursor and own-machine agents that already work are listed.
   const developer = useShowsDeveloperSettings();
   const runsWithoutSetup = (agent: RosterAgent) =>
-    developer() ||
-    (agent.harness !== 'cursor' && agent.harness !== 'macrod') ||
-    agent.runtime.connected ||
-    agent.needsRuntimeAccess === true;
+    developer() || listedWithoutDeveloperSettings(agent);
   const roster = createMemo(() =>
     buildAgentRoster({
       agents: agents(),
