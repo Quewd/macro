@@ -299,6 +299,17 @@ export function ownMachineAgentId(
   )?.id;
 }
 
+/**
+ * Whether an agent is listed for a viewer without developer settings: setting
+ * up Cursor or a paired machine happens in Machines, a developer page, so
+ * only Cursor and own-machine agents that already run (or need a teammate's
+ * runtime access, granted elsewhere) are listed for them.
+ */
+export function listedWithoutDeveloperSettings(agent: RosterAgent): boolean {
+  if (agent.harness !== 'cursor' && agent.harness !== 'macrod') return true;
+  return agent.runtime.connected || agent.needsRuntimeAccess === true;
+}
+
 /** Every agent belongs in the picker; Quewd is represented by model choices. */
 export function rosterForAgentPicker(
   roster: readonly RosterAgent[]

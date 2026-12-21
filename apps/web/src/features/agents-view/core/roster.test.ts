@@ -8,6 +8,7 @@ import { agentPickerGroups } from './agent-picker-groups';
 import {
   buildAgentRoster,
   kindForBot,
+  listedWithoutDeveloperSettings,
   ownMachineAgentId,
   type PersistedAgentLike,
   QUEWD_PERSONA_ID,
@@ -324,5 +325,29 @@ describe('a paired machine chat agent (Quewd bring-your-own AI)', () => {
   it('leaves the default to the built-in assistant when the machine is off', () => {
     expect(ownMachineAgentId(roster(false))).toBeUndefined();
     expect(ownMachineAgentId(buildAgentRoster(EMPTY))).toBeUndefined();
+  });
+});
+
+describe('listedWithoutDeveloperSettings', () => {
+  // Connecting either opens Machines, a developer page a normal account
+  // can't open, so an agent that still needs it is left out for them.
+  it('leaves out Cursor and own-machine agents that still need setting up', () => {
+    const roster = buildAgentRoster({
+      ...EMPTY,
+      agents: [persisted({ harness: 'macrod' })],
+    });
+    const cursor = roster.find((agent) => agent.harness === 'cursor');
+    const machine = roster.find((agent) => agent.harness === 'macrod');
+    expect(cursor && listedWithoutDeveloperSettings(cursor)).toBe(false);
+    expect(machine && listedWithoutDeveloperSettings(machine)).toBe(false);
+  });
+
+  it('keeps built-in agents and Cursor once it is connected', () => {
+    const roster = buildAgentRoster({
+      ...EMPTY,
+      cursorConnected: true,
+      cursorNeedsConnection: false,
+    });
+    expect(roster.every(listedWithoutDeveloperSettings)).toBe(true);
   });
 });

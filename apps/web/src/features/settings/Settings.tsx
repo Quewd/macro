@@ -59,7 +59,10 @@ import {
   type SettingsSearchResult,
   searchSettings,
 } from './core/settings-search';
-import { mobileDeepLinkPage } from './mobile-deep-link';
+import {
+  mobileDeepLinkPage,
+  openWhenPermissionsKnown,
+} from './mobile-deep-link';
 import { SettingsTabContent } from './SettingsTabContent';
 import {
   CREATE_TEAM_NAV_TAB,
@@ -111,16 +114,9 @@ function MobileSettingsDeepLink() {
     if (computerId) requestComputerSetup(computerId);
   });
 
-  // Developer pages depend on permissions, so the page is picked once they
-  // have loaded: an admin's link to Machines opens Machines, not the list.
-  let resolved = false;
-  createEffect(() => {
-    if (resolved || !permissionsKnown()) return;
-    resolved = true;
-    untrack(() => {
-      openSettings(mobileDeepLinkPage(params.tab, available));
-      restoreMobileDeepLink();
-    });
+  openWhenPermissionsKnown(permissionsKnown, () => {
+    openSettings(mobileDeepLinkPage(params.tab, available));
+    restoreMobileDeepLink();
   });
 
   return null;
