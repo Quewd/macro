@@ -83,11 +83,11 @@ vi.mock('./components/instructions-editor', () => ({
 
 // Covered by its own suite; it owns a live query.
 vi.mock('./components/coding-preferences-setting', () => ({
-  CodingPreferencesSetting: () => null,
+  CodingPreferencesSetting: () => 'Coding sessions',
 }));
 vi.mock('./components/voice-setting', () => ({ VoiceSetting: () => null }));
 vi.mock('./components/auto-archive-setting', () => ({
-  AutoArchiveSetting: () => null,
+  AutoArchiveSetting: () => 'Auto-archive',
 }));
 
 const [searchParams, updateSearchParams] = createStore<{
@@ -582,19 +582,29 @@ describe('Agents', () => {
   });
 
   it('keeps Cursor, own-agent setup and coding sessions from a normal account', () => {
+    const renderAgents = () =>
+      render(() => (
+        <Agents
+          onCursor={vi.fn()}
+          onSetUpRuntime={vi.fn()}
+          onManageRuntimes={vi.fn()}
+        />
+      ));
+    // An admin sees all four, so their absence below is the gate.
+    const admin = renderAgents();
+    expect(screen.getByRole('button', { name: 'Connect Cursor' })).toBeTruthy();
+    expect(screen.getByText(/Coding sessions/)).toBeTruthy();
+    expect(screen.getByText(/Auto-archive/)).toBeTruthy();
+    admin.unmount();
+
     agentMocks.developer = false;
-    render(() => (
-      <Agents
-        onCursor={vi.fn()}
-        onSetUpRuntime={vi.fn()}
-        onManageRuntimes={vi.fn()}
-      />
-    ));
+    renderAgents();
     expect(screen.queryByRole('button', { name: 'Connect Cursor' })).toBeNull();
     expect(
       screen.queryByRole('button', { name: 'Set up your own agent' })
     ).toBeNull();
-    expect(screen.queryByText('Coding sessions')).toBeNull();
+    expect(screen.queryByText(/Coding sessions/)).toBeNull();
+    expect(screen.queryByText(/Auto-archive/)).toBeNull();
   });
 
   it('offers Cursor and own-agent setup above the list', () => {

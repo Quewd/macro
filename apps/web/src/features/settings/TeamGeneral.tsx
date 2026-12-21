@@ -322,19 +322,13 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               </Show>
             </SettingsRow>
 
-            <SettingsRow
-              label="Slug"
-              description="Short code in task references like ENG-42."
-              hideDescriptionOnMobile
-            >
-              <Show
-                when={isOwner()}
-                fallback={
-                  <ReadOnlyField
-                    value={props.team.slug}
-                    tooltip="Only the owner can change the slug."
-                  />
-                }
+            {/* Only the owner sets the slug; for everyone else it is a code
+                they never chose, so the row stays out of their settings. */}
+            <Show when={isOwner()}>
+              <SettingsRow
+                label="Slug"
+                description="Short code in task references like ENG-42."
+                hideDescriptionOnMobile
               >
                 <div class="flex items-center gap-2">
                   <div class="flex flex-col items-end gap-1 min-w-0">
@@ -376,8 +370,8 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                     />
                   </Show>
                 </div>
-              </Show>
-            </SettingsRow>
+              </SettingsRow>
+            </Show>
 
             <Show when={isAdminOrOwner()}>
               <SettingsRow

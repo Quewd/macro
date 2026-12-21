@@ -513,8 +513,9 @@ export function Agents(props: {
 
           <Show when={developer()}>
             <CodingPreferencesSetting />
+            {/* Archives on merged pull requests and closed terminals. */}
+            <AutoArchiveSetting />
           </Show>
-          <AutoArchiveSetting />
           <VoiceSetting />
         </SettingsPage>
       </Show>
