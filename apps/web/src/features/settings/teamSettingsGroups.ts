@@ -10,8 +10,7 @@ import { useUserTeamsQuery } from '@queries/team/teams';
 import { type Accessor, createMemo } from 'solid-js';
 
 /**
- * Names the settings nav's team group after the viewer's team
- * (`Team · Quewd`). Without a team only General stays, where the create-team
+ * Trims the settings nav's People group: without a team only General stays, where the create-team
  * prompt and pending invitations live. Email stays out of the nav until a
  * mail provider can be connected here, since the page would only say
  * "Not available yet".
@@ -36,9 +35,10 @@ export function useTeamSettingsGroups(groups: Accessor<SettingsTabGroup[]>) {
       .filter((group) => group.items.length > 0)
       .map((group) => {
         if (!isTeamSettingsGroup(group) || !teams) return group;
-        const team = teams[0];
-        return team
-          ? { ...group, label: `${group.label} · ${team.name}` }
+        // The group keeps its own label: no team name, so a placeholder
+        // name ("Example") never reaches the nav.
+        return teams[0]
+          ? group
           : {
               ...group,
               items: group.items.filter((item) => item.tab === 'Team'),

@@ -204,6 +204,12 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const tabItems = () =>
     navTabs().map((tab) => ({ value: tab.tab, label: tab.label }));
 
+  // An address for a page this account can't open (a developer page, say)
+  // shows Account rather than an empty pane. It renders, not redirects, so an
+  // admin whose permission is still loading stays on the page they opened.
+  const tabAvailable = useSettingsTabAvailable();
+  const shownTab = (tab: SettingsTab) => (tabAvailable(tab) ? tab : 'Account');
+
   const content = () => (
     <Show when={activeTabId()}>
       {(tab) => (
@@ -212,7 +218,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
             searchSelection()?.tab === tab() ? searchSelection() : undefined
           }
         >
-          <SettingsTabContent tab={tab()} />
+          <SettingsTabContent tab={shownTab(tab())} />
         </SettingsSearchTarget>
       )}
     </Show>

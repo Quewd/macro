@@ -92,7 +92,6 @@ export function PluginDetailPage(props: {
       showTitleInSheet
       onBack={props.onBack}
       backLabel="Integrations"
-      contentClass="max-w-[820px]"
     >
       <div class="flex flex-col gap-8">
         <header class="flex flex-wrap items-center gap-4">

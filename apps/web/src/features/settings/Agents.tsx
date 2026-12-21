@@ -27,6 +27,7 @@ import {
   QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -197,6 +198,7 @@ export function Agents(props: {
   const messageAgent = (id: string) =>
     agentDm?.open(id === MACRO_AGENT_BOT_ID ? MACRO_NEW_BOT_ID : id);
   const agentList = tourTarget(AGENTS_TOUR.agentList);
+  const developer = useShowsDeveloperSettings();
   // A create request already waiting opens the form on first render, so the
   // list never flashes before it.
   const pendingCreate = untrack(agentSettingsRequest);
@@ -436,11 +438,15 @@ export function Agents(props: {
           title={t('settingsAgents.title')}
           description={t('settingsAgents.description')}
         >
-          <AgentSetupStrips
-            onCursor={props.onCursor}
-            onSetUpRuntime={props.onSetUpRuntime}
-            onManageRuntimes={props.onManageRuntimes}
-          />
+          {/* Cursor, local agents and coding sessions are developer
+              settings, behind the admin check like the Advanced pages. */}
+          <Show when={developer()}>
+            <AgentSetupStrips
+              onCursor={props.onCursor}
+              onSetUpRuntime={props.onSetUpRuntime}
+              onManageRuntimes={props.onManageRuntimes}
+            />
+          </Show>
           <section ref={agentList} aria-label={t('settingsAgents.yourAgents')}>
             <SettingsSurface class="flex flex-col gap-2 p-5 touch:p-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
@@ -505,8 +511,11 @@ export function Agents(props: {
             </SettingsSurface>
           </section>
 
-          <CodingPreferencesSetting />
-          <AutoArchiveSetting />
+          <Show when={developer()}>
+            <CodingPreferencesSetting />
+            {/* Archives on merged pull requests and closed terminals. */}
+            <AutoArchiveSetting />
+          </Show>
           <VoiceSetting />
         </SettingsPage>
       </Show>
@@ -791,6 +800,9 @@ function AgentEditorPage(props: {
   onSave: (agent: CreateAgentParams) => Promise<string | undefined>;
   onDelete?: () => void;
 }) {
+  // Cursor and own-machine runs are developer settings; an agent that
+  // already runs there keeps showing its choice.
+  const developer = useShowsDeveloperSettings();
   const [name, setName] = createSignal(props.agent?.bot.name ?? '');
   const [tag, setTag] = createSignal(props.agent?.bot.handle ?? '');
   const [tagEdited, setTagEdited] = createSignal(props.agent !== undefined);
@@ -1509,80 +1521,91 @@ function AgentEditorPage(props: {
                       {apiKeyField()}
                     </div>
                   </WhereItRunsOption>
-                  <WhereItRunsOption
-                    value="cursor"
-                    title={t('settingsAgents.inCursor')}
-                    description={
-                      cursorHarness()
-                        ? t('settingsAgents.inCursorDescription')
-                        : t('settingsAgents.inCursorConnectFirst')
+                  <Show when={developer() || harnessId() === 'cursor'}>
+                    <WhereItRunsOption
+                      value="cursor"
+                      title={t('settingsAgents.inCursor')}
+                      description={
+                        cursorHarness()
+                          ? t('settingsAgents.inCursorDescription')
+                          : t('settingsAgents.inCursorConnectFirst')
+                      }
+                      icon={<CursorIcon />}
+                      checked={harnessId() === 'cursor'}
+                      disabled={!cursorHarness()}
+                      action={
+                        <Show when={!cursorHarness()}>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            class="text-ink"
+                            aria-label={t('settingsAgents.connectCursor')}
+                            disabled={busy()}
+                            onClick={() => setSetup('cursor')}
+                          >
+                            {t('settingsAgents.connect')}
+                          </Button>
+                        </Show>
+                      }
+                      onSelect={() => handleHarnessChange('cursor')}
+                    >
+                      {modelField()}
+                    </WhereItRunsOption>
+                  </Show>
+                  <Show
+                    when={
+                      developer() ||
+                      macrodHarnesses().some(
+                        (harness) => harness.id === harnessId()
+                      )
                     }
-                    icon={<CursorIcon />}
-                    checked={harnessId() === 'cursor'}
-                    disabled={!cursorHarness()}
-                    action={
-                      <Show when={!cursorHarness()}>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          class="text-ink"
-                          aria-label={t('settingsAgents.connectCursor')}
-                          disabled={busy()}
-                          onClick={() => setSetup('cursor')}
-                        >
-                          {t('settingsAgents.connect')}
-                        </Button>
-                      </Show>
-                    }
-                    onSelect={() => handleHarnessChange('cursor')}
                   >
-                    {modelField()}
-                  </WhereItRunsOption>
-                  <WhereItRunsOption
-                    value="harness"
-                    title={t('settingsAgents.onYourMachine')}
-                    description={t('settingsAgents.onYourMachineDescription')}
-                    icon={<TerminalIcon />}
-                    checked={macrodHarnesses().some(
-                      (harness) => harness.id === harnessId()
-                    )}
-                    disabled={macrodHarnesses().length === 0}
-                    action={
-                      <Show when={macrodHarnesses().length === 0}>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          class="text-ink"
-                          aria-label={t('settingsAgents.setUpYourMachine')}
-                          disabled={busy()}
-                          onClick={() => setSetup('pairing')}
-                        >
-                          {t('settingsAgents.setUp')}
-                        </Button>
-                      </Show>
-                    }
-                    onSelect={() => {
-                      const first = macrodHarnesses()[0];
-                      if (first) handleHarnessChange(first.id);
-                    }}
-                  >
-                    <div class="grid grid-cols-1 gap-3 @min-[440px]:grid-cols-[repeat(2,minmax(0,280px))]">
-                      <div class="flex min-w-0 flex-col gap-1.5">
-                        <span class="text-xs font-medium text-ink-muted">
-                          {t('settingsAgents.machine')}
-                        </span>
-                        <SettingsSelect
-                          label={t('settingsAgents.machine')}
-                          options={macrodHarnesses()}
-                          value={harnessId()}
-                          onChange={handleHarnessChange}
-                        />
+                    <WhereItRunsOption
+                      value="harness"
+                      title={t('settingsAgents.onYourMachine')}
+                      description={t('settingsAgents.onYourMachineDescription')}
+                      icon={<TerminalIcon />}
+                      checked={macrodHarnesses().some(
+                        (harness) => harness.id === harnessId()
+                      )}
+                      disabled={macrodHarnesses().length === 0}
+                      action={
+                        <Show when={macrodHarnesses().length === 0}>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            class="text-ink"
+                            aria-label={t('settingsAgents.setUpYourMachine')}
+                            disabled={busy()}
+                            onClick={() => setSetup('pairing')}
+                          >
+                            {t('settingsAgents.setUp')}
+                          </Button>
+                        </Show>
+                      }
+                      onSelect={() => {
+                        const first = macrodHarnesses()[0];
+                        if (first) handleHarnessChange(first.id);
+                      }}
+                    >
+                      <div class="grid grid-cols-1 gap-3 @min-[440px]:grid-cols-[repeat(2,minmax(0,280px))]">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                          <span class="text-xs font-medium text-ink-muted">
+                            {t('settingsAgents.machine')}
+                          </span>
+                          <SettingsSelect
+                            label={t('settingsAgents.machine')}
+                            options={macrodHarnesses()}
+                            value={harnessId()}
+                            onChange={handleHarnessChange}
+                          />
+                        </div>
+                        {modelPicker()}
                       </div>
-                      {modelPicker()}
-                    </div>
-                  </WhereItRunsOption>
+                    </WhereItRunsOption>
+                  </Show>
                   <ComputerWhereItRuns
                     computers={computerHarnesses()}
                     harnessId={harnessId()}

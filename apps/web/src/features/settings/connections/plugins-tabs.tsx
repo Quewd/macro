@@ -41,7 +41,12 @@ export function PluginsTabs<T extends string>(props: {
         }}
         class="flex min-w-0 flex-col gap-3"
       >
-        <TabSelector.List aria-label={props.label}>
+        {/* A few short tabs: they wrap onto a second line on a narrow
+            pane rather than hide the last one behind scroll arrows. */}
+        <TabSelector.List
+          aria-label={props.label}
+          class="flex-wrap overflow-x-visible"
+        >
           <For each={values()}>
             {(value) => {
               const tab = () => props.tabs.find((tab) => tab.value === value);

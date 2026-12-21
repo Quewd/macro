@@ -534,7 +534,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
     <>
       <SettingsPage
         title="Members"
-        description={`Invite people to ${props.team.name} and manage their roles.`}
+        description="Invite people and manage their roles."
         actions={
           // Members can invite unless the team has restricted inviting
           // to admins; removals stay admin-only.

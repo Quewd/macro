@@ -66,7 +66,10 @@ export function SettingsSidebar(props: {
         </ViewSidebar.Primary>
       </Show>
 
-      <ViewSidebar.Content>
+      {/* Pages scrolled up fade out in the gap below the search field
+          rather than run flush into it; at rest the first row sits below
+          the fade. */}
+      <ViewSidebar.Content class="[mask-image:linear-gradient(to_bottom,transparent,black_var(--sidebar-content-inset))]">
         {/* Search results replace the pills, so they replace the action too. */}
         <Show when={action() && !props.searchQuery.trim()}>
           <ViewSidebar.Section

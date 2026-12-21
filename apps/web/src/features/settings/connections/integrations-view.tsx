@@ -182,7 +182,7 @@ function ConnectionsContent(props: IntegrationsViewProps) {
             <Show
               when={ready() || error()}
               fallback={
-                <SettingsPage title="Integrations" contentClass="max-w-[820px]">
+                <SettingsPage title="Integrations">
                   <p class="text-sm text-ink-muted">Loading integrations…</p>
                 </SettingsPage>
               }
@@ -576,7 +576,6 @@ function IntegrationsOverview(
           <SettingsPage
             title="Integrations"
             description="Manage plugins, skills, and MCPs"
-            contentClass="max-w-[820px]"
             bodyClass="mt-5"
             actions={
               <div class="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import type { AgentKind } from '@app/features/agents-view/core/agent-kind';
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import { useSearchParams } from '@solidjs/router';
 import { createEffect, createSignal, Match, on, Switch } from 'solid-js';
 import { Agents } from './Agents';
@@ -18,15 +19,23 @@ export function AgentSettings(props: {
   onCloseCreate?: () => void;
 }) {
   const [searchParams] = useSearchParams();
+  // Machines, Cursor and pairing are developer settings: without the
+  // permission every page here is the agents list.
+  const developer = useShowsDeveloperSettings();
   const [page, setPage] = createSignal<AgentSettingsPage>(
     searchParams.pair ? 'runtimes' : (props.initialSection ?? 'agents')
   );
+  // Machines opened as its own settings tab has no page to go back to; it
+  // gets a back link only once reached from Agents.
+  const [cameFromAgents, setCameFromAgents] = createSignal(false);
   const navigate = (next: AgentSettingsPage) => {
     props.onCloseCreate?.();
+    if (next !== 'agents') setCameFromAgents(true);
     setPage(next);
   };
   const showAgents = () => navigate('agents');
-  const activePage = () => (props.createKind ? 'agents' : page());
+  const activePage = () =>
+    props.createKind || !developer() ? 'agents' : page();
   // An agent opened from elsewhere lands in its editor, which lives on the
   // agents page; `Agents` consumes the request.
   createEffect(
@@ -53,7 +62,7 @@ export function AgentSettings(props: {
         <RuntimePairingPage onClose={showAgents} />
       </Match>
       <Match when={activePage() === 'runtimes'}>
-        <Harness onBack={showAgents} />
+        <Harness onBack={cameFromAgents() ? showAgents : undefined} />
       </Match>
     </Switch>
   );

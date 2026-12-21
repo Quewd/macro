@@ -31,7 +31,7 @@ function PersonalEmailsRow() {
       description={
         isTeamAdmin()
           ? 'Leave out people who email from gmail.com, outlook.com, and other personal providers. When off, they are added as people without a company.'
-          : 'Leave out people who email from gmail.com, outlook.com, and other personal providers. Only team admins can change this.'
+          : 'Leave out people who email from gmail.com, outlook.com, and other personal providers. Only admins can change this.'
       }
     >
       <Show when={settings.update.isPending}>

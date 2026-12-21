@@ -59,7 +59,7 @@ type ShareConflict = {
 function EmptyTagRows(props: { scope: TagScope }) {
   return (
     <div class="px-6 py-8 text-center text-sm text-ink-extra-muted">
-      No {props.scope === 'team' ? 'team' : 'personal'} tags
+      No {props.scope === 'team' ? 'shared' : 'personal'} tags
     </div>
   );
 }
@@ -69,7 +69,6 @@ function TagListSection(props: {
   description?: string;
   scope: TagScope;
   set: TagSetResponse | undefined;
-  onCreate: (scope: TagScope) => void;
   onEdit: (tag: EditableTag) => void;
   onDelete: (tag: EditableTag) => void;
   /** Omitted when the tag can't be shared (team scope, no team, flag off). */
@@ -81,20 +80,7 @@ function TagListSection(props: {
   const editable = () => Boolean(props.set?.definition);
 
   return (
-    <SettingsSection
-      title={props.title}
-      description={props.description}
-      actions={
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => props.onCreate(props.scope)}
-        >
-          <PlusIcon class="size-4" />
-          New tag
-        </Button>
-      }
-    >
+    <SettingsSection title={props.title} description={props.description}>
       <SettingsCard>
         <Show
           when={options().length > 0}
@@ -117,7 +103,7 @@ function TagListSection(props: {
                         <Show when={props.onShare}>
                           {(onShare) => (
                             <Button
-                              aria-label={`Share ${optionLabel(option)} with team`}
+                              aria-label={`Share ${optionLabel(option)} with members`}
                               variant="ghost"
                               size="icon-sm"
                               tooltip="Share with members"
@@ -169,7 +155,7 @@ function TagListSection(props: {
   );
 }
 
-/** Panel-shaped confirm dialog, matching the Team tab's action dialogs. */
+/** Panel-shaped confirm dialog, matching the People pages' action dialogs. */
 function ConfirmDialog(props: {
   open: boolean;
   title: string;
@@ -242,7 +228,6 @@ export function Tags() {
 
   const tagSet = (scope: TagScope) =>
     tagsQuery.data?.find((set) => set.scope === scope);
-  const teamName = () => teamQuery.data?.team.name?.trim() || 'Team';
   const hasTeam = () =>
     tagsQuery.data?.some((set) => set.scope === 'team') ||
     Boolean(teamQuery.data?.team);
@@ -328,7 +313,6 @@ export function Tags() {
         title="Personal"
         scope="user"
         set={tagSet('user')}
-        onCreate={openCreate}
         onEdit={openEdit}
         onDelete={removeTag}
         onShare={canShare() ? shareTag : undefined}
@@ -338,10 +322,8 @@ export function Tags() {
       <Show when={hasTeam()}>
         <TagListSection
           title="Shared"
-          description={teamName()}
           scope="team"
           set={tagSet('team')}
-          onCreate={openCreate}
           onEdit={openEdit}
           onDelete={removeTag}
           deleting={deleteTag.isPending}
@@ -366,25 +348,25 @@ export function Tags() {
         <span class="font-medium text-ink">
           {optionLabel(pendingShare()?.option)}
         </span>{' '}
-        moves into the {teamName()} team tag set. This action cannot be
-        reversed.
+        moves into your shared tags, where every member can use it. This action
+        cannot be reversed.
       </ConfirmDialog>
 
       <ConfirmDialog
         open={conflict() !== null}
         title="Shared label already exists"
-        confirmLabel="Use team label"
+        confirmLabel="Use shared label"
         pending={mergeTag.isPending}
         onConfirm={confirmMerge}
         onClose={() => setConflict(null)}
       >
-        Your team already has a label named{' '}
+        A shared label is already named{' '}
         <span class="font-medium text-ink">
           {optionLabel(conflict()?.conflictingOption)}
         </span>
         . Everything tagged with your personal label will be retagged with the
-        team's, and your personal label will be removed. This action cannot be
-        reversed.
+        shared one, and your personal label will be removed. This action cannot
+        be reversed.
       </ConfirmDialog>
     </SettingsPage>
   );

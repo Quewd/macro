@@ -68,10 +68,7 @@ export function SignupJourneyView(props: {
       }
       heroFooter={
         journey.step() === 'welcome' && !props.showingEmail ? (
-          <SignInInstead
-            onSignIn={props.onSignIn}
-            onAgentSignup={props.onAgentSignup}
-          />
+          <SignInInstead onSignIn={props.onSignIn} />
         ) : undefined
       }
       overlay={

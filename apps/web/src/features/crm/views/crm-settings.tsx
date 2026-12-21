@@ -376,8 +376,8 @@ export function StagesSection() {
       "New pipelines start with these stages. Changing them changes no existing pipeline; edit a pipeline's stages from its Stage field.";
     if (loading() || canEdit()) return scope;
     return crmPermissions.permissions().editStages === 'owner'
-      ? `${scope} Only the team owner can change them.`
-      : `${scope} Only team admins can change them.`;
+      ? `${scope} Only the owner can change them.`
+      : `${scope} Only admins can change them.`;
   };
 
   return (

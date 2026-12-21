@@ -40,11 +40,7 @@ import {
 import { useTeamComputers } from './computers/primitives/team-computers';
 import { GetComputerEntry } from './computers/views/get-computer-entry';
 import { MacroComputers } from './computers/views/QuewdComputers';
-import {
-  CURSOR_KEY_FORMAT_ERROR,
-  CURSOR_KEY_PREFIX,
-  isCursorApiKey,
-} from './core/cursor-api-key';
+import { CURSOR_KEY_FORMAT_ERROR, isCursorApiKey } from './core/cursor-api-key';
 import { HarnessIcon } from './integration-ui';
 import { SettingsCard, SettingsPage } from './primitives';
 import { RuntimePairingPage } from './RuntimePairingPage';
@@ -310,7 +306,6 @@ export function Harness(
                                 id="cursor-harness-api-key"
                                 class="flex-1"
                                 size="sm"
-                                prefix={CURSOR_KEY_PREFIX}
                                 value={cursorApiKey()}
                                 onValueChange={setCursorApiKey}
                                 onSubmit={() =>
