@@ -17,7 +17,5 @@ it('every Assets place names itself in the header', () => {
   expect(title({ sideView: 'recordings' })).toBe('Recordings');
   expect(title({ sideView: 'media' })).toBe('Media');
   expect(title({ location: { kind: 'tab', tab: 'starred' } })).toBe('Starred');
-  expect(title({ location: { kind: 'tab', tab: 'shared' } })).toBe(
-    'Shared with me'
-  );
+  expect(title({ location: { kind: 'tab', tab: 'shared' } })).toBe('Shared');
 });

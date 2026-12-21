@@ -8,7 +8,7 @@ export function driveTabTitle(tab: DriveTab): string {
   return match(tab)
     .with('owned', () => t('drive.myDrive'))
     .with('recent', () => t('drive.recent'))
-    .with('shared', () => t('drive.sharedWithMe'))
+    .with('shared', () => t('drive.sidebarShared'))
     .with('starred', () => t('drive.starred'))
     .with('trash', () => t('drive.trash'))
     .exhaustive();
