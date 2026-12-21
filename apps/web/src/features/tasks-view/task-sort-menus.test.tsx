@@ -7,17 +7,22 @@ import {
 import { SplitRouterProvider } from '@app/lib/split-router/solid/context';
 import { PaneScope } from '@app/lib/split-router/solid/pane-scope';
 import { taskDetailRoute, tasksSplitRoute } from '@app/routes/routes';
+import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
+import type { Property } from '@property/types';
 import { queryClient } from '@queries/client';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createRoot, type JSX } from 'solid-js';
 import { describe, expect, it, vi } from 'vitest';
 import { TasksControls, TasksControlsMenu } from './components/TasksControls';
+import type { TaskBoardData } from './context/task-board';
+import type { TaskBoardTask } from './core/task-board';
 import {
   type TasksViewContext,
   TasksViewProvider,
   useTasksView,
 } from './tasks-view-context';
+import { TaskBoardView } from './views/task-board-view';
 
 // Must not break (Eric 12-20, "no High/Medium/Low"): the REAL task Sort
 // menus, mounted in the production provider and router, never offer Priority:
@@ -40,7 +45,11 @@ vi.mock('@service-storage/websocket', () => ({
   createWebSocketJob: vi.fn(),
 }));
 vi.mock('@service-connection/websocket', () => ({
-  ws: { addEventListener: vi.fn(), send: vi.fn() },
+  ws: {
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    send: vi.fn(),
+  },
   state: () => 'closed',
   createConnectionBlockWebsocketEffect: vi.fn(),
   createConnectionWebsocketEffect: vi.fn(),
@@ -125,13 +134,14 @@ function createPhoneRouter(path: string) {
   return { router, history, dispose };
 }
 
-async function openPhone(path: string) {
+async function openPhone(path: string, content?: () => JSX.Element) {
   const phone = createPhoneRouter(path);
   await phone.router.ready;
   const pane = phone.router.panes()[0]!;
   let view!: TasksViewContext;
   const Capture = () => {
     view = useTasksView();
+    if (content) return content();
     return (
       <>
         <TasksControls />
@@ -236,6 +246,112 @@ describe('task Sort menus offer no Priority', () => {
     } finally {
       desk.close();
       touch.on = true;
+    }
+  });
+});
+
+// A board card, mounted in the production provider: it carries a stored
+// Urgent priority, yet shows no Priority pill (set or empty), while its Due
+// date still shows.
+describe('a task board card shows no priority', () => {
+  it('renders the card with its due date and no Priority control', async () => {
+    touch.on = false;
+    const task: TaskBoardTask = {
+      id: 'task',
+      name: 'Card task',
+      statusId: PROPERTY_OPTION_IDS.STATUS.NOT_STARTED,
+      priorityId: PROPERTY_OPTION_IDS.PRIORITY.URGENT,
+      assigneeIds: [],
+      projectIds: [],
+      dueDate: '2026-12-24T00:00:00.000Z',
+    };
+    const property = (
+      propertyDefinitionId: string,
+      displayName: string,
+      valueType: Property['valueType'],
+      value: unknown
+    ) =>
+      ({
+        propertyId: `${displayName}-assignment`,
+        propertyDefinitionId,
+        displayName,
+        valueType,
+        value,
+        isMultiSelect: false,
+      }) as Property;
+    const properties: Record<string, Property> = {
+      [SYSTEM_PROPERTY_IDS.STATUS]: property(
+        SYSTEM_PROPERTY_IDS.STATUS,
+        'Status',
+        'SELECT_STRING',
+        [PROPERTY_OPTION_IDS.STATUS.NOT_STARTED]
+      ),
+      [SYSTEM_PROPERTY_IDS.PRIORITY]: property(
+        SYSTEM_PROPERTY_IDS.PRIORITY,
+        'Priority',
+        'SELECT_STRING',
+        [PROPERTY_OPTION_IDS.PRIORITY.URGENT]
+      ),
+      [SYSTEM_PROPERTY_IDS.DUE_DATE]: property(
+        SYSTEM_PROPERTY_IDS.DUE_DATE,
+        'Due date',
+        'DATE',
+        task.dueDate
+      ),
+    };
+    const data: TaskBoardData = {
+      columns: () => [
+        {
+          id: 'not-started',
+          label: 'Not started',
+          tasks: [task],
+          count: 1,
+          hasMore: false,
+          loadingMore: false,
+        },
+      ],
+      hiddenColumnCount: () => 0,
+      task: (id) => (id === task.id ? task : undefined),
+      createAssigneeName: () => () => undefined,
+      actions: {
+        canEditTask: () => true,
+        canMoveTo: () => true,
+        save: async () => {},
+      },
+      property: (_taskId, propertyId) => properties[propertyId],
+      canEditProperty: () => true,
+      saveProperty: async () => {},
+      definitionError: () => false,
+      retryDefinitions: async () => {},
+      startDatesEnabled: () => false,
+    };
+    // jsdom lays nothing out: give elements a desktop size so the board's
+    // lane virtualizer mounts its lane.
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 1200, 800));
+    const sizes = (['offsetWidth', 'clientWidth'] as const).map((key) =>
+      vi.spyOn(HTMLElement.prototype, key, 'get').mockReturnValue(1200)
+    );
+    const heights = (['offsetHeight', 'clientHeight'] as const).map((key) =>
+      vi.spyOn(HTMLElement.prototype, key, 'get').mockReturnValue(800)
+    );
+    const desk = await openPhone('/tasks?layout=board&groupBy=status', () => (
+      <TaskBoardView
+        data={data}
+        onOpen={() => {}}
+        renderCard={(_task, content) => content}
+      />
+    ));
+    try {
+      await screen.findByText('Card task');
+      expect(screen.getAllByLabelText('Due date').length).toBeGreaterThan(0);
+      expect(screen.queryAllByLabelText('Priority')).toEqual([]);
+    } finally {
+      desk.close();
+      touch.on = true;
+      rect.mockRestore();
+      for (const spy of [...sizes, ...heights]) spy.mockRestore();
     }
   });
 });

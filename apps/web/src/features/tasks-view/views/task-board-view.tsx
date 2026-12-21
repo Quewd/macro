@@ -39,8 +39,8 @@ import { createTaskDeadlineMove } from '../primitives/create-task-deadline-move'
 import { taskBoardFacetId, taskBoardPropertyId } from '../queries/task-board';
 import { useTasksView } from '../tasks-view-context';
 
+// Tasks show no priority (Eric 12-19): a card never carries it.
 const CARD_PROPERTY_IDS = [
-  SYSTEM_PROPERTY_IDS.PRIORITY,
   SYSTEM_PROPERTY_IDS.DUE_DATE,
   SYSTEM_PROPERTY_IDS.PROJECT,
 ];
@@ -248,12 +248,7 @@ export function TaskBoardView(props: {
       <TaskBoard.CardFields>
         <div data-kanban-no-drag class="contents">
           <For each={cardPropertyIds()}>
-            {(id) => {
-              const iconOnly = id === SYSTEM_PROPERTY_IDS.PRIORITY;
-              const includeEmpty = id === SYSTEM_PROPERTY_IDS.PRIORITY;
-
-              return renderProperty(task, readOnly, id, iconOnly, includeEmpty);
-            }}
+            {(id) => renderProperty(task, readOnly, id, false, false)}
           </For>
         </div>
       </TaskBoard.CardFields>

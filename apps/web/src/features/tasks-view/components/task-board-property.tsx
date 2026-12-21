@@ -24,10 +24,7 @@ export function TaskBoardColumnIcon(props: {
       return false;
     }
 
-    return (
-      props.propertyDefinitionId === SYSTEM_PROPERTY_IDS.STATUS ||
-      props.propertyDefinitionId === SYSTEM_PROPERTY_IDS.PRIORITY
-    );
+    return props.propertyDefinitionId === SYSTEM_PROPERTY_IDS.STATUS;
   };
 
   return (
