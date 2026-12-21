@@ -106,6 +106,12 @@ export function Composer(props: {
                 type="button"
                 variant="value"
                 size="sm"
+                // The chosen shape stays blue while hovered.
+                class={
+                  props.aspect === aspect
+                    ? 'bg-accent/12 text-accent not-touch:not-data-disabled:hover:bg-accent/12'
+                    : ''
+                }
                 aria-pressed={props.aspect === aspect}
                 disabled={!ready()}
                 onClick={() => props.onAspect(aspect)}
@@ -120,6 +126,8 @@ export function Composer(props: {
             type="submit"
             variant="primary"
             size="md"
+            // Generate is the composer's send: Quewd blue, like Send.
+            finish="brand"
             disabled={!canGenerate()}
             data-testid="studio-generate"
           >

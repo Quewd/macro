@@ -41,7 +41,7 @@ async function asFile(
   );
 }
 
-async function saveToAssets(
+export async function saveToAssets(
   generation: StudioGeneration
 ): Promise<Result<StudioGeneration, SaveFailure>> {
   const folder = await studioFolder();
@@ -64,22 +64,29 @@ async function saveToAssets(
   return ok(linked.value);
 }
 
-/** Save state per generation id, with the action that saves one. */
+const without = (ids: readonly string[], id: string) =>
+  ids.filter((item) => item !== id);
+
+/**
+ * Save state per generation id, with the action that saves one. Several
+ * generations can save at once; a second save of the same one waits its turn.
+ */
 export function createSaveToAssets() {
   const client = useQueryClient();
-  const [saving, setSaving] = createSignal<string>();
-  const [failed, setFailed] = createSignal<string>();
+  const [saving, setSaving] = createSignal<readonly string[]>([]);
+  const [failed, setFailed] = createSignal<readonly string[]>([]);
   return {
-    saving: (id: string) => saving() === id,
-    failed: (id: string) => failed() === id,
+    saving: (id: string) => saving().includes(id),
+    failed: (id: string) => failed().includes(id),
     async save(generation: StudioGeneration) {
-      if (saving()) return;
-      setFailed();
-      setSaving(generation.id);
+      const id = generation.id;
+      if (generation.documentId || saving().includes(id)) return;
+      setFailed((ids) => without(ids, id));
+      setSaving((ids) => [...ids, id]);
       const result = await saveToAssets(generation);
-      setSaving();
+      setSaving((ids) => without(ids, id));
       if (result.isErr()) {
-        setFailed(generation.id);
+        setFailed((ids) => [...ids, id]);
         return;
       }
       rememberDocument(client, result.value);

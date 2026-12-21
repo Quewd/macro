@@ -80,14 +80,21 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
     return rows().find((row) => row.id === current.id) ?? current;
   };
 
+  // Every finished generation is copied into Assets as well as History.
   const runGenerate = () => {
-    generate.mutate({
-      prompt: prompt().trim(),
-      aspect: aspect(),
-      references: references().flatMap((row) =>
-        row.staticFileId ? [row.staticFileId] : []
-      ),
-    });
+    generate.mutate(
+      {
+        prompt: prompt().trim(),
+        aspect: aspect(),
+        references: references().flatMap((row) =>
+          row.staticFileId ? [row.staticFileId] : []
+        ),
+      },
+      {
+        onSuccess: (generation) =>
+          fireAndForget(assets.save(generation), 'studio'),
+      }
+    );
   };
 
   const recreate = (generation: StudioGeneration) => {
