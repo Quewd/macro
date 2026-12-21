@@ -69,6 +69,7 @@ import settingsLanguage from './en/settings-language';
 import settingsNativeApp from './en/settings-native-app';
 import settingsNav from './en/settings-nav';
 import splitMenu from './en/split-menu';
+import studio from './en/studio';
 import subRoutines from './en/sub-routines';
 import suggestions from './en/suggestions';
 import tabs from './en/tabs';
@@ -173,6 +174,7 @@ export default {
   teamMembers,
   teammatePeople,
   teammateSidebar,
+  studio,
   teleprompter,
   timeTracking,
   tutorials,

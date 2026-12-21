@@ -16,9 +16,11 @@ import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LightbulbIcon from '@icon/system/regular/lightbulb.svg';
+import MagicWandIcon from '@icon/system/regular/magic-wand.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
+import MagicWandFillIcon from '@phosphor-fill/magic-wand-fill.svg';
 import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import QuotesFillIcon from '@phosphor-fill/quotes-fill.svg';
 import {
@@ -261,6 +263,16 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
     iconActive: PlugFillIcon,
     hotkey: 'x',
     hotkeyToken: TOKENS.sidebar.goTo.external,
+  },
+  {
+    // In More: every AI tool and History.
+    id: 'studio',
+    get label() {
+      return t('nav.studio');
+    },
+    href: '/studio',
+    icon: MagicWandIcon,
+    iconActive: MagicWandFillIcon,
   },
 ] satisfies SidebarNextNavItem[];
 

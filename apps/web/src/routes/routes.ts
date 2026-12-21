@@ -57,6 +57,11 @@ import {
   ROUTINES_ROUTE_ID,
 } from '@app/features/routines/routine-navigation';
 import { bookingLinksSearch } from '@app/features/scheduling/booking-links-search';
+import { STUDIO_LEGACY_TOOL_ROUTE_ID } from '@app/features/studio/core/route';
+import {
+  LEGACY_STUDIO_PATH_NAMES,
+  STUDIO_TOOL_IDS,
+} from '@app/features/studio/core/tools';
 import { forYouSearch } from '@app/features/suggestions/for-you-search';
 import { projectDetailSearch } from '@app/features/tasks-view/project-detail-search';
 import {
@@ -985,6 +990,27 @@ export const ordersRoute = defineRoute({
 export const teleprompterRoute = defineRoute({
   id: 'view-teleprompter',
   path: 'teleprompter',
+});
+
+/** Studio: every AI tool, and History. */
+export const studioRoute = defineRoute({
+  id: 'view-studio',
+  path: 'studio',
+});
+
+/** One Studio tool: its composer and its History. */
+export const studioToolRoute = defineRoute({
+  id: 'view-studio-tool',
+  path: 'studio/:tool',
+  params: z.object({ tool: z.enum(STUDIO_TOOL_IDS) }),
+  remountKey: ({ tool }) => tool,
+});
+
+/** An old tool address (`/image`, `/video`, ...); redirects to its Studio tool. */
+export const studioLegacyToolRoute = defineRoute({
+  id: STUDIO_LEGACY_TOOL_ROUTE_ID,
+  path: ':legacyTool',
+  params: z.object({ legacyTool: z.enum(LEGACY_STUDIO_PATH_NAMES) }),
 });
 
 /** One order; PayPal returns the buyer here (`?paypal=return|cancel`). */

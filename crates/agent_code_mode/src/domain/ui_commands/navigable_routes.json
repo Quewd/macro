@@ -98,6 +98,7 @@
     {"route":"agent-chats","navigable":true,"segments":["agent-chats",":"]},
     {"route":"mail-thread","navigable":true,"segments":["mail",":"]},
     {"route":"tasks-task","navigable":true,"segments":["tasks",":"]},
+    {"route":"view-studio-tool","navigable":false,"segments":["studio",":"]},
     {"route":"view-order","navigable":false,"segments":["orders",":"]},
     {"route":"view-calendar","navigable":true,"segments":["calendar",":"]},
     {"route":"channels-channel","navigable":true,"segments":["channels",":"]},
@@ -152,12 +153,14 @@
     {"route":"view-booking-links","navigable":true,"segments":["scheduling"]},
     {"route":"view-orders","navigable":false,"segments":["orders"]},
     {"route":"view-teleprompter","navigable":false,"segments":["teleprompter"]},
+    {"route":"view-studio","navigable":false,"segments":["studio"]},
     {"route":"view-external","navigable":true,"segments":["external"]},
     {"route":"view-channels","navigable":true,"segments":["channels"]},
     {"route":"view-calls","navigable":true,"segments":["calls"]},
     {"route":"view-companies","navigable":true,"segments":["companies"]},
     {"route":"view-folders","navigable":true,"segments":["folders"]},
     {"route":"view-search","navigable":true,"segments":["search"]},
+    {"route":"studio-legacy-tool","navigable":false,"segments":[":"]},
     {"route":"not-found","navigable":false,"segments":["*"]}
   ]
 }

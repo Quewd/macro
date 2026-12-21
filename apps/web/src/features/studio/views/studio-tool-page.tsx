@@ -1,0 +1,233 @@
+import { t } from '@app/lib/i18n';
+import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
+import { SplitPanel } from '@components/app/split-panel';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { downloadImage } from '@core/util/imageActions';
+import { thrownResultErrorHasCode } from '@core/util/result';
+import { Button } from '@ui/components/Button';
+import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import { Composer } from '../components/composer';
+import { GenerationViewer } from '../components/generation-viewer';
+import { HistoryGrid } from '../components/history-grid';
+import { ToolMediaIcon, toolLabel } from '../components/tool-card';
+import {
+  type GenerateFailure,
+  MAX_REFERENCES,
+  type StudioGeneration,
+} from '../core/history';
+import {
+  isToolReady,
+  type StudioAspect,
+  type StudioToolId,
+  studioTool,
+} from '../core/tools';
+import { createSaveToAssets } from '../primitives/save-to-assets';
+import {
+  useGenerateImage,
+  useHistory,
+  useRemoveGeneration,
+} from '../queries/history';
+import { studioContent, studioToolContent } from '../studio-navigation';
+
+const FAILURES: readonly GenerateFailure[] = [
+  'allowance',
+  'refused',
+  'unavailable',
+  'badRequest',
+];
+
+function failureMessage(error: unknown): string {
+  const failure = FAILURES.find((kind) =>
+    thrownResultErrorHasCode(error, `STUDIO_${kind}`)
+  );
+  return t(`studio.error_${failure ?? 'generic'}`);
+}
+
+async function download(generation: StudioGeneration) {
+  await downloadImage(async () => {
+    const response = await fetch(generation.url).catch(() => undefined);
+    return response?.ok ? await response.blob() : undefined;
+  }, generation.id);
+}
+
+/** /app/studio/:tool: the tool's History with the composer floating below. */
+export function StudioToolPage(props: { tool: StudioToolId }) {
+  const tool = () => studioTool(props.tool);
+  useSplitDisplayName(() => toolLabel(tool()));
+  const layout = useSplitLayout();
+  const history = useHistory(() => props.tool);
+  const generate = useGenerateImage();
+  const remove = useRemoveGeneration();
+  const assets = createSaveToAssets();
+
+  const [prompt, setPrompt] = createSignal('');
+  const [aspect, setAspect] = createSignal<StudioAspect>(
+    tool().aspects[0] ?? '1:1'
+  );
+  const [references, setReferences] = createSignal<StudioGeneration[]>([]);
+  const [open, setOpen] = createSignal<StudioGeneration>();
+
+  const rows = () =>
+    history.isSuccess
+      ? history.data.pages.flatMap((page) => page.generations)
+      : [];
+  // The viewer shows the cached row, so a save to Assets shows at once.
+  const shown = () => {
+    const current = open();
+    if (!current) return;
+    return rows().find((row) => row.id === current.id) ?? current;
+  };
+
+  const runGenerate = () => {
+    generate.mutate({
+      prompt: prompt().trim(),
+      aspect: aspect(),
+      references: references().flatMap((row) =>
+        row.staticFileId ? [row.staticFileId] : []
+      ),
+    });
+  };
+
+  const recreate = (generation: StudioGeneration) => {
+    setPrompt(generation.prompt);
+    const shape = tool().aspects.find((a) => a === generation.aspectRatio);
+    if (shape) setAspect(shape);
+    setOpen();
+  };
+
+  const addReference = (generation: StudioGeneration) => {
+    setReferences((current) =>
+      current.some((row) => row.id === generation.id) ||
+      current.length >= MAX_REFERENCES
+        ? current
+        : [...current, generation]
+    );
+    setOpen();
+  };
+
+  return (
+    <SplitPanel.Root>
+      <SplitPanel.Body>
+        <div
+          class="relative flex min-h-full flex-col touch:pt-(--mobile-content-inset-top)"
+          data-testid="studio-tool-page"
+          data-tool={props.tool}
+        >
+          <header class="flex items-center gap-3 px-4 py-3">
+            <span class="flex size-8 items-center justify-center rounded-lg bg-accent/12 text-accent">
+              <ToolMediaIcon tool={tool()} class="size-4" />
+            </span>
+            <h1 class="font-semibold text-ink text-lg">{toolLabel(tool())}</h1>
+            <span class="text-ink-muted text-sm">· {t('studio.history')}</span>
+            <div class="ml-auto">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => layout.openWithSplit(studioContent())}
+                data-testid="studio-all-tools"
+              >
+                {t('studio.allTools')}
+              </Button>
+            </div>
+          </header>
+          <div class="flex-1 pb-64">
+            <Switch>
+              <Match when={history.isPending}>
+                <div class="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-5">
+                  <For each={[0, 1, 2, 3, 4]}>
+                    {() => (
+                      <div class="skeleton-shimmer aspect-square bg-skeleton" />
+                    )}
+                  </For>
+                </div>
+              </Match>
+              <Match when={history.isError}>
+                <p class="px-4 text-ink-muted text-sm">
+                  {t('studio.historyLoadFailed')}
+                </p>
+              </Match>
+              <Match when={rows().length === 0}>
+                <div class="px-4 pt-10">
+                  <EmptyStatePanel
+                    title={t('studio.historyEmpty')}
+                    description={t('studio.historyEmptyBody', {
+                      tool: toolLabel(tool()),
+                    })}
+                  />
+                </div>
+              </Match>
+              <Match when={rows().length > 0}>
+                <HistoryGrid
+                  generations={rows()}
+                  onOpen={setOpen}
+                  onDownload={(row) => fireAndForget(download(row), 'studio')}
+                />
+                <Show when={history.hasNextPage}>
+                  <div class="flex justify-center py-4">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={history.isFetchingNextPage}
+                      onClick={() =>
+                        fireAndForget(history.fetchNextPage(), 'studio')
+                      }
+                    >
+                      {t('studio.loadMore')}
+                    </Button>
+                  </div>
+                </Show>
+              </Match>
+            </Switch>
+          </div>
+          <div class="pointer-events-none sticky bottom-0 flex justify-center px-3 pt-6 pb-4">
+            <div class="pointer-events-auto flex w-full justify-center">
+              <Composer
+                tool={tool()}
+                prompt={prompt()}
+                onPrompt={setPrompt}
+                aspect={aspect()}
+                onAspect={setAspect}
+                references={references()}
+                onRemoveReference={(row) =>
+                  setReferences((current) =>
+                    current.filter((item) => item.id !== row.id)
+                  )
+                }
+                generating={generate.isPending}
+                error={
+                  generate.isError ? failureMessage(generate.error) : undefined
+                }
+                onGenerate={runGenerate}
+              />
+            </div>
+          </div>
+        </div>
+        <GenerationViewer
+          generation={shown()}
+          onClose={() => setOpen()}
+          onTurnToVideo={() => {
+            setOpen();
+            layout.openWithSplit(studioToolContent('video'));
+          }}
+          onRecreate={recreate}
+          onReference={addReference}
+          onDownload={(row) => fireAndForget(download(row), 'studio')}
+          onSaveToAssets={(row) => fireAndForget(assets.save(row), 'studio')}
+          onOpenInAssets={(documentId) => {
+            setOpen();
+            layout.openWithSplit({ type: 'image', id: documentId });
+          }}
+          onRemove={(row) => {
+            setOpen();
+            remove.mutate(row);
+          }}
+          saving={assets.saving}
+          saveFailed={assets.failed}
+          canReference={isToolReady(tool()) && tool().media === 'image'}
+        />
+      </SplitPanel.Body>
+    </SplitPanel.Root>
+  );
+}
