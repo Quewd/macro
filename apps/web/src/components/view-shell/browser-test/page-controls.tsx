@@ -4,17 +4,27 @@ import {
   SplitPanelContext,
   type SplitPanelContextType,
 } from '@components/app/split-layout/context';
-import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
+import {
+  attachGlobalDOMScope,
+  useHotKeyRoot,
+  useHotkeyDOMScope,
+} from '@core/hotkey/hotkeys';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import { Button } from '@ui';
+import GroupIcon from '@icon/system/regular/stack.svg';
+import { Button, Dropdown } from '@ui';
 import { CalendarIcon, FilterIcon, SortIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { ListFilterDropdown } from '../ListDropdowns';
 import { ListHeader, ListHeaderSearch } from '../ListHeader';
-import { PageControlsAnchor, PageControlsMenu } from '../page-controls-menu';
+import {
+  PageControlsAnchor,
+  type PageControlsApi,
+  PageControlsMenu,
+} from '../page-controls-menu';
+import { useViewControlHotkeys } from '../use-view-control-hotkeys';
 import { ViewCreateButton } from '../ViewCreateButton';
 import { ViewShell } from '../ViewShell';
 
@@ -37,6 +47,7 @@ const TASKS = [
 ];
 
 function Page() {
+  useHotKeyRoot();
   const [attachHotkeys, hotkeyScope] = useHotkeyDOMScope('split-1');
   const panel = {
     handle: { id: 'split-1', isFirst: () => true, isPopover: () => false },
@@ -48,24 +59,36 @@ function Page() {
   const [group, setGroup] = createSignal('status');
   const [search, setSearch] = createSignal('');
   const [filterOpen, setFilterOpen] = createSignal(false);
-  const [asked, setAsked] = createSignal(0);
+  const [view, setView] = createSignal('all');
+  let menu: PageControlsApi | undefined;
+  useViewControlHotkeys({
+    scopeId: hotkeyScope,
+    enabled: () => true,
+    sort: {
+      description: 'Sort tasks',
+      run: () => {
+        menu?.openChoice('sort');
+        return true;
+      },
+    },
+  });
   const [selected, setSelected] = createSignal<string[]>([]);
   let trigger: HTMLButtonElement | undefined;
-  let focusSearch: (() => void) | undefined;
   const searchField = () => (
     <ListHeaderSearch
-      hideTrigger={!legacy}
       label="Search Quews"
       value={search()}
       onValueChange={setSearch}
-      registerFocus={(focus) => {
-        focusSearch = focus;
-      }}
+      registerFocus={() => {}}
     />
   );
   return (
     <SplitPanelContext.Provider value={panel}>
-      <div ref={attachHotkeys} class="h-screen w-full bg-panel text-ink">
+      <div
+        ref={attachHotkeys}
+        tabIndex={-1}
+        class="h-screen w-full bg-panel text-ink outline-none"
+      >
         <ViewShell.Root main={{ preferredWidth: 640 }}>
           <ViewShell.Main>
             <Show
@@ -92,17 +115,40 @@ function Page() {
                 menu={
                   <>
                     <PageControlsMenu
+                      api={(api) => (menu = api)}
                       triggerRef={(element) => (trigger = element)}
-                      onAskIq={() => setAsked((n) => n + 1)}
+                      askIq={{ instructions: 'fixture' }}
                       filter={{
-                        label: 'Filter tasks',
                         activeCount: selected().length,
                         onOpen: () => setFilterOpen(true),
                       }}
-                      onSearch={() => focusSearch?.()}
-                      searchLabel="Search Quews"
+                      linked={[
+                        {
+                          label: 'Saved views',
+                          icon: () => <ListIcon class="size-4 shrink-0" />,
+                          control: (
+                            <Dropdown>
+                              <Dropdown.Trigger
+                                as={Button}
+                                variant="ghost"
+                                size="sm"
+                              >
+                                Saved views
+                              </Dropdown.Trigger>
+                              <Dropdown.Content data-saved-views-menu="">
+                                <Dropdown.Item
+                                  onSelect={() => setView('mine')}
+                                >
+                                  My open Quews
+                                </Dropdown.Item>
+                              </Dropdown.Content>
+                            </Dropdown>
+                          ),
+                        },
+                      ]}
                       choices={[
                         {
+                          key: 'layout',
                           label: 'Layout',
                           value: layout(),
                           onChange: setLayout,
@@ -131,6 +177,7 @@ function Page() {
                           ],
                         },
                         {
+                          key: 'sort',
                           label: 'Sort',
                           value: sort(),
                           onChange: setSort,
@@ -142,9 +189,11 @@ function Page() {
                           ],
                         },
                         {
+                          key: 'group',
                           label: 'Group',
                           value: group(),
                           onChange: setGroup,
+                          icon: () => <GroupIcon class="size-4" />,
                           options: [
                             { id: 'status', label: 'Status' },
                             { id: 'assignee', label: 'Assignee' },
@@ -186,11 +235,13 @@ function Page() {
                   </>
                 }
               >
+                {/* No side panel here, so New stays in the row. */}
+                <ViewCreateButton aria-label="New task" onClick={() => {}} />
                 {searchField()}
               </ListHeader>
             </Show>
             <div data-state class="sr-only">
-              {`layout=${layout()} sort=${sort()} group=${group()} asked=${asked()} search=${search()}`}
+              {`layout=${layout()} sort=${sort()} group=${group()} view=${view()} search=${search()}`}
             </div>
             <ul class="flex flex-col">
               <For each={TASKS}>
@@ -212,4 +263,11 @@ function Page() {
   );
 }
 
-render(() => <Page />, document.getElementById('root')!);
+render(
+  () => (
+    <div ref={(element) => attachGlobalDOMScope(element)}>
+      <Page />
+    </div>
+  ),
+  document.getElementById('root')!
+);

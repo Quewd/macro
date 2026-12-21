@@ -29,9 +29,10 @@ for (const [device, viewport] of [
       ).toHaveCount(1);
       const sliders = page.locator('[data-page-controls-menu]');
       const before = await firstRowTop(page);
-      // The title row: Share and sliders once each, no New, no search button.
+      // The title row: Share and sliders once each. With no side panel here,
+      // New and Search stay in the row: a page never loses its New.
       await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(1);
-      await expect(page.getByRole('button', { name: /New/ })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
       await shot(page, `${device}-tasks-closed`);
 
       await sliders.click();
@@ -45,8 +46,8 @@ for (const [device, viewport] of [
       // The page's view options, and only those.
       for (const name of [
         'Ask iQ',
-        'Filter tasks',
-        'Search Quews',
+        'Filter',
+        'Saved views',
         'List',
         'Board',
         'Timeline',
@@ -62,6 +63,12 @@ for (const [device, viewport] of [
         ).toBeVisible();
       await expect(menu).not.toContainText('Share');
       await expect(menu).not.toContainText('New');
+      await expect(menu).not.toContainText('Search');
+      // Every submenu row carries its icon.
+      for (const key of ['sort', 'group'])
+        await expect(
+          menu.locator(`[data-page-controls-choice="${key}"] svg`).first()
+        ).toBeVisible();
       await expect(menu.getByRole('button')).toHaveCount(0);
       // No old row of buttons appears under the title row.
       await expect(page.locator('[data-title-row-extras-panel]')).toBeHidden();
@@ -107,7 +114,7 @@ for (const [device, viewport] of [
       await page.goto(FIXTURE, { waitUntil: 'networkidle' });
       const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();
-      await page.getByRole('menuitem', { name: /Filter tasks/ }).click();
+      await page.getByRole('menuitem', { name: /^Filter/ }).click();
       await expect(page.getByRole('menu')).toBeVisible();
       await expect(page.getByRole('menu')).toContainText('Status');
       await page.waitForTimeout(300);
@@ -115,20 +122,33 @@ for (const [device, viewport] of [
       expect(await firstRowTop(page)).toBe(before);
     });
 
-    test('Search opens the field in the row; no search button sits in the row', async ({
+    test('s opens Sort, not the whole menu', async ({ page }) => {
+      await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+      await page.locator('[data-task-row="0"]').click();
+      await page.keyboard.press('s');
+      await expect(
+        page.getByRole('menuitemradio', { name: 'Due date' })
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+    });
+
+    test('a page menu behind a row drops from the sliders button', async ({
       page,
     }) => {
       await page.goto(FIXTURE, { waitUntil: 'networkidle' });
-      await expect(
-        page.getByRole('button', { name: 'Search Quews' })
-      ).toBeHidden();
+      const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();
-      await page.getByRole('menuitem', { name: /Search Quews/ }).click();
-      await expect(
-        page.getByRole('searchbox').or(page.getByPlaceholder('Search Quews'))
-      ).toBeFocused();
-      await page.keyboard.type('promo');
-      await expect(page.locator('[data-state]')).toContainText('search=promo');
+      await page.getByRole('menuitem', { name: /Saved views/ }).click();
+      const views = page.locator('[data-saved-views-menu]');
+      await expect(views).toBeVisible();
+      const box = await views.boundingBox();
+      const at = await page.locator('[data-page-controls-menu]').boundingBox();
+      if (!box || !at) throw new Error('no box');
+      // Under the sliders button, not somewhere off the page.
+      expect(Math.abs(box.y - (at.y + at.height))).toBeLessThan(40);
+      await page.getByRole('menuitem', { name: 'My open Quews' }).click();
+      await expect(page.locator('[data-state]')).toContainText('view=mine');
+      expect(await firstRowTop(page)).toBe(before);
     });
 
     test('a page still handing the row loose controls opens them floating, over the page', async ({
@@ -138,10 +158,8 @@ for (const [device, viewport] of [
       const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();
       await expect(page.locator('[data-title-row-extras-panel]')).toBeVisible();
-      // Its New went to the side panel; it is not in the title row's controls.
-      await expect(page.getByRole('button', { name: 'New task' })).toHaveCount(
-        0
-      );
+      // No side panel here, so its New stays: a page never loses its New.
+      await expect(page.getByRole('button', { name: 'New task' })).toBeVisible();
       await page.waitForTimeout(300);
       await shot(page, `${device}-legacy-open`);
       expect(await firstRowTop(page)).toBe(before);

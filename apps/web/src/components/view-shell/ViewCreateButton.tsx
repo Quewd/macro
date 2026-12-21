@@ -118,15 +118,17 @@ export function ViewCreateButton(
     'aria-label',
     'tooltip',
   ]);
-  // No New in the title row's controls: the side panel has the page's New.
+  const inNavigation = useInNavigationPanel();
+  const hosted = useNavigationPanelHost();
+  // A New in the title row goes to the side panel when the page has one
+  // there; without it (a second split, a popover) it stays in the row, so a
+  // page never loses its New.
   const inTitleRow = useInTitleRowExtras();
   const presentation = () =>
-    inTitleRow() && local.presentation !== 'sidebar'
+    inTitleRow() && local.presentation !== 'sidebar' && hosted()
       ? 'panel'
       : local.presentation;
   const sidebar = () => presentation() === 'sidebar';
-  const inNavigation = useInNavigationPanel();
-  const hosted = useNavigationPanelHost();
   const inPanel = () =>
     presentation() === 'panel' ? hosted() : sidebar() && inNavigation();
   const label = () => local['aria-label'] ?? t('create.new');

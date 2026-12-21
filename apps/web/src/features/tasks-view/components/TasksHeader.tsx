@@ -179,12 +179,16 @@ export function TasksHeader(props: TasksHeaderProps) {
             <TaskSavedViewMenu />
           </div>
         }
-        menu={<TasksControlsMenu onSearch={() => focusSearch?.()} />}
+        menu={<TasksControlsMenu />}
       >
         <TaskSaveViewButton />
         <TaskSavedViewActions />
+        {/* New sits in the side panel; without one, it stays in the row. */}
+        <Show when={!hosted()}>
+          <TasksCreateAction presentation="toolbar" />
+        </Show>
         <ListHeaderSearch
-          hideTrigger
+          hideTrigger={hosted()}
           label="Search Quews"
           value={state.search}
           onValueChange={(search) => setState('search', search)}

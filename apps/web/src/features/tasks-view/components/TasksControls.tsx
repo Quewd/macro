@@ -6,19 +6,16 @@ import {
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import {
   PageControlsAnchor,
+  type PageControlsApi,
   type PageControlsChoice,
   PageControlsMenu,
 } from '@app/components/view-shell/page-controls-menu';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
 import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
-import {
-  openChatWithInputReplacingSplit,
-  openChatWithMessageReplacingSplit,
-} from '@app/features/chat/ChatWithAgentButton';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { fireAndForget } from '@core/util/fireAndForget';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
@@ -363,18 +360,16 @@ function TaskViewOptionsDropdown(props: {
 
 /**
  * The task list's view options as the title row's one floating menu: Ask iQ,
- * Filter, Search, the layout, then Sort and Group. Filter drops its own menu
- * from the same sliders button. No New: the side panel has it.
+ * Filter, the layout, then Sort and Group. Filter drops its own menu from the
+ * same sliders button. No New and no Search: the side panel has them.
  */
-export function TasksControlsMenu(props: { onSearch?: () => void }) {
+export function TasksControlsMenu() {
   const startDates = useStartDateEnabled();
   const panel = useSplitPanelOrThrow();
   const { state, setPrimarySort, setState, ganttEnabled } = useTasksView();
   const filters = useTaskFilters();
-  const [menuOpen, setMenuOpen] = createSignal(false);
   const [filterOpen, setFilterOpen] = createSignal(false);
-  const [asking, setAsking] = createSignal(false);
-  let trigger: HTMLButtonElement | undefined;
+  let menu: PageControlsApi | undefined;
   const isSearching = () => !!state.search.trim();
   registerViewFilter(() => setFilterOpen(true));
 
@@ -390,23 +385,14 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
     },
     sort: {
       description: 'Sort tasks',
+      condition: () => !isSearching(),
       run: () => {
-        setMenuOpen(true);
+        if (!menu) return false;
+        menu.openChoice('sort');
         return true;
       },
     },
   });
-
-  const askIqNow = async () => {
-    setAsking(true);
-    try {
-      const query = state.search.trim();
-      if (query) await openChatWithMessageReplacingSplit(query, panel.handle);
-      else await openChatWithInputReplacingSplit('', panel.handle);
-    } finally {
-      setAsking(false);
-    }
-  };
 
   const layoutOptions = (): ListControlOption<string>[] => {
     const options: ListControlOption<string>[] = [
@@ -439,6 +425,7 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
   const choices = (): PageControlsChoice[] => {
     const list: PageControlsChoice[] = [
       {
+        key: 'layout',
         label: t('viewMenus.layout'),
         value: state.layout,
         options: layoutOptions(),
@@ -448,6 +435,7 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
     ];
     if (!isSearching()) {
       list.push({
+        key: 'sort',
         label: t('viewMenus.sort'),
         value: state.sort[0]?.id ?? 'updated_at',
         options: taskSortOptions(startDates()),
@@ -456,6 +444,7 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
       });
     }
     list.push({
+      key: 'group',
       label: t('viewMenus.group'),
       value: state.groupBy,
       options:
@@ -468,26 +457,31 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
     return list;
   };
 
+  let trigger: HTMLButtonElement | undefined;
   return (
     <>
       <PageControlsMenu
-        open={menuOpen()}
-        onOpenChange={setMenuOpen}
-        triggerRef={(element) => (trigger = element)}
-        onAskIq={() => fireAndForget(askIqNow(), 'tasks-ask-iq')}
-        askIqPending={asking()}
+        api={(api) => {
+          menu = api;
+        }}
+        triggerRef={(element) => {
+          trigger = element;
+          // The tour's Filter step points at the button that holds Filter.
+          tourTarget(TASKS_TOUR.filter)(element);
+        }}
+        askIq={{
+          instructions: ASK_IQ_INSTRUCTIONS.tasks,
+          query: () => state.search,
+        }}
         filter={{
-          label: 'Filter tasks',
           activeCount: filters.activeCount(),
           onOpen: () => setFilterOpen(true),
         }}
-        onSearch={props.onSearch}
-        searchLabel="Search Quews"
         choices={choices()}
       />
-      <span class="relative" ref={tourTarget(TASKS_TOUR.filter)}>
+      <span class="relative">
         <ListFilterDropdown
-          label="Filter tasks"
+          label={t('viewMenus.filter')}
           activeCount={filters.activeCount()}
           groups={filters.groups()}
           open={filterOpen()}
@@ -500,7 +494,7 @@ export function TasksControlsMenu(props: { onSearch?: () => void }) {
           onSelectionChange={filters.setSelected}
           onClear={filters.clear}
           aiFilter={{
-            placeholder: 'Filter with AI…',
+            placeholder: t('viewMenus.filterWithAi'),
             onSubmit: filters.applyDescription,
           }}
         />

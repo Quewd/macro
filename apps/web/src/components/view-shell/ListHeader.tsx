@@ -41,10 +41,10 @@ type ListHeaderProps = {
 
 export function ListHeader(props: ListHeaderProps) {
   const menu = children(() => props.menu);
-  // Without a menu the actions go to the title row's controls, where a New
-  // gives way to the side panel's: they are created inside that scope.
+  // The actions belong to the title row, where a New gives way to the side
+  // panel's: they are created inside that scope.
   return (
-    <TitleRowExtrasScope active={() => menu.toArray().length === 0}>
+    <TitleRowExtrasScope active={() => true}>
       <ListHeaderRow {...props} menu={menu()} />
     </TitleRowExtrasScope>
   );
