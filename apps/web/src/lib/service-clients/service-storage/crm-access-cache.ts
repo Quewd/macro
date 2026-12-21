@@ -13,10 +13,16 @@ import {
 } from '@graphql-cache/generation-mirror';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
+import { authKeys } from '@queries/auth/keys';
 import { fetchUserInfo } from '@queries/auth/user-info';
 import { queryClient, queryPersistence } from '@queries/client';
 import { Telemetry } from '@quewd/observability';
-import { focusManager, onlineManager } from '@tanstack/solid-query';
+import {
+  focusManager,
+  hashKey,
+  onlineManager,
+  type QueryKey,
+} from '@tanstack/solid-query';
 import { dssFetch } from './client';
 import {
   type CrmRetirementScope,
@@ -58,6 +64,17 @@ async function fetchProof(timeoutMs: number): Promise<string> {
     : `${result.value.team_id}:${result.value.allowed ? 'allowed' : 'denied'}`;
 }
 
+const IDENTITY_QUERY_HASH = hashKey(authKeys.userInfo.queryKey);
+
+/**
+ * Every query a CRM access change retires, except who is signed in: that
+ * holds no CRM data, and while it is gone the app reads as signed out and
+ * sends the page to sign-in and back.
+ */
+export function retiresOnCrmAccessChange(queryKey: QueryKey): boolean {
+  return hashKey(queryKey) !== IDENTITY_QUERY_HASH;
+}
+
 async function retireVisibleSnapshots(
   scope: CrmRetirementScope | undefined,
   generation: string
@@ -67,8 +84,9 @@ async function retireVisibleSnapshots(
       // Cancel every pre-transition query; mutations retain their real server outcome.
       await queryClient.cancelQueries();
       // Permission changes are rare and CRM references can appear in any query
-      // family. Retire every TanStack snapshot rather than maintain a second schema.
-      if (scope) await queryPersistence.retire(() => true);
+      // family. Retire every TanStack snapshot rather than maintain a second
+      // schema, except the signed-in identity (retiresOnCrmAccessChange).
+      if (scope) await queryPersistence.retire(retiresOnCrmAccessChange);
     }, generation);
   } finally {
     // Failed disk pruning remains quarantined, but fresh server reads can still

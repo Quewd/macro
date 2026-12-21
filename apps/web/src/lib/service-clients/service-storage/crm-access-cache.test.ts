@@ -6,6 +6,7 @@ import {
 } from '@graphql-cache/authority';
 import { createNoopCacheHost } from '@graphql-cache/host/noop-host';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
+import { authKeys } from '@queries/auth/keys';
 import { onlineManager } from '@tanstack/solid-query';
 import { err, ok } from 'neverthrow';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -328,6 +329,9 @@ it('retires on a mismatched hint in the background and does not retry per respon
     'contacts',
   ])
     expect(matches([key])).toBe(true);
+  // Who is signed in holds no CRM data. Retiring it reads as signed out for a
+  // moment, which sends the page to sign-in and back.
+  expect(matches(authKeys.userInfo.queryKey)).toBe(false);
 });
 
 it('rereads a mismatched hint that arrived while an older allowed proof was in flight', async () => {
