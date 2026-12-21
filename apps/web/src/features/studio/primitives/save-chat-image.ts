@@ -63,11 +63,15 @@ export async function saveChatImage(
 /** For a chat tool card: save one image and refresh Studio's History. */
 export function createSaveChatImage() {
   const client = useQueryClient();
-  return async (generationId: string) => {
-    const result = await saveChatImage(generationId);
-    await client.invalidateQueries({
+  const refreshHistory = () =>
+    client.invalidateQueries({
       queryKey: studioKeys.history(CHAT_IMAGE_TOOL).queryKey,
     });
+  return async (generationId: string) => {
+    // The row is already in History: show it now, not after the upload.
+    await refreshHistory();
+    const result = await saveChatImage(generationId);
+    await refreshHistory();
     return result;
   };
 }
