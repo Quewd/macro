@@ -113,3 +113,22 @@ export function byMoment<
     return a.atSeconds - b.atSeconds || a.createdAt - b.createdAt;
   });
 }
+
+/** Where the owner's video stands with clients: approval wins, else the newest request. */
+export function clientStatus(
+  decisions: readonly {
+    decision: 'approved' | 'revisions';
+    name: string;
+    note: string | null;
+    createdAt: number;
+  }[]
+):
+  | { kind: 'none' }
+  | { kind: 'approved'; by: string }
+  | { kind: 'revisions'; by: string; note: string } {
+  const approved = decisions.find((d) => d.decision === 'approved');
+  if (approved) return { kind: 'approved', by: approved.name };
+  const newest = [...decisions].sort((a, b) => b.createdAt - a.createdAt)[0];
+  if (!newest) return { kind: 'none' };
+  return { kind: 'revisions', by: newest.name, note: newest.note ?? '' };
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   byMoment,
+  clientStatus,
   clock,
   desktopReviewLink,
   pickVersion,
@@ -90,5 +91,33 @@ describe('signedOutRedirect', () => {
 
   it('lets a signed-in browser load the review', () => {
     expect(signedOutRedirect(true, 'file-1')).toBeUndefined();
+  });
+});
+
+describe('clientStatus', () => {
+  const d = (
+    decision: 'approved' | 'revisions',
+    name: string,
+    createdAt: number,
+    note: string | null = null
+  ) => ({ decision, name, note, createdAt });
+
+  it('is nothing until a client decides', () => {
+    expect(clientStatus([])).toEqual({ kind: 'none' });
+  });
+
+  it('shows the newest revision request', () => {
+    expect(
+      clientStatus([
+        d('revisions', 'Dana', 1, 'a'),
+        d('revisions', 'Eve', 2, 'b'),
+      ])
+    ).toEqual({ kind: 'revisions', by: 'Eve', note: 'b' });
+  });
+
+  it('approval wins over any request', () => {
+    expect(
+      clientStatus([d('revisions', 'Eve', 3, 'late'), d('approved', 'Dana', 2)])
+    ).toEqual({ kind: 'approved', by: 'Dana' });
   });
 });

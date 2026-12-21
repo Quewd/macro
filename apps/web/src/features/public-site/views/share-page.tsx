@@ -1,35 +1,26 @@
-import { clock } from '@app/features/quewd-data/review/model';
 import { t } from '@app/lib/i18n';
-import { fireAndForget } from '@core/util/fireAndForget';
 import FileIcon from '@phosphor/file.svg';
 import { useNavigate } from '@solidjs/router';
-import { Button, EmptyStatePanel } from '@ui';
+import { EmptyStatePanel } from '@ui';
 import { cn } from '@ui/utils/classname';
 import {
   createResource,
   createSignal,
   For,
   Match,
-  onMount,
   Show,
   Suspense,
   Switch,
 } from 'solid-js';
 import {
-  type ShareComment,
   type SharedFileView,
-  type ShareGuest,
   type ShareView,
   shareView,
 } from '../core/share-model';
 import { usePageTitle } from '../page-title';
 import { PublicSitePage } from '../public-site-page';
-import {
-  addShareComment,
-  approveShare,
-  readShare,
-  readShareComments,
-} from '../queries/share';
+import { readShare } from '../queries/share';
+import { GuestPanel } from './share-guest-panel';
 
 /** What a link V2 does not have shows: it moved, ask the sender for a new one. */
 function MovedPanel() {
@@ -87,178 +78,6 @@ function MainFile(props: {
   );
 }
 
-const NAME_KEY = 'quewd:share-guest-name';
-
-/** A guest's side of a link the owner sent: comment by name, approve, download once approved. */
-function GuestPanel(props: {
-  token: string;
-  guest: ShareGuest;
-  file: SharedFileView | null;
-  video: () => HTMLVideoElement | undefined;
-}) {
-  const [name, setName] = createSignal('');
-  const [body, setBody] = createSignal('');
-  const [comments, setComments] = createSignal<ShareComment[]>([]);
-  const [failed, setFailed] = createSignal(false);
-  const [approvalFailed, setApprovalFailed] = createSignal(false);
-  const [approved, setApproved] = createSignal(props.guest);
-  onMount(() => {
-    try {
-      setName(localStorage.getItem(NAME_KEY) ?? '');
-    } catch {}
-    void readShareComments(props.token).then((result) => {
-      if (result.isOk()) setComments(result.value);
-    });
-  });
-  const remember = () => {
-    try {
-      localStorage.setItem(NAME_KEY, name().trim());
-    } catch {}
-  };
-  const send = async () => {
-    if (!body().trim() || !name().trim()) return setFailed(true);
-    setFailed(false);
-    remember();
-    const time = props.video()?.currentTime;
-    const result = await addShareComment(props.token, {
-      name: name().trim(),
-      body: body().trim(),
-      atSeconds: time !== undefined && Number.isFinite(time) ? time : null,
-    });
-    if (result.isErr()) return setFailed(true);
-    setBody('');
-    setComments((all) =>
-      [...all, result.value].sort(
-        (a, b) =>
-          (a.atSeconds ?? Number.POSITIVE_INFINITY) -
-          (b.atSeconds ?? Number.POSITIVE_INFINITY)
-      )
-    );
-  };
-  const approve = async () => {
-    if (!name().trim()) return setApprovalFailed(true);
-    setApprovalFailed(false);
-    remember();
-    const result = await approveShare(props.token, name().trim());
-    if (result.isErr()) return setApprovalFailed(true);
-    setApproved({ approved: true, approvedBy: name().trim() });
-  };
-  return (
-    <section class="flex flex-col gap-3" data-testid="share-guest">
-      <div class="flex flex-wrap items-center gap-2">
-        <input
-          class="w-48 rounded-md border border-edge bg-surface px-3 py-2 text-ink text-sm"
-          type="text"
-          maxLength={60}
-          value={name()}
-          placeholder={t('publicSite.share_yourName')}
-          aria-label={t('publicSite.share_yourName')}
-          data-testid="share-guest-name"
-          onInput={(event) => setName(event.currentTarget.value)}
-        />
-        <Show
-          when={approved().approved}
-          fallback={
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => fireAndForget(approve(), 'share-page')}
-              data-testid="share-approve"
-            >
-              {t('publicSite.share_approve')}
-            </Button>
-          }
-        >
-          <span class="text-sm text-ink" data-testid="share-approved">
-            {t('publicSite.share_approvedBy', {
-              name: approved().approvedBy ?? '',
-            })}
-          </span>
-          <Show when={props.file}>
-            {(file) => (
-              <a
-                class="text-accent text-sm underline underline-offset-2"
-                href={file().url}
-                download={file().name}
-                data-testid="share-download"
-              >
-                {t('publicSite.share_download')}
-              </a>
-            )}
-          </Show>
-        </Show>
-      </div>
-      <Show when={approvalFailed()}>
-        <p role="alert" class="text-ink-muted text-sm">
-          {t('publicSite.share_approveFailed')}
-        </p>
-      </Show>
-      <form
-        class="flex gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void send();
-        }}
-      >
-        <input
-          class="min-w-0 flex-1 rounded-md border border-edge bg-surface px-3 py-2 text-ink text-sm"
-          type="text"
-          maxLength={2000}
-          value={body()}
-          placeholder={t('publicSite.share_commentPlaceholder')}
-          aria-label={t('publicSite.share_commentPlaceholder')}
-          data-testid="share-comment-input"
-          onInput={(event) => setBody(event.currentTarget.value)}
-        />
-        <Button
-          variant="secondary"
-          size="md"
-          type="submit"
-          data-testid="share-comment-send"
-        >
-          {t('publicSite.share_commentSend')}
-        </Button>
-      </form>
-      <Show when={failed()}>
-        <p role="alert" class="text-ink-muted text-sm">
-          {t('publicSite.share_commentFailed')}
-        </p>
-      </Show>
-      <ul class="flex flex-col gap-1">
-        <For each={comments()}>
-          {(comment) => (
-            <li
-              class="flex items-start gap-2 text-sm"
-              data-testid="share-comment"
-            >
-              <button
-                type="button"
-                class="shrink-0 rounded px-1.5 py-0.5 font-mono text-accent hover:bg-hover disabled:text-ink-muted"
-                disabled={comment.atSeconds === null}
-                onClick={() => {
-                  const video = props.video();
-                  if (video && comment.atSeconds !== null)
-                    video.currentTime = comment.atSeconds;
-                }}
-              >
-                {comment.atSeconds === null
-                  ? t('publicSite.share_commentGeneral')
-                  : clock(comment.atSeconds)}
-              </button>
-              <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">
-                <Show when={comment.authorName}>
-                  <strong>{comment.authorName}: </strong>
-                </Show>
-                {comment.body}
-              </span>
-            </li>
-          )}
-        </For>
-      </ul>
-    </section>
-  );
-}
-
 function ShareContent(props: { view: ShareView; token: string }) {
   const [video, setVideo] = createSignal<HTMLVideoElement>();
   usePageTitle(() => props.view.title || t('publicSite.share_title'));
@@ -277,12 +96,7 @@ function ShareContent(props: { view: ShareView; token: string }) {
       </Show>
       <Show when={props.view.guest}>
         {(guest) => (
-          <GuestPanel
-            token={props.token}
-            guest={guest()}
-            file={props.view.main}
-            video={video}
-          />
+          <GuestPanel token={props.token} guest={guest()} video={video} />
         )}
       </Show>
       <Show when={props.view.files.length > 1 || !props.view.main}>

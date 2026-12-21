@@ -20,11 +20,14 @@ import {
   createReviewShare,
   deleteReviewComment,
   listReviewComments,
+  listReviewDecisions,
   quewdFileUrl,
   type ReviewComment,
+  type ReviewDecision,
 } from '../api';
 import {
   byMoment,
+  clientStatus,
   clock,
   desktopReviewLink,
   pickVersion,
@@ -75,10 +78,20 @@ export function ReviewPage(props: { id: string }) {
   const [commentError, setCommentError] = createSignal(false);
   let video: HTMLVideoElement | undefined;
 
+  const [decisions, setDecisions] = createSignal<ReviewDecision[]>([]);
+  const status = () => clientStatus(decisions());
+
   const loadComments = async () => {
     const result = await listReviewComments(fileId);
     if (gone || result.isErr()) return;
     setComments(byMoment(result.value));
+  };
+
+  /** What clients decided through the links sent for this file. */
+  const loadDecisions = async () => {
+    const result = await listReviewDecisions(fileId);
+    if (gone || result.isErr()) return;
+    setDecisions(result.value);
   };
 
   /** The comment is pinned to where the video is now. */
@@ -153,7 +166,8 @@ export function ReviewPage(props: { id: string }) {
     if (result.isErr()) return stop(result.error);
     setUrl(result.value.url);
     setState('ready');
-    void loadComments();
+    fireAndForget(loadComments(), 'ReviewPage');
+    fireAndForget(loadDecisions(), 'ReviewPage');
   };
 
   const readEntity = (foreignEntityId: string) =>
@@ -280,6 +294,43 @@ export function ReviewPage(props: { id: string }) {
               </span>
             </Show>
           </div>
+          <Switch>
+            <Match
+              when={(() => {
+                const s = status();
+                return s.kind === 'approved' ? s : undefined;
+              })()}
+            >
+              {(s) => (
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 font-medium text-sm text-success"
+                  data-testid="review-client-approved"
+                >
+                  {t('drive.reviewApprovedBy', { name: s().by })}
+                </span>
+              )}
+            </Match>
+            <Match
+              when={(() => {
+                const s = status();
+                return s.kind === 'revisions' ? s : undefined;
+              })()}
+            >
+              {(s) => (
+                <div
+                  class="flex max-w-6xl flex-col items-center gap-1"
+                  data-testid="review-client-revisions"
+                >
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 font-medium text-sm text-warning-ink">
+                    {t('drive.reviewRevisionsBy', { name: s().by })}
+                  </span>
+                  <p class="whitespace-pre-wrap break-words text-center text-ink text-sm">
+                    {s().note}
+                  </p>
+                </div>
+              )}
+            </Match>
+          </Switch>
           <Switch
             fallback={
               <a
