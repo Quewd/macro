@@ -62,3 +62,24 @@ export function linkSideViewToAddress(address: {
     )
   );
 }
+
+/**
+ * Joins address changes made in the same tick into one write, so changing two
+ * address fields at once adds one history step, not two.
+ */
+export function batchAddressWrites<T extends object>(
+  write: (patch: Partial<T>) => void
+) {
+  let pending: Partial<T> | undefined;
+  return (patch: Partial<T>) => {
+    if (!pending) {
+      pending = {};
+      queueMicrotask(() => {
+        const next = pending ?? {};
+        pending = undefined;
+        write(next);
+      });
+    }
+    Object.assign(pending, patch);
+  };
+}

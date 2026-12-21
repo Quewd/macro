@@ -190,8 +190,17 @@ export function useDriveDisplayItems() {
       const topIds = new Set(
         topLevelFolders(sidebar.folders()).map((folder) => folder.id)
       );
-      const topOnly = rawEntities.filter(
-        (entity) => entity.type !== 'project' || topIds.has(entity.id)
+      const topOnly = rootViewItems(
+        rawEntities.filter(
+          (entity) => entity.type !== 'project' || topIds.has(entity.id)
+        ),
+        state.value().rootView,
+        resolveClientsRootId(
+          partitionedFolders().owned,
+          actions.userId(),
+          rememberedClientsRoot(actions.userId())
+        ),
+        searching || filtered
       );
       const orderedTop = orderDriveDisplayItems(topOnly, {
         foldersFirst: preferences.foldersFirst(),
