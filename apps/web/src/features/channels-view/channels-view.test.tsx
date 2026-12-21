@@ -629,27 +629,17 @@ describe('mobile dock search wiring', () => {
     expect(screen.getByTestId('mobile-channels').dataset.query).toBe('');
   });
 
-  it.each([
-    { sectionsEnabled: true, expected: 'g,f,e,d,c,b,a' },
-    { sectionsEnabled: false, expected: 'g,f,e,d,c,b' },
-  ])(
-    'preserves favorite order with sections enabled: $sectionsEnabled',
-    ({ sectionsEnabled, expected }) => {
+  // Audit #30: the phone lists every conversation in one list, as the
+  // desktop does, with no favorite tiles above it.
+  it.each([true, false])(
+    'shows no favorite tiles above the phone list with sections enabled: %s',
+    (sectionsEnabled) => {
       mocks.mobileLayout = () => true;
       mocks.sectionsEnabled = () => sectionsEnabled;
-      setRows(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => row(id)));
-      mocks.favoriteIds = () => ['g', 'missing', 'f', 'e', 'd', 'c', 'b', 'a'];
+      setRows(['a', 'b', 'c'].map((id) => row(id)));
+      mocks.favoriteIds = () => ['c', 'b'];
       render(() => <ChannelsView />);
-      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe(
-        expected
-      );
-
-      setRows(
-        ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'missing'].map((id) => row(id))
-      );
-      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe(
-        sectionsEnabled ? 'g,missing,f,e,d,c,b,a' : 'g,missing,f,e,d,c'
-      );
+      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe('');
     }
   );
 });
