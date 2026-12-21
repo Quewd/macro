@@ -146,7 +146,9 @@ export class ImagesNamespace {
         body: {
           prompt: options.prompt,
           aspectRatio: options.aspectRatio ?? null,
-          referenceImages: (options.referenceImages ?? []).map(toReference),
+          referenceImages: (options.referenceImages ?? []).map(
+            toImageReference,
+          ),
         },
       }),
     );
@@ -162,7 +164,10 @@ export class ImagesNamespace {
   }
 }
 
-function toReference(image: Document | StaticImage): GenerateImageReference {
+/** @internal A reference image on the wire: a document or a static file. */
+export function toImageReference(
+  image: Document | StaticImage,
+): GenerateImageReference {
   return image instanceof Document
     ? { type: 'document', id: image.id }
     : { type: 'staticFile', id: image.id };
