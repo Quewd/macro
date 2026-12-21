@@ -329,7 +329,7 @@ pub fn render_event_ics(event: &CalendarEventExport, purpose: IcsPurpose<'_>) ->
     let mut lines = vec![
         "BEGIN:VCALENDAR".to_string(),
         "VERSION:2.0".to_string(),
-        "PRODID:-//Macro//Calendar//EN".to_string(),
+        "PRODID:-//Quewd//Calendar//EN".to_string(),
         "CALSCALE:GREGORIAN".to_string(),
         method.to_string(),
         "BEGIN:VEVENT".to_string(),

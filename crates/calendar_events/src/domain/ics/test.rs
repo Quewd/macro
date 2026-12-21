@@ -455,3 +455,10 @@ fn anything_short_of_an_outside_private_copy_names_no_organizer() {
     assert_eq!(outside_copy().outside_organizer(&unnamed), None);
     assert!(outside_copy().outside_organizer(&outside).is_some());
 }
+
+#[test]
+fn an_exported_calendar_names_quewd_as_its_producer() {
+    let lines = unfolded(&render_event_ics(&export(all_day()), IcsPurpose::Share));
+    assert!(lines.contains(&"PRODID:-//Quewd//Calendar//EN".to_string()));
+    assert!(lines.iter().all(|line| !line.contains("Macro")), "{lines:?}");
+}
