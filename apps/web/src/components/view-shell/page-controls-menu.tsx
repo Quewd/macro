@@ -251,8 +251,10 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
                 {(choice) => {
                   const key = () => choice.key ?? choice.label;
                   const icon = () => (choice.icon ?? CHOICE_ICONS[key()])?.();
+                  // In a narrow window neither side has room for the
+                  // submenu: it may lie over this menu, never off screen.
                   return (
-                    <Dropdown.Sub>
+                    <Dropdown.Sub overlap overflowPadding={8}>
                       <Dropdown.SubTrigger
                         data-page-controls-choice={key()}
                         ref={(element: HTMLElement) =>
