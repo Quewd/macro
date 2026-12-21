@@ -32,7 +32,7 @@ function tumble(element: HTMLElement) {
 }
 
 /** How far down iQ reaches from the top of its thread, name included. */
-export const Q_HERO_CLEARANCE = 104;
+export const Q_HERO_CLEARANCE = 88;
 
 /**
  * On a phone iQ sits on the title bar's row, as large as ChatGPT draws its
