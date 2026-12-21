@@ -37,11 +37,13 @@ export type EntityDisplay = {
   blockOrFileType: Accessor<string | null>;
   linkParams: Accessor<Record<string, string> | undefined>;
   /**
-   * What the entity is, in a word ("item", "channel"), when it no longer
-   * exists for the viewer; undefined while it does or is loading. Rows then
-   * say "a deleted item" instead of naming it "Deleted" or "Channel".
+   * What the entity is, in a word ("item", "channel"), when the viewer
+   * cannot see it; undefined while they can or it is loading. Rows then say
+   * "a deleted item" or "an item you can't open" instead of "Deleted".
    */
   missingKind?: Accessor<string | undefined>;
+  /** Whether that entity was deleted, not only closed to the viewer. */
+  missingDeleted?: Accessor<boolean>;
 };
 
 /** What a row asks its host to open. The host decides how. */
@@ -142,6 +144,8 @@ function appActivityContext(): ActivityContext {
       return {
         ...display,
         missingKind: missingKindOf(entityId, type, display),
+        missingDeleted: () =>
+          type === 'CHANNEL' || !!display.previewDoesNotExist?.(),
       };
     },
     propertyDefinition: (propertyId) => {

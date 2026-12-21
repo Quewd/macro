@@ -210,6 +210,30 @@ describe('display-only markdown previews', () => {
     rendered.unmount();
   });
 
+  it('ends a cut list on its one bullet, not a new one', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown markdown={'- a,\n- b'} singleLine />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.querySelectorAll('li')).toHaveLength(1);
+    expect(rendered.container.textContent).toBe('a\u2026');
+    rendered.unmount();
+  });
+
+  it('trims back past a link that held only punctuation', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown
+          markdown={'Hey, [\u2014](https://example.com)\n\nMore below.'}
+          singleLine
+        />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.textContent).toBe('Hey\u2026');
+    rendered.unmount();
+  });
+
   it('leaves a one-line message whole', () => {
     const rendered = render(() => (
       <StaticMarkdownContext>

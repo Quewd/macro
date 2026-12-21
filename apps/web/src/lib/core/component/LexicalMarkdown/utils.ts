@@ -1399,18 +1399,48 @@ const CUT_LINE_TAIL = /[\s,;:\u2013\u2014-]+$/;
  * the comma or colon that led into the rest: "Hey @name…", not "Hey @name,".
  */
 export function $endCutLine(line: ElementNode) {
-  let last = line.getLastDescendant();
+  // A list's line is its one item; text appended to the list itself would
+  // become a new bullet holding only the ellipsis.
+  const lastItem = $isListNode(line) ? line.getLastChild() : null;
+  const target = $isElementNode(lastItem) ? lastItem : line;
+  let last = target.getLastDescendant();
   while ($isTextNode(last)) {
     const trimmed = last.getTextContent().replace(CUT_LINE_TAIL, '');
     if (trimmed) {
       last.setTextContent(trimmed);
       break;
     }
-    const previous = last.getPreviousSibling();
-    last.remove();
+    const previous = $previousLeaf(last, target);
+    $removeWithEmptyParents(last, target);
     last = previous;
   }
-  line.append($createTextNode('\u2026'));
+  target.append($createTextNode('\u2026'));
+}
+
+/** The leaf before `node` inside `root`, stepping out of links and marks. */
+function $previousLeaf(node: LexicalNode, root: ElementNode) {
+  let current: LexicalNode | null = node;
+  while (current && !current.is(root)) {
+    const sibling: LexicalNode | null = current.getPreviousSibling();
+    if (sibling) {
+      return $isElementNode(sibling)
+        ? (sibling.getLastDescendant() ?? sibling)
+        : sibling;
+    }
+    current = current.getParent();
+  }
+  return null;
+}
+
+/** Removes `node`, then any element it leaves empty, up to `root`. */
+function $removeWithEmptyParents(node: LexicalNode, root: ElementNode) {
+  let parent = node.getParent();
+  node.remove();
+  while (parent && !parent.is(root) && parent.getChildrenSize() === 0) {
+    const next = parent.getParent();
+    parent.remove();
+    parent = next;
+  }
 }
 
 /** A one-line preview has no room for a card with its own controls. */

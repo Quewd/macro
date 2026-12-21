@@ -48,6 +48,8 @@ type PropertyEntityDisplayResult = {
   isLoading: Accessor<boolean>;
   /** Whether the current preview confirms access to the referenced entity. */
   hasPreviewAccess: Accessor<boolean>;
+  /** Whether the preview reports the entity no longer exists. */
+  previewDoesNotExist?: Accessor<boolean>;
   /** Block or file type for linking (null if not linkable) */
   blockOrFileType: Accessor<string | null>;
   /** URL params for navigation (e.g., message ID for threads) */
@@ -113,6 +115,10 @@ export function usePropertyEntityDisplay(
   const hasPreviewAccess = () => {
     const item = preview();
     return !!item && isAccessiblePreviewItem(item);
+  };
+  const previewDoesNotExist = () => {
+    const item = preview();
+    return !!item && !item.loading && item.access === 'does_not_exist';
   };
 
   const channelNameSource = createMemo(() => {
@@ -277,6 +283,7 @@ export function usePropertyEntityDisplay(
     icon,
     isLoading,
     hasPreviewAccess,
+    previewDoesNotExist,
     blockOrFileType,
     nativeProjectId,
     linkParams,

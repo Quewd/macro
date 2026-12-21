@@ -69,8 +69,39 @@ function searchRecentQueryOptions() {
 export function searchRecentName(entity: EntityData): string {
   const name = 'name' in entity ? entity.name : undefined;
   if (typeof name === 'string' && name.trim()) return name;
-  const kind = entity.type.replace(/_/g, ' ');
-  return `${t('tasks.untitled')} ${kind}`;
+  return t(untitledKey(entity));
+}
+
+// One key per kind, so each language words "Untitled X" its own way.
+const UNTITLED_KEYS = {
+  agent_session: 'searchResults.untitledAgentSession',
+  calendar_event: 'searchResults.untitledCalendarEvent',
+  call: 'searchResults.untitledCall',
+  channel: 'searchResults.untitledChannel',
+  channel_message: 'searchResults.untitledChannelMessage',
+  channel_thread: 'searchResults.untitledChannelThread',
+  chat: 'searchResults.untitledChat',
+  crm_company: 'searchResults.untitledCrmCompany',
+  crm_contact: 'searchResults.untitledCrmContact',
+  database: 'searchResults.untitledDatabase',
+  document: 'searchResults.untitledDocument',
+  email: 'searchResults.untitledEmail',
+  form: 'searchResults.untitledForm',
+  initiative: 'searchResults.untitledInitiative',
+  project: 'searchResults.untitledProject',
+  routine: 'searchResults.untitledRoutine',
+} as const;
+
+function untitledKey(entity: EntityData) {
+  if (
+    entity.type === 'document' &&
+    'subType' in entity &&
+    entity.subType?.type === 'task'
+  )
+    return 'searchResults.untitledTask';
+  return entity.type in UNTITLED_KEYS
+    ? UNTITLED_KEYS[entity.type as keyof typeof UNTITLED_KEYS]
+    : 'searchResults.untitledItem';
 }
 
 function entityUpdated(entity: EntityData): string | undefined {

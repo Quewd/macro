@@ -1,4 +1,23 @@
 export default {
+  // A recent item with no name, by what it is: "Untitled document".
+  untitledAgentSession: 'Untitled session',
+  untitledCalendarEvent: 'Untitled event',
+  untitledCall: 'Untitled Qonnect',
+  untitledChannel: 'Untitled conversation',
+  untitledChannelMessage: 'Untitled message',
+  untitledChannelThread: 'Untitled thread',
+  untitledChat: 'Untitled chat',
+  untitledCrmCompany: 'Unnamed company',
+  untitledCrmContact: 'Unnamed contact',
+  untitledDatabase: 'Untitled database',
+  untitledDocument: 'Untitled document',
+  untitledTask: 'Untitled Quew',
+  untitledEmail: 'No subject',
+  untitledForm: 'Untitled form',
+  untitledInitiative: 'Untitled project',
+  untitledProject: 'Untitled project',
+  untitledRoutine: 'Untitled routine',
+  untitledItem: 'Untitled item',
   // Section headings in a list's search results.
   featuredResults: 'Featured Results',
   bestMatches: 'Best Matches',

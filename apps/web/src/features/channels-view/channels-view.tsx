@@ -45,6 +45,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { lazy } from '@core/util/lazy';
 import { type ChannelEntity, ListEntityMetadataQueryProvider } from '@entity';
 import { hydrateChannelNotificationSelection } from '@queries/channel/notification-selection';
+import { useFavoritesData } from '@queries/favorites/favorites';
 import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   type Accessor,
@@ -161,7 +162,23 @@ function MobileChannelsList(props: {
     source: () => props.sources.recents,
   });
   // The phone lists every conversation in one list, favorites included, as
-  // the desktop list does: no separate tiles above it (audit #30).
+  // the desktop list does: no separate tiles above it (audit #30). Favorites
+  // with no recent message are not in Recents, so they follow its rows.
+  const favoritesData = useFavoritesData({ entityType: ['channel'] });
+  const quietFavorites = createMemo(() => {
+    const recentIds = new Set(
+      props.sources.recents.items().map((channel) => channel.id)
+    );
+    const channelsById = new Map(
+      listChannels().map((channel) => [channel.id, channel])
+    );
+    return (favoritesData()?.favorites ?? [])
+      .filter(
+        (favorite) =>
+          favorite.entityType === 'channel' && !recentIds.has(favorite.entityId)
+      )
+      .flatMap((favorite) => channelsById.get(favorite.entityId) ?? []);
+  });
   return (
     <Show when={!sectionsLoading()}>
       <Show
@@ -170,6 +187,7 @@ function MobileChannelsList(props: {
           <ChannelsMobileView
             source={mobileSearchSource}
             pinned={[]}
+            extraChannels={quietFavorites()}
             searchQuery={mobileSearchText()}
             onClearSearch={() => SearchState.setQuery('')}
             openPreview={mobileLayout() ? undefined : openPreview}
@@ -180,6 +198,7 @@ function MobileChannelsList(props: {
           sources={props.sources}
           localChannels={listChannels}
           pinned={[]}
+          quietFavorites={quietFavorites()}
           openPreview={mobileLayout() ? undefined : openPreview}
         />
       </Show>

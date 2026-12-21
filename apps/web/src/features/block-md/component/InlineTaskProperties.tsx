@@ -158,10 +158,16 @@ export function InlineTaskProperties(props: InlineTaskPropertiesProps = {}) {
         !tagDefinitionIds().has(property.propertyDefinitionId)
     );
     if (documentKind !== 'task') return visible;
+    // Start pairs with Due: where the header holds Due, its date picker
+    // edits both, so Details lists neither.
+    const excluded = new Set(props.exclude);
+    if (pairsDates() && excluded.has(SYSTEM_PROPERTY_IDS.DUE_DATE)) {
+      excluded.add(SYSTEM_PROPERTY_IDS.START_DATE);
+    }
     const shown = visible.filter(
       (property) =>
         (!props.only || props.only.includes(property.propertyDefinitionId)) &&
-        !props.exclude?.includes(property.propertyDefinitionId)
+        !excluded.has(property.propertyDefinitionId)
     );
     const order: readonly string[] = [
       SYSTEM_PROPERTY_IDS.STATUS,
@@ -231,7 +237,8 @@ export function InlineTaskProperties(props: InlineTaskPropertiesProps = {}) {
   };
   // Start and Due tell the two date pills apart, in place of their names.
   const datePrefix = (property: Property) => {
-    if (!pairsDates()) return undefined;
+    // The header's lone due pill is already labelled by its card.
+    if (!pairsDates() || props.only) return undefined;
     const field = dateFieldOf(property.propertyDefinitionId);
     if (!field) return undefined;
     return field === 'start' ? t('taskDates.start') : t('taskDates.due');
