@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM email_draft_attachment_removals r WHERE r.message_id=$1 AND\n                    (trim(both '<>' from r.content_id)=ANY($2) OR trim(both '<>' from r.content_id)=(SELECT trim(both '<>' from content_id) FROM email_attachments WHERE id=$3))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c7ca8e6bc6de91e8cce8fdd6f5c209c1426b7aba1b3bb4c85e4bff11d10b2912"
+}

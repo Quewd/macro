@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::attachment_content_id::attachment_content_ids;
 use crate::domain::models::error::LOCK_NOT_AVAILABLE;
 use crate::domain::{
     mailbox::{AFTER_PROVIDER_ATTEMPTS, AFTER_PROVIDER_RETRY_DELAY, DatabaseFailure, MailboxKey},
@@ -933,4 +934,36 @@ async fn a_moved_version_without_an_edit_is_logged() {
     assert_eq!(*level, tracing::Level::INFO);
     assert_eq!(event["message_id"], lease.message_id.to_string());
     assert_eq!(event["stage"], "ready");
+}
+
+#[tokio::test]
+async fn a_file_uploaded_under_the_legacy_content_id_host_is_not_uploaded_again() {
+    let h = harness(Some(DraftStage::Attachments));
+    {
+        let mut state = h.0.lock().unwrap();
+        let [current, legacy] = attachment_content_ids("file-1");
+        state
+            .lease
+            .checkpoint
+            .as_mut()
+            .unwrap()
+            .prepared
+            .files
+            .push(DraftFile {
+                content_id: current,
+                ..file()
+            });
+        state.attachments.push(DraftAttachment {
+            content_id: Some(format!("<{legacy}>")),
+            ..uploaded("notes.txt")
+        });
+    }
+    let service = service(&h);
+    for _ in 0..3 {
+        service.execute_once().await.unwrap();
+    }
+    let state = h.0.lock().unwrap();
+    assert!(state.failure.is_none(), "{:?}", state.failure);
+    assert_eq!(state.additions, 0);
+    assert_eq!(state.submissions, 1);
 }
