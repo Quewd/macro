@@ -1,3 +1,5 @@
+import { DOCS_PUBLISHED } from '@app/constants/docs-links';
+
 const QUICK_START = `npm install @quewd/sdk
 export MACRO_API_KEY="<your token>"`;
 
@@ -72,8 +74,12 @@ export function agentSetupMarkdown(input: {
     `## ${copy.anotherToken}`,
     codeBlock(NEW_TOKEN_SNIPPET, 'ts'),
     copy.anotherTokenSettings,
-    `## ${copy.docsHeading}`,
-    `- [${copy.productDocs}](${PRODUCT_DOCS_URL})`,
+    ...(DOCS_PUBLISHED
+      ? [
+          `## ${copy.docsHeading}`,
+          `- [${copy.productDocs}](${PRODUCT_DOCS_URL})`,
+        ]
+      : []),
     `## ${copy.openApp}`,
     `[${copy.openAppLink}](${openAppUrl})`,
   ];

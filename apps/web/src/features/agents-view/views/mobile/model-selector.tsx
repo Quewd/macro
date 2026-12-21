@@ -34,7 +34,9 @@ export function MobileModelSelector() {
     () =>
       opensOnModelList({
         model: state.model,
-        customAgent: Boolean(state.agent && state.agent.id !== QUEWD_PERSONA_ID),
+        customAgent: Boolean(
+          state.agent && state.agent.id !== QUEWD_PERSONA_ID
+        ),
         effortOptions: state.effort?.options.length ?? 0,
         speeds: state.speeds ?? [],
         lockedModels: [...state.models, ...state.suggestedModels].some(

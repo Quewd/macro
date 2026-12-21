@@ -1,5 +1,4 @@
 import { useOpenAgentDm } from '@app/features/agent-dms/open-agent-dm';
-import { useHasPaidAccess } from '@core/auth/license';
 import {
   type AgentKind,
   isCoderHarness,
@@ -9,13 +8,14 @@ import { AGENTS_TOUR } from '@app/features/agents-view/tour';
 import { t } from '@app/lib/i18n';
 import { useSplitBackInterceptor } from '@components/app/split-layout/back-interceptor';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import { useHasPaidAccess } from '@core/auth/license';
 import { ModelCatalogPicker } from '@core/component/AI/component/input/ModelCatalogPicker';
 import {
   currentModelId,
   DEFAULT_MODEL,
   FREE_DEFAULT_MODEL,
   MODEL_PRETTYNAME,
-  Model,
+  type Model,
 } from '@core/component/AI/constant/model';
 import {
   catalogModelLabel,

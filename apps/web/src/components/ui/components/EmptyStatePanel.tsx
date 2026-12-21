@@ -1,3 +1,4 @@
+import { docsLink } from '@app/constants/docs-links';
 import { openExternalUrl } from '@core/util/url';
 import { type Component, children, type JSXElement, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -113,7 +114,7 @@ export function EmptyStatePanel(props: EmptyStatePanelProps) {
             primaryActionContent() ||
             props.primaryAction ||
             props.secondaryAction ||
-            props.documentationUrl
+            docsLink(props.documentationUrl)
           }
         >
           <div
@@ -152,7 +153,7 @@ export function EmptyStatePanel(props: EmptyStatePanelProps) {
                 </PillButton>
               )}
             </Show>
-            <Show when={props.documentationUrl}>
+            <Show when={docsLink(props.documentationUrl)}>
               {(url) => (
                 <PillButton
                   tone="subtle"

@@ -1,3 +1,4 @@
+import { DOCS_PUBLISHED } from '@app/constants/docs-links';
 import { ToggleSwitch } from '@ui';
 import { Show } from 'solid-js';
 import { BotFormSection } from './BotFormSection';
@@ -29,7 +30,7 @@ export function BotAgentSection(props: {
         />
       </div>
 
-      <Show when={props.checked}>
+      <Show when={props.checked && DOCS_PUBLISHED}>
         <div class="mt-4 border-t border-edge-muted pt-3">
           <a
             class="inline-flex h-7 items-center rounded-md border border-edge-muted px-2 text-xs font-medium text-ink-muted hover:bg-hover hover:text-ink"

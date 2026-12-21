@@ -1,4 +1,4 @@
-import { LIST_VIEW_DOCS_URL } from '@app/constants/docs-links';
+import { docsLink, LIST_VIEW_DOCS_URL } from '@app/constants/docs-links';
 import { openAgentsPage } from '@app/features/agents-view/primitives/open-page';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
@@ -10,6 +10,7 @@ import PaperPlaneTiltIcon from '@icon/system/regular/paper-plane-tilt.svg';
 import PlugsConnectedIcon from '@icon/system/regular/plugs-connected.svg';
 import PuzzlePieceIcon from '@icon/system/regular/puzzle-piece.svg';
 import { Hotkey } from '@ui';
+import { Show } from 'solid-js';
 import { SetupRow } from './home-rows';
 
 /*******************************************************************************
@@ -76,16 +77,20 @@ export function ChatTipsSection() {
           }
           onActivate={() => openSettings('Agent')}
         />
-        <SetupRow
-          icon={<BookOpenIcon class="size-4" />}
-          title="Learn about the agent"
-          desc="What it can do and how to get the most out of it"
-          trailing={
-            /* The arrow MUST stay BLACK. See comment at top of file. */
-            <ArrowUpRightIcon class={SETUP_ROW_ARROW_CLASSES} />
-          }
-          href={LIST_VIEW_DOCS_URL.agents}
-        />
+        <Show when={docsLink(LIST_VIEW_DOCS_URL.agents)}>
+          {(url) => (
+            <SetupRow
+              icon={<BookOpenIcon class="size-4" />}
+              title="Learn about the agent"
+              desc="What it can do and how to get the most out of it"
+              trailing={
+                /* The arrow MUST stay BLACK. See comment at top of file. */
+                <ArrowUpRightIcon class={SETUP_ROW_ARROW_CLASSES} />
+              }
+              href={url()}
+            />
+          )}
+        </Show>
       </div>
     </section>
   );
