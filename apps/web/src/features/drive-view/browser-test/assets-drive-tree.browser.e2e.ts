@@ -373,7 +373,7 @@ for (const width of [1440, 1024, 760]) {
     const menu = page.locator('[data-drive-controls-menu-content]');
     await expect(menu).toBeVisible();
     // A menu, not a toolbar: rows, and no New (New lives in the sidebar).
-    await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: 'Ask iQ' })).toBeVisible();
     await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
     await expect(menu.getByText('New', { exact: true })).toHaveCount(0);
     await expect(

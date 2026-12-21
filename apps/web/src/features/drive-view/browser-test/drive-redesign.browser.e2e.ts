@@ -1237,7 +1237,7 @@ test('the controls menu floats over the page: rows, no New, closes on outside cl
 
   await openControls(page);
   const menu = page.locator('[data-drive-controls-menu-content]');
-  for (const name of [/Ask AI/, /Filter files/]) {
+  for (const name of [/Ask iQ/, /Filter files/]) {
     await expect(menu.getByRole('menuitem', { name })).toBeVisible();
   }
   for (const name of ['List view', 'Grid view']) {

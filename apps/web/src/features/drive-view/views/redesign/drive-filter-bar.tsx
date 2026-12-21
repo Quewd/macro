@@ -251,7 +251,7 @@ export function DriveControlsMenu(props: {
                 onSelect={handleAskAi}
               >
                 <SparkleIcon class="size-4 shrink-0" aria-hidden="true" />
-                <span class="flex-1">{t('drive.askAi')}</span>
+                <span class="flex-1">{t('entityActions.askQuewd')}</span>
               </Dropdown.Item>
               <Dropdown.Item
                 data-testid="drive-filter-menu"
