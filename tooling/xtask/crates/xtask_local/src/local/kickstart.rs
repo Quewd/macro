@@ -394,7 +394,7 @@ pub fn build(
             "body": {
                 "user": {
                     "email": "admin@quewd.com",
-                    "password": "macroIsGreat!",
+                    "password": "local-admin-password-not-a-secret",
                 },
                 "registration": {
                     "applicationId": "3c219e58-ed0e-4b18-ad48-f4f92793ae32", // FusionAuth's reserved client application id

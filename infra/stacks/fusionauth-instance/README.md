@@ -30,9 +30,12 @@ Important Keys:
 
 ```
 username: admin@quewd.com
-password: macroIsGreat!
-api-key: bf69486b-4733-4954-a44e-2e1b5f2c8a91
+password: local-admin-password-not-a-secret
+api-key: local-fusionauth-api-key-not-a-secret
 ```
+
+A local instance set up before these values changed still holds the old ones and
+answers 401: reset its FusionAuth volume and run `just setup` again.
 
 ## Sign-in validation error message
 

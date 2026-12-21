@@ -1,7 +1,7 @@
 {
   "apiKeys": [
     {
-      "key": "bf69486b-4733-4954-a44e-2e1b5f2c8a91",
+      "key": "local-fusionauth-api-key-not-a-secret",
       "description": "Local Development API Key"
     }
   ],
@@ -25,7 +25,7 @@
       "body": {
         "user": {
           "email": "admin@macro.com",
-          "password": "macroIsGreat!"
+          "password": "local-admin-password-not-a-secret"
         },
         "registration": {
           "applicationId": "3c219e58-ed0e-4b18-ad48-f4f92793ae32",

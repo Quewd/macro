@@ -347,6 +347,13 @@ Keep this runtime override outside feature commits. Verify the request that
 triggered the crash, not just the health endpoint: document storage can start
 successfully and then exhaust the default worker stack on a Soup request.
 
+FusionAuth's local API key and admin password are the placeholders
+`local-fusionauth-api-key-not-a-secret` and `local-admin-password-not-a-secret`,
+set only when its database is first filled. A stack created with the earlier
+values answers 401 to the services: start it once with `--fresh` (or, for the
+standalone `infra/stacks/fusionauth-instance`, remove its FusionAuth volume and
+run `just setup`).
+
 On SELinux hosts, FusionAuth can become healthy while silently skipping an
 unreadable kickstart. The generated per-instance kickstart directory uses
 `:ro,Z`: read-only with a private container label. Regenerate the override with

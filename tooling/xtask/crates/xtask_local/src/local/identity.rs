@@ -10,7 +10,7 @@
 
 /// FusionAuth API key registered by the kickstart and used by services that
 /// call the FusionAuth admin API (auth-service).
-pub const FUSIONAUTH_API_KEY: &str = "bf69486b-4733-4954-a44e-2e1b5f2c8a91";
+pub const FUSIONAUTH_API_KEY: &str = "local-fusionauth-api-key-not-a-secret";
 
 /// HS256 signing key id imported by the kickstart and referenced by the tenant
 /// / application JWT config.
