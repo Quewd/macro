@@ -1,4 +1,5 @@
 import '@entity/composed/ListEntity.css';
+import { GridContentRow } from '@app/components/list/GridContentRow';
 import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
@@ -112,21 +113,25 @@ function PanelList() {
       <ListLayoutProvider ref={root}>
         <Switch>
           <Match when={source.isLoading()}>
-            <HomeListSkeleton grouped />
+            <GridContentRow>
+              <HomeListSkeleton grouped />
+            </GridContentRow>
           </Match>
           <Match when={source.error()}>
-            <div class="flex flex-col items-center gap-3 p-4 text-sm text-ink-muted">
-              <span>{t('drive.loadFailed')}</span>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  fireAndForget(source.refresh(), 'side-panel-recents')
-                }
-              >
-                {t('drive.tryAgain')}
-              </Button>
-            </div>
+            <GridContentRow>
+              <div class="flex flex-col items-center gap-3 p-4 text-sm text-ink-muted">
+                <span>{t('drive.loadFailed')}</span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    fireAndForget(source.refresh(), 'side-panel-recents')
+                  }
+                >
+                  {t('drive.tryAgain')}
+                </Button>
+              </div>
+            </GridContentRow>
           </Match>
           <Match when={true}>
             <div

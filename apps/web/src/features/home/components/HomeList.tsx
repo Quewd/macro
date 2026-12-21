@@ -1,3 +1,4 @@
+import { GridContentRow } from '@app/components/list/GridContentRow';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
 import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
@@ -716,19 +717,21 @@ export function HomeList(props: HomeListProps) {
       >
         <Show when={source.warning()}>
           {(warning) => (
-            <div
-              role="status"
-              class="flex items-center gap-2 px-4 pb-2 text-xs text-ink-muted"
-            >
-              <span>{warning()}</span>
-              <button
-                type="button"
-                class="underline"
-                onClick={() => fireAndForget(source.refresh(), 'home')}
+            <GridContentRow>
+              <div
+                role="status"
+                class="flex items-center gap-2 px-4 pb-2 text-xs text-ink-muted"
               >
-                Retry
-              </button>
-            </div>
+                <span>{warning()}</span>
+                <button
+                  type="button"
+                  class="underline"
+                  onClick={() => fireAndForget(source.refresh(), 'home')}
+                >
+                  Retry
+                </button>
+              </div>
+            </GridContentRow>
           )}
         </Show>
         <PullToRefresh
@@ -764,43 +767,49 @@ export function HomeList(props: HomeListProps) {
                   !isPullRefreshing()
                 }
               >
-                <div class="min-h-0 flex-1 overflow-hidden touch:pt-(--mobile-content-inset-top)">
-                  <HomeListSkeleton
-                    grouped={state.groupBy === 'date' && !state.search.trim()}
-                  />
-                </div>
+                <GridContentRow>
+                  <div class="min-h-0 flex-1 overflow-hidden touch:pt-(--mobile-content-inset-top)">
+                    <HomeListSkeleton
+                      grouped={state.groupBy === 'date' && !state.search.trim()}
+                    />
+                  </div>
+                </GridContentRow>
               </Match>
 
               <Match when={!forceEmptyState() && source.error()}>
-                <div
-                  ref={setEmptyViewport}
-                  class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto pb-[max(1rem,var(--mobile-content-inset-bottom,0px))] touch:pt-(--mobile-content-inset-top) text-sm text-ink-muted"
-                >
-                  <span>Home couldn’t be loaded.</span>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => fireAndForget(source.refresh(), 'home')}
+                <GridContentRow>
+                  <div
+                    ref={setEmptyViewport}
+                    class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto pb-[max(1rem,var(--mobile-content-inset-bottom,0px))] touch:pt-(--mobile-content-inset-top) text-sm text-ink-muted"
                   >
-                    Try again
-                  </Button>
-                </div>
+                    <span>Home couldn’t be loaded.</span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => fireAndForget(source.refresh(), 'home')}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                </GridContentRow>
               </Match>
 
               <Match when={forceEmptyState() || rows().length === 0}>
-                <div
-                  ref={setEmptyViewport}
-                  class="min-h-0 flex-1 overflow-y-auto pb-[max(1rem,var(--mobile-content-inset-bottom,0px))]"
-                >
-                  {/* A new account's Home starts empty, when the tutorial
+                <GridContentRow>
+                  <div
+                    ref={setEmptyViewport}
+                    class="min-h-0 flex-1 overflow-y-auto pb-[max(1rem,var(--mobile-content-inset-bottom,0px))]"
+                  >
+                    {/* A new account's Home starts empty, when the tutorial
                       matters most. Touch devices show no tutorial, so there
                       the empty state keeps its own top inset. */}
-                  <Show when={showsPinned()}>{props.pinned}</Show>
-                  <Show when={showsTutorial()}>
-                    <HomeTutorial />
-                  </Show>
-                  <HomeEmptyState />
-                </div>
+                    <Show when={showsPinned()}>{props.pinned}</Show>
+                    <Show when={showsTutorial()}>
+                      <HomeTutorial />
+                    </Show>
+                    <HomeEmptyState />
+                  </div>
+                </GridContentRow>
               </Match>
 
               <Match when={true}>
@@ -819,9 +828,13 @@ export function HomeList(props: HomeListProps) {
                       aria-hidden="true"
                       class="h-0 touch:h-(--mobile-content-inset-top)"
                     />
-                    <Show when={showsPinned()}>{props.pinned}</Show>
+                    <Show when={showsPinned()}>
+                      <GridContentRow>{props.pinned}</GridContentRow>
+                    </Show>
                     <Show when={showsTutorial()}>
-                      <HomeTutorial />
+                      <GridContentRow>
+                        <HomeTutorial />
+                      </GridContentRow>
                     </Show>
                   </div>
                   <Virtualizer
