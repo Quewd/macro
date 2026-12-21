@@ -1,0 +1,98 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { IQ_KINDS, mountIQ } from './quewd-iq';
+
+/** A 2D context that draws nothing and counts every frame's clear. */
+function fakeContext(frames: { count: number }) {
+  const gradient = { addColorStop: () => {} };
+  return new Proxy(
+    {},
+    {
+      get: (_, key) => {
+        if (key === 'clearRect') return () => frames.count++;
+        if (typeof key === 'string' && key.startsWith('create'))
+          return () => gradient;
+        return () => {};
+      },
+      set: () => true,
+    }
+  );
+}
+
+let frames: { count: number };
+let queue: FrameRequestCallback[];
+
+/** Run the frames the page asked for, `n` times over. */
+function tick(n: number) {
+  for (let i = 0; i < n; i++) {
+    const due = queue;
+    queue = [];
+    for (const callback of due) callback(performance.now());
+  }
+}
+
+beforeEach(() => {
+  frames = { count: 0 };
+  queue = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    queue.push(callback);
+    return queue.length;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () => fakeContext(frames) as unknown as CanvasRenderingContext2D
+  );
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(96);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(96);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.body.innerHTML = '';
+});
+
+function host() {
+  const el = document.createElement('div');
+  document.body.append(el);
+  return el;
+}
+
+it('draws every kind', () => {
+  for (const kind of IQ_KINDS) {
+    const el = host();
+    mountIQ(el, kind);
+    expect(el.querySelector('canvas, svg')).not.toBeNull();
+  }
+});
+
+it('stops drawing once destroyed', () => {
+  const iq = mountIQ(host(), 'core');
+  tick(3);
+  expect(frames.count).toBe(3);
+  iq.destroy();
+  tick(3);
+  expect(frames.count).toBe(3);
+  expect(queue).toHaveLength(0);
+});
+
+it('a still character draws one frame, and again on a new state', () => {
+  const el = host();
+  const iq = mountIQ(el, 'waves', { still: true });
+  tick(5);
+  expect(frames.count).toBe(1);
+  iq.setState('talk');
+  tick(5);
+  expect(frames.count).toBe(2);
+  expect(el.classList.contains('talk')).toBe(true);
+  iq.destroy();
+});
+
+it('keeps each character’s state its own', () => {
+  const a = host();
+  const b = host();
+  const first = mountIQ(a, 'floater-3d');
+  mountIQ(b, 'floater-flat');
+  first.setState('listen');
+  expect(a.classList.contains('listen')).toBe(true);
+  expect(b.classList.contains('listen')).toBe(false);
+});

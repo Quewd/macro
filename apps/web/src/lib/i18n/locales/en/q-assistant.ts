@@ -10,11 +10,8 @@ export default {
   settings: 'iQ settings',
   // iQ's panel, top to bottom
   customize: 'Customize iQ',
-  pickGuy: 'Pick your guy',
-  pickBody: 'Body',
-  accessories: 'Accessories',
-  wearNothing: 'None',
-  face: 'Face',
+  pickCharacter: 'Pick a character',
+  pickStyle: 'Pick a style',
   close: 'Close',
   moreActions: 'More',
   openInNewWindow: 'Open in new window',

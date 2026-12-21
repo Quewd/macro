@@ -9,49 +9,49 @@ vi.mock('@service-agent-harness/client', () => ({
   agentHarnessServiceClient: harness,
 }));
 
-import { DEFAULT_MASCOT, type Mascot } from './mascot';
+import { DEFAULT_IQ_LOOK, type IQLook } from './look';
 import {
-  createMascotChoice,
-  type MascotServer,
-  mascotKey,
-  resetMascotSync,
-} from './mascot-store';
+  createIQLookChoice,
+  type IQLookServer,
+  iqLookKey,
+  resetIQLookSync,
+} from './look-store';
 
 /** A server that keeps nothing and is never reached. */
-const offline: MascotServer = {
+const offline: IQLookServer = {
   read: async () => undefined,
   save: async () => {},
 };
 
+const comic: IQLook = { character: 'floater', style: 'floater-comic' };
+const sand: IQLook = { character: 'orb', style: 'sand' };
+
 afterEach(() => {
   localStorage.clear();
-  resetMascotSync();
+  resetIQLookSync();
 });
 
 it('saves each person’s iQ apart and reads it back', () => {
   createRoot((dispose) => {
     const [user, setUser] = createSignal<string | undefined>('ana');
-    const choice = createMascotChoice(user, offline);
-    expect(choice.mascot()).toEqual(DEFAULT_MASCOT);
-    choice.update({ character: 'P', gear: ['cap'] });
-    expect(JSON.parse(localStorage.getItem(mascotKey('ana'))!)).toMatchObject({
-      character: 'P',
-      gear: ['cap'],
-    });
+    const choice = createIQLookChoice(user, offline);
+    expect(choice.look()).toEqual(DEFAULT_IQ_LOOK);
+    choice.update(comic);
+    expect(JSON.parse(localStorage.getItem(iqLookKey('ana'))!)).toEqual(comic);
     setUser('ben');
-    expect(choice.mascot()).toEqual(DEFAULT_MASCOT);
-    choice.update({ animal: 'fox' });
+    expect(choice.look()).toEqual(DEFAULT_IQ_LOOK);
+    choice.update(sand);
     setUser('ana');
-    expect(choice.mascot()).toMatchObject({ character: 'P', animal: 'none' });
+    expect(choice.look()).toEqual(comic);
     dispose();
   });
 });
 
 it('ignores a broken saved value', () => {
-  localStorage.setItem(mascotKey('cy'), '{not json');
+  localStorage.setItem(iqLookKey('cy'), '{not json');
   createRoot((dispose) => {
-    expect(createMascotChoice(() => 'cy', offline).mascot()).toEqual(
-      DEFAULT_MASCOT
+    expect(createIQLookChoice(() => 'cy', offline).look()).toEqual(
+      DEFAULT_IQ_LOOK
     );
     dispose();
   });
@@ -60,37 +60,29 @@ it('ignores a broken saved value', () => {
 it('redraws every iQ on screen when one of them saves', () => {
   const { a, b, dispose } = createRoot((dispose) => ({
     dispose,
-    a: createMascotChoice(() => 'dee', offline),
-    b: createMascotChoice(() => 'dee', offline),
+    a: createIQLookChoice(() => 'dee', offline),
+    b: createIQLookChoice(() => 'dee', offline),
   }));
-  a.update({ character: 'K' });
-  expect(b.mascot().character).toBe('K');
+  a.update(comic);
+  expect(b.look()).toEqual(comic);
   dispose();
 });
 
 describe('iQ across devices', () => {
-  function serverWith(saved: Mascot | null) {
+  function serverWith(saved: unknown) {
     let stored: unknown = saved;
     return {
       read: vi.fn(async () => stored),
-      save: vi.fn(async (mascot: Mascot) => {
-        stored = mascot;
+      save: vi.fn(async (look: IQLook) => {
+        stored = look;
       }),
     };
   }
 
-  const robot: Mascot = {
-    character: 'C',
-    form: 'full',
-    face: 3,
-    gear: ['cap'],
-    animal: 'none',
-  };
-
-  async function choose(userId: string, server: MascotServer) {
+  async function choose(userId: string, server: IQLookServer) {
     const { choice, dispose } = createRoot((dispose) => ({
       dispose,
-      choice: createMascotChoice(() => userId, server),
+      choice: createIQLookChoice(() => userId, server),
     }));
     await vi.waitFor(() => expect(server.read).toHaveBeenCalled());
     await Promise.resolve();
@@ -98,45 +90,51 @@ describe('iQ across devices', () => {
   }
 
   it('shows the iQ picked on another device', async () => {
-    const server = serverWith(robot);
+    const server = serverWith(comic);
     const { choice, dispose } = await choose('eve', server);
-    await vi.waitFor(() => expect(choice.mascot()).toEqual(robot));
+    await vi.waitFor(() => expect(choice.look()).toEqual(comic));
+    dispose();
+  });
+
+  it('reads an old saved mascot as the default look', async () => {
+    const server = serverWith({
+      character: 'C',
+      form: 'full',
+      face: 3,
+      gear: ['cap'],
+      animal: 'none',
+    });
+    const { choice, dispose } = await choose('old', server);
+    await vi.waitFor(() => expect(choice.look()).toEqual(DEFAULT_IQ_LOOK));
     dispose();
   });
 
   it('saves a pick for every device, and a second device shows it', async () => {
     const server = serverWith(null);
     const laptop = await choose('fay', server);
-    laptop.choice.update({ character: 'K', form: 'tuck' });
-    expect(server.save).toHaveBeenCalledWith(
-      expect.objectContaining({ character: 'K', form: 'tuck' })
-    );
+    laptop.choice.update(sand);
+    expect(server.save).toHaveBeenCalledWith(sand);
     laptop.dispose();
 
     // A second device: its own storage, the same server.
     localStorage.clear();
-    resetMascotSync();
+    resetIQLookSync();
     const phone = await choose('fay', server);
-    await vi.waitFor(() =>
-      expect(phone.choice.mascot()).toMatchObject({
-        character: 'K',
-        form: 'tuck',
-      })
-    );
+    await vi.waitFor(() => expect(phone.choice.look()).toEqual(sand));
     phone.dispose();
   });
 
   it('keeps a pick this browser made before the server kept one', async () => {
-    localStorage.setItem(mascotKey('gus'), JSON.stringify(robot));
+    localStorage.setItem(iqLookKey('gus'), JSON.stringify(comic));
     const server = serverWith(null);
     const { choice, dispose } = await choose('gus', server);
-    await vi.waitFor(() => expect(server.save).toHaveBeenCalledWith(robot));
-    expect(choice.mascot()).toEqual(robot);
+    await vi.waitFor(() => expect(server.save).toHaveBeenCalledWith(comic));
+    expect(choice.look()).toEqual(comic);
     dispose();
   });
 
   it('keeps this device’s pick when the server can’t be reached', async () => {
-    localStorage.setItem(mascotKey('hal'), JSON.stringify(robot));
+    localStorage.setItem(iqLookKey('hal'), JSON.stringify(comic));
     const server = {
       read: vi.fn(async () => {
         throw new Error('offline');
@@ -144,7 +142,7 @@ describe('iQ across devices', () => {
       save: vi.fn(async () => {}),
     };
     const { choice, dispose } = await choose('hal', server);
-    expect(choice.mascot()).toEqual(robot);
+    expect(choice.look()).toEqual(comic);
     expect(server.save).not.toHaveBeenCalled();
     dispose();
   });
@@ -157,14 +155,14 @@ describe('iQ across devices', () => {
     };
     const { choice, dispose } = createRoot((dispose) => ({
       dispose,
-      choice: createMascotChoice(() => 'ivy', server),
+      choice: createIQLookChoice(() => 'ivy', server),
     }));
     await vi.waitFor(() => expect(server.read).toHaveBeenCalled());
-    choice.update({ character: 'K' });
-    answer(robot);
+    choice.update(comic);
+    answer(sand);
     await Promise.resolve();
     await Promise.resolve();
-    expect(choice.mascot().character).toBe('K');
+    expect(choice.look()).toEqual(comic);
     dispose();
   });
 });
