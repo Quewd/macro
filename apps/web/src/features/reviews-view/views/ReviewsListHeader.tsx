@@ -30,7 +30,9 @@ export function ReviewsListHeader(props: {
     value: ReviewsStatusTabId | undefined;
     onChange: (value: ReviewsStatusTabId) => void;
   };
-  /** Filters, layout, view options, New, then Search. */
+  /** The view options, in the title row's sliders menu. */
+  menu?: JSX.Element;
+  /** New, then Search. */
   children: JSX.Element;
 }) {
   const [actions, setActions] = createSignal<HTMLDivElement>();
@@ -61,6 +63,7 @@ export function ReviewsListHeader(props: {
   return (
     <ListHeader
       actionsRef={setActions}
+      menu={props.menu}
       title={
         <div class="flex min-w-0 items-center gap-3">
           <div class={cn('min-w-0', collapsed('scope') && 'hidden')}>

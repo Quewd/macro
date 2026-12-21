@@ -2,10 +2,15 @@ import {
   type ListControlOption,
   ListFilterDropdown,
   type ListFilterGroup,
-  ListSortDropdown,
   MobileFilterDrawer,
   useViewControlHotkeys,
 } from '@app/components/view-shell';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import {
+  type PageControlsApi,
+  PageControlsMenu,
+} from '@app/components/view-shell/page-controls-menu';
+import { t } from '@app/lib/i18n';
 import { PrOriginIcon, PrPriorityIcon } from '@block-pr/component/PrLinks';
 import {
   PR_PRIORITY_IDS,
@@ -13,13 +18,11 @@ import {
   type PrLinkKind,
 } from '@block-pr/data/pr-links';
 import { PR_ORIGIN_LABELS, PR_ORIGIN_TOOLS } from '@block-pr/data/pr-origin';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
 import { Accordion } from '@kobalte/core/accordion';
-import { ButtonGroup } from '@ui';
 import { createSignal, For } from 'solid-js';
 import { UNKNOWN_ORIGIN } from '../reviews-filter';
 import type {
@@ -146,23 +149,21 @@ function isSelected(
 export const activeReviewsFilterCount = (selected: ReviewsFilterSelection) =>
   Object.values(selected).reduce((count, ids) => count + ids.length, 0);
 
+/**
+ * The Reviews list's view options as the title row's floating menu: Ask iQ,
+ * Filter, the layout and Sort. Filter drops its own menu from the sliders
+ * button; `s` opens Sort.
+ */
 export function ReviewsControls(
   props: ReviewsControlProps & {
     layout: ReviewsLayout;
     onLayoutChange: (layout: ReviewsLayout) => void;
+    search?: () => string;
   }
 ) {
   const panel = useSplitPanelOrThrow();
-  const [openMenu, setOpenMenu] = createSignal<'filters' | 'sort'>();
-  let filterTrigger: HTMLButtonElement | undefined;
-  let sortTrigger: HTMLButtonElement | undefined;
-
-  const handleMenuOpenChange =
-    (menu: 'filters' | 'sort') => (open: boolean) => {
-      setOpenMenu((current) =>
-        open ? menu : current === menu ? undefined : current
-      );
-    };
+  const [filterOpen, setFilterOpen] = createSignal(false);
+  let controls: PageControlsApi | undefined;
 
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
@@ -170,16 +171,15 @@ export function ReviewsControls(
     filter: {
       description: 'Filter pull requests',
       run: () => {
-        if (!filterTrigger) return false;
-        setOpenMenu('filters');
+        setFilterOpen(true);
         return true;
       },
     },
     sort: {
       description: 'Sort pull requests',
       run: () => {
-        if (!sortTrigger) return false;
-        setOpenMenu('sort');
+        if (!controls) return false;
+        controls.openChoice('sort');
         return true;
       },
     },
@@ -188,59 +188,58 @@ export function ReviewsControls(
   const activeCount = () => activeReviewsFilterCount(props.selected);
 
   return (
-    <>
-      <HeaderActionGroup label="Review filters" size="md">
-        <ListFilterDropdown
-          grouped
-          size={activeCount() ? 'md' : 'icon-md'}
-          label="Filter pull requests"
-          activeCount={activeCount()}
-          groups={filterGroups(props)}
-          open={openMenu() === 'filters'}
-          onOpenChange={handleMenuOpenChange('filters')}
-          triggerRef={(element) => (filterTrigger = element)}
-          isSelected={(group, id) => isSelected(props, group, id)}
-          selectedIds={(group) => props.selected[group]}
-          onSelectionChange={props.onFilterChange}
-          onClear={props.onClearFilters}
-        />
-      </HeaderActionGroup>
-      <HeaderActionGroup label="Review layout" size="md">
-        <ButtonGroup.Button
-          aria-label="List"
-          tooltip="List"
-          variant="ghost"
-          size="icon-md"
-          aria-pressed={props.layout === 'list'}
-          onClick={() => props.onLayoutChange('list')}
-        >
-          <ListIcon class="size-4" />
-        </ButtonGroup.Button>
-        <ButtonGroup.Button
-          aria-label="Board"
-          tooltip="Board"
-          variant="ghost"
-          size="icon-md"
-          aria-pressed={props.layout === 'board'}
-          onClick={() => props.onLayoutChange('board')}
-        >
-          <BoardIcon class="size-4" />
-        </ButtonGroup.Button>
-      </HeaderActionGroup>
-      <HeaderActionGroup label="Review view options" size="md">
-        <ListSortDropdown
-          grouped
-          size="icon-md"
-          label="Sort pull requests"
-          value={props.sort}
-          options={SORT_OPTIONS}
-          open={openMenu() === 'sort'}
-          onChange={props.onSortChange}
-          onOpenChange={handleMenuOpenChange('sort')}
-          triggerRef={(element) => (sortTrigger = element)}
-        />
-      </HeaderActionGroup>
-    </>
+    <PageControlsMenu
+      api={(api) => {
+        controls = api;
+      }}
+      askIq={{ instructions: ASK_IQ_INSTRUCTIONS.reviews, query: props.search }}
+      filter={{
+        activeCount: activeCount(),
+        onOpen: () => setFilterOpen(true),
+        control: (
+          <ListFilterDropdown
+            label="Filter pull requests"
+            activeCount={activeCount()}
+            groups={filterGroups(props)}
+            open={filterOpen()}
+            onOpenChange={setFilterOpen}
+            isSelected={(group, id) => isSelected(props, group, id)}
+            selectedIds={(group) => props.selected[group]}
+            onSelectionChange={props.onFilterChange}
+            onClear={props.onClearFilters}
+          />
+        ),
+      }}
+      choices={[
+        {
+          key: 'layout',
+          label: t('viewMenus.layout'),
+          value: props.layout,
+          options: [
+            {
+              id: 'list',
+              label: t('viewMenus.layoutList'),
+              icon: () => <ListIcon class="size-4" />,
+            },
+            {
+              id: 'board',
+              label: t('viewMenus.layoutBoard'),
+              icon: () => <BoardIcon class="size-4" />,
+            },
+          ],
+          onChange: (layout) =>
+            props.onLayoutChange(layout === 'board' ? 'board' : 'list'),
+          inline: true,
+        },
+        {
+          key: 'sort',
+          label: t('viewMenus.sort'),
+          value: props.sort,
+          options: SORT_OPTIONS,
+          onChange: (sort) => props.onSortChange(sort as ReviewsSortId),
+        },
+      ]}
+    />
   );
 }
 

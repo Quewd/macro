@@ -8,6 +8,8 @@ import {
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { t } from '@app/lib/i18n';
 import {
@@ -256,6 +258,14 @@ export function RoutinesList(props: {
               </h1>
               {tabs()}
             </div>
+          }
+          menu={
+            <PageControlsMenu
+              askIq={{
+                instructions: ASK_IQ_INSTRUCTIONS.routines,
+                query: search,
+              }}
+            />
           }
         >
           <ViewCreateButton

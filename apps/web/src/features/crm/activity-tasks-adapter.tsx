@@ -5,7 +5,10 @@ import {
 } from '@app/components/view-shell/ListHeader';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
-import { TasksControls } from '@app/features/tasks-view/components/TasksControls';
+import {
+  TasksControls,
+  TasksControlsMenu,
+} from '@app/features/tasks-view/components/TasksControls';
 import { useTasksDataSource } from '@app/features/tasks-view/queries/use-tasks-query';
 import { TasksContent } from '@app/features/tasks-view/tasks-content';
 import {
@@ -122,8 +125,14 @@ function ActivityTasksBody(props: {
       }
     >
       <Show when={!isTouchDevice()}>
-        <ListHeader title={props.title ?? t('crm.salesTasks')}>
-          {controls()}
+        <ListHeader
+          title={props.title ?? t('crm.salesTasks')}
+          menu={<TasksControlsMenu />}
+        >
+          <ViewCreateButton
+            aria-label="New Quew"
+            onClick={() => props.onCreateTask()}
+          />
           <ListHeaderSearch
             label={t('crm.searchSalesTasks')}
             value={state.search}

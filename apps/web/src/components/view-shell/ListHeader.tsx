@@ -17,10 +17,14 @@ import {
 } from './list-search-keys';
 import { SearchBar } from './SearchBar';
 import type { SearchTextPart } from './search-operator-text';
-import { TitleRowExtrasSlot, TitleRowMenuSlot } from './title-row-actions';
+import {
+  TitleRowExtrasScope,
+  TitleRowExtrasSlot,
+  TitleRowMenuSlot,
+} from './title-row-actions';
 import { ViewShell } from './ViewShell';
 
-export function ListHeader(props: {
+type ListHeaderProps = {
   title: JSX.Element;
   /** Islands and controls after the title; omit for a title-only header. */
   children?: JSX.Element;
@@ -33,14 +37,39 @@ export function ListHeader(props: {
    * in the title row's controls button's place.
    */
   menu?: JSX.Element;
-}) {
+};
+
+export function ListHeader(props: ListHeaderProps) {
+  const menu = children(() => props.menu);
+  // The actions belong to the title row, where a New gives way to the side
+  // panel's: they are created inside that scope.
+  return (
+    <TitleRowExtrasScope active={() => true}>
+      <ListHeaderRow {...props} menu={menu()} />
+    </TitleRowExtrasScope>
+  );
+}
+
+function ListHeaderRow(props: ListHeaderProps) {
   const actions = children(() => props.children);
   const menu = children(() => props.menu);
   return (
     <ViewShell.TopBar class="gap-2 pr-4">
       {/* Reserve title width before actions; padding keeps focus rings unclipped. */}
       <div class="-m-1 min-w-0 flex-initial truncate p-1">{props.title}</div>
-      <Show when={actions.toArray().length > 0}>
+      {/* With a menu, what the page still keeps in the row (an open search
+          field, a saved view's Save) sits in the row itself: the view
+          options live in the menu, which floats and moves nothing. */}
+      <Show when={menu.toArray().length > 0 && actions.toArray().length > 0}>
+        <div
+          ref={props.actionsRef}
+          data-list-header-inline=""
+          class="-m-1 ml-auto flex min-w-0 flex-1 items-center justify-end-safe gap-2 p-1 empty:hidden"
+        >
+          {actions()}
+        </div>
+      </Show>
+      <Show when={menu.toArray().length === 0 && actions.toArray().length > 0}>
         <TitleRowExtrasSlot open={props.controlsOpen}>
           <div
             ref={props.actionsRef}
@@ -92,6 +121,11 @@ export function ListHeaderSearch(props: {
   /** Marks operators (`in:sent`) in the text, drawn as tokens. */
   operators?: (value: string) => readonly SearchTextPart[];
   ref?: (element: HTMLDivElement) => void;
+  /**
+   * The closed field draws no button: the page's controls menu (or a
+   * shortcut) opens it, so the title row keeps only its icons.
+   */
+  hideTrigger?: boolean;
 }) {
   const [expandedState, setExpandedState] = createSignal(Boolean(props.value));
   const expanded = () => props.open ?? expandedState();
@@ -187,7 +221,8 @@ export function ListHeaderSearch(props: {
     <div
       ref={props.ref}
       class={cn(
-        !expanded() && 'w-8 shrink-0 touch:w-10',
+        !expanded() && !props.hideTrigger && 'w-8 shrink-0 touch:w-10',
+        !expanded() && props.hideTrigger && 'hidden',
         expanded() && !props.wide && 'w-56 max-w-[40cqw] min-w-24',
         expanded() && props.wide && 'min-w-24 flex-1'
       )}

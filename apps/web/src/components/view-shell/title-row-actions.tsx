@@ -72,6 +72,25 @@ type TitleRowExtras = {
 
 const TitleRowExtrasContext = createContext<TitleRowExtras>();
 
+/** True inside the title row's controls: a page's New there goes to the side panel. */
+const InTitleRowExtrasContext = createContext<Accessor<boolean>>(() => false);
+export const useInTitleRowExtras = () => useContext(InTitleRowExtrasContext);
+
+/**
+ * Marks controls bound for the title row's controls (a list header's actions
+ * when the page has no menu). Wraps where those controls are created: a
+ * header resolves its children before they reach the panel.
+ */
+export function TitleRowExtrasScope(
+  props: ParentProps<{ active: Accessor<boolean> }>
+) {
+  return (
+    <InTitleRowExtrasContext.Provider value={props.active}>
+      {props.children}
+    </InTitleRowExtrasContext.Provider>
+  );
+}
+
 /** Renders a title row's controls into its extras panel on desktop. */
 export function TitleRowExtrasSlot(
   props: ParentProps<{
@@ -92,7 +111,13 @@ export function TitleRowExtrasSlot(
   );
   return (
     <Show when={extras.panel()}>
-      {(panel) => <Portal mount={panel()}>{props.children}</Portal>}
+      {(panel) => (
+        <Portal mount={panel()}>
+          <InTitleRowExtrasContext.Provider value={() => true}>
+            {props.children}
+          </InTitleRowExtrasContext.Provider>
+        </Portal>
+      )}
     </Show>
   );
 }
@@ -164,44 +189,8 @@ export function TitleRowActions(
   };
   onCleanup(stopListening);
 
-  // The open panel moves the page down by its height instead of lying over
-  // the first rows, at every width (it wraps onto more lines when narrow).
-  createEffect(() => {
-    const element = panel();
-    if (!open() || !element) return;
-    const row = element.closest<HTMLElement>('[data-title-row]');
-    if (!row) return;
-    const reserve = () => {
-      row.style.marginBottom = `${element.offsetHeight + 4}px`;
-    };
-    const watch = new ResizeObserver(reserve);
-    watch.observe(element);
-    reserve();
-    // A press outside closes the panel on pointer-down; moving the page up
-    // then would put a different row under the pointer and lose the click.
-    // So the room goes once that press is over.
-    let pressed = false;
-    const press = () => {
-      pressed = true;
-    };
-    window.addEventListener('pointerdown', press, true);
-    onCleanup(() => {
-      watch.disconnect();
-      window.removeEventListener('pointerdown', press, true);
-      const release = () => {
-        if (panel() === element && open()) return;
-        row.style.marginBottom = '';
-      };
-      if (!pressed) return release();
-      const after = () => setTimeout(release);
-      window.addEventListener('click', after, { capture: true, once: true });
-      window.addEventListener('pointercancel', after, {
-        capture: true,
-        once: true,
-      });
-      setTimeout(release, 1000);
-    });
-  });
+  // The open panel floats over the page (menu-surface, absolute): it never
+  // reserves room in the row, so nothing under it moves.
 
   const extras: TitleRowExtras = {
     panel,

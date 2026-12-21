@@ -5,20 +5,24 @@ import { ganttGroupPlacement } from '@app/components/gantt/gantt-group-placement
 import {
   ListFilterDropdown,
   type ListFilterGroup,
-  ListGroupDropdown,
-  ListSortDropdown,
   useViewControlHotkeys,
-  ViewLayoutDropdown,
   ViewShell,
   ViewSidebar,
+  viewLayoutOptions,
 } from '@app/components/view-shell';
 import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import {
+  type PageControlsApi,
+  type PageControlsChoice,
+  PageControlsMenu,
+} from '@app/components/view-shell/page-controls-menu';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { compareDateDesc } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -112,7 +116,7 @@ export function ProjectsCollection(props: {
   let grid: HTMLDivElement | undefined;
   let timeline: HTMLDivElement | undefined;
   let focusSearch: (() => void) | undefined;
-  const [openMenu, setOpenMenu] = createSignal<'filters' | 'sort'>();
+  const [openMenu, setOpenMenu] = createSignal<'filters'>();
   const isGantt = () =>
     props.ganttEnabled && !isTouchDevice() && collection.layout() === 'gantt';
   const definition = (id: string) =>
@@ -332,47 +336,46 @@ export function ProjectsCollection(props: {
     sort: {
       description: 'Sort projects',
       run: () => {
-        setOpenMenu('sort');
+        if (!controls) return false;
+        controls.openChoice('sort');
         return true;
       },
     },
   });
-  const layoutControl = () => (
-    <Show when={!isTouchDevice()}>
-      <ViewLayoutDropdown
-        grouped
-        size="icon-md"
-        label="Project layout"
-        layouts={props.ganttEnabled ? ['list', 'gantt'] : ['list']}
-        value={isGantt() ? 'gantt' : 'list'}
-        onChange={(layout) => {
-          if (layout !== 'board') collection.setLayout(layout);
-        }}
-      />
-    </Show>
-  );
-  const sortControl = () => (
-    <ListSortDropdown
-      grouped
-      size="icon-md"
-      label="Sort projects"
-      value={collection.sort()}
-      options={[...PROJECT_SORT_OPTIONS]}
-      onChange={collection.setSort}
-      open={openMenu() === 'sort'}
-      onOpenChange={(open) => setOpenMenu(open ? 'sort' : undefined)}
-    />
-  );
-  const groupControl = () => (
-    <ListGroupDropdown
-      grouped
-      size="icon-md"
-      label="Group projects"
-      value={collection.groupBy()}
-      options={[...PROJECT_GROUP_OPTIONS]}
-      onChange={collection.setGroupBy}
-    />
-  );
+  let controls: PageControlsApi | undefined;
+  const menuChoices = (): PageControlsChoice[] => [
+    ...(props.ganttEnabled
+      ? [
+          {
+            key: 'layout',
+            label: t('viewMenus.layout'),
+            value: isGantt() ? 'gantt' : 'list',
+            options: viewLayoutOptions(['list', 'gantt']),
+            onChange: (layout: string) =>
+              collection.setLayout(layout === 'gantt' ? 'gantt' : 'list'),
+            inline: true,
+          },
+        ]
+      : []),
+    {
+      key: 'sort',
+      label: t('viewMenus.sort'),
+      value: collection.sort(),
+      options: [...PROJECT_SORT_OPTIONS],
+      onChange: (value) =>
+        collection.setSort(value as Parameters<typeof collection.setSort>[0]),
+    },
+    {
+      key: 'group',
+      label: t('viewMenus.group'),
+      value: collection.groupBy(),
+      options: [...PROJECT_GROUP_OPTIONS],
+      onChange: (value) =>
+        collection.setGroupBy(
+          value as Parameters<typeof collection.setGroupBy>[0]
+        ),
+    },
+  ];
   const isFilterSelected = (group: FilterGroup, id: string) => {
     if (group === 'assignee') return collection.mine();
     return (
@@ -484,13 +487,34 @@ export function ProjectsCollection(props: {
               {props.titleAccessory}
             </div>
           }
+          menu={
+            <PageControlsMenu
+              api={(api) => {
+                controls = api;
+              }}
+              askIq={{
+                instructions: ASK_IQ_INSTRUCTIONS.projects,
+                query: collection.search,
+              }}
+              filter={{
+                activeCount: activeCount(),
+                onOpen: () => setOpenMenu('filters'),
+                control: filterControl(),
+              }}
+              choices={menuChoices()}
+              linked={[
+                {
+                  label: t('viewMenus.dueDate'),
+                  icon: () => (
+                    <CalendarIcon class="size-4 shrink-0" aria-hidden="true" />
+                  ),
+                  control: dueDateControl(),
+                },
+              ]}
+            />
+          }
         >
           <ProjectSavedViewActions />
-          <HeaderActionGroup label="Project view options" size="md">
-            {layoutControl()}
-            {sortControl()}
-            {groupControl()}
-          </HeaderActionGroup>
           {props.createAction ?? (
             <ViewCreateButton
               aria-label="New project"
@@ -506,10 +530,6 @@ export function ProjectsCollection(props: {
               focusSearch = focus;
             }}
           />
-          <HeaderActionGroup label="Project filters" size="md">
-            {filterControl()}
-            {dueDateControl()}
-          </HeaderActionGroup>
         </ListHeader>
       </Show>
       <ViewShell.Content>

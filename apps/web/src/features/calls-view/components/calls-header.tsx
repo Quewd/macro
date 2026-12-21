@@ -1,23 +1,21 @@
-import {
-  ListSortDropdown,
-  useViewControlHotkeys,
-  ViewSidebar,
-} from '@app/components/view-shell';
+import { useViewControlHotkeys, ViewSidebar } from '@app/components/view-shell';
 import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import {
+  type PageControlsApi,
+  PageControlsMenu,
+} from '@app/components/view-shell/page-controls-menu';
 import { SoupActiveFiltersBar } from '@app/features/next-soup/soup-view/filters-bar/soup-active-filters-bar';
-import { SoupViewContextGroup } from '@app/features/next-soup/soup-view/filters-bar/soup-view-context-group';
 import { UnifiedFilterDropdown } from '@app/features/next-soup/soup-view/filters-bar/unified-filter-dropdown';
 import { useFilterRefinements } from '@app/features/next-soup/soup-view/filters-bar/use-filter-refinements';
 import { NewCallButton } from '@app/features/next-soup/soup-view/NewCallButton';
 import { DEFAULT_SORT_OPTIONS } from '@app/features/next-soup/soup-view/sort-options';
 import { useSoupView } from '@app/features/next-soup/soup-view/soup-view-context';
 import { t } from '@app/lib/i18n';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { createSignal } from 'solid-js';
 import { match } from 'ts-pattern';
 
 /** Title, list controls, and active filter chips above the Calls list. */
@@ -25,7 +23,7 @@ export function CallsHeader() {
   const view = useSoupView();
   const panel = useSplitPanelOrThrow();
   let focusSearch: (() => void) | undefined;
-  const [sortOpen, setSortOpen] = createSignal(false);
+  let controls: PageControlsApi | undefined;
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
     enabled: panel.isPanelActive,
@@ -36,7 +34,14 @@ export function CallsHeader() {
         return true;
       },
     },
-    sort: { description: 'Sort Qonnect', run: () => setSortOpen(true) },
+    sort: {
+      description: 'Sort Qonnect',
+      run: () => {
+        if (!controls) return false;
+        controls.openChoice('sort');
+        return true;
+      },
+    },
   });
   const { consolidatedFiltersList, resetToTabDefaults } =
     useFilterRefinements();
@@ -50,31 +55,41 @@ export function CallsHeader() {
     <>
       <ListHeader
         title={<ViewSidebar.Title caret={false}>{title()}</ViewSidebar.Title>}
-      >
-        <HeaderActionGroup label="Call filters" size="md">
-          <UnifiedFilterDropdown grouped hideLabel variant="ghost" />
-        </HeaderActionGroup>
-        <HeaderActionGroup label="Call view options" size="md">
-          <ListSortDropdown
-            grouped
-            size="icon-md"
-            label="Sort Qonnect"
-            value={
-              DEFAULT_SORT_OPTIONS.find(
-                (option) => option.value === view.soup.sort.active()[0]?.id
-              )?.value ?? 'updated_at'
-            }
-            options={DEFAULT_SORT_OPTIONS.map((option) => ({
-              id: option.value,
-              label: option.label,
-              icon: option.icon,
-            }))}
-            onChange={(id) => view.soup.sort.setAll([id])}
-            open={sortOpen()}
-            onOpenChange={setSortOpen}
+        menu={
+          <PageControlsMenu
+            api={(api) => {
+              controls = api;
+            }}
+            askIq={{
+              instructions: ASK_IQ_INSTRUCTIONS.calls,
+              query: view.searchText,
+            }}
+            filter={{
+              activeCount: consolidatedFiltersList().length,
+              control: <UnifiedFilterDropdown hideLabel variant="ghost" />,
+            }}
+            choices={[
+              {
+                key: 'sort',
+                label: t('viewMenus.sort'),
+                value:
+                  DEFAULT_SORT_OPTIONS.find(
+                    (option) => option.value === view.soup.sort.active()[0]?.id
+                  )?.value ?? 'updated_at',
+                options: DEFAULT_SORT_OPTIONS.map((option) => ({
+                  id: option.value,
+                  label: option.label,
+                  icon: option.icon,
+                })),
+                onChange: (id) =>
+                  view.soup.sort.setAll([
+                    id as (typeof DEFAULT_SORT_OPTIONS)[number]['value'],
+                  ]),
+              },
+            ]}
           />
-          <SoupViewContextGroup grouped hideLabel variant="ghost" />
-        </HeaderActionGroup>
+        }
+      >
         <NewCallButton />
         <ListHeaderSearch
           label={t('calls.searchPlaceholder')}

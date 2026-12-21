@@ -2,11 +2,11 @@ import {
   type ListControlOption,
   ListFilterDropdown,
   type ListFilterGroup,
-  ListGroupDropdown,
   MobileFilterDrawer,
 } from '@app/components/view-shell';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { t } from '@app/lib/i18n';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { Accordion } from '@kobalte/core/accordion';
 import { For } from 'solid-js';
@@ -35,38 +35,43 @@ const groupOptions = (): ListControlOption<PasswordGroupBy>[] => [
   { id: 'kind', label: t('passwords.kind') },
 ];
 
-/** The list header's type filter and grouping, from the Tasks header's menus. */
+/**
+ * The vault's view options as the title row's floating menu: Ask iQ, the
+ * type filter (dropping its own menu from the sliders button) and Group.
+ */
 export function PasswordTypeControls(props: PasswordTypeControlsProps) {
   const groups = (): ListFilterGroup<'kind', PasswordKind>[] => [
     { id: 'kind', label: t('passwords.kind'), options: kindOptions() },
   ];
   return (
-    <>
-      <HeaderActionGroup label={t('passwords.typeFilter')} size="md">
-        <ListFilterDropdown
-          grouped
-          size={props.kinds.length ? 'md' : 'icon-md'}
-          label={t('passwords.filterItems')}
-          activeCount={props.kinds.length}
-          groups={groups()}
-          isSelected={(_, kind) => props.kinds.includes(kind)}
-          onSelectionChange={(_, kind, selected) =>
-            props.onKindChange(kind, selected)
-          }
-          onClear={props.onClearKinds}
-        />
-      </HeaderActionGroup>
-      <HeaderActionGroup label={t('passwords.listOptions')} size="md">
-        <ListGroupDropdown
-          grouped
-          size="icon-md"
-          label={t('passwords.groupItems')}
-          value={props.groupBy}
-          options={groupOptions()}
-          onChange={props.onGroupByChange}
-        />
-      </HeaderActionGroup>
-    </>
+    <PageControlsMenu
+      askIq={{ instructions: ASK_IQ_INSTRUCTIONS.passwords }}
+      filter={{
+        activeCount: props.kinds.length,
+        control: (
+          <ListFilterDropdown
+            label={t('passwords.filterItems')}
+            activeCount={props.kinds.length}
+            groups={groups()}
+            isSelected={(_, kind) => props.kinds.includes(kind)}
+            onSelectionChange={(_, kind, selected) =>
+              props.onKindChange(kind, selected)
+            }
+            onClear={props.onClearKinds}
+          />
+        ),
+      }}
+      choices={[
+        {
+          key: 'group',
+          label: t('viewMenus.group'),
+          value: props.groupBy,
+          options: groupOptions(),
+          onChange: (groupBy) =>
+            props.onGroupByChange(groupBy as PasswordGroupBy),
+        },
+      ]}
+    />
   );
 }
 

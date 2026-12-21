@@ -240,17 +240,14 @@ describe('routines list', () => {
     expect(screen.queryByRole('region', { name: 'Templates' })).toBeNull();
   });
 
-  it('keeps Search and Create behind View options on desktop', () => {
+  it('keeps Search and Create in the row; View options floats its menu', () => {
     setup();
-    expect(screen.queryByRole('button', { name: 'Create routine' })).toBeNull();
-    expect(
-      screen.queryByRole('button', { name: 'Search routines' })
-    ).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'View options' }));
+    // No side panel here, so the page keeps its New and Search in the row.
     expect(screen.getByRole('button', { name: 'Create routine' })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Search routines' })
     ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'View options' })).toBeTruthy();
   });
 
   it('opens a blank routine without a templates section', () => {

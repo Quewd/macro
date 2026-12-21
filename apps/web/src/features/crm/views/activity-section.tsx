@@ -74,8 +74,7 @@ export function ActivitySection(
         }
       >
         <Show when={!isTouchDevice()}>
-          <ListHeader title={props.title ?? props.label}>
-            {props.controls}
+          <ListHeader title={props.title ?? props.label} menu={props.controls}>
             <ViewCreateButton
               aria-label={props.createLabel}
               tooltip={props.createLabel}

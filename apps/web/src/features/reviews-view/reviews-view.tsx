@@ -350,12 +350,15 @@ function ReviewsRoot() {
           <ReviewsListHeader
             scope={<ViewBreadcrumbs.Outlet aria-label="Review location" />}
             status={statusToggle()}
+            menu={
+              <ReviewsControls
+                {...controls()}
+                layout={reviewsLayout()}
+                onLayoutChange={setReviewsLayout}
+                search={search}
+              />
+            }
           >
-            <ReviewsControls
-              {...controls()}
-              layout={reviewsLayout()}
-              onLayoutChange={setReviewsLayout}
-            />
             <ViewCreateMenu presentation="toolbar" />
             <ListHeaderSearch
               label="Search reviews"

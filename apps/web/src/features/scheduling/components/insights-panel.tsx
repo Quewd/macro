@@ -1,4 +1,6 @@
 import { ListHeader } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { Button, ButtonGroup, cn, Tooltip } from '@ui';
 import { DownloadIcon, InfoIcon } from '@ui/icons';
@@ -488,7 +490,19 @@ export function InsightsPanel(props: {
   return (
     <>
       <Show when={props.headerTitle}>
-        <ListHeader title={props.headerTitle}>
+        <ListHeader
+          title={props.headerTitle}
+          menu={
+            <PageControlsMenu
+              askIq={{ instructions: ASK_IQ_INSTRUCTIONS.bookings }}
+              filter={{
+                activeCount:
+                  Number(eventId() !== 'all') + Number(hostId() !== 'all'),
+                control: filters(),
+              }}
+            />
+          }
+        >
           <HeaderActionGroup label="Insights actions">
             <ButtonGroup.Button
               aria-label="Download CSV"
@@ -500,7 +514,6 @@ export function InsightsPanel(props: {
             >
               <DownloadIcon class="size-4 touch:size-6 shrink-0 pointer-events-none" />
             </ButtonGroup.Button>
-            {filters()}
           </HeaderActionGroup>
         </ListHeader>
       </Show>

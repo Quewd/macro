@@ -1,10 +1,8 @@
-import {
-  ListFilterDropdown,
-  ListGroupDropdown,
-  ListSortDropdown,
-} from '@app/components/view-shell/ListDropdowns';
+import { ListFilterDropdown } from '@app/components/view-shell/ListDropdowns';
 import { MobileFilterDrawer } from '@app/components/view-shell/MobileFilterDrawer';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
+import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { Accordion } from '@kobalte/core/accordion';
@@ -154,37 +152,51 @@ export function ActivityControls(props: {
         </MobileFilterDrawer>
       }
     >
-      <HeaderActionGroup label={`${props.label} filters`}>
-        <ListFilterDropdown
-          label={`Filter ${props.label}`}
-          activeCount={props.filters.activeCount()}
-          groups={props.filters.groups()}
-          isSelected={props.filters.isSelected}
-          selectedIds={props.filters.selectedIds}
-          onSelectionChange={props.filters.setSelected}
-          onClear={props.filters.clear}
-        />
-      </HeaderActionGroup>
-      <HeaderActionGroup label={`${props.label} view options`}>
-        <ListSortDropdown
-          label={`Sort ${props.label}`}
-          value={props.state.sort}
-          options={SORT_OPTIONS}
-          onChange={props.setSort}
-        />
-        <ListSortDropdown
-          label="Sort direction"
-          value={props.state.direction}
-          options={DIRECTION_OPTIONS}
-          onChange={props.setDirection}
-        />
-        <ListGroupDropdown
-          label="Group by"
-          value={props.state.groupBy}
-          options={GROUP_OPTIONS}
-          onChange={props.setGroupBy}
-        />
-      </HeaderActionGroup>
+      <PageControlsMenu
+        askIq={{ instructions: ASK_IQ_INSTRUCTIONS.activity }}
+        filter={{
+          activeCount: props.filters.activeCount(),
+          control: (
+            <ListFilterDropdown
+              label={`Filter ${props.label}`}
+              activeCount={props.filters.activeCount()}
+              groups={props.filters.groups()}
+              isSelected={props.filters.isSelected}
+              selectedIds={props.filters.selectedIds}
+              onSelectionChange={props.filters.setSelected}
+              onClear={props.filters.clear}
+            />
+          ),
+        }}
+        choices={[
+          {
+            key: 'sort',
+            label: t('viewMenus.sort'),
+            value: props.state.sort,
+            options: SORT_OPTIONS,
+            onChange: (sort) =>
+              props.setSort(sort as CrmActivityViewState['sort']),
+          },
+          {
+            key: 'direction',
+            label: t('viewMenus.order'),
+            value: props.state.direction,
+            options: DIRECTION_OPTIONS,
+            onChange: (direction) =>
+              props.setDirection(
+                direction as CrmActivityViewState['direction']
+              ),
+          },
+          {
+            key: 'group',
+            label: t('viewMenus.group'),
+            value: props.state.groupBy,
+            options: GROUP_OPTIONS,
+            onChange: (groupBy) =>
+              props.setGroupBy(groupBy as CrmActivityViewState['groupBy']),
+          },
+        ]}
+      />
     </Show>
   );
 }

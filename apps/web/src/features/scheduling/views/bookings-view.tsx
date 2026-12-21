@@ -6,7 +6,8 @@ import {
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
 import { MobileFilterDrawer } from '@app/components/view-shell/MobileFilterDrawer';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { type JSX, Show } from 'solid-js';
 import { useCalendarPreferences } from '../../calendar/utils/preferences';
 import { BookingDetailsDialog } from '../components/booking-details-dialog';
@@ -143,10 +144,19 @@ export function BookingsView(props: {
               />
             </div>
           }
+          menu={
+            <PageControlsMenu
+              askIq={{
+                instructions: ASK_IQ_INSTRUCTIONS.bookings,
+                query: state.search,
+              }}
+              filter={{
+                activeCount: state.eventId() === 'all' ? 0 : 1,
+                control: filters(),
+              }}
+            />
+          }
         >
-          <HeaderActionGroup label="Booking filters" size="md">
-            {filters()}
-          </HeaderActionGroup>
           <ListHeaderSearch
             label="Search bookings"
             value={state.search()}

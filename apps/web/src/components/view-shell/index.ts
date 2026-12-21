@@ -20,6 +20,7 @@ export {
   type ViewLayout,
   ViewLayoutDropdown,
   type ViewLayoutDropdownProps,
+  viewLayoutOptions,
 } from './ListDropdowns';
 export { MobileFilterDrawer } from './MobileFilterDrawer';
 export { SearchBar, type SearchBarProps } from './SearchBar';

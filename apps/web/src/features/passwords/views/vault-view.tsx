@@ -765,8 +765,8 @@ export function VaultView(props: {
                     {collectionTitle(vault)}
                   </ViewSidebar.Title>
                 }
+                menu={<PasswordTypeControls {...typeControls()} />}
               >
-                <PasswordTypeControls {...typeControls()} />
                 <Show when={currentFolder()}>
                   {(folder) => (
                     <FolderActionsMenu

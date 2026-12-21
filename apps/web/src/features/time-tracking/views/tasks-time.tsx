@@ -1,5 +1,7 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { ListHeader } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { t } from '@app/lib/i18n';
 import { usePending } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -116,6 +118,9 @@ function WeekHeader(props: {
   return (
     <ListHeader
       title={<ViewSidebar.Title caret={false}>{props.title}</ViewSidebar.Title>}
+      menu={
+        <PageControlsMenu askIq={{ instructions: ASK_IQ_INSTRUCTIONS.time }} />
+      }
     >
       <WeekStepper
         week={props.week.days()}

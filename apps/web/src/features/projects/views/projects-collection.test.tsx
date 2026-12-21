@@ -74,15 +74,49 @@ vi.mock('@app/components/view-shell', () => ({
       </For>
     </div>
   ),
+  viewLayoutOptions: (layouts: string[]) =>
+    layouts.map((id) => ({ id, label: id })),
   useViewControlHotkeys: (options: { search: { run(): void } }) => {
     searchHotkey.run = options.search.run;
   },
+}));
+// The sliders menu's layout choice, as buttons this suite can press.
+vi.mock('@app/components/view-shell/page-controls-menu', () => ({
+  PageControlsMenu: (props: {
+    choices?: {
+      key?: string;
+      value: string;
+      options: { id: string }[];
+      onChange: (value: string) => void;
+    }[];
+  }) => (
+    <For each={props.choices?.filter((choice) => choice.key === 'layout')}>
+      {(choice) => (
+        <For each={choice.options}>
+          {(option) => (
+            <button
+              type="button"
+              aria-pressed={choice.value === option.id}
+              onClick={() => choice.onChange(option.id)}
+            >
+              {option.id}
+            </button>
+          )}
+        </For>
+      )}
+    </For>
+  ),
 }));
 vi.mock('@app/components/view-shell/ListHeader', async (importOriginal) => ({
   ...(await importOriginal<
     typeof import('@app/components/view-shell/ListHeader')
   >()),
-  ListHeader: (props: ParentProps) => props.children,
+  ListHeader: (props: ParentProps<{ menu?: JSX.Element }>) => (
+    <>
+      {props.menu}
+      {props.children}
+    </>
+  ),
 }));
 vi.mock('@app/components/view-shell/SidebarCreateButton', () => ({
   SidebarCreateButton: () => null,
@@ -352,9 +386,7 @@ describe('project Gantt rollout', () => {
     });
     expect(view.collection.layout()).toBe('gantt');
     expect(screen.getByRole('row', { name: 'Launch' })).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'list' }).getAttribute('aria-pressed')
-    ).toBe('true');
+    // One layout to choose from: the menu offers no layout choice.
     expect(screen.queryByRole('button', { name: 'gantt' })).toBeNull();
 
     setEnabled(true);
