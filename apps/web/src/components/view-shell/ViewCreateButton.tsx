@@ -121,7 +121,7 @@ export function ViewCreateButton(
   // No New in the title row's controls: the side panel has the page's New.
   const inTitleRow = useInTitleRowExtras();
   const presentation = () =>
-    inTitleRow && local.presentation !== 'sidebar'
+    inTitleRow() && local.presentation !== 'sidebar'
       ? 'panel'
       : local.presentation;
   const sidebar = () => presentation() === 'sidebar';

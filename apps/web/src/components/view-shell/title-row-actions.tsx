@@ -73,8 +73,23 @@ type TitleRowExtras = {
 const TitleRowExtrasContext = createContext<TitleRowExtras>();
 
 /** True inside the title row's controls: a page's New there goes to the side panel. */
-const InTitleRowExtrasContext = createContext(false);
+const InTitleRowExtrasContext = createContext<Accessor<boolean>>(() => false);
 export const useInTitleRowExtras = () => useContext(InTitleRowExtrasContext);
+
+/**
+ * Marks controls bound for the title row's controls (a list header's actions
+ * when the page has no menu). Wraps where those controls are created: a
+ * header resolves its children before they reach the panel.
+ */
+export function TitleRowExtrasScope(
+  props: ParentProps<{ active: Accessor<boolean> }>
+) {
+  return (
+    <InTitleRowExtrasContext.Provider value={props.active}>
+      {props.children}
+    </InTitleRowExtrasContext.Provider>
+  );
+}
 
 /** Renders a title row's controls into its extras panel on desktop. */
 export function TitleRowExtrasSlot(
@@ -98,7 +113,7 @@ export function TitleRowExtrasSlot(
     <Show when={extras.panel()}>
       {(panel) => (
         <Portal mount={panel()}>
-          <InTitleRowExtrasContext.Provider value={true}>
+          <InTitleRowExtrasContext.Provider value={() => true}>
             {props.children}
           </InTitleRowExtrasContext.Provider>
         </Portal>

@@ -73,6 +73,8 @@ for (const [device, viewport] of [
       await expect(menu).toBeVisible();
       const at = await sliders.boundingBox();
       if (!at) throw new Error('sliders button has no box');
+      // Once the menu has finished opening, as a person clicks again.
+      await page.waitForTimeout(300);
       await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
       await expect(menu).toBeHidden();
       // A click outside closes.
@@ -136,7 +138,12 @@ for (const [device, viewport] of [
       const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();
       await expect(page.locator('[data-title-row-extras-panel]')).toBeVisible();
+      // Its New went to the side panel; it is not in the title row's controls.
+      await expect(page.getByRole('button', { name: 'New task' })).toHaveCount(
+        0
+      );
       await page.waitForTimeout(300);
+      await shot(page, `${device}-legacy-open`);
       expect(await firstRowTop(page)).toBe(before);
     });
   });

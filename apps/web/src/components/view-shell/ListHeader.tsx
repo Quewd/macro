@@ -17,10 +17,14 @@ import {
 } from './list-search-keys';
 import { SearchBar } from './SearchBar';
 import type { SearchTextPart } from './search-operator-text';
-import { TitleRowExtrasSlot, TitleRowMenuSlot } from './title-row-actions';
+import {
+  TitleRowExtrasScope,
+  TitleRowExtrasSlot,
+  TitleRowMenuSlot,
+} from './title-row-actions';
 import { ViewShell } from './ViewShell';
 
-export function ListHeader(props: {
+type ListHeaderProps = {
   title: JSX.Element;
   /** Islands and controls after the title; omit for a title-only header. */
   children?: JSX.Element;
@@ -33,7 +37,20 @@ export function ListHeader(props: {
    * in the title row's controls button's place.
    */
   menu?: JSX.Element;
-}) {
+};
+
+export function ListHeader(props: ListHeaderProps) {
+  const menu = children(() => props.menu);
+  // Without a menu the actions go to the title row's controls, where a New
+  // gives way to the side panel's: they are created inside that scope.
+  return (
+    <TitleRowExtrasScope active={() => menu.toArray().length === 0}>
+      <ListHeaderRow {...props} menu={menu()} />
+    </TitleRowExtrasScope>
+  );
+}
+
+function ListHeaderRow(props: ListHeaderProps) {
   const actions = children(() => props.children);
   const menu = children(() => props.menu);
   return (
