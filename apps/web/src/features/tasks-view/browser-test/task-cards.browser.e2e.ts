@@ -19,7 +19,9 @@ for (const mobile of [false, true]) {
       isMobile: mobile,
     });
     test('cards are the legacy list card', async ({ page }) => {
-      await page.clock.setFixedTime(NOW);
+      // A clock the test moves: it stands still at NOW until runFor.
+      await page.clock.install({ time: NOW - 1000 });
+      await page.clock.pauseAt(NOW);
       await page.routeWebSocket('**', (socket) => socket.close());
       await page.goto('/src/features/tasks-view/browser-test/task-cards.html');
       const grid = page.getByRole('grid', { name: 'Task cards' });
@@ -101,6 +103,11 @@ for (const mobile of [false, true]) {
         'Awaiting completion'
       );
 
+      // The clock runs: a minute later it reads a minute less.
+      await page.clock.runFor(60_000);
+      await expect(clock('Cut 30s UGC ad, v2')).toHaveText('1d23h29m');
+      await expect(clock('Fix captions on reel 4')).toHaveText('+0d5h31m');
+
       // The time bar: logo, fill, marker, track.
       const bar = (name: string) => card(name).locator('.quew-bar');
       await expect(bar('Cut 30s UGC ad, v2')).toHaveAttribute(
@@ -136,6 +143,24 @@ for (const mobile of [false, true]) {
         });
         expect(fits).toBe(true);
       }
+
+      // The status line opens the due date picker (a tap on phones).
+      const picker = card('Cut 30s UGC ad, v2').getByRole('button', {
+        name: /due date/i,
+      });
+      if (mobile) await picker.tap();
+      else await picker.click();
+      // Let the menu or sheet animate in on real time.
+      await page.clock.resume();
+      // Desktop: the date menu with its due times; phone: the date sheet.
+      await expect(
+        mobile
+          ? // The phone sheet sets aria-hidden on <body> while open (an
+            // existing sheet issue, outside the cards), so find it by role.
+            page.locator('[role=dialog]').filter({ hasText: 'Due Date' })
+          : page.getByRole('listbox', { name: 'Due times' })
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
 
       // Nothing from the Fiverr card: no thumbnail, no caps pill, no •••.
       await expect(grid.locator('.quew-card-thumb')).toHaveCount(0);

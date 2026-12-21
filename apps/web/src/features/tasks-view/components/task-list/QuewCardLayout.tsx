@@ -383,12 +383,13 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
               now={props.now()}
               closed={clockStopped()}
               closedLabel={clockLabel()}
+              complete={statusKind() === 'completed'}
             />
           </div>
         </Entity.Slot>
 
         <Entity.Slot placement="bar" class="quew-card-bar">
-          <QuewTimeBar progress={progress()} />
+          <QuewTimeBar progress={progress()} hideWaitingMarker />
         </Entity.Slot>
       </ComposerSurface>
       <Suspense>

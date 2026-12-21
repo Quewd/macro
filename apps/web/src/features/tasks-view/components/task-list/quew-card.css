@@ -326,6 +326,10 @@
   font-size: inherit;
   font-weight: inherit;
 }
+/* Completed: legacy's "Complete" at the clock's size, green. */
+.quew-card-clock-empty[data-state='complete'] {
+  color: var(--quew-card-success);
+}
 /* No due date: "Waiting on order requirements" in the clock's place, in
  * full; it takes the row's two lines when the column is narrow. */
 .quew-card-clock:has([data-state='waiting']) {
@@ -774,3 +778,42 @@
   }
 }
 
+/* The task page's status pill (TaskPageHead uses this sheet); the list card
+ * has no pill. */
+.quew-card-pill {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-azure) 18%, transparent);
+}
+.quew-card-pill[data-tone='muted'] {
+  color: var(--quew-card-muted-ink);
+  background: color-mix(in srgb, var(--quew-card-muted-ink) 14%, transparent);
+}
+.quew-card-pill[data-tone='review'] {
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
+}
+.quew-card-pill[data-tone='late'] {
+  color: var(--quew-card-late-soft);
+  background: color-mix(in srgb, var(--quew-card-late) 18%, transparent);
+}
+.quew-card-pill[data-tone='done'] {
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
+}
+[data-theme-light='true'] .quew-card-pill:not([data-tone='muted']) {
+  color: var(--quewd-brand-deep);
+}
+[data-theme-light='true'] .quew-card-pill[data-tone='late'] {
+  color: var(--quew-card-late);
+}
+[data-theme-light='true'] .quew-card-pill[data-tone='done'] {
+  color: var(--quewd-brand-cyan);
+}

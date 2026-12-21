@@ -117,6 +117,8 @@ export function QuewCardCountdown(props: {
   closed: boolean;
   /** What a closed card's clock reads, e.g. "Complete". */
   closedLabel: string | undefined;
+  /** "Complete" reads at the clock's size (legacy); other labels are captions. */
+  complete?: boolean;
 }) {
   const remaining = (): QuewCountdown | null =>
     props.closed ? null : quewCountdown(props.due, props.now);
@@ -127,7 +129,10 @@ export function QuewCardCountdown(props: {
         <Show
           when={!props.closed}
           fallback={
-            <span class="quew-card-clock-empty" data-state="closed">
+            <span
+              class="quew-card-clock-empty"
+              data-state={props.complete ? 'complete' : 'closed'}
+            >
               {props.closedLabel ?? '\u2014'}
             </span>
           }
@@ -163,8 +168,14 @@ export function QuewCardCountdown(props: {
 }
 
 /** The time bar: logo circle, fill, end marker, then the track. */
-export function QuewTimeBar(props: { progress: QuewCardProgress }) {
+export function QuewTimeBar(props: {
+  progress: QuewCardProgress;
+  /** The list card hides the marker while it waits on order requirements
+   * (legacy); the task page keeps it. */
+  hideWaitingMarker?: boolean;
+}) {
   const full = () => props.progress.hasFill && props.progress.percent >= 100;
+  const marker = () => props.progress.marker || !props.hideWaitingMarker;
   return (
     <div
       class="quew-bar"
@@ -172,13 +183,13 @@ export function QuewTimeBar(props: { progress: QuewCardProgress }) {
       aria-label={
         props.progress.hasFill
           ? `${Math.floor(props.progress.percent)}% of the time to the due date has passed`
-          : props.progress.marker
+          : marker()
             ? 'No time running'
             : 'Waiting on order requirements; the time starts with a due date'
       }
       data-tone={props.progress.tone}
       data-full={full() ? 'true' : undefined}
-      data-marker={props.progress.marker ? 'true' : undefined}
+      data-marker={marker() ? 'true' : undefined}
       style={{ '--quew-time-fraction': `${props.progress.percent / 100}` }}
     >
       <span class="quew-bar-logo" aria-hidden="true">
@@ -187,7 +198,7 @@ export function QuewTimeBar(props: { progress: QuewCardProgress }) {
       <Show when={props.progress.hasFill}>
         <span class="quew-bar-fill" aria-hidden="true" />
       </Show>
-      <Show when={props.progress.marker}>
+      <Show when={marker()}>
         <span class="quew-bar-marker" aria-hidden="true">
           <img src={clipboardMarker} alt="" width={20} height={20} />
         </span>

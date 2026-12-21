@@ -18,6 +18,7 @@ import { QueryClientProvider } from '@tanstack/solid-query';
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { QuewCardLayout } from '../components/task-list/QuewCardLayout';
+import { createMinuteClock } from '../components/task-list/QuewCardParts';
 import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
 import { createDateBucketBoundaries } from '../core/task-due-date';
 
@@ -176,6 +177,8 @@ function TaskPages() {
 }
 
 function Fixture() {
+  // The list's minute clock, as TaskList runs it.
+  const now = createMinuteClock();
   if (new URLSearchParams(location.search).has('page')) return <TaskPages />;
   return (
     <main class="mx-auto max-w-[640px] text-ink">
@@ -210,7 +213,7 @@ function Fixture() {
                     <QuewCardLayout
                       entity={entity}
                       calendar={() => calendar}
-                      now={() => NOW}
+                      now={now}
                       unread={false}
                       isShared={false}
                       hasNotifications={false}
