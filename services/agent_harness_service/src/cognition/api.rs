@@ -86,18 +86,27 @@ fn api_router(api_context: ApiContext) -> Router {
     let onboarding_service = api_context.onboarding_service.clone();
     let authorization_state = api_context.authorization_state.clone();
 
+    let admitted_images = std::sync::Arc::new(
+        image_generation::domain::service::AdmittedImageGenerationService::new(
+            api_context
+                .tool_service_context
+                .image_generation_tool_context
+                .service
+                .clone(),
+            api_context.ai_admission.clone(),
+        ),
+    );
+    // Studio's History records what the image tool makes, per person.
+    let studio_state = studio_generations::inbound::axum_router::StudioRouterState::new(
+        std::sync::Arc::new(studio_generations::domain::service::StudioServiceImpl::new(
+            studio_generations::outbound::pg_studio_repo::PgStudioRepo::new(api_context.db.clone()),
+            admitted_images.clone(),
+        )),
+        authorization_state.clone(),
+    );
     let image_generation_state =
         image_generation::inbound::axum_router::ImageGenerationRouterState {
-            service: std::sync::Arc::new(
-                image_generation::domain::service::AdmittedImageGenerationService::new(
-                    api_context
-                        .tool_service_context
-                        .image_generation_tool_context
-                        .service
-                        .clone(),
-                    api_context.ai_admission.clone(),
-                ),
-            ),
+            service: admitted_images,
             authorization_state: authorization_state.clone(),
             non_user_owners: api_context.non_user_owners,
         };
@@ -185,6 +194,9 @@ fn api_router(api_context: ApiContext) -> Router {
         .merge(
             image_generation::inbound::axum_router::image_generation_router(image_generation_state),
         )
+        .merge(studio_generations::inbound::axum_router::studio_router(
+            studio_state,
+        ))
         .merge(web_search::inbound::axum_router::web_router(web_state))
         .merge(activity::inbound::axum_router::activity_router(
             activity_state,

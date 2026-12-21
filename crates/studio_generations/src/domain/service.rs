@@ -1,0 +1,153 @@
+//! Studio History service: records generations and reads them back per person.
+
+#[cfg(test)]
+mod test;
+
+use std::sync::Arc;
+
+use image_generation::domain::{models::NewGeneratedImage, ports::ImageGenerationService};
+use model_owner::CreationPrincipal;
+use quewd_user_id::user_id::QuewdUserIdStr;
+
+use crate::domain::models::{
+    HistoryPage, HistoryQuery, IMAGE_TOOL, MAX_PAGE_SIZE, NANO_BANANA_MODEL_ID,
+    NewStudioGeneration, StudioError, StudioGeneration, StudioImageRequest, StudioMediaType,
+    aspect_label, validate_assets_id, validate_tool,
+};
+use crate::domain::ports::{StudioRepo, StudioService};
+
+/// Concrete service over a repository and the (admitted) image use case.
+pub struct StudioServiceImpl<R, I> {
+    repo: R,
+    images: Arc<I>,
+}
+
+impl<R, I> StudioServiceImpl<R, I> {
+    /// Compose the repository and the image use case.
+    pub fn new(repo: R, images: Arc<I>) -> Self {
+        Self { repo, images }
+    }
+}
+
+fn internal<E: std::error::Error + Send + Sync + 'static>(error: E) -> StudioError {
+    StudioError::Internal(rootcause::Report::new(error).into_dynamic())
+}
+
+fn pixels(value: u32) -> Option<i32> {
+    i32::try_from(value).ok()
+}
+
+impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for StudioServiceImpl<R, I> {
+    // The prompt is the person's words: only sizes go in the span.
+    #[tracing::instrument(err, skip_all, fields(
+        reference_count = request.reference_images.len(),
+        generation_id = tracing::field::Empty,
+    ))]
+    async fn generate_image(
+        &self,
+        principal: &CreationPrincipal,
+        request: StudioImageRequest,
+    ) -> Result<StudioGeneration, StudioError> {
+        let user_id = principal.user().ok_or(StudioError::UserRequired)?.clone();
+        let aspect_ratio = request.aspect_ratio.map(|a| aspect_label(a).to_string());
+        let prompt = request.prompt.clone();
+        let image = self
+            .images
+            .create_generated_image(
+                principal,
+                NewGeneratedImage {
+                    prompt: request.prompt,
+                    aspect_ratio: request.aspect_ratio,
+                    reference_images: request.reference_images,
+                    agent_session_id: None,
+                },
+            )
+            .await?;
+        let generation = NewStudioGeneration {
+            id: uuid::Uuid::now_v7(),
+            tool: IMAGE_TOOL.into(),
+            model: NANO_BANANA_MODEL_ID.into(),
+            media_type: StudioMediaType::Image,
+            prompt,
+            aspect_ratio,
+            url: image.static_file.url,
+            static_file_id: Some(image.static_file.id),
+            width: pixels(image.width),
+            height: pixels(image.height),
+        };
+        tracing::Span::current().record("generation_id", tracing::field::display(generation.id));
+        self.repo
+            .insert(&user_id, &generation)
+            .await
+            .map_err(internal)
+    }
+
+    #[tracing::instrument(err, skip_all, fields(limit = query.limit))]
+    async fn history(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        query: HistoryQuery,
+    ) -> Result<HistoryPage, StudioError> {
+        if let Some(tool) = &query.tool {
+            validate_tool(tool)?;
+        }
+        let limit = query.limit.clamp(1, MAX_PAGE_SIZE);
+        let query = HistoryQuery { limit, ..query };
+        let mut generations = self.repo.list(user_id, &query).await.map_err(internal)?;
+        let has_more = generations.len() > limit as usize;
+        generations.truncate(limit as usize);
+        Ok(HistoryPage {
+            generations,
+            has_more,
+        })
+    }
+
+    #[tracing::instrument(err, skip_all, fields(%id))]
+    async fn set_document(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+        document_id: String,
+    ) -> Result<StudioGeneration, StudioError> {
+        validate_assets_id(&document_id)?;
+        self.repo
+            .set_document(user_id, id, &document_id)
+            .await
+            .map_err(internal)?
+            .ok_or(StudioError::NotFound)
+    }
+
+    #[tracing::instrument(err, skip_all, fields(%id))]
+    async fn delete(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+    ) -> Result<(), StudioError> {
+        if self.repo.delete(user_id, id).await.map_err(internal)? {
+            Ok(())
+        } else {
+            Err(StudioError::NotFound)
+        }
+    }
+
+    #[tracing::instrument(err, skip_all)]
+    async fn assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<String>, StudioError> {
+        self.repo.assets_folder(user_id).await.map_err(internal)
+    }
+
+    #[tracing::instrument(err, skip_all)]
+    async fn set_assets_folder(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: String,
+    ) -> Result<(), StudioError> {
+        validate_assets_id(&folder_id)?;
+        self.repo
+            .set_assets_folder(user_id, &folder_id)
+            .await
+            .map_err(internal)
+    }
+}

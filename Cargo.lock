@@ -839,6 +839,7 @@ dependencies = [
  "static_file_service_client",
  "stream",
  "strum 0.27.2",
+ "studio_generations",
  "suggestion_generation",
  "suggestions",
  "sync_service_client",
@@ -21656,6 +21657,30 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "studio_generations"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "chrono",
+ "image_generation",
+ "model-error-response",
+ "model_owner",
+ "quewd_authorization",
+ "quewd_db_migrator",
+ "quewd_user_id",
+ "rootcause",
+ "serde",
+ "sqlx",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "utoipa",
+ "uuid",
+ "workspace-hack",
 ]
 
 [[package]]
