@@ -225,10 +225,13 @@ mod studio_history {
         }
     }
 
+    /// Whose History, prompt, shape and stored file one record carried.
+    type Recorded = (String, String, Option<ImageAspectRatio>, uuid::Uuid);
+
     /// Remembers whose History each record went to; fails when told to.
     #[derive(Default)]
     struct FakeHistory {
-        records: Mutex<Vec<(String, String, Option<ImageAspectRatio>, uuid::Uuid)>>,
+        records: Mutex<Vec<Recorded>>,
         fail: bool,
     }
 
