@@ -1,8 +1,8 @@
 //! Authenticated, read-only introductory trial eligibility.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 
 use super::StripeOperationError;
 use crate::api::context::{ApiContext, AuthorizationService};

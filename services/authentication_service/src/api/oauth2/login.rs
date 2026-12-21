@@ -10,8 +10,8 @@ use axum::{
     Json,
     response::{IntoResponse, Redirect, Response},
 };
-use quewd_env::Environment;
 use model::response::ErrorResponse;
+use quewd_env::Environment;
 use reqwest::StatusCode;
 use tower_cookies::Cookies;
 

@@ -10,8 +10,9 @@
 //!
 //! | from              | step              | by     | to                |
 //! |-------------------|-------------------|--------|-------------------|
-//! | awaiting_payment  | pay (capture)     | PayPal | in_progress       |
+//! | awaiting_payment  | pay (capture)     | PayPal | in_progress, or awaiting_requirements without a brief |
 //! | awaiting_payment  | cancel            | buyer  | canceled          |
+//! | awaiting_requirements | submit requirements | buyer | in_progress (the clock starts) |
 //! | in_progress       | deliver           | seller | delivered         |
 //! | in_revision       | deliver           | seller | delivered         |
 //! | delivered         | request revision  | buyer  | in_revision       |
@@ -22,7 +23,8 @@
 //! completed capture of exactly its amount (or the one-time import of an order
 //! the old site already took payment for); revisions used never exceed the
 //! package's allowance; `canceled` and `refunded` are final, and `complete`
-//! leaves only through a refund.
+//! leaves only through a refund; an order waiting on requirements has no due
+//! date (its clock starts when the buyer submits them, legacy Quew rule).
 
 use serde::{Deserialize, Serialize};
 
@@ -35,6 +37,8 @@ mod test;
 pub enum OrderStatus {
     /// Created; the buyer has not paid yet.
     AwaitingPayment,
+    /// Paid, but the buyer has not sent the requirements yet: no due date.
+    AwaitingRequirements,
     /// Paid; the seller is working on it.
     InProgress,
     /// The seller delivered; the buyer reviews it.
@@ -54,6 +58,7 @@ impl OrderStatus {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::AwaitingPayment => "awaiting_payment",
+            Self::AwaitingRequirements => "awaiting_requirements",
             Self::InProgress => "in_progress",
             Self::Delivered => "delivered",
             Self::InRevision => "in_revision",
@@ -67,6 +72,7 @@ impl OrderStatus {
     pub fn parse(value: &str) -> Option<Self> {
         Some(match value {
             "awaiting_payment" => Self::AwaitingPayment,
+            "awaiting_requirements" => Self::AwaitingRequirements,
             "in_progress" => Self::InProgress,
             "delivered" => Self::Delivered,
             "in_revision" => Self::InRevision,
@@ -125,6 +131,10 @@ pub enum Action {
     Cancel,
     /// Pay at PayPal (buyer).
     Pay,
+    /// Send the requirements; starts the clock (buyer).
+    SubmitRequirements,
+    /// Put the order on one of the seller's tasks (seller).
+    LinkTask,
 }
 
 /// Why a step is refused.
@@ -184,6 +194,20 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
                 _ => Err(StepRefused::WrongStatus),
             }
         }
+        A::SubmitRequirements => {
+            party(Role::Buyer)?;
+            match state.status {
+                S::AwaitingRequirements => Ok(S::InProgress),
+                _ => Err(StepRefused::WrongStatus),
+            }
+        }
+        A::LinkTask => {
+            party(Role::Seller)?;
+            match state.status {
+                S::AwaitingPayment | S::Canceled | S::Refunded => Err(StepRefused::WrongStatus),
+                status => Ok(status),
+            }
+        }
         A::Deliver => {
             party(Role::Seller)?;
             match state.status {
@@ -213,11 +237,13 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
 pub fn allowed(state: OrderState, role: Role) -> Vec<Action> {
     [
         Action::Pay,
+        Action::SubmitRequirements,
         Action::Message,
         Action::Deliver,
         Action::RequestRevision,
         Action::Accept,
         Action::Cancel,
+        Action::LinkTask,
     ]
     .into_iter()
     .filter(|action| step(state, role, *action).is_ok())
@@ -455,10 +481,21 @@ pub fn capture_refunded(facts: &PayPalOrderFacts, capture_id: &str) -> Option<bo
         .map(|capture| matches!(capture.status.as_str(), "REFUNDED" | "REVERSED"))
 }
 
+/// Where an order paid now goes: straight to work when the buyer already
+/// sent a brief, otherwise it waits on the requirements (no clock yet).
+pub fn status_after_payment(brief: &str) -> OrderStatus {
+    if brief.trim().is_empty() {
+        OrderStatus::AwaitingRequirements
+    } else {
+        OrderStatus::InProgress
+    }
+}
+
 /// The old site's workflow state as a V2 status (one-time import).
 pub fn status_from_legacy(state: &str) -> Option<OrderStatus> {
     Some(match state {
-        "AWAITING_REQUIREMENTS" | "READY" | "IN_PROGRESS" => OrderStatus::InProgress,
+        "AWAITING_REQUIREMENTS" => OrderStatus::AwaitingRequirements,
+        "READY" | "IN_PROGRESS" => OrderStatus::InProgress,
         "IN_REVIEW" => OrderStatus::Delivered,
         "IN_REVISION" => OrderStatus::InRevision,
         "COMPLETE" => OrderStatus::Complete,

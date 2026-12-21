@@ -120,7 +120,9 @@ impl<S: OrderStore> Teleprompter<S> {
             match order.status {
                 OrderStatus::InProgress | OrderStatus::InRevision => to_film.push(order),
                 OrderStatus::Delivered => delivered.push(order.id),
+                // No requirements yet: nothing to film.
                 OrderStatus::AwaitingPayment
+                | OrderStatus::AwaitingRequirements
                 | OrderStatus::Complete
                 | OrderStatus::Canceled
                 | OrderStatus::Refunded => {}

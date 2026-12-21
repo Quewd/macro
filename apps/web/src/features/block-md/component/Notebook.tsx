@@ -46,6 +46,7 @@ import {
   taskComposerPinned,
 } from './DocumentDiscussion';
 import { InlineTaskGithubPullRequests } from './InlineTaskGithubPullRequests';
+import { InlineTaskOrder } from './InlineTaskOrder';
 import { InlineTaskProperties } from './InlineTaskProperties';
 import { InlineTaskTimeLogged } from './InlineTaskTimeLogged';
 import { MarkdownEditor } from './MarkdownEditor';
@@ -391,6 +392,7 @@ export function Notebook(props: {
       <InlineTaskTimeLogged />
       <InlineTaskGithubPullRequests />
       <TaskDuplicateMatchPill />
+      <InlineTaskOrder />
     </>
   );
   const editor = () => (

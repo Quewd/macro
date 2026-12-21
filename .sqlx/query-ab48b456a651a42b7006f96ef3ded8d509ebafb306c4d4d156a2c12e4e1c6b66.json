@@ -1,36 +1,36 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $2",
+  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, task_id, created_at\n            FROM marketplace_order WHERE paypal_capture_id = $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id!",
+        "name": "id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 1,
-        "name": "store_slug!",
+        "name": "store_slug",
         "type_info": "Text"
       },
       {
         "ordinal": 2,
-        "name": "listing_slug!",
+        "name": "listing_slug",
         "type_info": "Text"
       },
       {
         "ordinal": 3,
-        "name": "title!",
+        "name": "title",
         "type_info": "Text"
       },
       {
         "ordinal": 4,
-        "name": "package_key!",
+        "name": "package_key",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "package_title!",
+        "name": "package_title",
         "type_info": "Text"
       },
       {
@@ -40,12 +40,12 @@
       },
       {
         "ordinal": 7,
-        "name": "amount_cents!",
+        "name": "amount_cents",
         "type_info": "Int8"
       },
       {
         "ordinal": 8,
-        "name": "currency!",
+        "name": "currency",
         "type_info": "Text"
       },
       {
@@ -60,7 +60,7 @@
       },
       {
         "ordinal": 11,
-        "name": "buyer_name!",
+        "name": "buyer_name",
         "type_info": "Text"
       },
       {
@@ -70,32 +70,32 @@
       },
       {
         "ordinal": 13,
-        "name": "seller_name!",
+        "name": "seller_name",
         "type_info": "Text"
       },
       {
         "ordinal": 14,
-        "name": "brief!",
+        "name": "brief",
         "type_info": "Text"
       },
       {
         "ordinal": 15,
-        "name": "status!",
+        "name": "status",
         "type_info": "Text"
       },
       {
         "ordinal": 16,
-        "name": "delivery_days!",
+        "name": "delivery_days",
         "type_info": "Int4"
       },
       {
         "ordinal": 17,
-        "name": "revisions_allowed!",
+        "name": "revisions_allowed",
         "type_info": "Int4"
       },
       {
         "ordinal": 18,
-        "name": "revisions_used!",
+        "name": "revisions_used",
         "type_info": "Int4"
       },
       {
@@ -125,43 +125,54 @@
       },
       {
         "ordinal": 24,
-        "name": "created_at!",
+        "name": "requirements_submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 25,
+        "name": "task_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "created_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
-        "Int8"
+        "Text"
       ]
     },
     "nullable": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
     ]
   },
-  "hash": "9f6cfd86bbc97b508a90cfe50596e9ae88608ac35c0952124c1411150b14e29f"
+  "hash": "ab48b456a651a42b7006f96ef3ded8d509ebafb306c4d4d156a2c12e4e1c6b66"
 }

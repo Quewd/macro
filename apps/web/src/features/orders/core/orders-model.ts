@@ -6,6 +6,7 @@
 
 export type OrderStatus =
   | 'awaiting_payment'
+  | 'awaiting_requirements'
   | 'in_progress'
   | 'delivered'
   | 'in_revision'
@@ -24,7 +25,9 @@ export type OrderAction =
   | 'deliver'
   | 'request_revision'
   | 'accept'
-  | 'cancel';
+  | 'cancel'
+  | 'submit_requirements'
+  | 'link_task';
 
 export interface OrderView {
   id: string;
@@ -43,8 +46,12 @@ export interface OrderView {
   deliveryDays: number;
   revisionsAllowed: number;
   revisionsUsed: number;
+  /** Set when the work starts; null while the order waits on requirements. */
   dueAt: string | null;
   paidAt: string | null;
+  requirementsSubmittedAt: string | null;
+  /** The seller's task carrying the order (the buyer never gets it). */
+  taskId: string | null;
   createdAt: string;
   role: OrderRole;
   actions: OrderAction[];
@@ -180,4 +187,125 @@ export function confirmPollMs(
   returnedFromPayPal: boolean
 ): number | false {
   return returnedFromPayPal && status === 'awaiting_payment' ? 3_000 : false;
+}
+
+/**
+ * The order's stages, legacy Quew lanes (task_quew_workflow): the buyer's
+ * requirements, the work, the delivery under review, a revision round, done.
+ */
+export const ORDER_STAGES = [
+  'requirements',
+  'in_progress',
+  'delivered',
+  'revision',
+  'complete',
+] as const;
+
+export type OrderStage = (typeof ORDER_STAGES)[number];
+
+/** Where an order stands on the stage track; null before payment or once closed without delivery. */
+export function orderStage(status: OrderStatus): OrderStage | null {
+  switch (status) {
+    case 'awaiting_requirements':
+      return 'requirements';
+    case 'in_progress':
+      return 'in_progress';
+    case 'delivered':
+      return 'delivered';
+    case 'in_revision':
+      return 'revision';
+    case 'complete':
+      return 'complete';
+    case 'awaiting_payment':
+    case 'canceled':
+    case 'refunded':
+      return null;
+  }
+}
+
+/** Each stage as done, current or ahead, for the track. */
+export function stageTrack(
+  status: OrderStatus
+): { stage: OrderStage; state: 'done' | 'current' | 'ahead' }[] {
+  const current = orderStage(status);
+  const at = current === null ? -1 : ORDER_STAGES.indexOf(current);
+  return ORDER_STAGES.map((stage, index) => ({
+    stage,
+    state:
+      current === 'complete' || index < at
+        ? 'done'
+        : index === at
+          ? 'current'
+          : 'ahead',
+  }));
+}
+
+/** Revision rounds: how many used of the package's cap, and whether any are left. */
+export function revisionRounds(
+  order: Pick<OrderView, 'revisionsUsed' | 'revisionsAllowed'>
+): { used: number; allowed: number; left: number; capped: boolean } {
+  const allowed = Math.max(0, order.revisionsAllowed);
+  const used = Math.min(Math.max(0, order.revisionsUsed), allowed);
+  return { used, allowed, left: allowed - used, capped: used >= allowed };
+}
+
+/**
+ * Deliveries as versions, newest first: delivery n is Version n, the newest
+ * one is the version under review (or accepted).
+ */
+export function deliveryVersions<T extends { sequence: number }>(
+  deliveries: readonly T[]
+): (T & { version: number; latest: boolean })[] {
+  const newest = Math.max(0, ...deliveries.map((d) => d.sequence));
+  return [...deliveries]
+    .sort((a, b) => b.sequence - a.sequence)
+    .map((delivery) => ({
+      ...delivery,
+      version: delivery.sequence,
+      latest: delivery.sequence === newest,
+    }));
+}
+
+/**
+ * The clock a task carrying an order shows: the order's due date while the
+ * work is owed, nothing while it waits on requirements, and the card's own
+ * stopped states once delivered or closed.
+ */
+export function orderTaskClock(order: Pick<OrderView, 'status' | 'dueAt'>): {
+  /** The card's status kind, or undefined to keep the task's own. */
+  status:
+    | 'not_started'
+    | 'in_progress'
+    | 'in_review'
+    | 'completed'
+    | 'canceled';
+  /** The clock's deadline (ms); null: "Waiting on order requirements". */
+  deadline: number | null;
+} {
+  const due = order.dueAt === null ? null : Date.parse(order.dueAt);
+  const deadline = due !== null && Number.isFinite(due) ? due : null;
+  switch (order.status) {
+    case 'awaiting_payment':
+    case 'awaiting_requirements':
+      return { status: 'not_started', deadline: null };
+    case 'in_progress':
+    case 'in_revision':
+      return { status: 'in_progress', deadline };
+    case 'delivered':
+      return { status: 'in_review', deadline };
+    case 'complete':
+      return { status: 'completed', deadline };
+    case 'canceled':
+    case 'refunded':
+      return { status: 'canceled', deadline };
+  }
+}
+
+/** The order each task carries, by task id (seller's view of the list). */
+export function ordersByTask<T extends Pick<OrderView, 'taskId'>>(
+  orders: readonly T[]
+): Map<string, T> {
+  const byTask = new Map<string, T>();
+  for (const order of orders) if (order.taskId) byTask.set(order.taskId, order);
+  return byTask;
 }

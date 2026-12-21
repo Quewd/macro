@@ -1,3 +1,5 @@
+import { orderTaskClock } from '@app/features/orders/core/orders-model';
+import { useTaskOrder } from '@app/features/orders/queries/orders';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
@@ -165,7 +167,16 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
 
   // The card's status line, countdown and time bar: display only, worked out
   // from the status, dates and created time the row already holds.
+  // A task carrying a marketplace order runs on the order: its due date
+  // (none while the order waits on requirements) and where the order stands.
+  const order = useTaskOrder(() => props.entity.id);
+  const orderClock = createMemo(() => {
+    const carried = order();
+    return carried ? orderTaskClock(carried) : undefined;
+  });
   const statusKind = (): QuewCardStatusKind | undefined => {
+    const fromOrder = orderClock();
+    if (fromOrder) return fromOrder.status;
     if (props.entity.subType?.is_completed === true) return 'completed';
     const optionId = getTaskStatusOptionId(props.entity);
     return optionId === undefined ? undefined : STATUS_KINDS[optionId];
@@ -175,12 +186,20 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     isTaskClosed(props.entity) || statusKind() === 'in_review';
   const timeZone = () => props.calendar().timeZone;
   const dueHasTime = () => {
+    // An order's due date is an instant.
+    if (orderClock()) return true;
     const due = propertyMap().get(TASK_DUE_DATE_COLUMN.defId);
     return due !== undefined && isDateProperty(due) && due.hasTime === true;
   };
-  const deadline = createMemo(() =>
-    quewCardDeadline(getTaskDueDate(props.entity), dueHasTime(), timeZone())
-  );
+  const deadline = createMemo(() => {
+    const fromOrder = orderClock();
+    if (fromOrder) return fromOrder.deadline;
+    return quewCardDeadline(
+      getTaskDueDate(props.entity),
+      dueHasTime(),
+      timeZone()
+    );
+  });
   // Legacy's client side: you asked for the work and are not doing it.
   const viewerIsClient = () =>
     props.entity.ownerId === viewerId() &&

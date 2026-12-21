@@ -16,8 +16,8 @@ use quewd_auth::{
     quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use quewd_authorization::{
-    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState, NoBotAuthorizer,
-    PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, NoBotAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    QuewdAuthJwtValidator, QuewdAuthorizationState,
 };
 use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::Value;
@@ -116,12 +116,14 @@ fn order(id: u128, seller: &str, buyer: &str, title: &str, brief: &str) -> Order
         paypal_capture_id: None,
         due_at: None,
         paid_at: None,
+        requirements_submitted_at: None,
+        task_id: None,
         created_at: day(1),
     }
 }
 
 /// Orders the owner sells (two to film, one unpaid, one refunded, one out for
-/// review, one accepted) and one they buy.
+/// review, one accepted, one waiting on requirements) and one they buy.
 async fn seed(pool: &PgPool) {
     for (user, n) in [(OWNER, 1), (CLIENT, 2), (STRANGER, 3)] {
         account(pool, user, n).await;
@@ -129,7 +131,8 @@ async fn seed(pool: &PgPool) {
     let store = PgOrderStore::new(pool.clone());
     for order in [
         order(10, OWNER, CLIENT, "Due later", BRIEF),
-        order(11, OWNER, CLIENT, "Due sooner", ""),
+        order(11, OWNER, CLIENT, "Due sooner", "Short one"),
+        order(17, OWNER, CLIENT, "Waiting on requirements", ""),
         order(12, OWNER, CLIENT, "Not paid", BRIEF),
         order(13, CLIENT, OWNER, "Bought by the owner", BRIEF),
         order(14, OWNER, CLIENT, "Refunded", BRIEF),
@@ -145,6 +148,7 @@ async fn seed(pool: &PgPool) {
         (14, "C14", day(2)),
         (15, "C15", day(2)),
         (16, "C16", day(2)),
+        (17, "C17", day(2)),
     ] {
         assert!(
             store
@@ -269,8 +273,9 @@ async fn the_owner_gets_the_orders_to_film_soonest_due_first(pool: PgPool) {
         body["delivered"],
         serde_json::json!([Uuid::from_u128(15).to_string()])
     );
-    // No script is said as no script, and a brief is the client's own text.
-    assert_eq!(scripts[0]["brief"], "");
+    // Paid without requirements: nothing to film yet. A brief is the
+    // client's own text.
+    assert_eq!(scripts[0]["brief"], "Short one");
     assert_eq!(scripts[1]["brief"], BRIEF);
     assert_eq!(scripts[1]["clientName"], "Sample Client");
     assert_eq!(scripts[1]["dueAt"], "2026-12-11T12:00:00Z");

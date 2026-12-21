@@ -8,9 +8,9 @@ use quewd_db_client::user::get_user_name::get_user_name;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use model::user::UserName;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 
 /// Retrieves the name of a particular user.
 #[utoipa::path(

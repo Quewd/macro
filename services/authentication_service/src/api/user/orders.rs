@@ -331,3 +331,50 @@ pub(crate) async fn cancel(
             .await?,
     ))
 }
+
+/// The buyer sends the requirements of a paid order; the clock starts.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn requirements(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<TextBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .submit_requirements(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                &body.body,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The seller's task to put an order on.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskBody {
+    /// The task's document id.
+    pub task_id: String,
+}
+
+/// The seller puts the order on one of their tasks.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn task(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<TaskBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .link_task(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                &body.task_id,
+            )
+            .await?,
+    ))
+}

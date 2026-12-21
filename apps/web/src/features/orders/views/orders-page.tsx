@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
 import { For, Match, Show, Switch } from 'solid-js';

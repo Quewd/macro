@@ -6,9 +6,11 @@ import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
+import { createTask } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
+import { Badge } from '@ui/components/Badge';
 import { Button } from '@ui/components/Button';
 import { TextField } from '@ui/components/TextField';
 import {
@@ -22,17 +24,22 @@ import {
   Switch,
 } from 'solid-js';
 import {
-  counterparty,
   formatDate,
   formatDateTime,
+  OrderStageTrack,
   OrderStatusBadge,
+  OtherPartyAvatar,
   orderPrice,
+  otherPartyName,
+  revisionRoundText,
 } from '../components/order-parts';
 import {
   type DeliveryFile,
+  deliveryVersions,
   type OrderAction,
   type OrderDetail,
   orderErrorKey,
+  revisionRounds,
 } from '../core/orders-model';
 import {
   ordersApi,
@@ -187,6 +194,17 @@ function Actions(props: { order: OrderDetail }) {
               <TextField.TextArea autoResize rows={3} />
             </TextField>
           </Show>
+          <Show
+            when={
+              can(props.order, 'accept') &&
+              !can(props.order, 'request_revision') &&
+              revisionRounds(props.order).capped
+            }
+          >
+            <p class="text-ink-muted text-xs" data-testid="order-no-revisions">
+              {t('orders.noRevisionsLeft')}
+            </p>
+          </Show>
           <div class="flex flex-wrap gap-2">
             <Show when={can(props.order, 'accept')}>
               <Button
@@ -238,6 +256,137 @@ function Actions(props: { order: OrderDetail }) {
         </div>
       </Show>
     </>
+  );
+}
+
+/**
+ * The order's requirements (legacy brief): the buyer of a paid order sends
+ * them, which starts the delivery clock; afterwards both sides read them.
+ */
+function Requirements(props: { order: OrderDetail }) {
+  const step = useOrderStepMutation();
+  const [draft, setDraft] = createSignal('');
+  const send = async () => {
+    const body = draft().trim();
+    if (!body) return;
+    const result = await catchToResult(() =>
+      step.mutateAsync(() => ordersApi.requirements(props.order.id, body))
+    );
+    if (result.isOk()) setDraft('');
+    else alertFailure(result.error);
+  };
+  return (
+    <Switch>
+      <Match when={can(props.order, 'submit_requirements')}>
+        <Section title={t('orders.requirements')}>
+          <div data-testid="order-requirements-form" class="contents">
+            <p class="text-ink-muted text-sm">
+              {t('orders.requirementsPrompt')}
+            </p>
+            <TextField value={draft()} onChange={setDraft}>
+              <TextField.TextArea
+                autoResize
+                rows={4}
+                aria-label={t('orders.requirements')}
+                placeholder={t('orders.requirementsPlaceholder')}
+              />
+            </TextField>
+            <div class="flex justify-end">
+              <Button
+                variant="primary"
+                disabled={step.isPending || !draft().trim()}
+                onClick={() => fireAndForget(send(), 'orders.requirements')}
+                data-testid="order-requirements-send"
+              >
+                {t('orders.requirementsSend')}
+              </Button>
+            </div>
+          </div>
+        </Section>
+      </Match>
+      <Match when={props.order.status === 'awaiting_requirements'}>
+        <Section title={t('orders.requirements')}>
+          <p
+            class="text-ink-muted text-sm"
+            data-testid="order-requirements-waiting"
+          >
+            {t('orders.requirementsWaitingSeller', {
+              name: props.order.buyerName,
+            })}
+          </p>
+        </Section>
+      </Match>
+      <Match when={props.order.brief}>
+        <Section title={t('orders.requirements')}>
+          <p
+            class="whitespace-pre-wrap text-ink text-sm"
+            data-testid="order-requirements"
+          >
+            {props.order.brief}
+          </p>
+        </Section>
+      </Match>
+    </Switch>
+  );
+}
+
+/**
+ * The seller's task for the order: "Add to Tasks" makes a task named after
+ * the order and puts the order on it; afterwards "Open task" opens it.
+ */
+function OrderTaskButton(props: { order: OrderDetail }) {
+  const layout = useSplitLayout();
+  const step = useOrderStepMutation();
+  const [adding, setAdding] = createSignal(false);
+  const openTask = (id: string) => layout.openWithSplit({ type: 'task', id });
+  const add = async () => {
+    setAdding(true);
+    const taskId = await catchToResult(() =>
+      createTask({
+        title: `${props.order.title} — ${props.order.buyerName}`,
+        source: 'order',
+      })
+    );
+    if (taskId.isErr() || !taskId.value) {
+      setAdding(false);
+      toast.alert(t('orders.actionFailed'));
+      return;
+    }
+    const id = taskId.value;
+    const linked = await catchToResult(() =>
+      step.mutateAsync(() => ordersApi.linkTask(props.order.id, id))
+    );
+    setAdding(false);
+    if (linked.isErr()) alertFailure(linked.error);
+  };
+  return (
+    <Show
+      when={props.order.taskId}
+      fallback={
+        <Show when={can(props.order, 'link_task')}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={adding() || step.isPending}
+            onClick={() => fireAndForget(add(), 'orders.add-to-tasks')}
+            data-testid="order-add-to-tasks"
+          >
+            {adding() ? t('orders.addingToTasks') : t('orders.addToTasks')}
+          </Button>
+        </Show>
+      }
+    >
+      {(taskId) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => openTask(taskId())}
+          data-testid="order-open-task"
+        >
+          {t('orders.openTask')}
+        </Button>
+      )}
+    </Show>
   );
 }
 
@@ -323,12 +472,23 @@ function Deliveries(props: { order: OrderDetail }) {
           <p class="text-ink-muted text-sm">{t('orders.noDeliveries')}</p>
         }
       >
-        <For each={[...props.order.deliveries].reverse()}>
+        <For each={deliveryVersions(props.order.deliveries)}>
           {(delivery) => (
-            <div class="flex flex-col gap-2" data-testid="order-delivery">
-              <span class="text-ink-muted text-xs">
-                {t('orders.delivery', { number: delivery.sequence })} ·{' '}
-                {formatDateTime(delivery.createdAt)}
+            <div
+              class="flex flex-col gap-2"
+              data-testid="order-delivery"
+              data-version={delivery.version}
+            >
+              <span class="flex items-center gap-2 text-ink-muted text-xs">
+                <span class="font-semibold text-ink">
+                  {t('orders.version', { number: delivery.version })}
+                </span>
+                <Show when={delivery.latest}>
+                  <Badge variant="accent" data-testid="order-latest-version">
+                    {t('orders.latestVersion')}
+                  </Badge>
+                </Show>
+                <span>· {formatDateTime(delivery.createdAt)}</span>
               </span>
               <Show when={delivery.message}>
                 <p class="whitespace-pre-wrap text-ink text-sm">
@@ -349,10 +509,20 @@ function Deliveries(props: { order: OrderDetail }) {
           {t('orders.revisions')}
         </h3>
         <For each={props.order.revisions}>
-          {(revision) => (
-            <p class="whitespace-pre-wrap text-ink text-sm">
+          {(revision, index) => (
+            <p
+              class="whitespace-pre-wrap text-ink text-sm"
+              data-testid="order-revision-note"
+            >
+              <span class="font-semibold text-warning text-xs">
+                {t('orders.revisionRound', {
+                  used: index() + 1,
+                  allowed: props.order.revisionsAllowed,
+                })}
+              </span>
               <span class="text-ink-muted text-xs">
-                {formatDateTime(revision.createdAt)} ·{' '}
+                {' '}
+                · {formatDateTime(revision.createdAt)} ·{' '}
               </span>
               {revision.note}
             </p>
@@ -457,46 +627,74 @@ export function OrderPage(props: {
             <Match when={loaded()}>
               {(detail) => (
                 <>
-                  <header class="flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h1 class="font-semibold text-ink text-xl">
-                        {detail().title}
-                      </h1>
+                  <header class="flex flex-col gap-3">
+                    {/* The other party leads: a seller sees the buyer, a
+                        buyer the seller (order page law). */}
+                    <div class="flex items-center gap-3">
+                      <OtherPartyAvatar name={otherPartyName(detail())} />
+                      <div class="flex min-w-0 flex-1 flex-col">
+                        <span
+                          class="truncate font-semibold text-ink text-lg"
+                          data-testid="order-other-party"
+                        >
+                          {otherPartyName(detail())}
+                        </span>
+                        <span class="truncate text-ink-muted text-sm">
+                          {detail().title}
+                        </span>
+                      </div>
                       <OrderStatusBadge status={detail().status} />
                     </div>
                     <p class="text-ink-muted text-sm">
-                      {detail().packageTitle} · {counterparty(detail())} ·{' '}
-                      {orderPrice(detail())}
+                      {detail().packageTitle} ·{' '}
+                      <span data-testid="order-price">
+                        {orderPrice(detail())}
+                      </span>
                       <Show when={detail().words}>
                         {(words) => (
                           <> · {t('orders.words', { count: words() })}</>
                         )}
                       </Show>
                     </p>
-                    <p class="text-ink-muted text-xs">
-                      <Show when={detail().dueAt}>
+                    <p
+                      class="flex flex-wrap items-center gap-x-1 text-ink-muted text-xs"
+                      data-testid="order-meta"
+                    >
+                      <Show
+                        when={detail().dueAt}
+                        fallback={
+                          <Show
+                            when={detail().status === 'awaiting_requirements'}
+                          >
+                            <span data-testid="order-waiting">
+                              {t('orders.requirementsWaiting')} ·
+                            </span>
+                          </Show>
+                        }
+                      >
                         {(due) => (
-                          <>{t('orders.due', { date: formatDate(due()) })} · </>
+                          <span data-testid="order-due">
+                            {t('orders.due', { date: formatDate(due()) })} ·
+                          </span>
                         )}
                       </Show>
-                      {t('orders.revisionsLeft', {
-                        used: detail().revisionsUsed,
-                        allowed: detail().revisionsAllowed,
-                      })}
+                      <span data-testid="order-revisions">
+                        {revisionRoundText(detail())}
+                      </span>
+                      <Show when={detail().role === 'seller'}>
+                        <span class="ml-auto">
+                          <OrderTaskButton order={detail()} />
+                        </span>
+                      </Show>
                     </p>
+                    <OrderStageTrack status={detail().status} />
                   </header>
                   <PayBanner
                     order={detail()}
                     returned={props.paypal === 'return'}
                   />
+                  <Requirements order={detail()} />
                   <Actions order={detail()} />
-                  <Show when={detail().brief}>
-                    <Section title={t('orders.brief')}>
-                      <p class="whitespace-pre-wrap text-ink text-sm">
-                        {detail().brief}
-                      </p>
-                    </Section>
-                  </Show>
                   <Deliveries order={detail()} />
                   <Thread order={detail()} />
                 </>

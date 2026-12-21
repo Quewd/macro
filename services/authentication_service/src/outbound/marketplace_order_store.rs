@@ -7,8 +7,8 @@ use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{Author, OrderStatus, Package};
 use crate::service::marketplace_orders::{
-    Delivered, Delivery, DeliveryFile, FileKind, Listing, Message, Order, OrderStore, Person,
-    Revision, Thread,
+    Delivered, Delivery, DeliveryFile, FileKind, Linked, Listing, Message, Order, OrderStore,
+    Person, Revision, Thread,
 };
 
 #[cfg(test)]
@@ -70,6 +70,8 @@ struct OrderRow {
     paypal_capture_id: Option<String>,
     due_at: Option<DateTime<Utc>>,
     paid_at: Option<DateTime<Utc>>,
+    requirements_submitted_at: Option<DateTime<Utc>>,
+    task_id: Option<String>,
     created_at: DateTime<Utc>,
 }
 
@@ -102,6 +104,8 @@ impl TryFrom<OrderRow> for Order {
             paypal_capture_id: row.paypal_capture_id,
             due_at: row.due_at,
             paid_at: row.paid_at,
+            requirements_submitted_at: row.requirements_submitted_at,
+            task_id: row.task_id,
             created_at: row.created_at,
         })
     }
@@ -254,7 +258,8 @@ impl OrderStore for PgOrderStore {
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
-                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, task_id, created_at
             FROM marketplace_order WHERE id = $1"#,
             id,
         )
@@ -264,13 +269,17 @@ impl OrderStore for PgOrderStore {
         .transpose()
     }
 
-    async fn by_paypal_order(&self, paypal_order_id: &str) -> Result<Option<Order>, OrderStoreError> {
+    async fn by_paypal_order(
+        &self,
+        paypal_order_id: &str,
+    ) -> Result<Option<Order>, OrderStoreError> {
         sqlx::query_as!(
             OrderRow,
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
-                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, task_id, created_at
             FROM marketplace_order WHERE paypal_order_id = $1"#,
             paypal_order_id,
         )
@@ -286,7 +295,8 @@ impl OrderStore for PgOrderStore {
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
-                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, task_id, created_at
             FROM marketplace_order WHERE paypal_capture_id = $1"#,
             capture_id,
         )
@@ -317,8 +327,12 @@ impl OrderStore for PgOrderStore {
     ) -> Result<bool, OrderStoreError> {
         let done = sqlx::query!(
             r#"UPDATE marketplace_order
-            SET status = 'in_progress', paypal_capture_id = $2, paid_at = $3::timestamptz,
-                due_at = $3::timestamptz + make_interval(days => delivery_days),
+            SET status = CASE WHEN btrim(brief) = '' THEN 'awaiting_requirements'
+                    ELSE 'in_progress' END,
+                paypal_capture_id = $2, paid_at = $3::timestamptz,
+                -- No brief, no clock: it starts when the requirements arrive.
+                due_at = CASE WHEN btrim(brief) = '' THEN NULL
+                    ELSE $3::timestamptz + make_interval(days => delivery_days) END,
                 updated_at = $3::timestamptz
             WHERE id = $1 AND status IN ('awaiting_payment', 'canceled')
                 AND paypal_capture_id IS NULL"#,
@@ -341,7 +355,7 @@ impl OrderStore for PgOrderStore {
                 brief AS "brief!", status AS "status!", delivery_days AS "delivery_days!",
                 revisions_allowed AS "revisions_allowed!", revisions_used AS "revisions_used!",
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
-                created_at AS "created_at!"
+                requirements_submitted_at, task_id, created_at AS "created_at!"
             FROM (
                 (SELECT * FROM marketplace_order WHERE buyer_user_id = $1
                     ORDER BY created_at DESC LIMIT $2)
@@ -391,8 +405,8 @@ impl OrderStore for PgOrderStore {
         .await?
         .into_iter()
         .map(|row| {
-            let files: Vec<DeliveryFile> = serde_json::from_value(row.files)
-                .map_err(|_| OrderStoreError::Corrupt("files"))?;
+            let files: Vec<DeliveryFile> =
+                serde_json::from_value(row.files).map_err(|_| OrderStoreError::Corrupt("files"))?;
             Ok(Delivery {
                 id: row.id,
                 sequence: row.sequence,
@@ -455,8 +469,8 @@ impl OrderStore for PgOrderStore {
         buyer_user_id: &str,
         delivery: &Delivery,
     ) -> Result<Delivered, OrderStoreError> {
-        let files = serde_json::to_value(&delivery.files)
-            .map_err(|_| OrderStoreError::Corrupt("files"))?;
+        let files =
+            serde_json::to_value(&delivery.files).map_err(|_| OrderStoreError::Corrupt("files"))?;
         let mut documents: Vec<String> = delivery
             .files
             .iter()
@@ -559,6 +573,75 @@ impl OrderStore for PgOrderStore {
         .await?;
         tx.commit().await?;
         Ok(true)
+    }
+
+    async fn submit_requirements(
+        &self,
+        id: Uuid,
+        brief: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, OrderStoreError> {
+        let done = sqlx::query!(
+            r#"UPDATE marketplace_order
+            SET status = 'in_progress', brief = $2, requirements_submitted_at = $3::timestamptz,
+                due_at = $3::timestamptz + make_interval(days => delivery_days),
+                updated_at = $3::timestamptz
+            WHERE id = $1 AND status = 'awaiting_requirements'"#,
+            id,
+            brief,
+            now,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(done.rows_affected() == 1)
+    }
+
+    async fn link_task(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        task_id: &str,
+    ) -> Result<Linked, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        let owned = sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                SELECT 1 FROM "Document"
+                WHERE id = $1 AND owner = $2 AND "deletedAt" IS NULL
+            ) AS "owned!""#,
+            task_id,
+            seller_user_id,
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+        if !owned {
+            return Ok(Linked::NotSellersTask);
+        }
+        // Once on a task, an order stays there; a task carries one order
+        // (unique index), so a task already carrying another is taken.
+        let linked = sqlx::query!(
+            r#"UPDATE marketplace_order SET task_id = $3, updated_at = now()
+            WHERE id = $1 AND seller_user_id = $2
+                AND (task_id IS NULL OR task_id = $3)
+                AND NOT EXISTS (
+                    SELECT 1 FROM marketplace_order other
+                    WHERE other.task_id = $3 AND other.id <> $1
+                )"#,
+            id,
+            seller_user_id,
+            task_id,
+        )
+        .execute(&mut *tx)
+        .await;
+        match linked {
+            Ok(done) if done.rows_affected() == 1 => {
+                tx.commit().await?;
+                Ok(Linked::Done)
+            }
+            Ok(_) => Ok(Linked::Taken),
+            // A racing link took the task first (the transaction rolls back).
+            Err(sqlx::Error::Database(error)) if error.is_unique_violation() => Ok(Linked::Taken),
+            Err(error) => Err(error.into()),
+        }
     }
 
     async fn set_status(

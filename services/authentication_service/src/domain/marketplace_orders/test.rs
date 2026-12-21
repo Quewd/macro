@@ -69,7 +69,10 @@ fn amounts_round_trip_between_cents_and_paypal_strings() {
 fn each_step_belongs_to_one_party_and_status() {
     use Action as A;
     use OrderStatus as S;
-    assert_eq!(step(state(S::AwaitingPayment), Role::Buyer, A::Cancel), Ok(S::Canceled));
+    assert_eq!(
+        step(state(S::AwaitingPayment), Role::Buyer, A::Cancel),
+        Ok(S::Canceled)
+    );
     assert_eq!(
         step(state(S::AwaitingPayment), Role::Seller, A::Cancel),
         Err(StepRefused::WrongParty)
@@ -78,8 +81,14 @@ fn each_step_belongs_to_one_party_and_status() {
         step(state(S::InProgress), Role::Buyer, A::Cancel),
         Err(StepRefused::WrongStatus)
     );
-    assert_eq!(step(state(S::InProgress), Role::Seller, A::Deliver), Ok(S::Delivered));
-    assert_eq!(step(state(S::InRevision), Role::Seller, A::Deliver), Ok(S::Delivered));
+    assert_eq!(
+        step(state(S::InProgress), Role::Seller, A::Deliver),
+        Ok(S::Delivered)
+    );
+    assert_eq!(
+        step(state(S::InRevision), Role::Seller, A::Deliver),
+        Ok(S::Delivered)
+    );
     assert_eq!(
         step(state(S::InProgress), Role::Buyer, A::Deliver),
         Err(StepRefused::WrongParty)
@@ -88,7 +97,10 @@ fn each_step_belongs_to_one_party_and_status() {
         step(state(S::AwaitingPayment), Role::Seller, A::Deliver),
         Err(StepRefused::WrongStatus)
     );
-    assert_eq!(step(state(S::Delivered), Role::Buyer, A::Accept), Ok(S::Complete));
+    assert_eq!(
+        step(state(S::Delivered), Role::Buyer, A::Accept),
+        Ok(S::Complete)
+    );
     assert_eq!(
         step(state(S::Delivered), Role::Buyer, A::RequestRevision),
         Ok(S::InRevision)
@@ -215,9 +227,19 @@ fn only_a_completed_capture_of_exactly_the_order_pays_it() {
 
 #[test]
 fn old_site_states_map_onto_v2_statuses() {
+    assert_eq!(
+        status_from_legacy("AWAITING_REQUIREMENTS"),
+        Some(OrderStatus::AwaitingRequirements)
+    );
     assert_eq!(status_from_legacy("READY"), Some(OrderStatus::InProgress));
-    assert_eq!(status_from_legacy("IN_REVIEW"), Some(OrderStatus::Delivered));
-    assert_eq!(status_from_legacy("IN_REVISION"), Some(OrderStatus::InRevision));
+    assert_eq!(
+        status_from_legacy("IN_REVIEW"),
+        Some(OrderStatus::Delivered)
+    );
+    assert_eq!(
+        status_from_legacy("IN_REVISION"),
+        Some(OrderStatus::InRevision)
+    );
     assert_eq!(status_from_legacy("COMPLETE"), Some(OrderStatus::Complete));
     assert_eq!(status_from_legacy("CANCELED"), Some(OrderStatus::Canceled));
     assert_eq!(status_from_legacy("NOPE"), None);
@@ -227,6 +249,7 @@ fn old_site_states_map_onto_v2_statuses() {
 fn stored_status_names_round_trip() {
     for status in [
         OrderStatus::AwaitingPayment,
+        OrderStatus::AwaitingRequirements,
         OrderStatus::InProgress,
         OrderStatus::Delivered,
         OrderStatus::InRevision,
@@ -241,10 +264,22 @@ fn stored_status_names_round_trip() {
 #[test]
 fn only_a_full_refund_or_reversal_of_the_orders_capture_refunds_it() {
     let capture = "3C679366HH908993F";
-    assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), capture), Some(true));
-    assert_eq!(capture_refunded(&facts("REVERSED", 15_000), capture), Some(true));
-    assert_eq!(capture_refunded(&facts("PARTIALLY_REFUNDED", 15_000), capture), Some(false));
-    assert_eq!(capture_refunded(&facts("COMPLETED", 15_000), capture), Some(false));
+    assert_eq!(
+        capture_refunded(&facts("REFUNDED", 15_000), capture),
+        Some(true)
+    );
+    assert_eq!(
+        capture_refunded(&facts("REVERSED", 15_000), capture),
+        Some(true)
+    );
+    assert_eq!(
+        capture_refunded(&facts("PARTIALLY_REFUNDED", 15_000), capture),
+        Some(false)
+    );
+    assert_eq!(
+        capture_refunded(&facts("COMPLETED", 15_000), capture),
+        Some(false)
+    );
     // Another capture's refund says nothing about this order.
     assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), "other"), None);
 }
@@ -253,5 +288,78 @@ fn only_a_full_refund_or_reversal_of_the_orders_capture_refunds_it() {
 fn a_refunded_order_is_final() {
     for role in [Role::Buyer, Role::Seller] {
         assert!(allowed(state(OrderStatus::Refunded), role).is_empty());
+    }
+}
+
+#[test]
+fn a_paid_order_without_a_brief_waits_on_requirements() {
+    assert_eq!(status_after_payment(""), OrderStatus::AwaitingRequirements);
+    assert_eq!(
+        status_after_payment("  \n "),
+        OrderStatus::AwaitingRequirements
+    );
+    assert_eq!(
+        status_after_payment("Script attached"),
+        OrderStatus::InProgress
+    );
+}
+
+#[test]
+fn only_the_buyer_sends_requirements_and_only_while_they_are_missing() {
+    use Action as A;
+    use OrderStatus as S;
+    let waiting = state(S::AwaitingRequirements);
+    assert_eq!(
+        step(waiting, Role::Buyer, A::SubmitRequirements),
+        Ok(S::InProgress)
+    );
+    assert_eq!(
+        step(waiting, Role::Seller, A::SubmitRequirements),
+        Err(StepRefused::WrongParty)
+    );
+    for status in [S::AwaitingPayment, S::InProgress, S::Delivered, S::Complete] {
+        assert_eq!(
+            step(state(status), Role::Buyer, A::SubmitRequirements),
+            Err(StepRefused::WrongStatus),
+            "{status:?}"
+        );
+    }
+    // No requirements, no work to hand over.
+    assert_eq!(
+        step(waiting, Role::Seller, A::Deliver),
+        Err(StepRefused::WrongStatus)
+    );
+    assert_eq!(
+        allowed(waiting, Role::Buyer),
+        vec![A::SubmitRequirements, A::Message]
+    );
+    assert_eq!(
+        allowed(waiting, Role::Seller),
+        vec![A::Message, A::LinkTask]
+    );
+}
+
+#[test]
+fn only_the_seller_puts_a_paid_order_on_a_task() {
+    use Action as A;
+    use OrderStatus as S;
+    for status in [
+        S::AwaitingRequirements,
+        S::InProgress,
+        S::Delivered,
+        S::InRevision,
+        S::Complete,
+    ] {
+        assert_eq!(step(state(status), Role::Seller, A::LinkTask), Ok(status));
+        assert_eq!(
+            step(state(status), Role::Buyer, A::LinkTask),
+            Err(StepRefused::WrongParty)
+        );
+    }
+    for status in [S::AwaitingPayment, S::Canceled, S::Refunded] {
+        assert_eq!(
+            step(state(status), Role::Seller, A::LinkTask),
+            Err(StepRefused::WrongStatus)
+        );
     }
 }

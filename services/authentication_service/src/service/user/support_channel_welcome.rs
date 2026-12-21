@@ -5,13 +5,13 @@ use entity_access::domain::{
     models::{BotAccessScope, EntityType},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::QuewdUserIdStr;
 use mention_utils::serialize::user_mention;
 use messages::domain::{
     api::MessageCommands,
     models::{MessageAttribution, PostMessage, PostMessageNotificationPolicy, SimpleMention},
     service::MessageWrite,
 };
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, prelude::ResultExt};
 use uuid::Uuid;
 

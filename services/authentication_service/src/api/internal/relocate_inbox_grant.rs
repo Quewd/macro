@@ -8,8 +8,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::identity_provider::{IdentityProviderLink, LinkUserRequest};
-use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::response::ErrorResponse;
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

@@ -45,7 +45,10 @@ impl FakeApi {
 impl PayPalOrdersApi for std::sync::Arc<FakeApi> {
     type Error = FakeError;
 
-    async fn create_order(&self, request: &NewPayPalOrder) -> Result<CreatedPayPalOrder, FakeError> {
+    async fn create_order(
+        &self,
+        request: &NewPayPalOrder,
+    ) -> Result<CreatedPayPalOrder, FakeError> {
         if self.create_fails {
             return Err(FakeError);
         }
@@ -60,7 +63,9 @@ impl PayPalOrdersApi for std::sync::Arc<FakeApi> {
                 amount_cents: request.amount_cents,
                 currency: request.currency.clone(),
                 captures: Vec::new(),
-                approve_url: Some(format!("https://www.sandbox.paypal.com/checkoutnow?token={id}")),
+                approve_url: Some(format!(
+                    "https://www.sandbox.paypal.com/checkoutnow?token={id}"
+                )),
             },
         );
         Ok(CreatedPayPalOrder {
@@ -213,15 +218,30 @@ impl OrderStore for std::sync::Arc<FakeStore> {
             .cloned())
     }
 
-    async fn mark_paid(&self, id: Uuid, capture: &str, now: DateTime<Utc>) -> Result<bool, FakeError> {
+    async fn mark_paid(
+        &self,
+        id: Uuid,
+        capture: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if !matches!(order.status, OrderStatus::AwaitingPayment | OrderStatus::Canceled)
-            || self.paid.lock().unwrap().iter().any(|(paid, _)| *paid == id)
+        if !matches!(
+            order.status,
+            OrderStatus::AwaitingPayment | OrderStatus::Canceled
+        ) || self
+            .paid
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(paid, _)| *paid == id)
         {
             return Ok(false);
         }
-        order.status = OrderStatus::InProgress;
+        // As the store: no brief, no clock.
+        order.status = crate::domain::marketplace_orders::status_after_payment(&order.brief);
+        order.due_at = (order.status == OrderStatus::InProgress)
+            .then(|| now + chrono::Duration::days(i64::from(order.delivery_days)));
         order.paid_at = Some(now);
         order.paypal_capture_id = Some(capture.into());
         self.paid.lock().unwrap().push((id, capture.into()));
@@ -273,7 +293,11 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         if order.status != from {
             return Ok(Delivered::StatusChanged);
         }
-        if delivery.files.iter().any(|file| file.ref_id.starts_with("not-mine")) {
+        if delivery
+            .files
+            .iter()
+            .any(|file| file.ref_id.starts_with("not-mine"))
+        {
             return Ok(Delivered::NotSellersFiles);
         }
         order.status = OrderStatus::Delivered;
@@ -287,10 +311,16 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         Ok(Delivered::Done)
     }
 
-    async fn request_revision(&self, id: Uuid, _: &str, revision: &Revision) -> Result<bool, FakeError> {
+    async fn request_revision(
+        &self,
+        id: Uuid,
+        _: &str,
+        revision: &Revision,
+    ) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if order.status != OrderStatus::Delivered || order.revisions_used >= order.revisions_allowed {
+        if order.status != OrderStatus::Delivered || order.revisions_used >= order.revisions_allowed
+        {
             return Ok(false);
         }
         order.status = OrderStatus::InRevision;
@@ -303,6 +333,48 @@ impl OrderStore for std::sync::Arc<FakeStore> {
             .revisions
             .push(revision.clone());
         Ok(true)
+    }
+
+    async fn submit_requirements(
+        &self,
+        id: Uuid,
+        brief: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, FakeError> {
+        let mut orders = self.orders.lock().unwrap();
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order.status != OrderStatus::AwaitingRequirements {
+            return Ok(false);
+        }
+        order.status = OrderStatus::InProgress;
+        order.brief = brief.into();
+        order.requirements_submitted_at = Some(now);
+        order.due_at = Some(now + chrono::Duration::days(i64::from(order.delivery_days)));
+        Ok(true)
+    }
+
+    async fn link_task(&self, id: Uuid, seller: &str, task: &str) -> Result<Linked, FakeError> {
+        if task.starts_with("not-mine") {
+            return Ok(Linked::NotSellersTask);
+        }
+        let mut orders = self.orders.lock().unwrap();
+        if orders
+            .values()
+            .any(|other| other.id != id && other.task_id.as_deref() == Some(task))
+        {
+            return Ok(Linked::Taken);
+        }
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order.seller_user_id.as_deref() != Some(seller)
+            || order
+                .task_id
+                .as_deref()
+                .is_some_and(|linked| linked != task)
+        {
+            return Ok(Linked::Taken);
+        }
+        order.task_id = Some(task.into());
+        Ok(Linked::Done)
     }
 
     async fn set_status(
@@ -357,8 +429,15 @@ fn request(words: u32) -> CheckoutRequest {
 #[tokio::test]
 async fn checkout_prices_on_the_server_and_returns_paypals_page() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(400), ORIGIN, now()).await.unwrap();
-    assert!(started.approve_url.starts_with("https://www.sandbox.paypal.com/"));
+    let started = orders
+        .checkout(BUYER, &request(400), ORIGIN, now())
+        .await
+        .unwrap();
+    assert!(
+        started
+            .approve_url
+            .starts_with("https://www.sandbox.paypal.com/")
+    );
     let created = api.created.lock().unwrap()[0].clone();
     assert_eq!(created.amount_cents, 40_000);
     assert_eq!(created.order_id, started.order_id);
@@ -393,20 +472,32 @@ async fn checkout_refuses_unknown_packages_and_the_sellers_own_listing() {
 #[tokio::test]
 async fn an_approved_order_is_captured_once_and_marked_paid() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     // Before approval nothing is paid.
     assert_eq!(
-        orders.returned(BUYER, started.order_id, now()).await.unwrap(),
+        orders
+            .returned(BUYER, started.order_id, now())
+            .await
+            .unwrap(),
         OrderStatus::AwaitingPayment
     );
     api.approve("PP1");
     assert_eq!(
-        orders.returned(BUYER, started.order_id, now()).await.unwrap(),
+        orders
+            .returned(BUYER, started.order_id, now())
+            .await
+            .unwrap(),
         OrderStatus::InProgress
     );
     // A repeat return and the webhook change nothing and capture nothing.
     assert_eq!(
-        orders.returned(BUYER, started.order_id, now()).await.unwrap(),
+        orders
+            .returned(BUYER, started.order_id, now())
+            .await
+            .unwrap(),
         OrderStatus::InProgress
     );
     let event = r#"{"event_type":"PAYMENT.CAPTURE.COMPLETED","resource":{"id":"CAP-PP1","supplementary_data":{"related_ids":{"order_id":"PP1"}}}}"#;
@@ -428,7 +519,10 @@ async fn an_approved_order_is_captured_once_and_marked_paid() {
 #[tokio::test]
 async fn the_webhook_alone_captures_an_approved_order() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
     let event = r#"{"event_type":"CHECKOUT.ORDER.APPROVED","resource":{"id":"PP1"}}"#;
     assert!(is_order_event(event));
@@ -445,10 +539,18 @@ async fn the_webhook_alone_captures_an_approved_order() {
 #[tokio::test]
 async fn a_short_capture_never_marks_an_order_paid() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     *api.capture_cents.lock().unwrap() = Some(100);
     api.approve("PP1");
-    assert!(orders.returned(BUYER, started.order_id, now()).await.is_err());
+    assert!(
+        orders
+            .returned(BUYER, started.order_id, now())
+            .await
+            .is_err()
+    );
     assert_eq!(
         store.orders.lock().unwrap()[&started.order_id].status,
         OrderStatus::AwaitingPayment
@@ -459,13 +561,18 @@ async fn a_short_capture_never_marks_an_order_paid() {
 #[tokio::test]
 async fn an_unsigned_webhook_and_other_peoples_orders_do_nothing() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
     let forged = std::sync::Arc::new(FakeApi::default());
     let unsigned = MarketplaceOrders::new(forged, store.clone());
     let event = r#"{"event_type":"CHECKOUT.ORDER.APPROVED","resource":{"id":"PP1"}}"#;
     assert!(matches!(
-        unsigned.webhook(&WebhookSignature::default(), event, now()).await,
+        unsigned
+            .webhook(&WebhookSignature::default(), event, now())
+            .await,
         Err(OrderError::InvalidSignature)
     ));
     // Not ours: fine, nothing happens.
@@ -494,7 +601,10 @@ async fn an_unsigned_webhook_and_other_peoples_orders_do_nothing() {
 #[tokio::test]
 async fn an_approved_order_is_never_cancelled() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
     assert!(matches!(
         orders
@@ -507,7 +617,10 @@ async fn an_approved_order_is_never_cancelled() {
         OrderStatus::InProgress
     );
     // An unpaid one is.
-    let second = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let second = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     let detail = orders
         .close(BUYER, second.order_id, Action::Cancel, now())
         .await
@@ -518,7 +631,10 @@ async fn an_approved_order_is_never_cancelled() {
 #[tokio::test]
 async fn a_pending_capture_is_never_cancelled_or_marked_paid() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
     *api.capture_status.lock().unwrap() = Some("PENDING");
     assert!(matches!(
@@ -541,11 +657,20 @@ async fn a_pending_capture_is_never_cancelled_or_marked_paid() {
 #[tokio::test]
 async fn a_capture_that_lands_after_a_cancel_still_pays_the_order() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
     let read = store.orders.lock().unwrap()[&started.order_id].clone();
     // The cancel's write lands between this settle's read and its mark.
-    store.orders.lock().unwrap().get_mut(&started.order_id).unwrap().status = OrderStatus::Canceled;
+    store
+        .orders
+        .lock()
+        .unwrap()
+        .get_mut(&started.order_id)
+        .unwrap()
+        .status = OrderStatus::Canceled;
     let settled = orders.settle(&read, now()).await.unwrap();
     assert_eq!(settled.status, OrderStatus::InProgress);
     assert_eq!(store.paid.lock().unwrap().len(), 1);
@@ -554,7 +679,10 @@ async fn a_capture_that_lands_after_a_cancel_still_pays_the_order() {
 #[tokio::test]
 async fn an_unpaid_order_resumes_at_paypal_until_it_is_paid() {
     let (orders, api, _) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     assert_eq!(
         orders.resume(BUYER, started.order_id, now()).await.unwrap(),
         started.approve_url
@@ -583,16 +711,28 @@ async fn a_checkout_paypal_refuses_leaves_no_order_waiting() {
         orders.checkout(BUYER, &request(0), ORIGIN, now()).await,
         Err(OrderError::Upstream(_))
     ));
-    let statuses: Vec<_> = store.orders.lock().unwrap().values().map(|order| order.status).collect();
+    let statuses: Vec<_> = store
+        .orders
+        .lock()
+        .unwrap()
+        .values()
+        .map(|order| order.status)
+        .collect();
     assert_eq!(statuses, vec![OrderStatus::Canceled]);
 }
 
 #[tokio::test]
 async fn deliver_revise_and_accept_follow_the_parties() {
     let (orders, api, _) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
-    orders.returned(BUYER, started.order_id, now()).await.unwrap();
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
     let id = started.order_id;
     let file = DeliveryFile {
         kind: FileKind::Document,
@@ -603,7 +743,9 @@ async fn deliver_revise_and_accept_follow_the_parties() {
 
     // The buyer cannot deliver; the seller can.
     assert!(matches!(
-        orders.deliver(BUYER, id, "here", vec![file.clone()], now()).await,
+        orders
+            .deliver(BUYER, id, "here", vec![file.clone()], now())
+            .await,
         Err(OrderError::Refused(StepRefused::WrongParty))
     ));
     let detail = orders
@@ -613,7 +755,7 @@ async fn deliver_revise_and_accept_follow_the_parties() {
     assert_eq!(detail.view.order.status, OrderStatus::Delivered);
     assert_eq!(detail.view.role, Role::Seller);
     assert_eq!(detail.deliveries[0].sequence, 1);
-    assert_eq!(detail.view.actions, vec![Action::Message]);
+    assert_eq!(detail.view.actions, vec![Action::Message, Action::LinkTask]);
 
     let detail = orders
         .request_revision(BUYER, id, "Shorter intro", now())
@@ -634,7 +776,10 @@ async fn deliver_revise_and_accept_follow_the_parties() {
         orders.request_revision(BUYER, id, "Again", now()).await,
         Err(OrderError::Refused(StepRefused::NoRevisionsLeft))
     ));
-    let detail = orders.close(BUYER, id, Action::Accept, now()).await.unwrap();
+    let detail = orders
+        .close(BUYER, id, Action::Accept, now())
+        .await
+        .unwrap();
     assert_eq!(detail.view.order.status, OrderStatus::Complete);
 
     let detail = orders.message(BUYER, id, "Thanks!", now()).await.unwrap();
@@ -670,6 +815,8 @@ fn imported(email: &str) -> Order {
         paypal_capture_id: None,
         due_at: None,
         paid_at: None,
+        requirements_submitted_at: None,
+        task_id: None,
         created_at: now(),
     }
 }
@@ -690,17 +837,25 @@ async fn an_imported_order_is_claimed_only_by_a_verified_email() {
         orders.get(UNVERIFIED, unproven.id).await,
         Err(OrderError::NotFound)
     ));
-    assert_eq!(store.orders.lock().unwrap()[&unproven.id].buyer_user_id, None);
+    assert_eq!(
+        store.orders.lock().unwrap()[&unproven.id].buyer_user_id,
+        None
+    );
 
     let mine = orders.list(BUYER).await.unwrap();
     assert_eq!(mine.len(), 1);
     assert_eq!(mine[0].order.id, proven.id);
     assert_eq!(mine[0].role, Role::Buyer);
     assert_eq!(
-        store.orders.lock().unwrap()[&proven.id].buyer_user_id.as_deref(),
+        store.orders.lock().unwrap()[&proven.id]
+            .buyer_user_id
+            .as_deref(),
         Some(BUYER)
     );
-    assert!(matches!(orders.get(STRANGER, proven.id).await, Err(OrderError::NotFound)));
+    assert!(matches!(
+        orders.get(STRANGER, proven.id).await,
+        Err(OrderError::NotFound)
+    ));
 }
 
 /// PayPal's refund (or reversal) of the paying capture closes the order as
@@ -708,21 +863,45 @@ async fn an_imported_order_is_claimed_only_by_a_verified_email() {
 #[tokio::test]
 async fn a_full_refund_marks_the_order_refunded_and_a_partial_one_does_not() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
-    orders.returned(BUYER, started.order_id, now()).await.unwrap();
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
     let refund = r#"{"event_type":"PAYMENT.CAPTURE.REFUNDED","resource":{"id":"REF-1","links":[{"rel":"up","href":"https://api.sandbox.paypal.com/v2/payments/captures/CAP-PP1"}]}}"#;
     assert!(is_order_event(refund));
 
-    api.orders.lock().unwrap().get_mut("PP1").unwrap().captures[0].status = "PARTIALLY_REFUNDED".into();
-    orders.webhook(&WebhookSignature::default(), refund, now()).await.unwrap();
-    assert_eq!(store.orders.lock().unwrap()[&started.order_id].status, OrderStatus::InProgress);
+    api.orders.lock().unwrap().get_mut("PP1").unwrap().captures[0].status =
+        "PARTIALLY_REFUNDED".into();
+    orders
+        .webhook(&WebhookSignature::default(), refund, now())
+        .await
+        .unwrap();
+    assert_eq!(
+        store.orders.lock().unwrap()[&started.order_id].status,
+        OrderStatus::InProgress
+    );
 
     api.orders.lock().unwrap().get_mut("PP1").unwrap().captures[0].status = "REFUNDED".into();
-    orders.webhook(&WebhookSignature::default(), refund, now()).await.unwrap();
+    orders
+        .webhook(&WebhookSignature::default(), refund, now())
+        .await
+        .unwrap();
     let order = store.orders.lock().unwrap()[&started.order_id].clone();
     assert_eq!(order.status, OrderStatus::Refunded);
-    assert!(orders.get(BUYER, order.id).await.unwrap().view.actions.is_empty());
+    assert!(
+        orders
+            .get(BUYER, order.id)
+            .await
+            .unwrap()
+            .view
+            .actions
+            .is_empty()
+    );
 }
 
 /// The approval page is stored: the buyer can resume paying even when
@@ -730,12 +909,22 @@ async fn a_full_refund_marks_the_order_refunded_and_a_partial_one_does_not() {
 #[tokio::test]
 async fn resume_uses_the_stored_approval_page() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     assert_eq!(
-        store.orders.lock().unwrap()[&started.order_id].paypal_approve_url.as_deref(),
+        store.orders.lock().unwrap()[&started.order_id]
+            .paypal_approve_url
+            .as_deref(),
         Some(started.approve_url.as_str())
     );
-    api.orders.lock().unwrap().get_mut("PP1").unwrap().approve_url = None;
+    api.orders
+        .lock()
+        .unwrap()
+        .get_mut("PP1")
+        .unwrap()
+        .approve_url = None;
     assert_eq!(
         orders.resume(BUYER, started.order_id, now()).await.unwrap(),
         started.approve_url
@@ -746,9 +935,15 @@ async fn resume_uses_the_stored_approval_page() {
 #[tokio::test]
 async fn a_delivery_of_someone_elses_document_is_refused() {
     let (orders, api, store) = service();
-    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
     api.approve("PP1");
-    orders.returned(BUYER, started.order_id, now()).await.unwrap();
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
     let file = DeliveryFile {
         kind: FileKind::Document,
         ref_id: "not-mine-1".into(),
@@ -756,10 +951,15 @@ async fn a_delivery_of_someone_elses_document_is_refused() {
         linked: false,
     };
     assert!(matches!(
-        orders.deliver(SELLER, started.order_id, "", vec![file], now()).await,
+        orders
+            .deliver(SELLER, started.order_id, "", vec![file], now())
+            .await,
         Err(OrderError::Invalid(_))
     ));
-    assert_eq!(store.orders.lock().unwrap()[&started.order_id].status, OrderStatus::InProgress);
+    assert_eq!(
+        store.orders.lock().unwrap()[&started.order_id].status,
+        OrderStatus::InProgress
+    );
 }
 
 /// The page shows the server's price, the same one checkout charges.
@@ -770,9 +970,164 @@ async fn the_quote_is_the_price_checkout_charges() {
     assert_eq!(quote.amount_cents, 40_000);
     assert_eq!(quote.currency, "USD");
     assert_eq!(quote.revisions, 1);
-    orders.checkout(BUYER, &request(400), ORIGIN, now()).await.unwrap();
-    assert_eq!(api.created.lock().unwrap()[0].amount_cents, quote.amount_cents);
+    orders
+        .checkout(BUYER, &request(400), ORIGIN, now())
+        .await
+        .unwrap();
+    assert_eq!(
+        api.created.lock().unwrap()[0].amount_cents,
+        quote.amount_cents
+    );
     let mut unknown = request(0);
     unknown.package_key = "tier-9".into();
-    assert!(matches!(orders.quote(&unknown).await, Err(OrderError::NotFound)));
+    assert!(matches!(
+        orders.quote(&unknown).await,
+        Err(OrderError::NotFound)
+    ));
+}
+
+fn request_without_brief() -> CheckoutRequest {
+    CheckoutRequest {
+        brief: "   ".into(),
+        ..request(0)
+    }
+}
+
+/// Must not break: a paid order without requirements has no due date (no
+/// clock), and the buyer's requirements start the clock exactly once.
+#[tokio::test]
+async fn the_clock_starts_only_when_the_requirements_arrive() {
+    let (orders, api, _) = service();
+    let started = orders
+        .checkout(BUYER, &request_without_brief(), ORIGIN, now())
+        .await
+        .unwrap();
+    let id = started.order_id;
+    api.approve("PP1");
+    assert_eq!(
+        orders.returned(BUYER, id, now()).await.unwrap(),
+        OrderStatus::AwaitingRequirements
+    );
+    let waiting = orders.get(SELLER, id).await.unwrap();
+    assert_eq!(waiting.view.order.due_at, None, "no requirements, no clock");
+    assert_eq!(
+        waiting.view.actions,
+        vec![Action::Message, Action::LinkTask],
+        "the seller cannot deliver before the requirements"
+    );
+    assert_eq!(
+        orders.get(BUYER, id).await.unwrap().view.actions,
+        vec![Action::SubmitRequirements, Action::Message]
+    );
+
+    // Only the buyer sends them, and not empty.
+    assert!(matches!(
+        orders
+            .submit_requirements(SELLER, id, "Script", now())
+            .await,
+        Err(OrderError::Refused(StepRefused::WrongParty))
+    ));
+    assert!(matches!(
+        orders.submit_requirements(BUYER, id, "  ", now()).await,
+        Err(OrderError::Invalid(_))
+    ));
+
+    let later = now() + chrono::Duration::hours(30);
+    let detail = orders
+        .submit_requirements(BUYER, id, "30s spot, warm tone", later)
+        .await
+        .unwrap();
+    assert_eq!(detail.view.order.status, OrderStatus::InProgress);
+    assert_eq!(detail.view.order.brief, "30s spot, warm tone");
+    // Due = submitted + the package's 2 delivery days, not paid + 2.
+    assert_eq!(
+        detail.view.order.due_at,
+        Some(later + chrono::Duration::days(2))
+    );
+    assert_eq!(detail.view.order.requirements_submitted_at, Some(later));
+
+    // A second submit never restarts the clock.
+    assert!(matches!(
+        orders
+            .submit_requirements(BUYER, id, "Changed", later + chrono::Duration::days(1))
+            .await,
+        Err(OrderError::Refused(StepRefused::WrongStatus))
+    ));
+    assert_eq!(
+        orders.get(BUYER, id).await.unwrap().view.order.due_at,
+        Some(later + chrono::Duration::days(2))
+    );
+}
+
+#[tokio::test]
+async fn a_brief_given_at_checkout_starts_the_clock_on_payment() {
+    let (orders, api, _) = service();
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
+    api.approve("PP1");
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
+    let detail = orders.get(BUYER, started.order_id).await.unwrap();
+    assert_eq!(detail.view.order.status, OrderStatus::InProgress);
+    assert_eq!(
+        detail.view.order.due_at,
+        Some(now() + chrono::Duration::days(2))
+    );
+}
+
+#[tokio::test]
+async fn only_the_seller_puts_the_order_on_their_own_task_and_the_buyer_never_sees_it() {
+    let (orders, api, _) = service();
+    let unpaid = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
+    assert!(matches!(
+        orders.link_task(SELLER, unpaid.order_id, "task-1").await,
+        Err(OrderError::Refused(StepRefused::WrongStatus))
+    ));
+    api.approve("PP1");
+    orders
+        .returned(BUYER, unpaid.order_id, now())
+        .await
+        .unwrap();
+    let id = unpaid.order_id;
+
+    assert!(matches!(
+        orders.link_task(BUYER, id, "task-1").await,
+        Err(OrderError::Refused(StepRefused::WrongParty))
+    ));
+    assert!(matches!(
+        orders.link_task(SELLER, id, "not-mine-task").await,
+        Err(OrderError::Invalid(_))
+    ));
+    assert!(matches!(
+        orders.link_task(SELLER, id, " ").await,
+        Err(OrderError::Invalid(_))
+    ));
+    let detail = orders.link_task(SELLER, id, "task-1").await.unwrap();
+    assert_eq!(detail.view.order.task_id.as_deref(), Some("task-1"));
+    // Linking again to the same task is fine; another task is refused.
+    assert!(orders.link_task(SELLER, id, "task-1").await.is_ok());
+    assert!(matches!(
+        orders.link_task(SELLER, id, "task-2").await,
+        Err(OrderError::Conflict)
+    ));
+    // The task is the seller's: the buyer's view never carries its id.
+    assert_eq!(
+        orders.get(BUYER, id).await.unwrap().view.order.task_id,
+        None
+    );
+    assert_eq!(orders.list(BUYER).await.unwrap()[0].order.task_id, None);
+    assert_eq!(
+        orders.list(SELLER).await.unwrap()[0]
+            .order
+            .task_id
+            .as_deref(),
+        Some("task-1")
+    );
 }

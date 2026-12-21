@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  countWords,
   confirmPollMs,
+  countWords,
+  deliveryVersions,
   formatMoney,
   isOpen,
   orderErrorKey,
+  orderStage,
+  ordersByTask,
+  orderTaskClock,
   paypalReturn,
+  revisionRounds,
   sortOrders,
+  stageTrack,
 } from './orders-model';
 
 describe('formatMoney', () => {
@@ -79,5 +85,95 @@ describe('isOpen', () => {
   it('treats refunded like the other final statuses', () => {
     expect(isOpen('refunded')).toBe(false);
     expect(isOpen('in_progress')).toBe(true);
+  });
+});
+
+describe('order lifecycle on tasks', () => {
+  it('waits on requirements with no clock until the buyer sends them', () => {
+    // Must not break: a paid order without requirements never shows a clock,
+    // even if a stale due date came along.
+    expect(
+      orderTaskClock({
+        status: 'awaiting_requirements',
+        dueAt: '2026-12-24T12:00:00Z',
+      })
+    ).toEqual({ status: 'not_started', deadline: null });
+    expect(
+      orderTaskClock({ status: 'in_progress', dueAt: '2026-12-24T12:00:00Z' })
+    ).toEqual({
+      status: 'in_progress',
+      deadline: Date.parse('2026-12-24T12:00:00Z'),
+    });
+    expect(
+      orderTaskClock({ status: 'delivered', dueAt: '2026-12-24T12:00:00Z' })
+        .status
+    ).toBe('in_review');
+    expect(orderTaskClock({ status: 'complete', dueAt: null }).status).toBe(
+      'completed'
+    );
+    expect(orderTaskClock({ status: 'refunded', dueAt: null }).status).toBe(
+      'canceled'
+    );
+  });
+
+  it('marks stages done, current and ahead', () => {
+    expect(stageTrack('awaiting_requirements').map((s) => s.state)).toEqual([
+      'current',
+      'ahead',
+      'ahead',
+      'ahead',
+      'ahead',
+    ]);
+    expect(stageTrack('delivered').map((s) => s.state)).toEqual([
+      'done',
+      'done',
+      'current',
+      'ahead',
+      'ahead',
+    ]);
+    expect(stageTrack('complete').every((s) => s.state === 'done')).toBe(true);
+    expect(orderStage('awaiting_payment')).toBeNull();
+    expect(stageTrack('canceled').every((s) => s.state === 'ahead')).toBe(true);
+  });
+
+  it('counts revision rounds against the cap', () => {
+    expect(revisionRounds({ revisionsUsed: 1, revisionsAllowed: 2 })).toEqual({
+      used: 1,
+      allowed: 2,
+      left: 1,
+      capped: false,
+    });
+    expect(
+      revisionRounds({ revisionsUsed: 2, revisionsAllowed: 2 }).capped
+    ).toBe(true);
+    expect(revisionRounds({ revisionsUsed: 0, revisionsAllowed: 0 })).toEqual({
+      used: 0,
+      allowed: 0,
+      left: 0,
+      capped: true,
+    });
+  });
+
+  it('lists deliveries as versions, newest first', () => {
+    const versions = deliveryVersions([
+      { sequence: 1 },
+      { sequence: 3 },
+      { sequence: 2 },
+    ]);
+    expect(versions.map((v) => [v.version, v.latest])).toEqual([
+      [3, true],
+      [2, false],
+      [1, false],
+    ]);
+    expect(deliveryVersions([])).toEqual([]);
+  });
+
+  it('finds the order a task carries', () => {
+    const byTask = ordersByTask([
+      { id: 'a', taskId: 'task-1' },
+      { id: 'b', taskId: null },
+    ]);
+    expect(byTask.get('task-1')?.id).toBe('a');
+    expect(byTask.size).toBe(1);
   });
 });

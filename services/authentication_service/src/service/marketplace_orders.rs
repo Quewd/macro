@@ -17,8 +17,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{
-    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package,
-    PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
+    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package, PayPalOrderFacts,
+    PayPalOrderStatus, PriceError, Role, StepRefused,
 };
 use crate::service::paypal_billing::WebhookSignature;
 
@@ -160,10 +160,15 @@ pub struct Order {
     /// The capture that paid it.
     #[serde(skip)]
     pub paypal_capture_id: Option<String>,
-    /// Due date, set on payment.
+    /// Due date: set when the work starts (payment with a brief, or the
+    /// requirements arriving later); `None` while it waits on requirements.
     pub due_at: Option<DateTime<Utc>>,
     /// When it was paid.
     pub paid_at: Option<DateTime<Utc>>,
+    /// When the buyer sent the requirements after paying.
+    pub requirements_submitted_at: Option<DateTime<Utc>>,
+    /// The seller's task carrying the order. Shown to the seller only.
+    pub task_id: Option<String>,
     /// Created.
     pub created_at: DateTime<Utc>,
 }
@@ -364,6 +369,23 @@ pub trait OrderStore: Send + Sync + 'static {
         by_user_id: &str,
         revision: &Revision,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Store the requirements and start the clock: awaiting_requirements ->
+    /// in_progress, due `now` + the package's delivery days. `false`
+    /// (nothing written) when the order no longer waits on them.
+    fn submit_requirements(
+        &self,
+        id: Uuid,
+        brief: &str,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Put the order on `task_id`, a live document `seller_user_id` owns,
+    /// unless the order already has a task.
+    fn link_task(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        task_id: &str,
+    ) -> impl Future<Output = Result<Linked, Self::Error>> + Send;
     /// Move `from` -> `to`; `false` when the order is no longer in `from`.
     fn set_status(
         &self,
@@ -383,6 +405,17 @@ pub struct Person {
     pub name: String,
     /// The account proved it receives mail at `email`.
     pub email_verified: bool,
+}
+
+/// What putting an order on a task did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Linked {
+    /// The order is on the task (now, or already).
+    Done,
+    /// The order is on another task, or the task carries another order.
+    Taken,
+    /// The task is not the seller's live document.
+    NotSellersTask,
 }
 
 /// What a delivery write did.
@@ -693,11 +726,17 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             paypal_capture_id: None,
             due_at: None,
             paid_at: None,
+            requirements_submitted_at: None,
+            task_id: None,
             created_at: now,
         };
         tracing::Span::current().record("order_id", tracing::field::display(order.id));
         self.store.insert(&order).await.map_err(internal)?;
-        let page = format!("{}/app/orders/{}", app_origin.trim_end_matches('/'), order.id);
+        let page = format!(
+            "{}/app/orders/{}",
+            app_origin.trim_end_matches('/'),
+            order.id
+        );
         let created = self
             .api
             .create_order(&NewPayPalOrder {
@@ -718,7 +757,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 // No PayPal order exists: close ours so it never waits for a
                 // payment that cannot come.
                 self.store
-                    .set_status(order.id, OrderStatus::AwaitingPayment, OrderStatus::Canceled, now)
+                    .set_status(
+                        order.id,
+                        OrderStatus::AwaitingPayment,
+                        OrderStatus::Canceled,
+                        now,
+                    )
                     .await
                     .map_err(internal)?;
                 return Err(upstream(error));
@@ -797,7 +841,9 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             }),
             Err(refusal) => {
                 tracing::error!(alert = "marketplace_payment_mismatch", order_id = %order.id, refusal = %refusal, "paypal order does not match the stored order; not marked paid");
-                Err(OrderError::Invalid("PayPal's payment does not match this order"))
+                Err(OrderError::Invalid(
+                    "PayPal's payment does not match this order",
+                ))
             }
         }
     }
@@ -893,7 +939,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         };
         match marketplace_orders::capture_refunded(&facts, capture_id) {
             Some(true) => {
-                if self.store.mark_refunded(order.id, now).await.map_err(internal)? {
+                if self
+                    .store
+                    .mark_refunded(order.id, now)
+                    .await
+                    .map_err(internal)?
+                {
                     tracing::info!(order_id = %order.id, "marketplace order refunded");
                 }
             }
@@ -952,8 +1003,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         Err(OrderError::NotFound)
     }
 
-    fn view(order: Order, role: Role) -> OrderView {
+    fn view(mut order: Order, role: Role) -> OrderView {
         let actions = marketplace_orders::allowed(order.state(), role);
+        // The task is the seller's own; the buyer never learns its id.
+        if role == Role::Buyer {
+            order.task_id = None;
+        }
         OrderView {
             order,
             role,
@@ -1090,9 +1145,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         match delivered {
             Delivered::Done => self.get(caller, id).await,
             Delivered::StatusChanged => Err(OrderError::Conflict),
-            Delivered::NotSellersFiles => {
-                Err(OrderError::Invalid("Deliver only files you own"))
-            }
+            Delivered::NotSellersFiles => Err(OrderError::Invalid("Deliver only files you own")),
         }
     }
 
@@ -1128,6 +1181,58 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             return Err(OrderError::Conflict);
         }
         self.get(caller, id).await
+    }
+
+    /// The buyer sends the requirements of a paid order; the clock starts.
+    #[tracing::instrument(name = "orders.submit_requirements", skip_all, fields(order_id = %id), err)]
+    pub async fn submit_requirements(
+        &self,
+        caller: &str,
+        id: Uuid,
+        brief: &str,
+        now: DateTime<Utc>,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::SubmitRequirements)?;
+        let brief = bounded(brief, "The requirements are too long")?;
+        if brief.is_empty() {
+            return Err(OrderError::Invalid("Write the requirements first"));
+        }
+        if !self
+            .store
+            .submit_requirements(id, &brief, now)
+            .await
+            .map_err(internal)?
+        {
+            return Err(OrderError::Conflict);
+        }
+        self.get(caller, id).await
+    }
+
+    /// The seller puts the order on one of their tasks.
+    #[tracing::instrument(name = "orders.link_task", skip_all, fields(order_id = %id), err)]
+    pub async fn link_task(
+        &self,
+        caller: &str,
+        id: Uuid,
+        task_id: &str,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::LinkTask)?;
+        let task_id = task_id.trim();
+        if task_id.is_empty() || task_id.len() > 200 {
+            return Err(OrderError::Invalid("That task can't be used"));
+        }
+        match self
+            .store
+            .link_task(id, caller, task_id)
+            .await
+            .map_err(internal)?
+        {
+            Linked::Done => self.get(caller, id).await,
+            Linked::Taken => Err(OrderError::Conflict),
+            Linked::NotSellersTask => Err(OrderError::Invalid("Use one of your own tasks")),
+        }
     }
 
     /// The buyer accepts the delivery, or cancels an unpaid order.

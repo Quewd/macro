@@ -91,6 +91,16 @@ export const ordersApi = {
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/accept`, {}),
   cancel: (id: string) =>
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/cancel`, {}),
+  /** The buyer's requirements; the delivery clock starts. */
+  requirements: (id: string, body: string) =>
+    post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/requirements`, {
+      body,
+    }),
+  /** Put the order on one of the seller's tasks. */
+  linkTask: (id: string, taskId: string) =>
+    post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/task`, {
+      taskId,
+    }),
 };
 
 export const ordersListQueryOptions = () => ({
@@ -180,4 +190,14 @@ export function useResumeMutation() {
   return useMutation(() => ({
     mutationFn: (id: string) => throwOnErr(() => ordersApi.resume(id)),
   }));
+}
+
+/** The order a task carries, from the caller's orders (sellers see task ids). */
+export function useTaskOrder(taskId: () => string | undefined) {
+  const orders = useOrdersQuery();
+  return () => {
+    const id = taskId();
+    if (!id) return undefined;
+    return orders.data?.find((order) => order.taskId === id);
+  };
 }

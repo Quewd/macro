@@ -6,8 +6,8 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use quewd_middleware::tracking::ClientIp;
 use model::response::ErrorResponse;
+use quewd_middleware::tracking::ClientIp;
 
 /// IP-based rate limit for mobile welcome email requests.
 #[tracing::instrument(skip(ctx, req, next, ip_context), fields(client_ip=%ip_context), err(Debug))]

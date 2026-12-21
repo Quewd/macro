@@ -6,12 +6,12 @@ use axum::{
     routing::post,
 };
 use quewd_auth::{
-    quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
     middleware::decode_jwt::JwtValidationArgs,
+    quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use quewd_authorization::{
-    InternalAuthConfig, QuewdAuthJwtValidator, PgUserApiKeyAuthorizationRepo,
-    PgUserApiKeyAuthorizer,
+    InternalAuthConfig, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    QuewdAuthJwtValidator,
 };
 use std::sync::Arc;
 use tower::ServiceExt;

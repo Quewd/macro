@@ -7,11 +7,11 @@ use comms_db_client::{
     channels::get_channels::get_org_channels,
     participants::remove_participant::{RemoveParticipantOptions, remove_participant},
 };
-use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
-use quewd_user_id::user_id::QuewdUserIdStr;
 use model::{authentication::webhooks::FusionAuthUserWebhook, user::UserInfo};
 use notification::domain::ports::NotificationRepository;
 use notification::outbound::repository::DbNotificationRepository;
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{Pool, Postgres};
 use tracing::Instrument;
 

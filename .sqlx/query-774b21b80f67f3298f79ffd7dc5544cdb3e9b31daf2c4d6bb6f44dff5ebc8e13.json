@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET status = 'in_progress', brief = $2, requirements_submitted_at = $3::timestamptz,\n                due_at = $3::timestamptz + make_interval(days => delivery_days),\n                updated_at = $3::timestamptz\n            WHERE id = $1 AND status = 'awaiting_requirements'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "774b21b80f67f3298f79ffd7dc5544cdb3e9b31daf2c4d6bb6f44dff5ebc8e13"
+}

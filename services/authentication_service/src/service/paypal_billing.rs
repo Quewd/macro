@@ -635,10 +635,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
                         .terms(&row.plan_id)
                         .ok_or_else(|| Refusal::UnknownPlan(row.id.clone()))?
                         .plan;
-                    self.access
-                        .grant_team(team, plan)
-                        .await
-                        .map_err(internal)
+                    self.access.grant_team(team, plan).await.map_err(internal)
                 }
                 Decision::Revoke { .. } => self.access.revoke_team(team).await.map_err(internal),
             };

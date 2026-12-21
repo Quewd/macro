@@ -2,9 +2,9 @@
 //! approval page, and cancel it.
 
 use axum::{Json, extract::State};
+use model::response::ErrorResponse;
 use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_service_urls::PayPalApiUrl;
-use model::response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
