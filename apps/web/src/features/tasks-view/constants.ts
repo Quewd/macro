@@ -227,14 +227,42 @@ export function taskSortOptions(startDates: boolean) {
   );
 }
 
-/** A retired sort from a URL or saved view runs as the default, Due soonest. */
+/**
+ * A retired sort from a URL or saved view drops out at every level; when it
+ * was the first, the default Due soonest leads in its place.
+ */
 export function withoutRetiredTaskSort(
   sort: SortSelection<TaskSortId>[]
 ): SortSelection<TaskSortId>[] {
+  const kept = sort.filter((item) => !RETIRED_TASK_SORTS.includes(item.id));
+  if (kept.length === sort.length) return sort;
   const primary = sort[0];
-  return primary && RETIRED_TASK_SORTS.includes(primary.id)
-    ? [{ id: 'due_date_earliest' }]
-    : sort;
+  if (!primary || !RETIRED_TASK_SORTS.includes(primary.id)) return kept;
+  return [
+    { id: 'due_date_earliest' },
+    ...kept.filter((item) => item.id !== 'due_date_earliest'),
+  ];
+}
+
+function taskSortDirectionLabel(sort: SortSelection<TaskSortId>): string {
+  if (isTaskDateSort(sort.id)) return 'missing last';
+  if (sort.id === 'status' || sort.id === 'priority')
+    return sort.reversed ? 'reverse order' : 'option order';
+  if (sort.id === 'title')
+    return sort.reversed ? t('viewMenus.sortZToA') : t('viewMenus.sortAToZ');
+  return sort.reversed ? 'oldest first' : 'newest first';
+}
+
+/** The Save view summary's Sort line, as the view runs it (no retired sort). */
+export function taskSortSummary(sort: SortSelection<TaskSortId>[]): string {
+  return (
+    withoutRetiredTaskSort(sort)
+      .map(
+        (item) =>
+          `${TASK_SORT_OPTIONS.find((option) => option.id === item.id)?.label} (${taskSortDirectionLabel(item)})`
+      )
+      .join(', ') || 'Default'
+  );
 }
 
 /** The grouping choices offered: Start date only with start dates on. */

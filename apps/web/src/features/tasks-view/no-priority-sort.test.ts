@@ -1,7 +1,11 @@
 import { createRoot, createSignal } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { expect, it } from 'vitest';
-import { taskSortOptions, withoutRetiredTaskSort } from './constants';
+import {
+  taskSortOptions,
+  taskSortSummary,
+  withoutRetiredTaskSort,
+} from './constants';
 import { withStartDateFallback } from './primitives/start-date-fallback';
 import type { TasksViewState } from './types';
 
@@ -49,4 +53,27 @@ it('a view stored with a Priority sort opens on Due soonest, keeping the stored 
     expect(state.sort).toEqual([{ id: 'priority' }]);
     dispose();
   });
+});
+
+it('drops Priority at every sort level, not only the first', () => {
+  expect(
+    withoutRetiredTaskSort([{ id: 'status' }, { id: 'priority' }])
+  ).toEqual([{ id: 'status' }]);
+  expect(
+    withoutRetiredTaskSort([
+      { id: 'priority' },
+      { id: 'title' },
+      { id: 'due_date_earliest' },
+    ])
+  ).toEqual([{ id: 'due_date_earliest' }, { id: 'title' }]);
+});
+
+it('the Save view summary never names Priority', () => {
+  expect(taskSortSummary([{ id: 'priority' }])).toBe(
+    'Due soonest (missing last)'
+  );
+  expect(taskSortSummary([{ id: 'status' }, { id: 'priority' }])).toBe(
+    'Status (option order)'
+  );
+  expect(taskSortSummary([])).toBe('Default');
 });

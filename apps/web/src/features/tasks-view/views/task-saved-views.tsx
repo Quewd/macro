@@ -39,11 +39,7 @@ import {
   DeleteSavedViewDialog,
   SavedViewDialog,
 } from '../../saved-views/views/saved-view-dialogs';
-import {
-  isTaskDateSort,
-  TASK_GROUP_OPTIONS,
-  TASK_SORT_OPTIONS,
-} from '../constants';
+import { TASK_GROUP_OPTIONS, taskSortSummary } from '../constants';
 import {
   TASK_DUE_DATE_BUCKETS,
   TASK_START_DATE_BUCKETS,
@@ -66,15 +62,6 @@ const LAYOUT_LABELS = {
   gantt: 'Gantt',
   calendar: 'Calendar',
 };
-
-function sortDirectionLabel(sort: TaskSavedViewConfig['sort'][number]) {
-  if (isTaskDateSort(sort.id)) return 'missing last';
-  if (sort.id === 'status' || sort.id === 'priority')
-    return sort.reversed ? 'reverse order' : 'option order';
-  if (sort.id === 'title')
-    return sort.reversed ? t('viewMenus.sortZToA') : t('viewMenus.sortAToZ');
-  return sort.reversed ? 'oldest first' : 'newest first';
-}
 
 function TaskSavedViewSummary(props: {
   config: TaskSavedViewConfig;
@@ -164,15 +151,7 @@ function TaskSavedViewSummary(props: {
           )?.label
         }
       </p>
-      <p>
-        Sort:{' '}
-        {props.config.sort
-          .map(
-            (sort) =>
-              `${TASK_SORT_OPTIONS.find((option) => option.id === sort.id)?.label} (${sortDirectionLabel(sort)})`
-          )
-          .join(', ') || 'Default'}
-      </p>
+      <p>Sort: {taskSortSummary(props.config.sort)}</p>
       <Show when={state.search.trim()}>
         <p>Search text is not included.</p>
       </Show>
