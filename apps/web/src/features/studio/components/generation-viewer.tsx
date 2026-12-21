@@ -38,6 +38,8 @@ export function GenerationViewer(props: {
   saving: (id: string) => boolean;
   saveFailed: (id: string) => boolean;
   canReference: boolean;
+  /** Whether the video tool can make clips here; hides Turn to video when not. */
+  canTurnToVideo: boolean;
 }) {
   return (
     <Dialog
@@ -123,15 +125,17 @@ export function GenerationViewer(props: {
                 </dl>
               </div>
               <div class="mt-auto flex flex-col gap-2 pt-2">
-                <Button
-                  variant="primary"
-                  size="md"
-                  fullWidth
-                  onClick={() => props.onTurnToVideo(generation())}
-                >
-                  <VideoFileIcon class="size-4" />
-                  {t('studio.turnToVideo')}
-                </Button>
+                <Show when={props.canTurnToVideo}>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    fullWidth
+                    onClick={() => props.onTurnToVideo(generation())}
+                  >
+                    <VideoFileIcon class="size-4" />
+                    {t('studio.turnToVideo')}
+                  </Button>
+                </Show>
                 <div class="grid grid-cols-2 gap-2">
                   <Button
                     variant="secondary"

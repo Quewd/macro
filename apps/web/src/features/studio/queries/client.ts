@@ -102,11 +102,16 @@ export const studioClient = {
     return result.map((body) => body.folderId ?? undefined);
   },
 
+  /** Saves the folder unless one is saved already; answers the folder kept. */
   async setAssetsFolder(folderId: string) {
-    return await fetchWithToken<ObjectLike>(`${host()}/studio/assets-folder`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folderId }),
-    });
+    const result = await fetchWithToken<{ folderId?: string | null }>(
+      `${host()}/studio/assets-folder`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folderId }),
+      }
+    );
+    return result.map((body) => body.folderId ?? folderId);
   },
 };

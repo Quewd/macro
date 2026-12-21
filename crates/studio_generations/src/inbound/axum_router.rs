@@ -15,7 +15,8 @@ use image_generation::inbound::axum_router::{
 };
 use model_owner::CreationPrincipal;
 use quewd_authorization::{
-    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -25,6 +26,9 @@ use crate::domain::models::{
     StudioImageRequest,
 };
 use crate::domain::ports::StudioService;
+
+#[cfg(all(test, feature = "postgres"))]
+mod test;
 
 /// Router state for the Studio endpoints.
 pub struct StudioRouterState<S, Auth> {
@@ -240,7 +244,7 @@ pub async fn history_handler<S: StudioService, Auth: QuewdAuthorizationService>(
 )]
 pub async fn link_document_handler<S: StudioService, Auth: QuewdAuthorizationService>(
     State(state): State<StudioRouterState<S, Auth>>,
-    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(id): Path<uuid::Uuid>,
     body: Result<Json<LinkDocumentBody>, JsonRejection>,
 ) -> Result<Json<StudioGeneration>, StudioError> {
@@ -266,7 +270,7 @@ pub async fn link_document_handler<S: StudioService, Auth: QuewdAuthorizationSer
 )]
 pub async fn delete_handler<S: StudioService, Auth: QuewdAuthorizationService>(
     State(state): State<StudioRouterState<S, Auth>>,
-    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(id): Path<uuid::Uuid>,
 ) -> Result<StatusCode, StudioError> {
     state
@@ -303,24 +307,26 @@ pub async fn get_assets_folder_handler<S: StudioService, Auth: QuewdAuthorizatio
     tag = "studio",
     request_body = AssetsFolderBody,
     responses(
-        (status = 204, description = "Saved"),
+        (status = 200, body = AssetsFolderBody, description = "The folder kept: the one already saved, if any"),
         (status = 400, body = StudioErrorBody),
     )
 )]
 pub async fn put_assets_folder_handler<S: StudioService, Auth: QuewdAuthorizationService>(
     State(state): State<StudioRouterState<S, Auth>>,
-    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     body: Result<Json<AssetsFolderBody>, JsonRejection>,
-) -> Result<StatusCode, StudioError> {
+) -> Result<Json<AssetsFolderBody>, StudioError> {
     let Json(body) = body.map_err(|r| bad_request(&r))?;
     let folder_id = body
         .folder_id
         .ok_or_else(|| StudioError::BadRequest("folderId is required".into()))?;
-    state
+    let kept = state
         .service
         .set_assets_folder(&user.authorization.user.macro_user_id, folder_id)
         .await?;
-    Ok(StatusCode::NO_CONTENT)
+    Ok(Json(AssetsFolderBody {
+        folder_id: Some(kept),
+    }))
 }
 
 impl IntoResponse for StudioError {

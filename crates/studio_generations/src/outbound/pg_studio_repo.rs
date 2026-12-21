@@ -187,19 +187,23 @@ impl StudioRepo for PgStudioRepo {
         &self,
         user_id: &QuewdUserIdStr<'_>,
         folder_id: &str,
-    ) -> Result<(), Self::Err> {
-        sqlx::query!(
+    ) -> Result<String, Self::Err> {
+        // The first saved folder wins: a second device that made its own
+        // folder at the same moment gets the first one back and uses it.
+        let kept = sqlx::query_scalar!(
             r#"
             INSERT INTO studio_settings (user_id, assets_folder_id)
             VALUES ($1, $2)
             ON CONFLICT (user_id) DO UPDATE
-            SET assets_folder_id = EXCLUDED.assets_folder_id, modified_at = now()
+            SET assets_folder_id = COALESCE(studio_settings.assets_folder_id, EXCLUDED.assets_folder_id),
+                modified_at = now()
+            RETURNING assets_folder_id AS "assets_folder_id!"
             "#,
             user_id.as_ref(),
             folder_id,
         )
-        .execute(&self.pool)
+        .fetch_one(&self.pool)
         .await?;
-        Ok(())
+        Ok(kept)
     }
 }

@@ -51,12 +51,13 @@ pub trait StudioRepo: Send + Sync + 'static {
         user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<String>, Self::Err>> + Send;
 
-    /// Save the person's Studio folder in Assets.
+    /// Save the person's Studio folder in Assets unless one is already saved;
+    /// returns the folder kept, so two devices saving at once agree on one.
     fn set_assets_folder(
         &self,
         user_id: &QuewdUserIdStr<'_>,
         folder_id: &str,
-    ) -> impl Future<Output = Result<(), Self::Err>> + Send;
+    ) -> impl Future<Output = Result<String, Self::Err>> + Send;
 }
 
 /// Inbound service port, used by the HTTP router.
@@ -96,10 +97,11 @@ pub trait StudioService: Send + Sync + 'static {
         user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<String>, StudioError>> + Send;
 
-    /// Save the person's Studio folder in Assets.
+    /// Save the person's Studio folder in Assets unless one is already saved;
+    /// returns the folder kept.
     fn set_assets_folder(
         &self,
         user_id: &QuewdUserIdStr<'_>,
         folder_id: String,
-    ) -> impl Future<Output = Result<(), StudioError>> + Send;
+    ) -> impl Future<Output = Result<String, StudioError>> + Send;
 }

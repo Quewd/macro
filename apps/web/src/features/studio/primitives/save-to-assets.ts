@@ -18,15 +18,20 @@ export type SaveFailure = { kind: 'folder' | 'download' | 'upload' | 'link' };
 
 async function studioFolder(): Promise<Result<string, SaveFailure>> {
   const saved = await studioClient.assetsFolder();
-  if (saved.isOk() && saved.value) return ok(saved.value);
+  // Make a folder only when the server says none is saved; an unanswered
+  // read would otherwise leave a second "Studio" folder behind.
+  if (saved.isErr()) return err({ kind: 'folder' });
+  if (saved.value) return ok(saved.value);
   const made = await createProject({
     name: t('studio.assetsFolderName'),
     source: 'studio',
   });
   if (!made) return err({ kind: 'folder' });
-  // Losing the race to another device only leaves an empty folder behind.
-  await studioClient.setAssetsFolder(made);
-  return ok(made);
+  // The server keeps the first folder saved: if another device got there
+  // first, save into that one (this device's new folder stays empty).
+  const kept = await studioClient.setAssetsFolder(made);
+  if (kept.isErr()) return err({ kind: 'folder' });
+  return ok(kept.value);
 }
 
 async function asFile(
@@ -69,7 +74,8 @@ const without = (ids: readonly string[], id: string) =>
 
 /**
  * Save state per generation id, with the action that saves one. Several
- * generations can save at once; a second save of the same one waits its turn.
+ * generations can save at once; saving one that is already saving, or already
+ * in Assets, does nothing.
  */
 export function createSaveToAssets() {
   const client = useQueryClient();

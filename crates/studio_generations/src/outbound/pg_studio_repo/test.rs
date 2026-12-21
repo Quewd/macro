@@ -133,11 +133,18 @@ async fn the_assets_folder_is_kept_per_person(pool: Pool<Postgres>) {
     let repo = PgStudioRepo::new(pool);
     let (a, b) = (user(A), user(B));
     assert_eq!(repo.assets_folder(&a).await.unwrap(), None);
-    repo.set_assets_folder(&a, "folder-1").await.unwrap();
-    repo.set_assets_folder(&a, "folder-2").await.unwrap();
+    assert_eq!(
+        repo.set_assets_folder(&a, "folder-1").await.unwrap(),
+        "folder-1"
+    );
+    // A second device that made its own folder gets the first one back.
+    assert_eq!(
+        repo.set_assets_folder(&a, "folder-2").await.unwrap(),
+        "folder-1"
+    );
     assert_eq!(
         repo.assets_folder(&a).await.unwrap().as_deref(),
-        Some("folder-2")
+        Some("folder-1")
     );
     assert_eq!(repo.assets_folder(&b).await.unwrap(), None);
 }

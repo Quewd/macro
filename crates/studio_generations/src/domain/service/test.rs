@@ -96,9 +96,9 @@ impl StudioRepo for Arc<MemoryRepo> {
     async fn set_assets_folder(
         &self,
         _user_id: &QuewdUserIdStr<'_>,
-        _folder_id: &str,
-    ) -> Result<(), MemoryErr> {
-        Ok(())
+        folder_id: &str,
+    ) -> Result<String, MemoryErr> {
+        Ok(folder_id.to_string())
     }
 }
 

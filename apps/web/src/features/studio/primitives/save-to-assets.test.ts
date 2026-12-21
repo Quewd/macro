@@ -75,12 +75,35 @@ describe('saveToAssets', () => {
   it('makes the Studio folder once and remembers it', async () => {
     upload.assetsFolder.mockResolvedValue(ok(null));
     upload.createProject.mockResolvedValue('folder-new');
+    upload.setAssetsFolder.mockResolvedValue(ok('folder-new'));
     await saveToAssets(GENERATION);
     expect(upload.createProject).toHaveBeenCalledWith({
       name: 'Studio',
       source: 'studio',
     });
     expect(upload.setAssetsFolder).toHaveBeenCalledWith('folder-new');
+    expect(upload.uploadFile.mock.calls[0]![2]).toMatchObject({
+      projectId: 'folder-new',
+    });
+  });
+
+  it('saves into the folder another device saved first', async () => {
+    upload.assetsFolder.mockResolvedValue(ok(null));
+    upload.createProject.mockResolvedValue('folder-mine');
+    upload.setAssetsFolder.mockResolvedValue(ok('folder-theirs'));
+    await saveToAssets(GENERATION);
+    expect(upload.uploadFile.mock.calls[0]![2]).toMatchObject({
+      projectId: 'folder-theirs',
+    });
+  });
+
+  it('makes no folder when the saved folder cannot be read', async () => {
+    upload.assetsFolder.mockResolvedValue(err([{ code: 'SERVER_ERROR' }]));
+    expect((await saveToAssets(GENERATION))._unsafeUnwrapErr()).toEqual({
+      kind: 'folder',
+    });
+    expect(upload.createProject).not.toHaveBeenCalled();
+    expect(upload.uploadFile).not.toHaveBeenCalled();
   });
 
   it('reports each failed step and never links a failed upload', async () => {

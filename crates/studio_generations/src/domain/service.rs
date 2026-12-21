@@ -76,10 +76,25 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
             height: pixels(image.height),
         };
         tracing::Span::current().record("generation_id", tracing::field::display(generation.id));
-        self.repo
-            .insert(&user_id, &generation)
-            .await
-            .map_err(internal)
+        // The image is already paid for: try the History row twice, and if it
+        // still fails, log the stored file so it can be recovered by hand.
+        match self.repo.insert(&user_id, &generation).await {
+            Ok(row) => Ok(row),
+            Err(first) => {
+                tracing::warn!(error = %first, "studio history insert failed; retrying once");
+                self.repo
+                    .insert(&user_id, &generation)
+                    .await
+                    .map_err(|error| {
+                        tracing::error!(
+                            static_file_id = ?generation.static_file_id,
+                            generation_id = %generation.id,
+                            "paid studio image not recorded in history"
+                        );
+                        internal(error)
+                    })
+            }
+        }
     }
 
     #[tracing::instrument(err, skip_all, fields(limit = query.limit))]
@@ -143,7 +158,7 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
         &self,
         user_id: &QuewdUserIdStr<'_>,
         folder_id: String,
-    ) -> Result<(), StudioError> {
+    ) -> Result<String, StudioError> {
         validate_assets_id(&folder_id)?;
         self.repo
             .set_assets_folder(user_id, &folder_id)

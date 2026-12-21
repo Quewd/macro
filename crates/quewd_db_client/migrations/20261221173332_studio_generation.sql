@@ -17,9 +17,9 @@ CREATE TABLE studio_generation (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- History reads one person's rows newest first, optionally for one tool.
-CREATE INDEX studio_generation_user_created_idx
-    ON studio_generation (user_id, created_at DESC, id DESC);
+-- History reads one person's rows for one tool, newest first.
+CREATE INDEX studio_generation_user_tool_created_idx
+    ON studio_generation (user_id, tool, created_at DESC, id DESC);
 
 -- The Assets folder Studio saves into, one per person, so every device uses
 -- the same folder instead of making another.

@@ -2,6 +2,7 @@ import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadImage } from '@core/util/imageActions';
 import { thrownResultErrorHasCode } from '@core/util/result';
@@ -228,11 +229,14 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
           }}
           onRemove={(row) => {
             setOpen();
-            remove.mutate(row);
+            remove.mutate(row, {
+              onError: () => toast.failure(t('studio.removeFailed')),
+            });
           }}
           saving={assets.saving}
           saveFailed={assets.failed}
           canReference={isToolReady(tool()) && tool().media === 'image'}
+          canTurnToVideo={isToolReady(studioTool('video'))}
         />
       </SplitPanel.Body>
     </SplitPanel.Root>
