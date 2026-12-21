@@ -10,6 +10,7 @@ import wasm from 'vite-plugin-wasm';
 import tsconfigpaths from 'vite-tsconfig-paths';
 // @ts-ignore
 import { browserslist, version } from './package.json';
+import { compactGraphqlDocuments } from './scripts/compact-graphql-documents';
 import { unexpectedCostlySelectors } from './scripts/costly-selectors';
 import { devCompression } from './scripts/dev-compression';
 import { devHttps } from './scripts/dev-https';
@@ -92,6 +93,36 @@ function gitBranchHmrPlugin(): Plugin {
       watchFile(headPath, { interval: 100 }, emit);
       server.ws.on('connection', emit);
       server.httpServer?.once('close', () => unwatchFile(headPath));
+    },
+  };
+}
+
+/**
+ * graphql-codegen writes each GraphQL document as an AST literal that repeats
+ * every fragment it uses: 4 MB of JS the app downloaded and parsed at startup.
+ * Builds ship the documents as minified GraphQL text instead, parsed on first
+ * use into the same AST (`compactGraphqlDocuments` checks each one).
+ */
+function compactGeneratedGraphqlDocuments(): Plugin {
+  return {
+    name: 'compact-generated-graphql-documents',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (
+        !/[\\/]service-storage[\\/]graphql[\\/]generated[\\/]graphql\.ts$/.test(
+          id
+        )
+      ) {
+        return;
+      }
+      const result = compactGraphqlDocuments(code, '../lazy-document');
+      if (result.kept.length > 0) {
+        this.warn(
+          `${result.kept.length} GraphQL documents stay AST literals because their minified copy parses differently: ${result.kept.join(', ')}`
+        );
+      }
+      return { code: result.code, map: null };
     },
   };
 }
@@ -727,6 +758,7 @@ export const createAppViteConfig = (): UserConfigFn => {
         hostedDevProxy(),
         // solidDevtools({ autoname: true }),
         pureGeneratedZodSchemas(),
+        compactGeneratedGraphqlDocuments(),
         solid(),
         wasm(),
         loroAsyncWasm(),
