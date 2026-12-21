@@ -78,7 +78,6 @@ import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import type { DriveFolderMetadata } from '../../context/drive-source';
 import {
-  CLIENTS_FOLDER_NAME,
   resolveClientsRootId,
   splitAssetCategories,
 } from '../../core/asset-categories';
@@ -93,6 +92,7 @@ import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { useDriveFilters } from '../../filters/use-drive-filters';
 import {
+  makeClientsRoot,
   rememberClientsRoot,
   rememberedClientsRoot,
 } from '../../primitives/client-folder-tasks-app';
@@ -528,12 +528,6 @@ export function DriveRedesignSidebarContent(props: {
 
   // The Clients folder being made by +, so a second + waits for its real id.
   let creatingClientsRoot: Promise<string | undefined> | undefined;
-  const makeClientsRoot = async () => {
-    const id = await host.createFolderInline(CLIENTS_FOLDER_NAME, null);
-    const userId = actions.userId();
-    if (id && userId) rememberClientsRoot(userId, id);
-    return id;
-  };
 
   /** + on Clients: a client folder, inside Clients (made first if missing). */
   const addClientFolder = async () => {
@@ -546,7 +540,10 @@ export function DriveRedesignSidebarContent(props: {
       return;
     }
     if (!rootId) {
-      creatingClientsRoot ??= makeClientsRoot();
+      creatingClientsRoot ??= makeClientsRoot(
+        host.createFolderInline,
+        actions.userId()
+      );
       rootId = await creatingClientsRoot;
       creatingClientsRoot = undefined;
     }

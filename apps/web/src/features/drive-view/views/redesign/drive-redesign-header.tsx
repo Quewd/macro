@@ -142,6 +142,7 @@ export function DriveRedesignHeader(props: {
       sideView: assetsSideView(),
       location: location(),
       rootView: state.value().rootView,
+      folderName: activeFolder()?.name,
     });
 
   const searchPlaceholder = () => {

@@ -19,3 +19,14 @@ it('every Assets place names itself in the header', () => {
   expect(title({ location: { kind: 'tab', tab: 'starred' } })).toBe('Starred');
   expect(title({ location: { kind: 'tab', tab: 'shared' } })).toBe('Shared');
 });
+
+it('a folder names itself, not "My Assets"', () => {
+  expect(
+    driveHeaderTitle({
+      sideView: undefined,
+      location: { kind: 'folder', id: 'acme' },
+      rootView: 'categories',
+      folderName: 'Acme',
+    })
+  ).toBe('Acme');
+});

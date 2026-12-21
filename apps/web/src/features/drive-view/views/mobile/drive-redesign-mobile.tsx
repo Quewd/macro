@@ -139,6 +139,7 @@ import {
   useImportedContents,
   useImportedFolders,
 } from '../shared/use-imported-folders';
+import { useStartNewFolder } from '../shared/use-start-new-folder';
 import { DriveMobileAskIq } from './drive-redesign-mobile-ask-iq';
 import { DriveRedesignMobileFilterDrawer } from './drive-redesign-mobile-filter-drawer';
 import { DriveRedesignMobileItemSheet } from './drive-redesign-mobile-item-sheet';
@@ -778,6 +779,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const { state, source, sidebar, actions } = useDriveView();
   const { preferences, inlineEdit, host } = useDriveRedesign();
   const display = useDriveDisplayItems();
+  const startNewFolderHere = useStartNewFolder(display.clientsRootId);
   const imported = useImportedContents({
     listsMatches: () => display.isSearching() || display.hasFilters(),
   });
@@ -1005,8 +1007,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
       return;
     }
     // The category cards have no row to hold the name field: open the list.
-    if (display.showRootCategories()) state.setRootView('projects');
-    inlineEdit.startCreateFolder({
+    if (display.showRootCategories())
+      state.setRootView('projects', { replace: true });
+    startNewFolderHere({
       parentId: activeFolderId() ?? null,
       surface: isGridMode() ? 'grid' : 'list',
     });

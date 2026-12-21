@@ -320,7 +320,7 @@ export function BookingWorkspaceView(props: {
             </div>
           </ViewSidebar.Header>
           <ViewSidebar.Content>
-            <Show when={showsOwnerPicker(scopes())}>
+            <Show when={showsOwnerPicker(scopes(), selectedOwnerId())}>
               <ViewSidebar.Section
                 id="owner"
                 label={t('viewMenus.calendarOwner')}

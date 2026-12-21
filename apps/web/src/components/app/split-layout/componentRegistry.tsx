@@ -126,10 +126,6 @@ const CallsRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'CallsRouteView'
 );
-const FoldersRouteView = lazyNamed(
-  () => import('@app/features/next-soup/route-views'),
-  'FoldersRouteView'
-);
 const RecentRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'RecentRouteView'
@@ -467,7 +463,10 @@ registerComponent('companies', () => <CompaniesRouteView />, {
   ownsCollectionState: true,
   splitPanelLayout: 'composable',
 });
-registerComponent('folders', () => <FoldersRouteView />);
+// Folders became Assets: a saved layout holding the old page opens Assets.
+registerComponent('folders', () => (
+  <RedirectSplit to={{ type: 'component', id: 'documents' }} />
+));
 registerComponent('search', () => <SearchRouteView />);
 registerComponent('firehose', () => (
   <RedirectSplit to={{ type: 'component', id: 'activity' }} />

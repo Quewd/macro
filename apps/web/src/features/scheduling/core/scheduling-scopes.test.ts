@@ -13,13 +13,22 @@ describe('schedulingScopes', () => {
     expect(showsOwnerPicker(scopes)).toBe(false);
   });
 
-  it('drops a group whose only member is the person', () => {
+  it('keeps a group of one, so its links stay reachable, but hides the picker', () => {
     const scopes = schedulingScopes({
       userId: 'u1',
       team: team([{ user_id: 'u1', role: 'owner' }]),
     });
-    expect(scopes.map((scope) => scope.name)).toEqual(['Personal']);
+    expect(scopes.map((scope) => scope.name)).toEqual(['Personal', 'Example']);
+    expect(scopes[1]).toMatchObject({ teamId: 't1', canManageBookings: true });
     expect(showsOwnerPicker(scopes)).toBe(false);
+  });
+
+  it('shows the picker when a group of one is already open, so Personal is one click away', () => {
+    const scopes = schedulingScopes({
+      userId: 'u1',
+      team: team([{ user_id: 'u1', role: 'owner' }]),
+    });
+    expect(showsOwnerPicker(scopes, 't1')).toBe(true);
   });
 
   it('adds a group with other people, with the person’s rights', () => {

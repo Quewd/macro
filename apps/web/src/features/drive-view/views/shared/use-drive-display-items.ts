@@ -92,6 +92,14 @@ export function useDriveDisplayItems() {
     splitOwnedAndSharedFolders(sidebar.folders(), actions.userId())
   );
 
+  /** The Clients folder, once there is one. */
+  const clientsRootId = () =>
+    resolveClientsRootId(
+      partitionedFolders().owned,
+      actions.userId(),
+      rememberedClientsRoot(actions.userId())
+    );
+
   const isSearching = () => state.value().search.trim().length > 0;
   const hasFilters = () => filters.activeCount() > 0;
 
@@ -195,11 +203,7 @@ export function useDriveDisplayItems() {
           (entity) => entity.type !== 'project' || topIds.has(entity.id)
         ),
         state.value().rootView,
-        resolveClientsRootId(
-          partitionedFolders().owned,
-          actions.userId(),
-          rememberedClientsRoot(actions.userId())
-        ),
+        clientsRootId(),
         searching || filtered
       );
       const orderedTop = orderDriveDisplayItems(topOnly, {
@@ -248,11 +252,7 @@ export function useDriveDisplayItems() {
           searching || filtered
         ),
         state.value().rootView,
-        resolveClientsRootId(
-          partitionedFolders().owned,
-          actions.userId(),
-          rememberedClientsRoot(actions.userId())
-        ),
+        clientsRootId(),
         searching || filtered
       );
     }
@@ -431,6 +431,7 @@ export function useDriveDisplayItems() {
     foldersById,
     subfolderCounts,
     partitionedFolders,
+    clientsRootId,
     activeFilterChips,
     isSearching,
     hasFilters,

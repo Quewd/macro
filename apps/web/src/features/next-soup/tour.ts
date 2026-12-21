@@ -32,27 +32,3 @@ export const callsTour = defineViewTour({
     },
   ],
 });
-
-export const foldersTour = defineViewTour({
-  id: 'folders',
-  title: 'Folders',
-  steps: [
-    {
-      target: [VIEW_SHELL_TOUR.aside, SOUP_TOUR.list],
-      title: 'Give a project a home',
-      description:
-        'Group related work in a folder so it’s easy to find and return to.',
-    },
-    {
-      target: VIEW_SHELL_TOUR.main,
-      title: 'Bring the pieces together',
-      description:
-        'Move items into folders and open them without losing the surrounding context.',
-    },
-    {
-      target: VIEW_SHELL_TOUR.topBar,
-      title: 'Find what you need',
-      description: 'Use search and filters to narrow down your items.',
-    },
-  ],
-});

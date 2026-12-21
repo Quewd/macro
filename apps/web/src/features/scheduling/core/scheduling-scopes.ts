@@ -3,9 +3,9 @@ import type { SchedulingScope } from './types';
 type TeamMember = { user_id: string; role?: string };
 
 /**
- * The calendars a person can book on: always their own, plus their group's
- * once it has someone besides them. A group of one adds nothing their own
- * calendar does not, so the owner picker never offers it.
+ * The calendars a person can book on: their own, plus their group's. A group
+ * with no one else is marked `solo`: its links stay reachable (a link to it
+ * still opens it), but the owner picker stays hidden.
  */
 export function schedulingScopes(input: {
   userId: string | undefined;
@@ -26,7 +26,7 @@ export function schedulingScopes(input: {
   const others = data?.members.filter(
     (member) => member.user_id !== input.userId
   );
-  if (data && others && others.length > 0) {
+  if (data) {
     const role = data.members.find(
       (member) => member.user_id === input.userId
     )?.role;
@@ -36,11 +36,20 @@ export function schedulingScopes(input: {
       teamId: data.team.id,
       canEdit: role !== undefined,
       canManageBookings: role === 'admin' || role === 'owner',
+      solo: !others || others.length === 0,
     });
   }
   return result;
 }
 
-/** The owner picker shows only when there is more than one calendar to pick. */
-export const showsOwnerPicker = (scopes: readonly SchedulingScope[]) =>
-  scopes.length > 1;
+/**
+ * The owner picker shows when a group has other people, or when a group of
+ * one is the calendar on screen (so Personal stays one click away).
+ */
+export const showsOwnerPicker = (
+  scopes: readonly SchedulingScope[],
+  selectedId?: string
+) =>
+  scopes.some(
+    (scope) => scope.teamId && (!scope.solo || scope.id === selectedId)
+  );

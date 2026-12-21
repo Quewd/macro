@@ -83,7 +83,7 @@ export function SchedulingMobileHeader(props: {
             <>
               <ViewSidebar.Toggle action="expand" presentation="pill" />
               <HeaderIsland class="gap-0 px-1">
-                <Show when={showsOwnerPicker(props.scopes)}>
+                <Show when={showsOwnerPicker(props.scopes, props.ownerId)}>
                   <MobileDrawer
                     side="bottom"
                     restoreFocus

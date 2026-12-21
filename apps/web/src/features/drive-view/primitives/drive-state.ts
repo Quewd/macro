@@ -16,6 +16,8 @@ import type { DriveListState } from './drive-list';
 export function createDriveState(options: {
   state: Accessor<DriveState>;
   setState: Setter<DriveState>;
+  /** Writes state without a new history step (a passing view, not a place). */
+  replaceState?: (next: DriveState) => void;
   folders: Accessor<DriveFolderMetadata[]>;
   list: Pick<DriveListState, 'reset'>;
   showList: () => void;
@@ -38,7 +40,8 @@ export function createDriveState(options: {
     },
     // Every navigation lands on the Assets-root category landing; opening the
     // Projects or Clients card overrides this.
-    rootView: DriveRootView = 'categories'
+    rootView: DriveRootView = 'categories',
+    replace = false
   ) => {
     const current = state();
 
@@ -50,16 +53,18 @@ export function createDriveState(options: {
       }
     }
 
+    const next: DriveState = {
+      ...current,
+      location,
+      scope: target.scope,
+      facets: {},
+      search: target.search,
+      expandedFolderIds: [...expandedFolderIds],
+      rootView,
+    };
     batch(() => {
-      setState({
-        ...current,
-        location,
-        scope: target.scope,
-        facets: {},
-        search: target.search,
-        expandedFolderIds: [...expandedFolderIds],
-        rootView,
-      });
+      if (replace && options.replaceState) options.replaceState(next);
+      else setState(next);
 
       list.reset();
       options.showList();
@@ -95,6 +100,10 @@ export function createDriveState(options: {
 
     selectFolder: (id: string | null) => navigate({ kind: 'folder', id }),
 
+    /** Opens a folder in place of the current page, adding no history step. */
+    replaceWithFolder: (id: string) =>
+      navigate({ kind: 'folder', id }, undefined, 'categories', true),
+
     /** Opens the Assets-root top-level folder listing (the Projects card). */
     openProjects: () =>
       navigate({ kind: 'tab', tab: 'owned' }, undefined, 'projects'),
@@ -103,9 +112,18 @@ export function createDriveState(options: {
     openClientsList: () =>
       navigate({ kind: 'tab', tab: 'owned' }, undefined, 'clients'),
 
-    /** Flips the Assets root between the category landing and the folder list. */
-    setRootView: (rootView: DriveRootView) =>
-      setState((current) => ({ ...current, rootView })),
+    /**
+     * Flips the Assets root between the category landing and the folder list.
+     * `replace` swaps the page without a history step (a passing change).
+     */
+    setRootView: (
+      rootView: DriveRootView,
+      opts: { replace?: boolean } = {}
+    ) => {
+      const next = { ...state(), rootView };
+      if (opts.replace && options.replaceState) options.replaceState(next);
+      else setState(next);
+    },
 
     /**
      * Repeats the current search across every owner's files. My Drive's

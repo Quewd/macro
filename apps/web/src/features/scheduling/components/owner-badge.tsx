@@ -13,7 +13,7 @@ import type { SchedulingScope } from '../core/types';
 export function OwnerBadge(props: { scope: SchedulingScope }) {
   const scheduling = useScheduling();
   return (
-    <Show when={showsOwnerPicker(scheduling.scopes())}>
+    <Show when={showsOwnerPicker(scheduling.scopes(), props.scope.id)}>
       <Badge
         variant="outline"
         size="sm"

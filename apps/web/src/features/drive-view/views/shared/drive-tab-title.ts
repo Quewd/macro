@@ -30,15 +30,18 @@ export function assetsSideViewTitle(
 
 /**
  * The desktop header title for where Assets is: the side page (Recordings,
- * Media…), else the Projects or Clients list, else the tab. Every place in
- * Assets names itself, so the header never says "My Assets" inside a folder.
+ * Media…), else the Projects or Clients list, else the folder's name, else
+ * the tab. Every place in Assets names itself; "My Assets" is only the
+ * stand-in while a folder's name is still loading.
  */
 export function driveHeaderTitle(args: {
   sideView: AssetsSideView | undefined;
   location: DriveLocation;
   rootView: DriveRootView;
+  /** The open folder's name, once it is known. */
+  folderName?: string;
 }): string {
-  const { sideView, location, rootView } = args;
+  const { sideView, location, rootView, folderName } = args;
   if (sideView && sideView !== 'quewd-folder')
     return assetsSideViewTitle(sideView);
   const atRoot =
@@ -46,6 +49,6 @@ export function driveHeaderTitle(args: {
     (location.kind === 'folder' && location.id === null);
   if (atRoot && rootView === 'projects') return t('drive.sidebarProjects');
   if (atRoot && rootView === 'clients') return t('drive.sidebarClients');
-  if (location.kind === 'folder') return t('drive.myDrive');
+  if (location.kind === 'folder') return folderName || t('drive.myDrive');
   return driveTabTitle(location.tab);
 }

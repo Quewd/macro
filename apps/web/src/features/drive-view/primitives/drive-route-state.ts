@@ -27,18 +27,14 @@ import {
 } from 'solid-js';
 import type { DriveLocation, DriveState } from '../core/types';
 import { driveDestination } from '../drive-route-navigation';
+import { linkAssetsPagesToAddress } from './assets-address';
 import {
   type DriveRouteParams,
   driveDocumentFromParams,
   driveLocationFromParams,
 } from './drive-route';
 import { type DriveSearchParams, driveSearch } from './drive-search';
-import { linkImportedFolderToAddress } from './imported-folder-address';
-import {
-  batchAddressWrites,
-  linkSideViewToAddress,
-  shownSideView,
-} from './side-view-address';
+import { shownSideView } from './side-view-address';
 
 type NavigationOptions = Pick<SplitNavigateOptions, 'replace'>;
 
@@ -56,22 +52,13 @@ export function createDriveRouteState(
     Object.keys(search.facets).length === 0 && Object.keys(seed).length > 0
   );
   const facets = () => (seeding() ? seed : search.facets);
-  // Leaving an imported folder for Media changes both fields at once: one
-  // history step, so Back returns to the folder, not a blank root.
-  const writeAddress = batchAddressWrites<{ imported: string; view: string }>(
-    (patch) =>
+  linkAssetsPagesToAddress({
+    read: () => ({ imported: search.imported, view: search.view }),
+    write: (patch) =>
       setSearch(
         { ...untrack(() => ({ ...search })), ...patch },
         { mode: 'replace', history: 'push' }
-      )
-  );
-  linkImportedFolderToAddress({
-    read: () => search.imported,
-    write: (imported) => writeAddress({ imported }),
-  });
-  linkSideViewToAddress({
-    read: () => search.view,
-    write: (view) => writeAddress({ view }),
+      ),
   });
   onMount(() => {
     if (!seeding()) return;
