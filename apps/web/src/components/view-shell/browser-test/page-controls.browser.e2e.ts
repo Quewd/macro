@@ -134,6 +134,27 @@ for (const [device, viewport] of [
       await page.keyboard.press('Escape');
     });
 
+    test('the Sort submenu stays on screen', async ({ page }) => {
+      await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+      await page.locator('[data-task-row="0"]').click();
+      await page.keyboard.press('s');
+      const due = page.getByRole('menuitemradio', { name: 'Due date' });
+      await expect(due).toBeVisible();
+      await page.waitForTimeout(300);
+      const width = await page.evaluate(() => window.innerWidth);
+      const menus = await page.getByRole('menu').evaluateAll((list) =>
+        list.map((menu) => {
+          const box = menu.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        })
+      );
+      for (const box of menus) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+      }
+      await page.keyboard.press('Escape');
+    });
+
     test('a page menu behind a row drops from the sliders button', async ({
       page,
     }) => {

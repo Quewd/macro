@@ -251,7 +251,7 @@ export function DriveControlsMenu(props: {
                 onSelect={handleAskAi}
               >
                 <SparkleIcon class="size-4 shrink-0" aria-hidden="true" />
-                <span class="flex-1">{t('drive.askAi')}</span>
+                <span class="flex-1">{t('entityActions.askQuewd')}</span>
               </Dropdown.Item>
               <Dropdown.Item
                 data-testid="drive-filter-menu"
@@ -273,7 +273,7 @@ export function DriveControlsMenu(props: {
 
           <Show when={props.showFilters && filters.isShared()}>
             <Dropdown.Group>
-              <Dropdown.Sub>
+              <Dropdown.Sub overlap overflowPadding={8}>
                 <Dropdown.SubTrigger data-testid="drive-share-scope-tabs">
                   <ShareIcon class="size-4 shrink-0" aria-hidden="true" />
                   <span class="flex-1">{t('drive.sharedScopeLabel')}</span>
@@ -337,7 +337,7 @@ export function DriveControlsMenu(props: {
                 </Dropdown.RadioItem>
               </Dropdown.RadioGroup>
               <Show when={props.showSort}>
-                <Dropdown.Sub>
+                <Dropdown.Sub overlap overflowPadding={8}>
                   <Dropdown.SubTrigger data-drive-sort-menu="">
                     {sortIcon()}
                     <span class="flex-1">{t('drive.sortBy')}</span>
