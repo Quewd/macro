@@ -23,7 +23,7 @@ import { Show } from 'solid-js';
 import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
-import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
+import { isNavBell, lightsSidebarRow } from './nav-map';
 import { QuewdRowName, QuewdWordmark } from './quewd-icons';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
@@ -103,7 +103,6 @@ export const ListNav = (props: ListNavProps) => {
     if (isShown()) return true;
     const activeContent = globalSplitManager()?.activeSplit()?.content();
     if (!activeContent) return false;
-    const section = navSectionForRailId(props.item.id);
     const page =
       activeContent.type === 'component'
         ? activeContent.id
@@ -113,9 +112,7 @@ export const ListNav = (props: ListNavProps) => {
       (SIDEBAR_NEXT_NAV_ITEMS.some((item) => item.id === page) &&
         !prefs().hidden.has(page)) ||
       isNavBell(page);
-    return (
-      !ownButton && section !== undefined && navSectionOf(page) === section.id
-    );
+    return !ownButton && lightsSidebarRow(props.item.id, page);
   };
 
   const navigate = (event: MouseEvent) => {
