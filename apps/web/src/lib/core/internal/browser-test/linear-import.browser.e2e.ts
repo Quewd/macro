@@ -233,7 +233,7 @@ test('a late file read cannot replace a newer upload or its submitted assignees'
   );
   await page.getByRole('button', { name: 'Import tasks', exact: true }).click();
   await expect(page.getByTestId('import-write-count')).toHaveText('1');
-  await expect(page.getByTestId('import-writes')).toContainText('New Quew');
+  await expect(page.getByTestId('import-writes')).toContainText('New task');
   await expect(page.getByTestId('import-writes')).toContainText(
     'macro|comma@example.com'
   );

@@ -57,12 +57,12 @@ vi.mock('./shared/project-tasks-empty-state', () => ({
       }
     >
       <h2>
-        {props.search === undefined ? 'No Quews yet' : 'No Quews to show'}
+        {props.search === undefined ? 'No tasks yet' : 'No tasks to show'}
       </h2>
       {props.onCreateTask && (
-        <button onClick={props.onCreateTask}>New Quew</button>
+        <button onClick={props.onCreateTask}>New task</button>
       )}
-      {props.onCreateTask && <button>Add existing Quews</button>}
+      {props.onCreateTask && <button>Add existing tasks</button>}
     </div>
   ),
 }));
@@ -93,10 +93,10 @@ it('shows both empty-project actions and uses the existing creation callback', (
     />
   ));
   expect(screen.getByTestId('empty-project')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'New Quew' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New task' }));
   expect(create).toHaveBeenCalledTimes(1);
   expect(
-    screen.getByRole('button', { name: 'Add existing Quews' })
+    screen.getByRole('button', { name: 'Add existing tasks' })
   ).toBeTruthy();
 });
 
@@ -111,10 +111,10 @@ it('passes project actions to filtered empty task results', () => {
     />
   ));
   expect(screen.getByTestId('empty-task-results')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'New Quew' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New task' }));
   expect(create).toHaveBeenCalledOnce();
   expect(
-    screen.getByRole('button', { name: 'Add existing Quews' })
+    screen.getByRole('button', { name: 'Add existing tasks' })
   ).toBeTruthy();
 });
 
@@ -127,7 +127,7 @@ it('does not show the project empty state for filtered results or read-only acce
     />
   ));
   expect(screen.queryByTestId('empty-project')).toBeNull();
-  expect(screen.getByText('No Quews to show')).toBeTruthy();
+  expect(screen.getByText('No tasks to show')).toBeTruthy();
   cleanup();
   render(() => (
     <ProjectTasksList
@@ -137,7 +137,7 @@ it('does not show the project empty state for filtered results or read-only acce
     />
   ));
   expect(screen.getByTestId('empty-project')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'New Quew' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'New task' })).toBeNull();
 });
 
 it.each(['list', 'board', 'gantt'])(

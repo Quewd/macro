@@ -5,7 +5,7 @@
  */
 export const ASK_IQ_INSTRUCTIONS = {
   tasks:
-    'The user opened this agent session from their Quew task list. Help them find, summarize, plan or organize their tasks.',
+    'The user opened this agent session from their task list. Help them find, summarize, plan or organize their tasks.',
   projects:
     'The user opened this agent session from their projects list. Help them find, summarize, plan or organize their projects.',
   routines:

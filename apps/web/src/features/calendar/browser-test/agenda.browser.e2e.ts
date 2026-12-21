@@ -6,7 +6,7 @@ const WORDINGS = [
     locale: 'en-US',
     allDay: 'All day',
     untitled: '(Untitled)',
-    untitledTask: 'Untitled Quew',
+    untitledTask: 'Untitled task',
     noEvents: 'No events',
     dayEvents: 'Day events',
     create: 'Create event on selected day',

@@ -315,9 +315,9 @@ export default {
     other: 'Delete {{count}} projects?',
   },
   deleteProjectsDescription: {
-    one: 'The project and its activity will be deleted. Its Quews will stay in Quewd.',
+    one: 'The project and its activity will be deleted. Its tasks will stay in Quewd.',
     other:
-      'These projects and their activity will be deleted. Their Quews will stay in Quewd.',
+      'These projects and their activity will be deleted. Their tasks will stay in Quewd.',
   },
   deleteProjectsLabel: {
     one: 'Delete project',

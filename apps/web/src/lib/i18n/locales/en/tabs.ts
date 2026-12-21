@@ -23,14 +23,14 @@ export default {
   'record-team': 'Members',
   'record-emails': 'Emails',
   'record-files': 'Files',
-  'record-tasks': 'Quews',
+  'record-tasks': 'Tasks',
   'record-projects': 'Projects',
   'record-calls': 'Qonnects',
 
   // Project sections.
   projectSections: 'Project sections',
   'project-overview': 'Overview',
-  'project-tasks': 'Quews',
+  'project-tasks': 'Tasks',
   'project-time': 'Time',
   // A project's name in its breadcrumb and split title before it loads.
   projectFallbackName: 'Project',

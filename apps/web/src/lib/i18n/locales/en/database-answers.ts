@@ -35,7 +35,7 @@ export default {
   // How many items a cell references, when their names are unknown.
   peopleCount: { one: '{{count}} person', other: '{{count}} people' },
   documentCount: { one: '{{count}} document', other: '{{count}} documents' },
-  taskCount: { one: '{{count}} Quew', other: '{{count}} Quews' },
+  taskCount: { one: '{{count}} task', other: '{{count}} tasks' },
   channelCount: { one: '{{count}} channel', other: '{{count}} channels' },
   projectCount: { one: '{{count}} project', other: '{{count}} projects' },
   chatCount: { one: '{{count}} chat', other: '{{count}} chats' },

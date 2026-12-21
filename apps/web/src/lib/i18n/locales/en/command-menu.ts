@@ -3,7 +3,7 @@ export default {
   categoryCommands: 'Command',
   categoryAgents: 'Chats',
   categoryFiles: 'Files',
-  categoryTasks: 'Quews',
+  categoryTasks: 'Tasks',
   categoryProjects: 'Projects',
   categoryChannels: 'Channels',
   categoryPeople: 'People',

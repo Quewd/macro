@@ -101,7 +101,7 @@ test('edits a task through its rich title and description while later prediction
   await expect(title).toHaveText('Route notification clicks');
   await expect(body.locator('strong, b')).toHaveText('Reproduce on mobile');
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).toBeEnabled();
   await title.press('ControlOrMeta+Enter');
   await expect(page.getByTestId('last-submission')).toContainText(

@@ -106,7 +106,7 @@ function buildActionItems(
     },
     {
       id: 'create-task',
-      label: 'Create Quew',
+      label: 'Create task',
       icon: TaskIcon,
       onClick: actions?.onCreateTask,
     },

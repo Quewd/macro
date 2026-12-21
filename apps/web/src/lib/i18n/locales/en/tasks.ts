@@ -1,8 +1,8 @@
 export default {
-  emptyTitle: 'Your Quew is clear',
+  emptyTitle: 'All clear',
   emptyDescription:
-    'Quews you create or that are assigned to you show up here.',
-  newQuew: 'New Quew',
+    'Tasks you create or that are assigned to you show up here.',
+  newQuew: 'New',
   searchPlaceholder: 'Search Quewd',
   recentTitle: 'Recent',
   recentEmpty: 'Nothing here yet. Items you open or update show up here.',

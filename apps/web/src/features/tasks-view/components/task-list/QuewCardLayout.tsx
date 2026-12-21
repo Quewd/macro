@@ -307,7 +307,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
               <UnreadIndicator active={props.unread} />
             </div>
             {/* Touch has no hover: an unchecked box stays out of the way, so a
-                tap on the unread dot opens the Quew instead of selecting it. */}
+                tap on the unread dot opens the task instead of selecting it. */}
             <div
               class={cn(
                 'absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100',

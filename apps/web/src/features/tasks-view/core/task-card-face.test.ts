@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   moveLateTasksToOverdue,
-  TASK_DUE_WINDOWS,
   quewCardClockFace,
+  TASK_DUE_WINDOWS,
   TASK_WAITING_ON_REQUIREMENTS,
   taskCanBeLate,
   taskCardDateText,
@@ -306,9 +306,7 @@ describe('no due date: waiting on order requirements only for an order', () => {
     }
   });
   it('the list card: countdown, closed word, waiting only for an order, else nothing', () => {
-    const face = (
-      over: Partial<Parameters<typeof quewCardClockFace>[0]>
-    ) =>
+    const face = (over: Partial<Parameters<typeof quewCardClockFace>[0]>) =>
       quewCardClockFace({
         closed: false,
         hasCountdown: false,

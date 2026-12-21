@@ -246,7 +246,11 @@ export function TasksSidebar() {
             <TasksCreateAction presentation="sidebar" />
           ) : undefined
         }
-        label={isProjectTab(state.tab) ? t('viewMenus.newProject') : 'New Quew'}
+        label={
+          isProjectTab(state.tab)
+            ? t('viewMenus.newProject')
+            : t('tasks.newQuew')
+        }
         onCreate={() =>
           layout.popoverSplit({
             type: 'component',

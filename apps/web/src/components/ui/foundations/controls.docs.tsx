@@ -75,8 +75,8 @@ function HeaderDemo() {
           New
         </Button>
         <Button
-          aria-label="Search Quews"
-          tooltip="Search Quews"
+          aria-label="Search tasks"
+          tooltip="Search tasks"
           variant="secondary"
           size="icon-md"
         >
