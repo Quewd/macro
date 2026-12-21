@@ -55,6 +55,11 @@
   display: none;
 }
 
+/* A hidden line break still separates its words. */
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] br + *::before {
+  content: " ";
+}
+
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > :not(:last-child)::after {
   content: " ";
 }
