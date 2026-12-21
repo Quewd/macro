@@ -901,7 +901,11 @@ export function readSearchOperators(
   bindings: readonly SearchOperatorBinding[] = [],
   scope?: SearchOperatorScope
 ): SearchOperators {
-  const read = entries(terms, bindings);
+  // Tasks show no priority (Eric 12-19): a typed or stored `priority:` term
+  // neither filters, shows as a label, nor searches as a word.
+  const read = entries(terms, bindings).filter(
+    (entry) => !('group' in entry && entry.group.name === 'priority')
+  );
   // A scoped field reads no minus before an operator: find in a channel
   // can't leave a sender out, so `-from:` stays a word there.
   const inScope = (group: SearchOperatorGroup) =>

@@ -5,6 +5,10 @@
  */
 
 import { searchOperatorCompletions } from '@app/features/next-soup/core/search-operator-completions';
+import {
+  readSearchOperators,
+  readsAsSearchOperator,
+} from '@app/features/next-soup/core/search-operators';
 import { SOUP_FILTERS } from '@app/features/next-soup/filters/configs';
 import {
   TASK_GROUP_OPTIONS,
@@ -85,6 +89,14 @@ describe('no priority on any task or project screen', () => {
       searchOperatorCompletions(text, values).map((row) => row.insert);
     expect(inserts('pri')).toEqual([]);
     expect(inserts('type:task priority:')).toEqual([]);
+  });
+
+  it('ignores a typed or stored priority: term: no filter, no label, no word', () => {
+    const read = readSearchOperators(['type:task', 'priority:high', 'bug']);
+    expect(read.groups.map((group) => group.name)).toEqual(['type']);
+    expect(read.terms).toEqual(['bug']);
+    expect(readsAsSearchOperator('priority:urgent')).toBe(false);
+    expect(readSearchOperators(['priority:low']).terms).toEqual([]);
   });
 
   it('has no Set priority in a project menu', () => {

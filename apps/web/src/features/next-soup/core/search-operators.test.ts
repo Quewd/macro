@@ -68,7 +68,9 @@ const read = (query: string, reachesChannels = true) =>
   readSearchOperators(splitOperatorTerms(query), reachesChannels);
 
 describe('readSearchOperators', () => {
-  it.each(TYPED_QUERIES)(
+  // The service still reads `priority:`; the field never does, since tasks
+  // show no priority (no-priority-anywhere.test.ts covers it).
+  it.each(TYPED_QUERIES.filter(({ typed }) => !/priority:/i.test(typed)))(
     '$typed: $operators',
     ({ typed, operators, kinds, terms }) => {
       const query = read(typed);
