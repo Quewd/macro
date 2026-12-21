@@ -4,6 +4,8 @@ import * as Popover from '@kobalte/core/popover';
 import { Button } from '@ui';
 import { onCleanup, Show, untrack } from 'solid-js';
 import { useUnifiedModelSelector } from '../../components/unified-model-selector/root';
+import { opensOnModelList } from '../../core/model-selection';
+import { QUEWD_PERSONA_ID } from '../../core/roster';
 import { createModelSelectorNavigation } from '../../primitives/model-selector-navigation';
 import { ModelSelectionList } from '../shared/model-selection-list';
 import { ModelSelectorCard } from '../shared/model-selector-card';
@@ -27,7 +29,16 @@ export function DesktopModelSelector() {
       state.onOpenChange?.(open);
     },
     () => trigger,
-    () => state.model
+    () =>
+      opensOnModelList({
+        model: state.model,
+        customAgent: Boolean(state.agent && state.agent.id !== QUEWD_PERSONA_ID),
+        effortOptions: state.effort?.options.length ?? 0,
+        speeds: state.speeds ?? [],
+        lockedModels: [...state.models, ...state.suggestedModels].some(
+          (option) => option.locked
+        ),
+      })
   );
   let disposed = false;
   onCleanup(() => {
