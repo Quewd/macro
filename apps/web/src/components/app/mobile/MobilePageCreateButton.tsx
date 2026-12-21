@@ -159,7 +159,7 @@ export function MobilePageCreateButton() {
   // The quewd. page holds tasks, orders and reminders: its button reads
   // "New", not the kind of item. Home's quick menu keeps "Task".
   const buttonLabel = (action: PageCreateAction) =>
-    foregroundView() === 'tasks' ? t('tasks.newQuew') : action.label;
+    foregroundView() === 'tasks' ? t('tasks.newItem') : action.label;
   const actionAriaLabel = (action: PageCreateAction) => {
     const view = foregroundView();
     const key = view ? NEW_ITEM_LABELS[view] : undefined;
