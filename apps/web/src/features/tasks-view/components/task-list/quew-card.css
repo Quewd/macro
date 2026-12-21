@@ -358,6 +358,32 @@
   text-overflow: ellipsis;
   font-size: 12px;
 }
+/* Phones (Eric 12-20): with no due date, "Waiting on order requirements"
+ * takes its own line under "No due date" and reads in full; ••• stays on the
+ * date's line at the right. Desktop keeps the one-line row. */
+@media (max-width: 640px) {
+  .quew-card-row-due:has(.quew-clock[data-state='waiting']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'due more'
+      'note note';
+    row-gap: 2px;
+  }
+  .quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-due {
+    grid-area: due;
+  }
+  .quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-more {
+    grid-area: more;
+  }
+  .quew-card-row-due .quew-clock[data-variant='inline'][data-state='waiting'] {
+    grid-area: note;
+    margin-left: 0;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+}
 /* Task page: the legacy order-page clock, big digits split by thin rules. */
 .quew-clock[data-variant='boxes'] {
   display: flex;

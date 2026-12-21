@@ -73,6 +73,35 @@ for (const mobile of [false, true]) {
           'Waiting on order requirements'
         );
         await expect(card(name)).not.toContainText('No due date set');
+        // The waiting note reads in full (never "requireme..."). On a phone
+        // it takes its own line under "No due date", with ••• staying on the
+        // date's line at the right; on desktop all three share one line.
+        const box = (selector: string) =>
+          due(name)
+            .locator(selector)
+            .first()
+            .evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                top: Math.round(r.top),
+                bottom: Math.round(r.bottom),
+                right: Math.round(r.right),
+                clipped: el.scrollWidth > el.clientWidth + 1,
+              };
+            });
+        const note = await box('.quew-clock');
+        const date = await box('.quew-card-due');
+        const more = await box('.quew-card-more');
+        const row = await box(':scope');
+        expect(note.clipped).toBe(false);
+        expect(Math.abs(more.right - row.right)).toBeLessThanOrEqual(1);
+        if (mobile) {
+          expect(note.top).toBeGreaterThanOrEqual(date.bottom - 1);
+          expect(more.top).toBeLessThan(note.top);
+        } else {
+          expect(Math.abs(note.top - date.top)).toBeLessThanOrEqual(4);
+          expect(Math.abs(more.top - date.top)).toBeLessThanOrEqual(4);
+        }
       }
       // The person row: avatar and name, no property icon, no caret, no
       // "Assignees"; with no one assigned it names the creator.
