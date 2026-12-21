@@ -313,4 +313,7 @@ export default {
   homeRowActions: 'More actions',
   // The title row's view-options menu (sliders button)
   filterWithAi: 'Filter with AI…',
+  readingPane: 'Reading pane',
+  editList: 'Edit list',
+  order: 'Order',
 };

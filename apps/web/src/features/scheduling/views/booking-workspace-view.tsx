@@ -3,6 +3,8 @@ import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
@@ -799,7 +801,16 @@ function SchedulingHeader(props: {
       when={props.list}
       fallback={<ViewShell.TopBar>{props.children}</ViewShell.TopBar>}
     >
-      <ListHeader title={props.children}>{props.actions}</ListHeader>
+      <ListHeader
+        title={props.children}
+        menu={
+          <PageControlsMenu
+            askIq={{ instructions: ASK_IQ_INSTRUCTIONS.bookings }}
+          />
+        }
+      >
+        {props.actions}
+      </ListHeader>
     </Show>
   );
 }

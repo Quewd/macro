@@ -1,4 +1,6 @@
 import { ListHeader } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { ButtonGroup, Tabs } from '@ui';
@@ -109,6 +111,11 @@ export function BookingPageEditor(props: {
               {props.headerTitle}
               {modeTabs()}
             </div>
+          }
+          menu={
+            <PageControlsMenu
+              askIq={{ instructions: ASK_IQ_INSTRUCTIONS.bookings }}
+            />
           }
         >
           {actions()}

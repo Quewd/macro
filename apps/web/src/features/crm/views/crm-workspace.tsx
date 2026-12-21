@@ -12,6 +12,8 @@ import {
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
 import { NIL_UUID } from '@app/features/next-soup/filters/filter-store';
@@ -19,9 +21,8 @@ import { getViewPreset } from '@app/features/next-soup/sidebar/soup-filter-prese
 import { MobileFilterDrawer } from '@app/features/next-soup/soup-view/filters-bar/mobile-filter-drawer';
 import { SoupActiveFiltersBar } from '@app/features/next-soup/soup-view/filters-bar/soup-active-filters-bar';
 import { SoupFiltersBar } from '@app/features/next-soup/soup-view/filters-bar/soup-filters-bar';
-import { SoupViewContextSort } from '@app/features/next-soup/soup-view/filters-bar/soup-view-context-sort';
 import { useFilterRefinements } from '@app/features/next-soup/soup-view/filters-bar/use-filter-refinements';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { createLabelCollapse } from '@core/signal/create-label-collapse';
 import { debounce } from '@core/util/debounce';
@@ -32,7 +33,7 @@ import {
   isCrmContactEntity,
 } from '@entity';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import { Button, ButtonGroup, cn } from '@ui';
+import { Button, cn, Dropdown } from '@ui';
 import { CsvFileIcon as FileCsvIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { Result } from 'neverthrow';
 import {
@@ -88,12 +89,7 @@ const CRM_ASIDE_PREFERENCE = 'crm';
  * then the title (the rail still marks the view). Create and Search always
  * stay.
  */
-const HEADER_COLLAPSE_ORDER = [
-  'viewOptions',
-  'visibilityLabel',
-  'visibility',
-  'title',
-] as const;
+const HEADER_COLLAPSE_ORDER = ['title'] as const;
 /** Where CRM saved a collapsed sidebar before it used the shell's preference. */
 const LEGACY_COLLAPSED_PREFERENCE = 'macro:pref:crm:sidebar-collapsed';
 
@@ -691,45 +687,56 @@ export function CrmWorkspaceView(props: {
                           </ViewSidebar.Title>
                         </div>
                       }
-                    >
-                      <Show when={!peopleActive()}>
-                        {/* Wrappers the header's row keeps, so hiding a group never adds or removes a child. */}
-                        <div
-                          class={cn(
-                            'contents',
-                            headerCollapsed('viewOptions') && 'hidden'
-                          )}
+                      menu={
+                        <PageControlsMenu
+                          askIq={{
+                            instructions: ASK_IQ_INSTRUCTIONS.companies,
+                            query: () =>
+                              peopleActive()
+                                ? peopleSearch()
+                                : view.searchText(),
+                          }}
+                          linked={[
+                            ...(peopleActive()
+                              ? []
+                              : [
+                                  {
+                                    label: t('viewMenus.savedViews'),
+                                    control: (
+                                      <Suspense>
+                                        <CompanyViewsMenu hideLabel />
+                                      </Suspense>
+                                    ),
+                                  },
+                                ]),
+                            {
+                              label: t('viewMenus.crmVisibility'),
+                              count: view.peopleVisibility.showRemoved()
+                                ? 1
+                                : 0,
+                              control: (
+                                <PeopleDisplayMenu
+                                  visibility={view.peopleVisibility}
+                                  iconOnly
+                                />
+                              ),
+                            },
+                          ]}
                         >
-                          <HeaderActionGroup
-                            label="Company view options"
-                            size="md"
+                          <Show
+                            when={
+                              !peopleActive() && listsEnabled() && activeList()
+                            }
                           >
-                            <SoupViewContextSort grouped />
-                            <Suspense>
-                              <CompanyViewsMenu grouped hideLabel />
-                            </Suspense>
-                            <Show when={listsEnabled() && activeList()}>
-                              <ButtonGroup.Button
-                                variant="ghost"
-                                onClick={editActiveList}
-                              >
-                                Edit list
-                              </ButtonGroup.Button>
-                            </Show>
-                          </HeaderActionGroup>
-                        </div>
-                      </Show>
-                      <div
-                        class={cn(
-                          'contents',
-                          headerCollapsed('visibility') && 'hidden'
-                        )}
-                      >
-                        <PeopleDisplayMenu
-                          visibility={view.peopleVisibility}
-                          iconOnly={headerCollapsed('visibilityLabel')}
-                        />
-                      </div>
+                            <Dropdown.Item onSelect={editActiveList}>
+                              <span class="flex-1">
+                                {t('viewMenus.editList')}
+                              </span>
+                            </Dropdown.Item>
+                          </Show>
+                        </PageControlsMenu>
+                      }
+                    >
                       {toolbarCreateMenu()}
                       <CrmHeaderSearch
                         label={

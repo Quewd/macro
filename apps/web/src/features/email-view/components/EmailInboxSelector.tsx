@@ -39,7 +39,7 @@ type InboxOption = {
  * then name by count. Send-as aliases (which Gmail can add on its own, e.g. for a Gmailify
  * account) filter their inbox by address; they are never counted as inboxes.
  */
-function useInboxSelection() {
+export function useInboxSelection() {
   const { state, setInboxIds, setAliasFilter } = useEmailView();
   const linksQuery = useMailAccountsQuery();
   const addInbox = useAddInboxFlow();

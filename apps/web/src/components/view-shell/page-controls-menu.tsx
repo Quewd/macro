@@ -1,11 +1,16 @@
-import { openChatWithInput } from '@app/features/chat/ChatWithAgentButton';
 import { t } from '@app/lib/i18n';
 import { TOKENS } from '@core/hotkey/tokens';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
+import GroupIcon from '@icon/system/regular/stack.svg';
 import { Button, Dropdown, Hotkey } from '@ui';
-import { CheckIcon, FilterIcon, AgentIcon as SparkleIcon } from '@ui/icons';
+import {
+  CheckIcon,
+  FilterIcon,
+  SortIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
 import type { ListControlOption } from './ListDropdowns';
 
@@ -21,6 +26,12 @@ export type PageControlsChoice = {
   icon?: () => JSX.Element;
   /** The choices sit in the menu itself rather than behind a submenu row. */
   inline?: boolean;
+};
+
+/** Sort and Group rows carry their icon on every page. */
+const CHOICE_ICONS: Record<string, (() => JSX.Element) | undefined> = {
+  sort: () => <SortIcon class="size-4 shrink-0" aria-hidden="true" />,
+  group: () => <GroupIcon class="size-4 shrink-0" aria-hidden="true" />,
 };
 
 /**
@@ -69,7 +80,10 @@ function activate(host: HTMLElement | undefined) {
   const trigger = host?.querySelector<HTMLElement>('button, [role="button"]');
   if (!trigger) return;
   trigger.focus();
-  if (trigger.getAttribute('aria-haspopup')) {
+  // A menu trigger opens on Enter (Kobalte menus ignore click); a popover
+  // or a plain button opens on click.
+  const popup = trigger.getAttribute('aria-haspopup');
+  if (popup === 'menu' || popup === 'true') {
     trigger.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
     );
@@ -124,6 +138,10 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
     setAsking(true);
     try {
       const query = ask.query?.().trim();
+      // Loaded on use: the chat module is large and every list page has this menu.
+      const { openChatWithInput } = await import(
+        '@app/features/chat/ChatWithAgentButton'
+      );
       await openChatWithInput(query ? `${query} ` : '', {
         instructions: ask.instructions,
       });
@@ -136,7 +154,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
   const linkedHosts: HTMLSpanElement[] = [];
 
   return (
-    <>
+    <span class="relative inline-flex">
       <Dropdown open={open()} onOpenChange={setOpen} placement="bottom-end">
         <Dropdown.Trigger
           as={Button}
@@ -232,6 +250,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
               <For each={subChoices()}>
                 {(choice) => {
                   const key = () => choice.key ?? choice.label;
+                  const icon = () => (choice.icon ?? CHOICE_ICONS[key()])?.();
                   return (
                     <Dropdown.Sub>
                       <Dropdown.SubTrigger
@@ -240,7 +259,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
                           subRows.set(key(), element)
                         }
                       >
-                        <Show when={choice.icon}>{(icon) => icon()()}</Show>
+                        {icon()}
                         <span class="flex-1">{choice.label}</span>
                         <span class="truncate text-xs text-ink-muted">
                           {
@@ -317,7 +336,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
           </ControlHost>
         )}
       </For>
-    </>
+    </span>
   );
 }
 
@@ -327,7 +346,16 @@ function ControlHost(props: {
 }) {
   return (
     <span
-      ref={props.ref}
+      ref={(element) => {
+        props.ref(element);
+        // Out of the tab order: the menu's row is how a person reaches it.
+        queueMicrotask(() => {
+          for (const control of element.querySelectorAll<HTMLElement>(
+            'button, [role="button"]'
+          ))
+            control.tabIndex = -1;
+        });
+      }}
       aria-hidden="true"
       data-page-controls-host=""
       class="pointer-events-none absolute top-full right-0 size-px overflow-hidden opacity-0"

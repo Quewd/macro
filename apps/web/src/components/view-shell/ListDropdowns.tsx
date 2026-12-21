@@ -147,6 +147,15 @@ const VIEW_LAYOUT_OPTIONS: ListControlOption<ViewLayout>[] = [
   },
 ];
 
+/** The layout choices, for a menu that lists them (the sliders menu). */
+export function viewLayoutOptions(
+  layouts?: readonly ViewLayout[]
+): ListControlOption<ViewLayout>[] {
+  return VIEW_LAYOUT_OPTIONS.filter(
+    (option) => !layouts || layouts.includes(option.id)
+  );
+}
+
 export function ViewLayoutDropdown(props: ViewLayoutDropdownProps) {
   return (
     <SingleSelectDropdown

@@ -44,7 +44,7 @@ import { EmailSearchTipsButton } from './EmailSearchTips';
  * What the header gives up, in order, when its actions would overflow it:
  * the view options, then the inbox tabs' labels (a narrow split pane).
  */
-const HEADER_COLLAPSE_ORDER = ['viewOptions', 'tabs'] as const;
+const HEADER_COLLAPSE_ORDER = ['tabs'] as const;
 
 export type EmailHeaderProps = {
   /** Moves the keyboard from the search field into the list. */
@@ -206,6 +206,14 @@ export function EmailHeader(props: EmailHeaderProps) {
   return (
     <ListHeader
       actionsRef={setActions}
+      menu={
+        <Show when={!searchOwnsHeader() && state.tab !== 'scheduled'}>
+          <EmailControls
+            filterOpen={filterOpen()}
+            onFilterOpenChange={setFilterOpen}
+          />
+        </Show>
+      }
       title={
         <div class="flex min-w-0 items-center gap-3">
           <div
@@ -258,13 +266,6 @@ export function EmailHeader(props: EmailHeaderProps) {
       <Show when={!searchOwnsHeader()}>
         <EmailSavedViewActions />
         <EmailSaveViewButton />
-        <Show when={state.tab !== 'scheduled'}>
-          <EmailControls
-            filterOpen={filterOpen()}
-            onFilterOpenChange={setFilterOpen}
-            hideViewOptions={collapsed('viewOptions')}
-          />
-        </Show>
         <div class="contents @max-[640px]/split-header:hidden">
           <ViewCreateButton
             aria-label="New email"

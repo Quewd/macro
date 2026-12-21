@@ -1,26 +1,20 @@
-import {
-  ListSortDropdown,
-  useViewControlHotkeys,
-} from '@app/components/view-shell';
+import { useViewControlHotkeys } from '@app/components/view-shell';
 import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
+import { ASK_IQ_INSTRUCTIONS } from '@app/components/view-shell/page-controls-ask-iq';
+import { PageControlsMenu } from '@app/components/view-shell/page-controls-menu';
 import { t } from '@app/lib/i18n';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { createLabelCollapse } from '@core/signal/create-label-collapse';
-import { cn } from '@ui';
-import { createSignal, Show, Suspense } from 'solid-js';
+import { Show, Suspense } from 'solid-js';
 import { DriveBreadcrumbsOutlet } from '../components/DriveBreadcrumbs';
 import { useDriveView } from '../context/drive-context';
 import { DRIVE_SORT_OPTIONS } from '../core/types';
 import { DriveCreateMenu } from '../drive-create-menu';
+import { useDriveFilters } from '../filters/use-drive-filters';
 import { DriveFilterMenu } from './drive-filter-menu';
-
-/** What the header gives up, in order, when its actions would overflow it. */
-const HEADER_COLLAPSE_ORDER = ['viewOptions', 'filters'] as const;
 
 export function DriveHeader() {
   const { state } = useDriveView();
@@ -34,13 +28,7 @@ export function DriveHeader() {
   const panel = useSplitPanelOrThrow();
 
   let focusSearch: (() => void) | undefined;
-  // A narrow pane (the desktop window has no minimum width) hides Sort, then
-  // Filter, rather than push New and Search past the header's edge. Each
-  // comes back once there is room.
-  const [actions, setActions] = createSignal<HTMLDivElement>();
-  const collapsed = createLabelCollapse(actions, () => HEADER_COLLAPSE_ORDER, {
-    watchContent: true,
-  });
+  const filters = useDriveFilters();
 
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
@@ -61,33 +49,44 @@ export function DriveHeader() {
   return (
     <Show when={!isTouchDevice()}>
       <ListHeader
-        actionsRef={setActions}
         title={<DriveBreadcrumbsOutlet aria-label="Assets location" />}
+        menu={
+          <PageControlsMenu
+            askIq={{
+              instructions: ASK_IQ_INSTRUCTIONS.assets,
+              query: () => state.value().search,
+            }}
+            filter={
+              state.value().location.kind === 'tab'
+                ? {
+                    activeCount: filters.activeCount(),
+                    control: (
+                      <Suspense>
+                        <DriveFilterMenu />
+                      </Suspense>
+                    ),
+                  }
+                : undefined
+            }
+            choices={
+              isRecent()
+                ? []
+                : [
+                    {
+                      key: 'sort',
+                      label: t('viewMenus.sort'),
+                      value: state.value().sort,
+                      options: DRIVE_SORT_OPTIONS,
+                      onChange: (sort) =>
+                        state.setSort(
+                          sort as Parameters<typeof state.setSort>[0]
+                        ),
+                    },
+                  ]
+            }
+          />
+        }
       >
-        {/* Wrappers the header's row keeps, so hiding a group never adds or removes a child. */}
-        <div class={cn('contents', collapsed('filters') && 'hidden')}>
-          <Show when={state.value().location.kind === 'tab'}>
-            <HeaderActionGroup label="File filters" size="md">
-              <Suspense>
-                <DriveFilterMenu grouped hidden={collapsed('filters')} />
-              </Suspense>
-            </HeaderActionGroup>
-          </Show>
-        </div>
-        <div class={cn('contents', collapsed('viewOptions') && 'hidden')}>
-          <Show when={!isRecent()}>
-            <HeaderActionGroup label="File view options" size="md">
-              <ListSortDropdown
-                grouped
-                size="icon-md"
-                label="Sort files"
-                value={state.value().sort}
-                onChange={state.setSort}
-                options={DRIVE_SORT_OPTIONS}
-              />
-            </HeaderActionGroup>
-          </Show>
-        </div>
         <DriveCreateMenu presentation="toolbar" />
         <Show when={!state.projectId()}>
           <ListHeaderSearch
