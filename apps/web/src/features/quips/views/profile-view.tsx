@@ -28,6 +28,7 @@ import { failureKey } from '../core/errors';
 import { shownHandle } from '../core/format';
 import { authorPicture, quipFileUrl } from '../core/media';
 import { profileContent } from '../navigation';
+import { useQuipName } from '../primitives/own-name';
 import { QuipsPage } from './quips-page';
 
 const TABS: readonly ProfileTab[] = ['quips', 'replies', 'media'];
@@ -46,9 +47,13 @@ export function ProfileView(props: { who: string }) {
   const quips = useProfileQuipsQuery(() => props.who, tab);
   const data = () =>
     profile.isPending || profile.isLoadingError ? undefined : profile.data;
+  const quipName = useQuipName();
 
   return (
-    <QuipsPage title={data()?.name ?? t('quips.title')} back>
+    <QuipsPage
+      title={data() ? quipName(data()!.name, data()!.isMe) : t('quips.title')}
+      back
+    >
       <Switch>
         <Match when={profile.isLoadingError}>
           <p class="px-4 py-10 text-center text-ink-muted text-sm">
@@ -120,6 +125,8 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
     }).format(new Date(props.profile.joinedAt));
   const failed = (error?: unknown) =>
     toast.failure(t(failureKey(error, 'quips.actionFailed')));
+  const quipName = useQuipName();
+  const name = () => quipName(props.profile.name, props.profile.isMe);
 
   return (
     <section
@@ -128,7 +135,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
     >
       <div class="flex items-start justify-between gap-3">
         <QuipAvatar
-          name={props.profile.name}
+          name={name()}
           url={authorPicture(props.profile)}
           class="size-20 text-2xl"
         />
@@ -229,7 +236,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
       </div>
       <div class="min-w-0">
         <h2 class="flex items-center gap-2 truncate font-bold text-ink text-xl">
-          {props.profile.name}
+          {name()}
           <Show when={props.profile.official}>
             <span class="rounded-full bg-accent px-2 text-accent-contrast text-xs leading-5">
               {t('quips.official')}

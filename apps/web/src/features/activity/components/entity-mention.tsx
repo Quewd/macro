@@ -3,6 +3,9 @@ import { unifiedListMarkdownTheme } from '@core/component/LexicalMarkdown/theme'
 import { Show } from 'solid-js';
 import type { EntityDisplay } from '../context/activity-context';
 
+const article = (word: string | undefined) =>
+  /^[aeiou]/.test(word ?? '') ? 'an' : 'a';
+
 /**
  * An activity row's entity reference rendered as a real document mention —
  * the same decorator the editor and notification rows use, with its hover
@@ -16,7 +19,10 @@ import type { EntityDisplay } from '../context/activity-context';
 export function EntityMention(props: {
   entityId: string;
   display: EntityDisplay;
+  /** The row is the deletion itself: "deleted an item", not "a deleted item". */
+  deletion?: boolean;
 }) {
+  const missing = () => props.display.missingKind?.();
   const mentionMarkdown = () => {
     const blockName = props.display.blockOrFileType();
     if (!blockName) return undefined;
@@ -29,21 +35,36 @@ export function EntityMention(props: {
 
   return (
     <Show
-      when={mentionMarkdown()}
+      when={!missing()}
       fallback={
-        <span class="inline-flex min-w-0 max-w-full items-center gap-1.5 text-ink">
-          <span class="flex shrink-0 items-center">{props.display.icon()}</span>
-          <span class="truncate">{props.display.name()}</span>
+        <span class="truncate text-ink-muted">
+          {props.deletion
+            ? `${article(missing())} ${missing()}`
+            : props.display.missingDeleted?.()
+              ? `a deleted ${missing()}`
+              : `${article(missing())} ${missing()} you can't open`}
         </span>
       }
     >
-      {(markdown) => (
-        <StaticMarkdown
-          markdown={markdown()}
-          theme={unifiedListMarkdownTheme}
-          singleLine
-        />
-      )}
+      <Show
+        when={mentionMarkdown()}
+        fallback={
+          <span class="inline-flex min-w-0 max-w-full items-center gap-1.5 text-ink">
+            <span class="flex shrink-0 items-center">
+              {props.display.icon()}
+            </span>
+            <span class="truncate">{props.display.name()}</span>
+          </span>
+        }
+      >
+        {(markdown) => (
+          <StaticMarkdown
+            markdown={markdown()}
+            theme={unifiedListMarkdownTheme}
+            singleLine
+          />
+        )}
+      </Show>
     </Show>
   );
 }

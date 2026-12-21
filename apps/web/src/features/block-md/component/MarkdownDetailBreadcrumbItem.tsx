@@ -144,7 +144,6 @@ export function MarkdownDetailBreadcrumbItem(props: {
                 // neither version history nor wide mode.
                 ...(isMobile() ? [] : [actions.history, actions.wideMode]),
                 actions.askQuewd,
-                actions.codeActions,
               ]}
               entityKind={blockName()}
               entity={headerEntity()}

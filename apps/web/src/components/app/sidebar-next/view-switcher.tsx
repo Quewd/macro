@@ -52,6 +52,13 @@ export function ViewSwitcher(props: {
     if (page === 'settings') return t('nav.settings');
     // iQ opens inside Home's split; the title names what is open.
     if (iqOpen()) return t('nav.quewAgent');
+    // Mail and Calls live under Chat but are their own places; the title
+    // names them, not the section (audit #31).
+    if (page === 'mail') return t('viewMenus.mail');
+    if (page === 'calls') {
+      const own = SIDEBAR_NEXT_NAV_ITEMS.find((item) => item.id === page);
+      if (own) return own.label;
+    }
     return (
       current()?.label ??
       SIDEBAR_NEXT_NAV_ITEMS.find((item) => item.id === page)?.label ??

@@ -40,7 +40,6 @@ export function mobileMarkdownHeaderMenu(
     ...(isMobile() ? [] : [actions.history, actions.wideMode]),
     ...(timer ? [timer] : []),
     actions.askQuewd,
-    actions.codeActions,
     actions.share,
   ];
 }

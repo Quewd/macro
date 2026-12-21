@@ -18,7 +18,7 @@ import { getPropertyOptionLabel } from '@entity/utils/task-properties';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { useEntityProperties } from '@property/hooks';
 import type { Property } from '@property/types';
-import { createMemo, type JSX, Show } from 'solid-js';
+import { children, createMemo, type JSX, Show } from 'solid-js';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
@@ -65,19 +65,56 @@ function firstOptionId(property: Property | undefined) {
  * to, the title, the due date large with the status beside it, and the time
  * bar. Display only: every value is still edited in the Details pills.
  */
-export function TaskPageHead(props: { title: JSX.Element }) {
+export function TaskPageHead(props: {
+  title: JSX.Element;
+  status?: JSX.Element;
+  due?: JSX.Element;
+}) {
   const { documentId } = useMarkdownDocument();
   const { properties } = useEntityProperties(documentId(), 'TASK', false);
-  return <TaskPageHeadView title={props.title} properties={properties} />;
+  return (
+    <TaskPageHeadView
+      title={props.title}
+      properties={properties}
+      status={props.status}
+      due={props.due}
+    />
+  );
+}
+
+/** Whether resolved JSX holds anything to show. */
+function rendered(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(rendered);
+  if (value instanceof Node) {
+    return value instanceof Element || (value.textContent ?? '') !== '';
+  }
+  return (
+    value !== undefined && value !== null && value !== false && value !== ''
+  );
 }
 
 /** The header card from the task's properties alone (also used by fixtures). */
 export function TaskPageHeadView(props: {
   title: JSX.Element;
   properties: () => Property[];
+  /**
+   * The task's editable Status pill. Given, it is the page's one status: the
+   * Details row leaves it out and the header shows no second status.
+   */
+  status?: JSX.Element;
+  /** The task's editable Due Date pill, the page's one due date. */
+  due?: JSX.Element;
 }) {
   const properties = () => props.properties();
   const now = useSecondClock();
+  // Each slot is read once: a JSX prop is a getter, and every read would
+  // build another pill (and its queries) behind the other conditions.
+  const statusSlot = children(() => props.status);
+  const dueSlot = children(() => props.due);
+  // A slot that rendered nothing (no such property) falls back to the
+  // read-only text, so the header never shows a blank.
+  const hasStatus = () => rendered(statusSlot());
+  const hasDue = () => rendered(dueSlot());
 
   const statusOptionId = () =>
     firstOptionId(findProperty(properties(), SYSTEM_PROPERTY_IDS.STATUS));
@@ -157,9 +194,16 @@ export function TaskPageHeadView(props: {
           )}
         </Show>
         <span class="task-page-head-name">{assigneeName()}</span>
-        <span class="quew-card-pill" data-tone={pill().tone}>
-          {pill().label}
-        </span>
+        <Show
+          when={hasStatus()}
+          fallback={
+            <span class="quew-card-pill" data-tone={pill().tone}>
+              {pill().label}
+            </span>
+          }
+        >
+          <div class="flex shrink-0 items-center">{statusSlot()}</div>
+        </Show>
       </div>
       <div class="task-page-head-title">{props.title}</div>
       <div class="task-page-head-due">
@@ -171,12 +215,19 @@ export function TaskPageHeadView(props: {
                 ? 'Due'
                 : 'Expected delivery'}
           </div>
-          <div class="task-page-head-date">{dueText()}</div>
+          <Show
+            when={hasDue()}
+            fallback={<div class="task-page-head-date">{dueText()}</div>}
+          >
+            <div class="flex min-w-0 items-center">{dueSlot()}</div>
+          </Show>
         </div>
-        <div class="text-right">
-          <div class="task-page-head-label">Status</div>
-          <div class="task-page-head-status">{statusLabel()}</div>
-        </div>
+        <Show when={!hasStatus()}>
+          <div class="text-right">
+            <div class="task-page-head-label">Status</div>
+            <div class="task-page-head-status">{statusLabel()}</div>
+          </div>
+        </Show>
       </div>
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />

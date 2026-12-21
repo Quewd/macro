@@ -15,6 +15,7 @@ import { failureKey } from '../core/errors';
 import { MAX_QUIP, quipLength } from '../core/format';
 import { authorPicture } from '../core/media';
 import { createCommunityRulesGate } from '../primitives/create-community-rules-gate';
+import { useQuipName } from '../primitives/own-name';
 import { CommunityRulesDialog } from './community-rules-dialog';
 import { QuipAvatar } from './quip-avatar';
 import { QuoteEmbed } from './quote-embed';
@@ -42,6 +43,7 @@ export function QuipComposer(props: {
   const userId = useUserId();
   const rules = createCommunityRulesGate(() => userId() ?? '');
   const me = useQuipsProfileQuery(() => 'me');
+  const quipName = useQuipName();
   const [body, setBody] = createSignal('');
   const [attachments, setAttachments] = createSignal<Attachment[]>([]);
   const left = () => MAX_QUIP - quipLength(body());
@@ -142,7 +144,7 @@ export function QuipComposer(props: {
     <div class="flex gap-3 border-edge-muted border-b px-4 py-3">
       <CommunityRulesDialog gate={rules} />
       <QuipAvatar
-        name={me.isSuccess ? me.data.name : ''}
+        name={me.isSuccess ? quipName(me.data.name, me.data.isMe) : ''}
         url={me.isSuccess ? authorPicture(me.data) : null}
         class="size-10 shrink-0"
       />

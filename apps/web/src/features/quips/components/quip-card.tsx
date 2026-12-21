@@ -26,6 +26,7 @@ import { quipAge, shownHandle } from '../core/format';
 import { isEmptyBody } from '../core/text';
 import { setQuipsHomeView } from '../core/view-state';
 import { profileContent, quipContent } from '../navigation';
+import { useQuipName } from '../primitives/own-name';
 import { AuthorAvatar } from './quip-avatar';
 import { QuipBody } from './quip-body';
 import { QuipComposer } from './quip-composer';
@@ -63,6 +64,8 @@ export function QuipCard(props: {
   const [quoting, setQuoting] = createSignal(false);
   const openThread = () =>
     panel.handle.replace({ next: quipContent(props.quip.id) });
+  const quipName = useQuipName();
+  const authorName = () => quipName(props.quip.author.name, props.quip.isMine);
   const openProfile = () =>
     panel.handle.replace({ next: profileContent(props.quip.author.handle) });
   const openHandle = (handle: string) =>
@@ -101,10 +104,10 @@ export function QuipCard(props: {
         <button
           type="button"
           class="h-fit shrink-0 rounded-full"
-          aria-label={props.quip.author.name}
+          aria-label={authorName()}
           onClick={openProfile}
         >
-          <AuthorAvatar author={props.quip.author} />
+          <AuthorAvatar author={{ ...props.quip.author, name: authorName() }} />
         </button>
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <div class="flex min-w-0 items-baseline gap-1.5 text-sm">
@@ -113,7 +116,7 @@ export function QuipCard(props: {
               class="truncate font-semibold text-ink hover:underline"
               onClick={openProfile}
             >
-              {props.quip.author.name}
+              {authorName()}
             </button>
             <Show when={props.quip.author.official}>
               <span
