@@ -1,6 +1,9 @@
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
-import { keyboardBottomInset } from '@core/mobile/keyboardInset';
+import {
+  composerKeyboardInset,
+  keyboardBottomInset,
+} from '@core/mobile/keyboardInset';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isPlatform } from '@core/util/platform';
 import { autoUpdate } from '@floating-ui/dom';
@@ -83,8 +86,11 @@ export function FloatRegionHost(props: {
 
   // Phone website: ride above the on-screen keyboard by the part of the
   // layout the visual viewport no longer shows (browsers that overlay the
-  // keyboard instead of resizing the page).
-  const [keyboardInset, setKeyboardInset] = createSignal(0);
+  // keyboard instead of resizing the page). A shrink too small to be a
+  // keyboard is not one.
+  const [rawKeyboardInset, setKeyboardInset] = createSignal(0);
+  const keyboardInset = () =>
+    composerKeyboardInset(rawKeyboardInset(), virtualKeyboardVisible());
   createEffect(() => {
     const host = hostRef();
     const viewport = window.visualViewport;

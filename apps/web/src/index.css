@@ -135,6 +135,30 @@ body.tauri-ios {
   }
 }
 
+/* iOS 26 blurs the top ~40pt of an installed Home Screen web app, over the
+   header's buttons, and no meta tag turns it off. WebKit leaves the blur out
+   when the box under the middle of the top edge is fixed, nearly full width
+   and has a background. This strip is that box: its background is clipped to
+   text it does not have, so it paints nothing and takes no taps. */
+.ios-edge-strip {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html[data-mobile-web] .ios-edge-strip {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 2147483647;
+      height: max(env(safe-area-inset-top, 0px), 11px);
+      background: var(--color-page);
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
+  }
+}
+
 /* These mappings are the complete layer contract; structural semantic colors
    do not change across layers. */
 [data-layer] {

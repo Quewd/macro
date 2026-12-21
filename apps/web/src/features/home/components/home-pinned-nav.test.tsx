@@ -20,10 +20,12 @@ it('names the assistant iQ, with its no-fill icon in front, above quewd.', () =>
   const agent = rows[0]!;
   expect(screen.getByRole('img', { name: 'iQ' }).textContent).toBe('iQ');
   expect(agent.textContent).not.toContain('Q.');
-  const icon = agent.querySelector('svg[data-iq-icon="outline"]');
+  // iQ's own character as a no-fill outline (the Orb by default).
+  const icon = agent.querySelector('svg[data-iq-icon="orb"]');
   expect(icon).not.toBeNull();
-  // No fill: the helmet is a stroke, as Eric drew it.
-  expect(icon?.querySelector('rect')?.getAttribute('fill')).toBe('none');
+  expect(icon?.querySelector('circle')?.getAttribute('stroke')).toBe(
+    'currentColor'
+  );
   // In front of the word.
   const word = agent.querySelector('[data-quewd-wordmark]')!;
   expect(

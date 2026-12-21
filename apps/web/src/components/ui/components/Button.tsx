@@ -275,7 +275,7 @@ function targetsChildren(variant: string) {
  */
 function islandFinishClasses(size: ButtonSize | undefined) {
   return cn(
-    'island pointer-events-auto h-10 min-h-[40px] min-w-[40px] touch:min-h-[40px] touch:min-w-[40px] mobile-web:h-11 mobile-web:min-h-[44px] mobile-web:min-w-[44px] rounded-control bg-chrome',
+    'island pointer-events-auto h-10 min-h-[40px] min-w-[40px] touch:min-h-[40px] touch:min-w-[40px] mobile-web:h-11 mobile-web:min-h-[44px] mobile-web:min-w-[44px] rounded-control bg-chrome touch:text-ink',
     size?.startsWith('icon-') ? 'w-10 px-0' : 'px-3'
   );
 }

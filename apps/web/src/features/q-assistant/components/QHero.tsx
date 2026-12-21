@@ -32,7 +32,13 @@ function tumble(element: HTMLElement) {
 }
 
 /** How far down iQ reaches from the top of its thread, name included. */
-export const Q_HERO_CLEARANCE = 88;
+export const Q_HERO_CLEARANCE = 104;
+
+/**
+ * On a phone iQ sits on the title bar's row, as large as ChatGPT draws its
+ * mascot, and its name reaches this far below the bar.
+ */
+export const Q_HERO_BELOW_HEADER = 36;
 
 /**
  * Runs the thread behind the title bar, to the very top of its split, for as
@@ -112,7 +118,7 @@ function Hero(props: { mark?: JSX.Element; span?: Span }) {
           width: `${props.span.width}px`,
         }
       }
-      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)+0.375rem)]"
+      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)-1rem)]"
     >
       <Show when={mark() === undefined} fallback={mark()}>
         <div

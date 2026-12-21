@@ -32,3 +32,15 @@ export function layoutKeyboardInset(): number {
   if (typeof window === 'undefined') return 0;
   return keyboardBottomInset(window.innerHeight, window.visualViewport);
 }
+
+/**
+ * The inset a floating composer should rise by. A shrink too small to be a
+ * keyboard (an installed iOS app's visual viewport runs a status bar short of
+ * the page) lifts nothing unless the keyboard is known to be up.
+ */
+export function composerKeyboardInset(
+  inset: number,
+  keyboardVisible: boolean
+): number {
+  return keyboardVisible || inset > KEYBOARD_MIN_INSET ? inset : 0;
+}
