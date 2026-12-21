@@ -9,8 +9,10 @@ describe('legacyAddressTarget', () => {
     ['/app/clients', '/companies'],
     ['/app/requests', '/orders'],
     ['/app/creators', '/explore'],
-    ['/app/studio', '/home'],
-    ['/app/Image', '/home'],
+    ['/app/studio', '/studio'],
+    ['/app/Image', '/studio/image'],
+    ['/app/video/old-id', '/studio/video'],
+    ['/app/tools', '/studio'],
     ['/app/qapture', '/home'],
   ])('sends %s to %s', (from, to) => {
     expect(legacyAddressTarget(from, '/app')).toBe(to);

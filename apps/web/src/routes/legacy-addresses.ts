@@ -20,11 +20,14 @@ const LEGACY_ADDRESSES: Record<string, string> = {
   community: '/explore',
   trending: '/explore',
   connect: EXTERNAL_VIEW_PATH,
-  studio: LIST_VIEW_PATHS.home,
-  image: LIST_VIEW_PATHS.home,
-  video: LIST_VIEW_PATHS.home,
-  audio: LIST_VIEW_PATHS.home,
-  tools: LIST_VIEW_PATHS.home,
+  // Studio and its tools have real routes (`studioRoute`, `studioToolRoute`,
+  // `studioLegacyToolRoute`); these entries only catch casing and sub-paths
+  // those routes do not match, and still land on Studio.
+  studio: '/studio',
+  image: '/studio/image',
+  video: '/studio/video',
+  audio: '/studio/audio',
+  tools: '/studio',
   qapture: LIST_VIEW_PATHS.home,
   api: LIST_VIEW_PATHS.home,
 };
