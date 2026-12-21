@@ -368,6 +368,11 @@ function Panel(props: ParentProps<PanelProps>) {
   const offset = createMemo(ctx.offsetOf(props.id));
   const size = createMemo(ctx.sizeOf(props.id));
 
+  // Until the zone is measured and the panel solved, its size is 0. Drawing
+  // the content in that 0px box for a frame and then at full size counts as
+  // a layout shift, so a panel with no size yet stays invisible instead.
+  const unsized = () => (size() > 0 ? {} : { visibility: 'hidden' as const });
+
   const styles = createMemo(() => {
     if (props.overlay) return { inset: '0px', 'z-index': 1 };
     if (ctx.direction() === 'horizontal') {
@@ -377,6 +382,7 @@ function Panel(props: ParentProps<PanelProps>) {
         height: '100%',
         left: offset() + 'px',
         width: size() + 'px',
+        ...unsized(),
       };
     } else {
       return {
@@ -385,6 +391,7 @@ function Panel(props: ParentProps<PanelProps>) {
         width: '100%',
         top: offset() + 'px',
         height: size() + 'px',
+        ...unsized(),
       };
     }
   });
