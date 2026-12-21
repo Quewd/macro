@@ -491,6 +491,14 @@ export function ChatComposer(props: {
       />
     </Show>
   );
+  // The phone composer's mic and end button, on the resting pill or the
+  // open controls row.
+  const voiceAndSend = () => (
+    <>
+      <DictationButton dictation={dictation} disabled={disabled()} allowTouch />
+      {sendControl()}
+    </>
+  );
   const submitControl = () => (
     <Show
       when={props.session?.busy && props.session.onStop && !hasContent()}
@@ -754,12 +762,7 @@ export function ChatComposer(props: {
             <MobileComposerEditor>{editorRow()}</MobileComposerEditor>
             {/* At rest the pill still offers the mic and Yap (or Send). */}
             <MobileComposerRestActions>
-              <DictationButton
-                dictation={dictation}
-                disabled={disabled()}
-                allowTouch
-              />
-              {sendControl()}
+              {voiceAndSend()}
             </MobileComposerRestActions>
             <MobileComposerControls>
               {/* File pickers and portaled menus must survive focus leaving the editor. */}
@@ -767,14 +770,7 @@ export function ChatComposer(props: {
               <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
                 <div class="min-w-0">{props.selector}</div>
                 {/* At rest these live on the pill instead; one copy at a time. */}
-                <Show when={!collapsed()}>
-                  <DictationButton
-                    dictation={dictation}
-                    disabled={disabled()}
-                    allowTouch
-                  />
-                  {sendControl()}
-                </Show>
+                <Show when={!collapsed()}>{voiceAndSend()}</Show>
               </div>
             </MobileComposerControls>
           </MobileComposerRoot>

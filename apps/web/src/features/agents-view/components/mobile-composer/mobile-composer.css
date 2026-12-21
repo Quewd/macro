@@ -22,9 +22,10 @@
   transform: translate(0, 0);
 }
 
-/* The resting pill's mic and Yap (or Send) sit over the editor's right end. */
+/* The resting pill's mic and Yap (or Send) sit over the editor's right end:
+   reserve their measured width, the editor's 12px rest offset and a gap. */
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor {
-  padding-right: 6.5rem;
+  padding-right: calc(var(--composer-rest-actions-width, 0px) + 1.25rem);
 }
 
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-attachments {

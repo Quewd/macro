@@ -21,9 +21,14 @@ type MobileComposerRootProps = ParentProps<{
 /** Phone-only frame; the shared editor host keeps draft and input behavior. */
 export function MobileComposerRoot(props: MobileComposerRootProps) {
   const [attachmentHeight, setAttachmentHeight] = createSignal(0);
+  const [restActionsWidth, setRestActionsWidth] = createSignal(0);
   return (
     <MobileComposerContext.Provider
-      value={{ collapsed: () => props.collapsed, setAttachmentHeight }}
+      value={{
+        collapsed: () => props.collapsed,
+        setAttachmentHeight,
+        setRestActionsWidth,
+      }}
     >
       <ComposerSurface
         ref={props.onSurfaceRef}
@@ -34,6 +39,7 @@ export function MobileComposerRoot(props: MobileComposerRootProps) {
         class="phone-composer-surface island relative z-10 min-w-0"
         style={{
           '--composer-attachment-offset': `${attachmentHeight() > 0 ? attachmentHeight() + 4 : 0}px`,
+          '--composer-rest-actions-width': `${restActionsWidth()}px`,
           height: props.collapsed
             ? '46px'
             : props.height === undefined

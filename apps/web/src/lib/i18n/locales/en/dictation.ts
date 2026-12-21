@@ -8,6 +8,7 @@ export default {
   modeAssistHint: 'A structured prompt for iQ',
   yapVoice: 'Yap',
   yapVoiceHint: 'Yap: talk, get the shortest version',
+  voiceAndSend: 'Voice and send',
   yapped: 'Yapped {{before}} → {{after}} words',
   assisted: 'Structured for iQ',
   yapKeptRaw: 'Kept your exact words',

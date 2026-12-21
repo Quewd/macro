@@ -8,7 +8,11 @@ afterEach(cleanup);
 function renderSend(onSend: () => void) {
   return render(() => (
     <MobileComposerContext.Provider
-      value={{ collapsed: () => false, setAttachmentHeight: () => {} }}
+      value={{
+        collapsed: () => false,
+        setAttachmentHeight: () => {},
+        setRestActionsWidth: () => {},
+      }}
     >
       <MobileComposerSend disabled={false} onSend={onSend} />
     </MobileComposerContext.Provider>
