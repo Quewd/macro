@@ -97,10 +97,15 @@ export function quewCardStatus(input: {
   timeZone?: string;
   /** The due date has no time of day. */
   wholeDay?: boolean;
+  /** The viewer asked for the work (owner, not an assignee): legacy's client side. */
+  viewerIsClient?: boolean;
 }): string {
   if (input.status === 'canceled') return 'Cancelled';
   if (input.status === 'completed') return 'Completed';
-  if (input.status === 'in_review') return 'In review';
+  // Legacy (quew-card-status.ts): handed over reads "Delivered" to the one
+  // doing the work and "Ready to review" to the one who asked for it.
+  if (input.status === 'in_review')
+    return input.viewerIsClient ? 'Ready to review' : 'Delivered';
   const due = quewCardTimestamp(input.due);
   if (due !== null && due <= input.now) return 'Late';
   if (input.status !== 'in_progress') return 'Not started';
@@ -162,12 +167,20 @@ export interface QuewCardProgress {
   tone: 'neutral' | 'active' | 'success' | 'destructive';
   /** False draws the empty track only. */
   hasFill: boolean;
+  /**
+   * The clipboard marker at the filled end. Off only while the task waits on
+   * order requirements (no due date): legacy's "Ordered" card is the logo on
+   * an empty track and nothing else.
+   */
+  marker: boolean;
 }
 
 /**
- * The time bar: the share of the window from the start to the deadline that
- * has passed. Closed tasks are full and green, late ones full and red, and a
- * task with no deadline shows the empty track.
+ * The time bar (legacy quew-time-progress.ts): the share of the window from
+ * the start to the deadline that has passed. Closed tasks are full and green,
+ * late ones full and red. With no due date the task waits on order
+ * requirements: logo and empty track, no marker. A task not started yet (no
+ * start date) has no window either: logo, marker and the empty track.
  */
 export function quewCardProgress(input: {
   status: QuewCardStatusKind | undefined;
@@ -176,16 +189,19 @@ export function quewCardProgress(input: {
   now: number;
 }): QuewCardProgress {
   if (input.status === 'canceled')
-    return { percent: 0, tone: 'neutral', hasFill: false };
+    return { percent: 0, tone: 'neutral', hasFill: false, marker: true };
   if (input.status === 'completed' || input.status === 'in_review')
-    return { percent: 100, tone: 'success', hasFill: true };
+    return { percent: 100, tone: 'success', hasFill: true, marker: true };
   const start = quewCardTimestamp(input.start);
   const due = quewCardTimestamp(input.due);
-  if (due !== null && input.now >= due)
-    return { percent: 100, tone: 'destructive', hasFill: true };
-  if (start === null || due === null || due <= start)
-    return { percent: 0, tone: 'neutral', hasFill: false };
-  if (input.now < start) return { percent: 0, tone: 'neutral', hasFill: true };
+  if (due === null)
+    return { percent: 0, tone: 'neutral', hasFill: false, marker: false };
+  if (input.now >= due)
+    return { percent: 100, tone: 'destructive', hasFill: true, marker: true };
+  if (start === null || due <= start)
+    return { percent: 0, tone: 'neutral', hasFill: false, marker: true };
+  if (input.now < start)
+    return { percent: 0, tone: 'neutral', hasFill: true, marker: true };
   const percent = Math.min(
     99,
     Math.max(0, ((input.now - start) / (due - start)) * 100)
@@ -194,5 +210,6 @@ export function quewCardProgress(input: {
     percent: Math.round(percent * 10) / 10,
     tone: 'active',
     hasFill: true,
+    marker: true,
   };
 }

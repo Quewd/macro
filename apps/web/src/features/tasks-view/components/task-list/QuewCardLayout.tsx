@@ -1,4 +1,3 @@
-import { useSoupEntityMenuOpener } from '@app/features/soup';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
@@ -47,17 +46,10 @@ import {
   type QuewCardStatusKind,
   quewCardDeadline,
   quewCardProgress,
+  quewCardStatus,
 } from '../../core/quew-card';
-import {
-  taskCardDateText,
-  taskCardStatusPill,
-  taskClock,
-} from '../../core/task-card-face';
-import {
-  type DateBucketBoundaries,
-  taskDueDateUrgency,
-} from '../../core/task-due-date';
-import { QuewClock, useSecondClock } from './QuewCardParts';
+import type { DateBucketBoundaries } from '../../core/task-due-date';
+import { QuewCardCountdown, QuewTimeBar } from './QuewCardParts';
 import {
   TASK_DUE_DATE_COLUMN,
   TASK_GRID_COLUMNS,
@@ -169,10 +161,30 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   const deadline = createMemo(() =>
     quewCardDeadline(getTaskDueDate(props.entity), dueHasTime(), timeZone())
   );
+  // Legacy's client side: you asked for the work and are not doing it.
+  const viewerIsClient = () =>
+    props.entity.ownerId === viewerId() &&
+    !getTaskAssigneeIds(props.entity).includes(viewerId() ?? '');
+  const status = createMemo(() =>
+    quewCardStatus({
+      status: statusKind(),
+      due: deadline(),
+      now: props.now(),
+      timeZone: timeZone(),
+      wholeDay: !dueHasTime(),
+      viewerIsClient: viewerIsClient(),
+    })
+  );
+  // The bar's window starts when the work starts: the start date, or for work
+  // already under way its created time. A task not started has no window yet.
   const progress = createMemo(() =>
     quewCardProgress({
       status: statusKind(),
-      start: getTaskStartDate(props.entity) ?? props.entity.createdAt,
+      start:
+        getTaskStartDate(props.entity) ??
+        (statusKind() === 'not_started' || statusKind() === undefined
+          ? undefined
+          : props.entity.createdAt),
       due: deadline(),
       now: props.now(),
     })
@@ -218,44 +230,13 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     const updated = props.entity.sortTs ?? props.entity.updatedAt;
     return updated ? `Updated ${formatTimestamp(updated)}` : undefined;
   };
-  const dueDateClass = () => {
-    const due = propertyMap().get(TASK_DUE_DATE_COLUMN.defId);
-    const urgency = taskDueDateUrgency(
-      getTaskDueDate(props.entity),
-      isTaskClosed(props.entity),
-      props.calendar(),
-      startDateEnabled() && due && isDateProperty(due) && due.hasTime
-        ? { now: Date.now() }
-        : undefined
-    );
-    return cn({
-      'text-overdue': urgency === 'danger',
-      'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]':
-        urgency === 'warning',
-      'text-ink-muted': !urgency,
-    });
+  const clockLabel = () => {
+    if (statusKind() === 'completed') return 'Complete';
+    if (statusKind() === 'canceled') return 'Canceled';
+    // Handed over: legacy's caption while the review runs.
+    if (statusKind() === 'in_review') return 'Awaiting completion';
+    return undefined;
   };
-
-  // The legacy Quew clock: DD:HH:MM:SS in the bottom-right, every second.
-  const second = useSecondClock();
-  const clock = createMemo(() =>
-    taskClock({ status: statusKind(), deadline: deadline(), now: second() })
-  );
-  const dateText = () => taskCardDateText(deadline(), dueHasTime(), timeZone());
-  const dueTone = () => {
-    const c = clock();
-    if ('tone' in c) return c.tone;
-    return c.state === 'late' ? 'late' : 'normal';
-  };
-
-  const pill = createMemo(() =>
-    taskCardStatusPill({
-      status: statusKind(),
-      deadline: clockStopped() ? null : deadline(),
-      now: props.now(),
-    })
-  );
-  const menu = useSoupEntityMenuOpener();
 
   return (
     <PropertiesProvider
@@ -268,9 +249,10 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       onPropertyDeleted={() => {}}
       saveHandler={saveHandler}
     >
-      {/* The task card (Fiverr "Manage orders" anatomy, Quewd surface):
-          thumbnail, title and tag, when it is due; who and the status pill;
-          the countdown and the ••• menu. No priority on the card face. */}
+      {/* The legacy.quewd.com list card (QuewTaskCard variant "stack":
+          QuewStackCardFrame, QuewStackCard.module.css, QuewTimeProgress):
+          who; where the task stands over its title; the countdown; the time
+          bar. Drawn on the Quewd card surface (ComposerSurface card). */}
       <ComposerSurface
         as="div"
         card
@@ -301,105 +283,64 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
           </Entity.Slot>
         </Show>
 
-        <div class="quew-card-top">
-          <div class="quew-card-thumb" aria-hidden="true">
-            {/* The approved card's mark: a white rounded square. */}
-            <span class="quew-card-thumb-square" />
-          </div>
-          <Entity.Slot placement="content" class="quew-card-main ph-no-capture">
-            <div class="quew-card-head">
-              <span class="quew-card-title">
-                <Entity.Title entity={props.entity} />
-              </span>
-              <Show when={props.isShared}>
-                <span class="shrink-0">
-                  <SharedBadgeSmall ownerId={props.entity.ownerId} />
-                </span>
-              </Show>
-              <span class="quew-card-tags">
-                <EntityRowTags
-                  entityId={props.entity.id}
-                  entityType={EntityType.TASK}
-                  properties={entity().properties}
-                  onFilterByTag={props.onFilterByTag}
-                />
-              </span>
-            </div>
-            {/* No due line under the title: the date and clock sit in the
-                bottom row, as on the legacy card. */}
-            <span class="quew-card-desc">
-              <TaskTimerCount taskId={props.entity.id} />
-              <Show when={props.referencePropertyIds}>
-                {(ids) => (
-                  <span class="quew-card-desc-rest">
-                    <EntityReferenceProperties
-                      entity={props.entity}
-                      propertyIds={ids()}
-                      compact={false}
-                    />
-                  </span>
-                )}
-              </Show>
-            </span>
-          </Entity.Slot>
-        </div>
-
-        <div class="quew-card-row-who">
-          <Entity.Slot
-            placement="person"
-            class="quew-card-person ph-no-capture"
-          >
-            <Show when={showOwnerAvatar()}>
-              <UserIcon
-                id={props.entity.ownerId}
-                size="sm"
-                suppressClick
-                showTooltip={false}
-              />
-            </Show>
-            <Show
-              when={props.showAssignees !== false}
-              fallback={
-                <OwnerLabel ownerId={props.entity.ownerId} viewerLabel="Me" />
-              }
-            >
-              <ListPropertyValue
-                entityId={props.entity.id}
-                property={
-                  propertyMap().get(TASK_ASSIGNEES_COLUMN.defId) ??
-                  buildStubProperty(TASK_ASSIGNEES_COLUMN)
-                }
-                onFilterByUser={props.onFilterByAssignee}
-                emptyText={
-                  <OwnerLabel
-                    ownerId={props.entity.ownerId}
-                    suppressClick
-                    showTooltip={false}
-                  />
-                }
-              />
-            </Show>
-          </Entity.Slot>
-          <span class="quew-card-pill" data-tone={pill().tone}>
-            {pill().label}
-          </span>
-        </div>
-
-        <div class="quew-card-row-due">
-          {/* Legacy order: the date on the left (plain text; a click opens the
-              due date's picker), the ticking clock on the right. With no due
-              date the clock's place reads "Waiting on order
-              requirements". */}
-          <Entity.Slot
-            placement="due"
-            class="quew-card-due ph-no-capture"
-            data-tone={dueTone()}
+        {/* Row 1: avatar and name. With no one assigned the creator's name
+            shows, as the legacy card named the other party. */}
+        <Entity.Slot placement="person" class="quew-card-person ph-no-capture">
+          <Show when={showOwnerAvatar()}>
+            <UserIcon
+              id={props.entity.ownerId}
+              size="sm"
+              suppressClick
+              showTooltip={false}
+            />
+          </Show>
+          <Show
+            when={props.showAssignees !== false}
+            fallback={
+              <OwnerLabel ownerId={props.entity.ownerId} viewerLabel="Me" />
+            }
           >
             <ListPropertyValue
               entityId={props.entity.id}
-              class={dueDateClass()}
-              valueText={dateText()}
-              emptyText={dateText()}
+              property={
+                propertyMap().get(TASK_ASSIGNEES_COLUMN.defId) ??
+                buildStubProperty(TASK_ASSIGNEES_COLUMN)
+              }
+              onFilterByUser={props.onFilterByAssignee}
+              emptyText={
+                <OwnerLabel
+                  ownerId={props.entity.ownerId}
+                  suppressClick
+                  showTooltip={false}
+                />
+              }
+            />
+          </Show>
+          <Show when={props.isShared}>
+            <span class="shrink-0">
+              <SharedBadgeSmall ownerId={props.entity.ownerId} />
+            </span>
+          </Show>
+          <span class="quew-card-tags">
+            <EntityRowTags
+              entityId={props.entity.id}
+              entityType={EntityType.TASK}
+              properties={entity().properties}
+              onFilterByTag={props.onFilterByTag}
+            />
+          </span>
+        </Entity.Slot>
+
+        {/* Row 2: the status line ("Due Monday, 1:50 PM", "Late", "Not
+            started") over the task's title. The status line is the due
+            date's picker: a click sets or moves the due date. */}
+        <Entity.Slot placement="stat" class="quew-card-stat ph-no-capture">
+          <span class="quew-card-due">
+            <ListPropertyValue
+              entityId={props.entity.id}
+              class="quew-card-status"
+              valueText={status()}
+              emptyText={status()}
               editor={dueDatesEditor}
               hoverNote={updatedTitle()}
               property={
@@ -407,26 +348,48 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                 buildStubProperty(TASK_DUE_DATE_COLUMN)
               }
             />
-          </Entity.Slot>
-          <QuewClock clock={clock()} variant="inline" />
-          <Show when={menu}>
-            {(opener) => (
-              <button
-                type="button"
-                class="quew-card-more"
-                aria-label="Task actions"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  event.preventDefault();
-                  opener().open(event.currentTarget);
-                }}
-              >
-                <span aria-hidden="true">{'\u2022\u2022\u2022'}</span>
-              </button>
-            )}
-          </Show>
-        </div>
+          </span>
+          <span class="quew-card-subline">
+            <span class="quew-card-title">
+              <Entity.Title entity={props.entity} />
+            </span>
+            <TaskTimerCount taskId={props.entity.id} />
+            <Show when={props.referencePropertyIds}>
+              {(ids) => (
+                <>
+                  <span class="quew-card-subline-muted" aria-hidden="true">
+                    {'\u2022'}
+                  </span>
+                  <span class="quew-card-subline-rest">
+                    <EntityReferenceProperties
+                      entity={props.entity}
+                      propertyIds={ids()}
+                      compact={false}
+                    />
+                  </span>
+                </>
+              )}
+            </Show>
+          </span>
+        </Entity.Slot>
+
+        {/* Row 2, right: "1d | 4h | 12m" to the due date (red inside 12
+            hours, "+" once late). With no due date the task waits on order
+            requirements; the clock starts once a due date is set. */}
+        <Entity.Slot placement="timer" class="quew-card-timer">
+          <div class="quew-card-clock">
+            <QuewCardCountdown
+              due={deadline()}
+              now={props.now()}
+              closed={clockStopped()}
+              closedLabel={clockLabel()}
+            />
+          </div>
+        </Entity.Slot>
+
+        <Entity.Slot placement="bar" class="quew-card-bar">
+          <QuewTimeBar progress={progress()} />
+        </Entity.Slot>
       </ComposerSurface>
       <Suspense>
         <Modals />

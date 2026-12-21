@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-// Must not break: the real task card shows the legacy clock. A dated card's
-// bottom row is the plain date, the ticking DD:HH:MM:SS clock, then •••; a
-// card with no due date reads "No due date" and "Waiting on order
-// requirements"; no due line under the title. The person row is avatar + name.
-// Desktop and phone.
+// Must not break: the real task card is the legacy.quewd.com list card
+// (legacy QuewTaskCard variant "stack"). A dated card counts down to its due
+// date ("1d | 23h | 30m", red inside 12 hours, "+" once late); a card with no
+// due date waits on order requirements (no clock, empty bar, no marker).
+// Person row avatar + name; status line over the title; time bar. Desktop
+// 1440 and phone 390.
 const NOW = Date.UTC(2026, 11, 19, 14, 20);
 const SHOTS = process.env.TASK_CARD_SHOTS;
 
@@ -17,16 +18,29 @@ for (const mobile of [false, true]) {
       hasTouch: mobile,
       isMobile: mobile,
     });
-    test('cards show the legacy clock row', async ({ page }) => {
+    test('cards are the legacy list card', async ({ page }) => {
       await page.clock.setFixedTime(NOW);
       await page.routeWebSocket('**', (socket) => socket.close());
       await page.goto('/src/features/tasks-view/browser-test/task-cards.html');
       const grid = page.getByRole('grid', { name: 'Task cards' });
       await expect(grid).toBeVisible({ timeout: 30000 });
-      const card = (name: string) => grid.getByRole('row', { name });
-      const due = (name: string) => card(name).locator('.quew-card-row-due');
+      const card = (name: string) =>
+        grid.getByRole('row', { name }).locator('.quew-card');
+      const clock = (name: string) => card(name).locator('.quew-card-clock');
+      // What the status line shows (its screen-reader "Due Date:" prefix
+      // left out).
+      const status = (name: string) =>
+        expect.poll(() =>
+          card(name)
+            .locator('.quew-card-due .list-property-cell')
+            .evaluate((el) => {
+              const copy = el.cloneNode(true) as HTMLElement;
+              for (const sr of copy.querySelectorAll('.sr-only')) sr.remove();
+              return (copy.textContent ?? '').trim();
+            })
+        );
 
-      // Headings stay.
+      // Headings stay, No due date last.
       expect(
         (await grid.locator('.quew-group-title').allInnerTexts()).map(
           (text) => text.split('\n')[0]
@@ -38,71 +52,96 @@ for (const mobile of [false, true]) {
         'No due date',
       ]);
 
-      // Dated: plain date left, clock right, then •••.
-      await expect(due('Cut 30s UGC ad, v2')).toContainText(
-        'Dec 21 at 1:50 PM'
-      );
-      await expect(due('Cut 30s UGC ad, v2').locator('.quew-clock')).toHaveText(
-        '01:23:30:00'
-      );
-      await expect(
-        due('Color pass on product demo').locator('.quew-clock')
-      ).toHaveAttribute('data-urgent', 'true');
-      await expect(
-        due('Fix captions on reel 4').locator('.quew-clock')
-      ).toHaveText('+00:05:30:00');
-      await expect(
-        due('Thumbnail set for launch').locator('.quew-clock')
-      ).toHaveText('In review');
-      await expect(
-        due('Cut 30s UGC ad, v2').locator('.quew-card-more')
-      ).toBeVisible();
-      // No calendar icon or caret beside the date.
-      await expect(
-        due('Cut 30s UGC ad, v2').locator('.quew-card-due svg:visible')
-      ).toHaveCount(0);
+      // Legacy geometry: 134 tall, radius 28, right column 190 (132 phone).
+      const geometry = await card('Cut 30s UGC ad, v2').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const timer = el
+          .querySelector('.quew-card-timer')
+          ?.getBoundingClientRect();
+        return {
+          height: Math.round(r.height),
+          width: Math.round(r.width),
+          radius: cs.borderTopLeftRadius,
+          timer: Math.round(timer?.width ?? 0),
+        };
+      });
+      expect(geometry.height).toBe(134);
+      expect(geometry.radius).toBe('28px');
+      expect(geometry.timer).toBe(mobile ? 132 : 190);
+      if (!mobile) expect(geometry.width).toBe(640);
 
-      // No due date: the date's picker reads "No due date" (no icon) and the
-      // clock's place reads "Waiting on order requirements"; no due subtitle.
+      // Status line words (legacy quew-card-status.ts) over the title.
+      await status('Fix captions on reel 4').toBe('Late');
+      await status('Color pass on product demo').toBe('Not started');
+      await status('Cut 30s UGC ad, v2').toBe('Due Monday, 1:50 PM');
+      await status('Thumbnail set for launch').toBe('Delivered');
+      await expect(
+        card('Cut 30s UGC ad, v2').locator('.quew-card-title')
+      ).toHaveText('Cut 30s UGC ad, v2');
+      // The status line opens the due date's picker.
+      await expect(
+        card('Cut 30s UGC ad, v2').getByRole('button', { name: /due date/i })
+      ).toBeVisible();
+
+      // The clock: legacy compactMinutes.
+      await expect(clock('Cut 30s UGC ad, v2')).toHaveText('1d23h30m');
+      await expect(
+        clock('Cut 30s UGC ad, v2').locator('.quew-countdown-urgent')
+      ).toHaveCount(0);
+      await expect(clock('Color pass on product demo')).toHaveText('0d5h0m');
+      await expect(
+        clock('Color pass on product demo').locator('.quew-countdown-urgent')
+      ).toHaveCount(1);
+      await expect(clock('Fix captions on reel 4')).toHaveText('+0d5h30m');
+      await expect(
+        clock('Fix captions on reel 4').locator('[data-overdue="true"]')
+      ).toHaveCount(1);
+      await expect(clock('Thumbnail set for launch')).toHaveText(
+        'Awaiting completion'
+      );
+
+      // The time bar: logo, fill, marker, track.
+      const bar = (name: string) => card(name).locator('.quew-bar');
+      await expect(bar('Cut 30s UGC ad, v2')).toHaveAttribute(
+        'data-tone',
+        'active'
+      );
+      await expect(
+        bar('Cut 30s UGC ad, v2').locator('.quew-bar-marker')
+      ).toHaveCount(1);
+      await expect(bar('Fix captions on reel 4')).toHaveAttribute(
+        'data-tone',
+        'destructive'
+      );
+
+      // No due date: waits on order requirements, read in full; no clock,
+      // empty bar with no marker.
       for (const name of ['How we use tasks at Quewd', 'Intro to tasks']) {
-        const picker = due(name).getByRole('button', { name: /due date/i });
-        await expect(picker).toBeVisible();
-        await expect(picker.getByText('No due date')).toBeVisible();
-        await expect(picker.locator('svg:visible')).toHaveCount(0);
-        await expect(due(name).locator('.quew-clock')).toHaveText(
-          'Waiting on order requirements'
-        );
-        await expect(card(name)).not.toContainText('No due date set');
-        // The waiting note reads in full (never "requireme..."). On a phone
-        // it takes its own line under "No due date", with ••• staying on the
-        // date's line at the right; on desktop all three share one line.
-        const box = (selector: string) =>
-          due(name)
-            .locator(selector)
-            .first()
-            .evaluate((el) => {
-              const r = el.getBoundingClientRect();
-              return {
-                top: Math.round(r.top),
-                bottom: Math.round(r.bottom),
-                right: Math.round(r.right),
-                clipped: el.scrollWidth > el.clientWidth + 1,
-              };
-            });
-        const note = await box('.quew-clock');
-        const date = await box('.quew-card-due');
-        const more = await box('.quew-card-more');
-        const row = await box(':scope');
-        expect(note.clipped).toBe(false);
-        expect(Math.abs(more.right - row.right)).toBeLessThanOrEqual(1);
-        if (mobile) {
-          expect(note.top).toBeGreaterThanOrEqual(date.bottom - 1);
-          expect(more.top).toBeLessThan(note.top);
-        } else {
-          expect(Math.abs(note.top - date.top)).toBeLessThanOrEqual(4);
-          expect(Math.abs(more.top - date.top)).toBeLessThanOrEqual(4);
-        }
+        await expect(clock(name)).toHaveText('Waiting on order requirements');
+        await expect(clock(name).locator('[role="timer"]')).toHaveCount(0);
+        await status(name).toBe('Not started');
+        await expect(bar(name).locator('.quew-bar-fill')).toHaveCount(0);
+        await expect(bar(name).locator('.quew-bar-marker')).toHaveCount(0);
+        const fits = await clock(name).evaluate((el) => {
+          const note = el.firstElementChild as HTMLElement;
+          const r = note.getBoundingClientRect();
+          const c = el.closest('.quew-card')?.getBoundingClientRect();
+          return (
+            note.scrollWidth <= note.clientWidth + 1 &&
+            c !== undefined &&
+            r.bottom <= c.bottom &&
+            r.right <= c.right
+          );
+        });
+        expect(fits).toBe(true);
       }
+
+      // Nothing from the Fiverr card: no thumbnail, no caps pill, no •••.
+      await expect(grid.locator('.quew-card-thumb')).toHaveCount(0);
+      await expect(grid.locator('.quew-card-pill')).toHaveCount(0);
+      await expect(grid.locator('.quew-card-more')).toHaveCount(0);
+
       // The person row: avatar and name, no property icon, no caret, no
       // "Assignees"; with no one assigned it names the creator.
       for (const [name, who] of [
@@ -111,18 +150,14 @@ for (const mobile of [false, true]) {
       ]) {
         const person = card(name).locator('.quew-card-person');
         await expect(person).toContainText(who);
-        // The empty picker's "Assignees" label never shows (the pill keeps a
-        // screen-reader-only "Assignees:" prefix).
         const seen = await person.evaluate((el) => {
           const copy = el.cloneNode(true) as HTMLElement;
           for (const sr of copy.querySelectorAll('.sr-only')) sr.remove();
           return copy.textContent ?? '';
         });
         expect(seen).not.toContain('Assignees');
-        // Only the avatar's own picture: no property or empty-value icon.
         await expect(person.locator('svg:visible')).toHaveCount(0);
       }
-      await expect(grid).not.toContainText(/Due tomorrow|Due today|Was due/);
       await expect(grid).not.toContainText(/\b(High|Medium|Low|Urgent)\b/);
 
       if (SHOTS) {

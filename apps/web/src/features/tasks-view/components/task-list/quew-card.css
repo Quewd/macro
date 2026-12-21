@@ -1,9 +1,11 @@
-/* Task card (mockup A2): the Fiverr "Manage orders" card anatomy on the
- * Quewd card surface (`ComposerSurface card` in @ui), one design on desktop,
- * the desktop app and phones. Radius 16, padding 20, 16 between cards and
- * between the card's three rows. Thumbnail 84x62 (104x76 from 560px).
- * Dark is this build's default; light follows the theme switch.
- * Colours: the blue ramp (#19C2FF/#089DEF/#0768D9) and a soft red for late. */
+/* Task card: the legacy.quewd.com list card (legacy QuewTaskCard variant
+ * "stack": QuewStackCardFrame + QuewStackCard.module.css + QuewTimeProgress
+ * + QuewCountdown compactMinutes, Quewd/quewd.com release/next 64c30dd25).
+ * 640 x 134, padding 16, radius 28; rows: person 24, 8 gap, status 20 over a
+ * 16 sub-line, 8 gap, time bar 24; right column 190 (132 on phones). Drawn on
+ * the Quewd card surface (`ComposerSurface card` in @ui). Dark is this
+ * build's default; light follows the theme switch. Legacy light/dark colours
+ * are kept as the card's own variables below. */
 .quew-card-row,
 .task-page-head {
   --quew-card-ink: #e3e3e3;
@@ -14,6 +16,7 @@
   --quew-card-focus: rgb(255 255 255 / 0.55);
   --quew-card-late: #e7000b;
   --quew-card-late-soft: #ff8a8a;
+  --quew-card-success: var(--color-success);
   --quew-brand-stops:
     var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%,
     var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%;
@@ -46,29 +49,35 @@
 
 .quew-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
+  grid-template-rows: 24px 36px 24px;
+  grid-template-areas:
+    'person .'
+    'stat timer'
+    'bar bar';
+  gap: 8px 16px;
   box-sizing: border-box;
   width: 100%;
   max-width: 640px;
+  height: 134px;
+  min-height: 134px;
+  max-height: 134px;
   margin-inline: auto;
-  padding: 20px;
+  padding: 16px;
   color: var(--quew-card-ink);
   transition:
-    scale 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    scale 150ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 150ms cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* Legacy radius 28 (--quewd-order-card-radius). */
 .quew-card-row .quew-card {
-  border-radius: 16px;
+  border-radius: 28px;
 }
 
-/* No static edge or ring on the card at all. A selected card is marked only by
- * a faint brand wash over the surface. Hover is the high-end cue: the card
- * lifts (scale 1.015, 2px rise) and gains an elevation shadow; a press settles
- * to 0.97. The lift respects reduced motion; the shadow stays as a non-motion
- * hover cue. */
+/* No static ring. A selected card is marked by a faint brand wash. Hover is
+ * legacy's lift: scale 1.01 and a deeper shadow, 150ms; reduced motion keeps
+ * the shadow only. */
 .quew-card-row[data-quew-checked='true'] .quew-card {
   --graphite-wash: linear-gradient(
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent),
@@ -83,18 +92,16 @@
   }
   [data-theme-light='true'] .quew-card-row:hover .quew-card {
     box-shadow:
-      0 14px 30px -16px rgb(15 23 42 / 0.22),
-      0 3px 8px -6px rgb(15 23 42 / 0.18);
+      0 4px 16px rgb(0 0 0 / 0.08),
+      0 1px 4px rgb(0 0 0 / 0.06);
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .quew-card-row:hover .quew-card {
-    scale: 1.015;
-    translate: 0 -2px;
+    scale: 1.01;
   }
   .quew-card-row:active .quew-card {
     scale: 0.97;
-    translate: 0 0;
   }
 }
 /* Keyboard focus keeps a visible, neutral indicator (not the brand azure): the
@@ -104,11 +111,14 @@
   outline: 2px solid var(--quew-card-focus);
   outline-offset: -3px;
 }
+/* Delivered / complete: legacy's green card (8% wash, 35% rim). */
 .quew-card[data-tone='success'] {
   --graphite-wash: linear-gradient(
-    color-mix(in srgb, var(--quewd-brand-cyan) 8%, transparent),
-    color-mix(in srgb, var(--quewd-brand-cyan) 8%, transparent)
+    color-mix(in srgb, var(--quew-card-success) 8%, transparent),
+    color-mix(in srgb, var(--quew-card-success) 8%, transparent)
   );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--quew-card-success) 35%, transparent);
 }
 .quew-card[data-canceled='true'] {
   opacity: 0.6;
@@ -117,216 +127,229 @@
 /* Unread dot and the hover checkbox sit in the card's left padding. */
 .quew-card-indicator {
   position: absolute;
-  top: 20px;
-  left: 2px;
+  top: 16px;
+  left: 0;
   width: 16px;
   height: 24px;
 }
 
-/* Row 1: thumbnail, then the title with its tag and the due sentence. */
-.quew-card-top {
-  display: flex;
-  gap: 12px;
-  min-width: 0;
-}
-.quew-card-thumb {
-  display: grid;
-  flex: 0 0 84px;
-  width: 84px;
-  height: 62px;
-  place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(
-    135deg,
-    var(--quewd-brand-cyan) 0%,
-    var(--quewd-brand-azure) 45%,
-    var(--quewd-brand-deep) 100%
-  );
-  color: #fff;
-}
-.quew-card-thumb-icon {
-  width: 24px;
-  height: 24px;
-  opacity: 0.92;
-}
-.quew-card-thumb-icon svg {
-  width: 100%;
-  height: 100%;
-}
-.quew-card-thumb-square {
-  width: 24px;
-  height: 24px;
-  border: 2px solid currentColor;
-  border-radius: 6px;
-  opacity: 0.92;
-}
-.quew-card-main {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.quew-card-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.quew-card-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: -0.2px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.quew-card-tags {
-  display: flex;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 45%;
-  justify-content: flex-end;
-  overflow: hidden;
-}
-.quew-card-desc {
-  display: -webkit-box;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--quew-card-muted-ink);
-}
-.quew-card-desc:empty {
-  display: none;
-}
-.quew-card-desc > * {
-  margin-left: 6px;
-}
-.quew-card-desc-rest .list-property-cell {
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* Row 2: avatar and assignee (muted), the caps status pill at right. */
-.quew-card-row-who,
-.quew-card-row-due {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
+/* Row 1: who, 24px avatar, name 14/18 600 -0.2, then the tags as legacy's
+ * quiet chip after the name. */
 .quew-card-person {
+  grid-area: person;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   height: 24px;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 18px;
-  color: var(--quew-card-muted);
+  letter-spacing: -0.2px;
 }
 .quew-card-person > * {
   min-width: 0;
   flex: 0 1 auto;
 }
 .quew-card-person .list-property-cell {
-  gap: 8px;
+  gap: 6px;
   padding: 0;
   border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 18px;
-  color: var(--quew-card-muted);
+  letter-spacing: -0.2px;
+  color: var(--quew-card-ink);
 }
-.quew-card-pill {
-  flex: 0 0 auto;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.6px;
-  white-space: nowrap;
-  color: var(--quewd-brand-cyan);
-  background: color-mix(in srgb, var(--quewd-brand-azure) 18%, transparent);
-}
-.quew-card-pill[data-tone='muted'] {
-  color: var(--quew-card-muted-ink);
-  background: color-mix(in srgb, var(--quew-card-muted-ink) 14%, transparent);
-}
-.quew-card-pill[data-tone='review'] {
-  color: var(--quewd-brand-cyan);
-  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
-}
-.quew-card-pill[data-tone='late'] {
-  color: var(--quew-card-late-soft);
-  background: color-mix(in srgb, var(--quew-card-late) 18%, transparent);
-}
-.quew-card-pill[data-tone='done'] {
-  color: var(--quewd-brand-cyan);
-  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
-}
-[data-theme-light='true'] .quew-card-pill:not([data-tone='muted']) {
-  color: var(--quewd-brand-deep);
-}
-[data-theme-light='true'] .quew-card-pill[data-tone='late'] {
-  color: var(--quew-card-late);
-}
-[data-theme-light='true'] .quew-card-pill[data-tone='done'] {
-  color: var(--quewd-brand-cyan);
-}
-
-/* Row 3: the bold countdown (the due date's picker) and the ••• menu. */
-.quew-card-due {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  min-width: 0;
-  height: 24px;
-}
-.quew-card-due .list-property-cell {
-  width: auto;
-  padding: 2px 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--quew-card-muted-ink);
-}
-/* Legacy card: the date is plain text, no calendar icon or caret. */
-.quew-card-due .list-property-cell > svg {
-  display: none;
-}
-/* The person row reads avatar + name, as on the legacy card: no property
-   icon, no caret; with no one assigned it names the creator. */
+/* Avatar + name only: no property icon, no caret. */
 .quew-card-person .list-property-cell > svg {
   display: none;
 }
-/* (the empty value's icon sits just before its text) */
 .quew-card-person .list-property-cell > span[aria-hidden]:has(+ span[aria-hidden]) {
   display: none;
 }
 .quew-card-person .list-property-cell > span[aria-hidden] {
-  display: flex;
   opacity: 1;
 }
-/* No due date: the words read in full (not the empty value's 50%); the
- * waiting note gives way first. */
-.quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-due {
-  flex: 0 0 auto;
+.quew-card-tags {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+}
+
+/* Row 2: the status (18/20 600 -0.5) over the 16px sub-line. */
+.quew-card-stat {
+  grid-area: stat;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The status line is the due date's picker, drawn as plain status text. */
+.quew-card-due {
+  display: flex;
+  min-width: 0;
+  height: 20px;
+}
+.quew-card-due > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.quew-card-due .list-property-cell {
+  width: auto;
+  max-width: 100%;
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--quew-card-ink);
+}
+.quew-card-due .list-property-cell > svg,
+.quew-card-due .list-property-cell > span[aria-hidden]:has(+ span[aria-hidden]) {
+  display: none;
 }
 .quew-card-due .list-property-cell > span[aria-hidden] {
   display: block;
   opacity: 1;
 }
+.quew-card-status,
+.quew-card-due .list-property-cell > span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quew-card-subline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.quew-card-title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  color: var(--quew-card-subline-lead);
+}
+.quew-card-subline > * {
+  flex: 0 0 auto;
+}
+.quew-card-subline-muted,
+.quew-card-subline-rest {
+  font-weight: 400;
+  color: var(--quew-card-muted);
+}
+/* When the line is tight the title shortens first (never below a few
+ * letters); the details after it then scroll sideways, so every control in
+ * them stays reachable. */
+.quew-card-subline > .quew-card-title {
+  flex: 0 1000 auto;
+  min-width: min(8ch, 100%);
+}
+.quew-card-subline > .quew-card-subline-rest {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.quew-card-subline-rest > * {
+  flex: 0 0 auto;
+}
+.quew-card-subline .list-property-cell {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Row 2, right: the countdown, 16/24 600, right aligned. */
+.quew-card-timer {
+  grid-area: timer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.quew-card-clock {
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  overflow: hidden;
+  line-height: 24px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quew-card[data-tone='success'] .quew-card-timer {
+  color: var(--quew-card-success);
+}
+.quew-card-clock-empty[data-state='closed'] {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--quew-card-muted);
+}
+.quew-card[data-tone='success'] .quew-card-clock-empty[data-state='closed'] {
+  color: var(--quew-card-success);
+}
+.quew-card:not([data-tone='success']) .quew-card-clock-empty[data-state='closed'] {
+  font-size: inherit;
+  font-weight: inherit;
+}
+/* No due date: "Waiting on order requirements" in the clock's place, in
+ * full; it takes the row's two lines when the column is narrow. */
+.quew-card-clock:has([data-state='waiting']) {
+  height: 36px;
+  overflow: visible;
+  line-height: 18px;
+  white-space: normal;
+}
+.quew-card-clock-empty[data-state='waiting'] {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+.quew-countdown {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.quew-countdown-urgent {
+  color: var(--quew-card-late);
+}
+.quew-countdown-units {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.quew-countdown-separator {
+  display: inline-block;
+  flex: 0 0 1px;
+  width: 1px;
+  height: 0.5em;
+  background: var(--quew-card-muted-ink);
+  opacity: 0.65;
+}
+
+/* Task page: the legacy Quew clock. */
 /* Legacy Quew clock (legacy.quewd.com QuewCountdown). */
 .quew-clock {
   flex: 0 0 auto;
@@ -350,39 +373,6 @@
 .quew-clock[data-tone='muted'] {
   font-weight: 600;
   color: var(--quew-card-muted);
-}
-.quew-clock[data-variant='inline'][data-state='waiting'] {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-}
-/* Phones (Eric 12-20): with no due date, "Waiting on order requirements"
- * takes its own line under "No due date" and reads in full; ••• stays on the
- * date's line at the right. Desktop keeps the one-line row. */
-@media (max-width: 640px) {
-  .quew-card-row-due:has(.quew-clock[data-state='waiting']) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'due more'
-      'note note';
-    row-gap: 2px;
-  }
-  .quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-due {
-    grid-area: due;
-  }
-  .quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-more {
-    grid-area: more;
-  }
-  .quew-card-row-due .quew-clock[data-variant='inline'][data-state='waiting'] {
-    grid-area: note;
-    margin-left: 0;
-    overflow: visible;
-    white-space: normal;
-    text-overflow: clip;
-  }
 }
 /* Task page: the legacy order-page clock, big digits split by thin rules. */
 .quew-clock[data-variant='boxes'] {
@@ -450,30 +440,11 @@
     line-height: 34px;
   }
 }
-.quew-card-more {
-  display: grid;
-  flex: 0 0 auto;
-  width: 32px;
-  height: 24px;
-  place-items: center;
-  border-radius: 8px;
-  font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--quew-card-muted-ink);
-}
-.quew-card-more:hover,
-.quew-card-more:focus-visible {
-  background: color-mix(in srgb, var(--quew-card-ink) 10%, transparent);
-  color: var(--quew-card-ink);
-}
-.quew-card-more:focus-visible {
-  outline: 2px solid var(--quew-card-focus);
-  outline-offset: 1px;
-}
 
-/* Row 3: the time bar. A 20px brand circle with the white swirl, 4px gaps,
+/* Row 3: the time bar (legacy QuewTimeProgress). A 20px brand circle with the white swirl, 4px gaps,
  * the 8px fill, the 20px marker at the filled end, then the 8px track. */
 .quew-card-bar {
+  grid-area: bar;
   align-self: end;
   min-width: 0;
 }
@@ -537,7 +508,7 @@
   background: linear-gradient(90deg, var(--quew-brand-stops));
 }
 .quew-bar[data-tone='success'] {
-  --quew-time-color: var(--quewd-brand-cyan);
+  --quew-time-color: var(--quew-card-success);
 }
 .quew-bar[data-tone='success'] .quew-bar-fill {
   background: linear-gradient(
@@ -550,6 +521,7 @@
 .quew-bar[data-tone='destructive'] .quew-bar-fill {
   background: linear-gradient(90deg, #d6112b, #f21c37 55%, #ff5263);
 }
+
 
 /* Cards have no columns: the column header row is drawn only in a pane too
  * narrow for the toolbar's sort menu, where it is the way to sort. Group
@@ -612,14 +584,33 @@
   outline-offset: -2px;
 }
 
-/* Wider columns get the larger thumbnail (mockup 1440). */
-@container u-list (min-width: 560px) {
-  .quew-card-thumb {
-    flex-basis: 104px;
-    width: 104px;
-    height: 76px;
+
+/* Phones and narrow panes (legacy max-width 480): right column 132. */
+@container u-list (max-width: 480px) {
+  .quew-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 132px);
+    gap: 8px 10px;
+  }
+  .quew-card-due .list-property-cell > span {
+    font-size: 17px;
+  }
+  .quew-card-timer {
+    font-size: 14px;
   }
 }
+@media (max-width: 480px) {
+  .quew-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 132px);
+    gap: 8px 10px;
+  }
+  .quew-card-due .list-property-cell > span {
+    font-size: 17px;
+  }
+  .quew-card-timer {
+    font-size: 14px;
+  }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .quew-card {
@@ -770,3 +761,4 @@
     padding: 16px;
   }
 }
+

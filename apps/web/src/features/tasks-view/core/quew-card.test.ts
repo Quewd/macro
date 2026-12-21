@@ -22,8 +22,16 @@ describe('quewCardStatus', () => {
       'Cancelled'
     );
     expect(quewCardStatus({ status: 'in_review', due: late, now: NOW })).toBe(
-      'In review'
+      'Delivered'
     );
+    expect(
+      quewCardStatus({
+        status: 'in_review',
+        due: late,
+        now: NOW,
+        viewerIsClient: true,
+      })
+    ).toBe('Ready to review');
   });
 
   it('turns Late at the deadline for open tasks', () => {
@@ -146,7 +154,7 @@ describe('quewCardProgress', () => {
         due: NOW + 3 * DAY,
         now: NOW,
       })
-    ).toEqual({ percent: 25, tone: 'active', hasFill: true });
+    ).toEqual({ percent: 25, tone: 'active', hasFill: true, marker: true });
   });
 
   it('is full and red when late, full and green when closed', () => {
@@ -157,12 +165,30 @@ describe('quewCardProgress', () => {
         due: NOW - DAY,
         now: NOW,
       })
-    ).toEqual({ percent: 100, tone: 'destructive', hasFill: true });
+    ).toEqual({
+      percent: 100,
+      tone: 'destructive',
+      hasFill: true,
+      marker: true,
+    });
     expect(quewCardProgress({ status: 'completed', now: NOW })).toEqual({
       percent: 100,
       tone: 'success',
       hasFill: true,
+      marker: true,
     });
+  });
+
+  it('waits on order requirements with no due date: empty track, no marker', () => {
+    expect(
+      quewCardProgress({ status: 'in_progress', start: NOW - DAY, now: NOW })
+    ).toEqual({ percent: 0, tone: 'neutral', hasFill: false, marker: false });
+  });
+
+  it('has no window before the work starts: marker on the empty track', () => {
+    expect(
+      quewCardProgress({ status: 'not_started', due: NOW + DAY, now: NOW })
+    ).toEqual({ percent: 0, tone: 'neutral', hasFill: false, marker: true });
   });
 
   it('shows the empty track with no deadline or when cancelled', () => {

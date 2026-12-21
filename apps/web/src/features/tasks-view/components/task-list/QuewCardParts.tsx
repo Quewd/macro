@@ -1,6 +1,14 @@
+import { cn } from '@ui/utils/classname';
 import { type Accessor, createSignal, For, onCleanup, Show } from 'solid-js';
-import type { QuewCardProgress } from '../../core/quew-card';
-import type { TaskClock } from '../../core/task-card-face';
+import {
+  type QuewCardProgress,
+  type QuewCountdown,
+  quewCountdown,
+} from '../../core/quew-card';
+import {
+  TASK_WAITING_ON_REQUIREMENTS,
+  type TaskClock,
+} from '../../core/task-card-face';
 import clipboardMarker from './quew-card-assets/clipboard-3d.png';
 import swirlGlyph from './quew-card-assets/quewd-swirl-white.svg?url';
 
@@ -97,6 +105,63 @@ export function QuewClock(props: {
   );
 }
 
+/**
+ * The legacy list card's countdown (QuewCountdown, inlineFormat
+ * "compactMinutes"): "2d | 4h | 12m" to the deadline, red inside the last 12
+ * hours, red and "+" once late. A closed card reads its label ("Complete");
+ * an open card with no due date waits on order requirements.
+ */
+export function QuewCardCountdown(props: {
+  due: number | null;
+  now: number;
+  closed: boolean;
+  /** What a closed card's clock reads, e.g. "Complete". */
+  closedLabel: string | undefined;
+}) {
+  const remaining = (): QuewCountdown | null =>
+    props.closed ? null : quewCountdown(props.due, props.now);
+  return (
+    <Show
+      when={remaining()}
+      fallback={
+        <Show
+          when={!props.closed}
+          fallback={
+            <span class="quew-card-clock-empty" data-state="closed">
+              {props.closedLabel ?? '\u2014'}
+            </span>
+          }
+        >
+          <span class="quew-card-clock-empty" data-state="waiting">
+            {TASK_WAITING_ON_REQUIREMENTS}
+          </span>
+        </Show>
+      }
+    >
+      {(left) => (
+        <span
+          class={cn('quew-countdown', left().urgent && 'quew-countdown-urgent')}
+          data-testid="quew-countdown"
+          data-overdue={left().overdue ? 'true' : undefined}
+          role="timer"
+          aria-label={`${left().overdue ? 'Overdue by' : 'Time remaining'}: ${left().days}d ${left().hours}h ${left().minutes}m`}
+        >
+          <span class="quew-countdown-units" aria-hidden="true">
+            <span>
+              {left().overdue ? '+' : ''}
+              {left().days}d
+            </span>
+            <span class="quew-countdown-separator" />
+            <span>{left().hours}h</span>
+            <span class="quew-countdown-separator" />
+            <span>{left().minutes}m</span>
+          </span>
+        </span>
+      )}
+    </Show>
+  );
+}
+
 /** The time bar: logo circle, fill, end marker, then the track. */
 export function QuewTimeBar(props: { progress: QuewCardProgress }) {
   const full = () => props.progress.hasFill && props.progress.percent >= 100;
@@ -107,11 +172,13 @@ export function QuewTimeBar(props: { progress: QuewCardProgress }) {
       aria-label={
         props.progress.hasFill
           ? `${Math.floor(props.progress.percent)}% of the time to the due date has passed`
-          : 'No time running'
+          : props.progress.marker
+            ? 'No time running'
+            : 'Waiting on order requirements; the time starts with a due date'
       }
       data-tone={props.progress.tone}
       data-full={full() ? 'true' : undefined}
-      data-marker="true"
+      data-marker={props.progress.marker ? 'true' : undefined}
       style={{ '--quew-time-fraction': `${props.progress.percent / 100}` }}
     >
       <span class="quew-bar-logo" aria-hidden="true">
@@ -120,9 +187,11 @@ export function QuewTimeBar(props: { progress: QuewCardProgress }) {
       <Show when={props.progress.hasFill}>
         <span class="quew-bar-fill" aria-hidden="true" />
       </Show>
-      <span class="quew-bar-marker" aria-hidden="true">
-        <img src={clipboardMarker} alt="" width={20} height={20} />
-      </span>
+      <Show when={props.progress.marker}>
+        <span class="quew-bar-marker" aria-hidden="true">
+          <img src={clipboardMarker} alt="" width={20} height={20} />
+        </span>
+      </Show>
       <Show when={!full()}>
         <span class="quew-bar-track" aria-hidden="true" />
       </Show>
