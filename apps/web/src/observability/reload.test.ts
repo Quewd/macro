@@ -75,3 +75,21 @@ it('does not delay an automatic reload beyond the synchronous idle decision', as
     'cache_replaced_automatic'
   );
 });
+
+it('a Reload pressed after a reload the browser dropped still reloads', async () => {
+  const app = await import('./reload');
+  app.reloadApp('cache_replaced_automatic', 1_000);
+  await Promise.resolve();
+  expect(reload).toHaveBeenCalledOnce();
+  // The page was frozen in the background and never unloaded: the person
+  // presses Reload a minute later.
+  app.reloadApp('update_accepted', 61_000);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(reload).toHaveBeenCalledTimes(2);
+  // A double tap is still one reload.
+  app.reloadApp('update_accepted', 61_500);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(reload).toHaveBeenCalledTimes(2);
+});

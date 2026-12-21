@@ -21,6 +21,7 @@ import { initializeGraphqlSoupCache } from '@service-storage/graphql-soup';
 import { initMonochromeIcons } from '@ui/utils/monochromeIcons';
 import { ErrorBoundary, render } from 'solid-js/web';
 import { FatalError } from './components/app/FatalError';
+import { UpdateNotice } from './components/app/UpdateNotice';
 import { interfaceLanguageReady } from './lib/i18n';
 import { prepareNotificationLaunch } from './lib/tauri/notification-launch';
 import { perfMark } from './observability/perf-marks';
@@ -80,11 +81,16 @@ const renderApp = () => {
   // error screen instead of a blank page.
   render(
     () => (
-      <ErrorBoundary
-        fallback={(error, reset) => <FatalError error={error} reset={reset} />}
-      >
-        <Root />
-      </ErrorBoundary>
+      <>
+        <ErrorBoundary
+          fallback={(error, reset) => (
+            <FatalError error={error} reset={reset} />
+          )}
+        >
+          <Root />
+        </ErrorBoundary>
+        <UpdateNotice />
+      </>
     ),
     root
   );
@@ -126,7 +132,7 @@ async function main() {
     // deployed. Reloads once, or offers the reload on the rail's update button
     // (a toast on touch layouts).
     window.addEventListener('vite:preloadError', () => {
-      recoverFromFailedLoad();
+      fireAndForget(recoverFromFailedLoad(), 'failed-load-recovery');
     });
   }
 

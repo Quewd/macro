@@ -1,15 +1,14 @@
-import { t } from '@app/lib/i18n';
 import type { ReloadReason } from '@app/observability/generated/native-diagnostics';
 import { reloadApp } from '@app/observability/reload';
-import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import QuewdLogo from '@icon/quewd-logo.svg';
 import { invoke } from '@tauri-apps/api/core';
+import { Result } from 'neverthrow';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { deviceLooksOffline } from './connectivity';
 import { fireAndForget } from './fireAndForget';
 import { isEditableInput } from './isEditableInput';
 import { getNativeMobilePlatform } from './platform';
+import { newerBuildServed, repairBeforeReload } from './servedBuild';
 
 /** What the reload decision needs from the page; replaced in tests. */
 export interface ReloadPage {
@@ -22,6 +21,11 @@ export interface ReloadPage {
   onHiddenOrOnline(callback: () => void): void;
   /** Offers the user a reload now; `build` is the newer build, when known. */
   promptReload(reload: () => void, build?: string): void;
+  /** The build the server serves when it is not this page's, else undefined
+   * (also when the server can't be reached). */
+  newerBuild(): Promise<string | undefined>;
+  /** Replaces app files the browser keeps broken; returns how many. */
+  repairFiles(): Promise<number>;
 }
 
 /** A newer web build this tab can reload into. */
@@ -37,6 +41,16 @@ const [pendingWebUpdate, setPendingWebUpdate] =
 
 /** The newer web build waiting for a reload, which the rail's update button offers. */
 export { pendingWebUpdate };
+
+const [updateNotice, setUpdateNotice] = createSignal<PendingWebUpdate>();
+
+/** The one-line update notice touch layouts show, until it is dismissed. */
+export { updateNotice };
+
+/** Hides the update notice; it stays hidden for that build in this tab. */
+export function dismissUpdateNotice(): void {
+  setUpdateNotice(undefined);
+}
 
 /** Whether focus is in a text field that holds text a reload would lose. */
 export function isEditingText(): boolean {
@@ -66,20 +80,42 @@ const browserPage: ReloadPage = {
   },
   promptReload(reload, build) {
     setPendingWebUpdate({ build, reload });
-    // Touch layouts have no rail to show the update button in.
-    if (!isTouchDevice()) return;
-    toast.custom(
-      {
-        title: 'A new version of Quewd is ready',
-        icon: QuewdLogo,
-        color: 'var(--color-accent)',
-        dismissLabel: t('common.maybeLater'),
-        actions: [{ label: 'Reload', variant: 'accent', onClick: reload }],
-      },
-      { persistent: true }
-    );
+    // Touch layouts have no rail to show the update button in. The notice
+    // shows once per newer build in a tab: dismissed, or reloaded into that
+    // build, it stays away.
+    if (!isTouchDevice() || !offerOnce(build ?? 'unknown')) return;
+    setUpdateNotice({ build, reload });
   },
+  newerBuild: () => newerBuildServed(),
+  repairFiles: repairBeforeReload,
 };
+
+const UPDATE_OFFERED_KEY = 'quewd:update-offered';
+
+/** True the first time a tab offers `build`; false after, or without storage. */
+function offerOnce(build: string): boolean {
+  const offered = sessionList(UPDATE_OFFERED_KEY);
+  if (!offered || offered.includes(build)) return false;
+  return saveSessionList(UPDATE_OFFERED_KEY, [...offered, build]);
+}
+
+function sessionList(key: string): string[] | undefined {
+  const read = Result.fromThrowable(
+    () => JSON.parse(sessionStorage.getItem(key) ?? '[]') as unknown,
+    () => ({ kind: 'storage-unavailable' as const })
+  )();
+  if (read.isErr()) return;
+  return Array.isArray(read.value)
+    ? read.value.filter((v): v is string => typeof v === 'string')
+    : [];
+}
+
+function saveSessionList(key: string, list: string[]): boolean {
+  return Result.fromThrowable(
+    () => sessionStorage.setItem(key, JSON.stringify(list)),
+    () => ({ kind: 'storage-unavailable' as const })
+  )().isOk();
+}
 
 const holds = new Set<symbol>();
 const releaseListeners = new Set<() => void>();
@@ -195,19 +231,18 @@ export function reloadForNewerBuild(
 }
 
 /**
- * A lazy chunk of this build failed to load, which after a deploy means a newer
- * build replaced it. Offers the reload the same way as a newer build, and opens
- * the offer again even if it was dismissed, since something the user opened
- * just failed.
+ * A lazy chunk of this build failed to load and the server serves `build`, a
+ * newer one that replaced it. Offers the reload the same way as a newer build.
  */
 export function promptReloadForFailedLoad(
-  page: ReloadPage = browserPage
+  page: ReloadPage = browserPage,
+  build?: string
 ): void {
-  reloadForNewerBuild(page);
+  reloadForNewerBuild(page, build);
   const current = pendingWebUpdate();
   setPendingWebUpdate({
-    reload: () => reloadApp('failed_load_recovery'),
-    build: current?.build,
+    reload: () => page.reload('failed_load_recovery'),
+    build: build ?? current?.build,
     failedLoads: (current?.failedLoads ?? 0) + 1,
   });
 }
@@ -225,20 +260,9 @@ const FAILED_LOAD_RELOAD_KEY = 'macro:failed-load-reload';
  * served in turn cannot reload each other in a loop. */
 const sessionReloadOnce: ReloadOnce = {
   claim(build) {
-    try {
-      const saved: unknown = JSON.parse(
-        sessionStorage.getItem(FAILED_LOAD_RELOAD_KEY) ?? '[]'
-      );
-      const builds = Array.isArray(saved) ? saved : [];
-      if (builds.includes(build)) return false;
-      sessionStorage.setItem(
-        FAILED_LOAD_RELOAD_KEY,
-        JSON.stringify([...builds, build])
-      );
-      return true;
-    } catch {
-      return false;
-    }
+    const builds = sessionList(FAILED_LOAD_RELOAD_KEY);
+    if (!builds || builds.includes(build)) return false;
+    return saveSessionList(FAILED_LOAD_RELOAD_KEY, [...builds, build]);
   },
 };
 
@@ -247,28 +271,50 @@ const currentBuild = `${import.meta.env.__APP_VERSION__ ?? 'dev'}@${
 }`;
 
 /**
- * A lazy chunk or its CSS failed to load, usually because a deploy removed this
- * build's files. Reloads into the deployed build right away when the reload
- * loses nothing: the device is online, nothing holds the tab, and no text is
- * being written. Otherwise it offers the reload, which reloads a hidden tab by
- * itself. Either automatic reload happens once per build per tab session, so a
- * stale cache serving this build again cannot loop.
+ * A lazy chunk or its CSS failed to load: a deploy removed this build's files,
+ * the network dropped it, or the browser kept a broken copy. Once per build per
+ * tab session, when the reload loses nothing (online, nothing holds the tab, no
+ * text being written), it replaces broken kept files and reloads.
+ *
+ * Otherwise it offers the reload only when the server really serves a newer
+ * build. A failure on the build that is already current is never shown as a
+ * new version: reloading into the same build cannot fix it, and offering it
+ * again after every reload is how a tab got stuck. It repairs kept files so
+ * the next reload, by hand or from the error screen, loads them fresh.
  */
-export function recoverFromFailedLoad(
+export async function recoverFromFailedLoad(
   page: ReloadPage = browserPage,
   reloadOnce: ReloadOnce = sessionReloadOnce,
   build: string = currentBuild
-): void {
-  if (
-    !page.isOffline() &&
-    holds.size === 0 &&
-    !page.isEditingText() &&
-    reloadOnce.claim(build)
-  ) {
+): Promise<void> {
+  const canReload = () =>
+    !page.isOffline() && holds.size === 0 && !page.isEditingText();
+  if (canReload() && reloadOnce.claim(build)) {
+    await page.repairFiles();
     page.reload('failed_load_recovery');
     return;
   }
-  promptReloadForFailedLoad(reloadingOnce(page, reloadOnce, build));
+  const newer = await page.newerBuild();
+  if (newer === undefined) {
+    // Reloading this same build only helps once a broken file is replaced;
+    // each such reload fixes at least one file, and a few per build is the cap.
+    const repaired = await page.repairFiles();
+    if (repaired > 0 && canReload() && claimRepairReload(reloadOnce, build)) {
+      page.reload('failed_load_recovery');
+    }
+    return;
+  }
+  promptReloadForFailedLoad(reloadingOnce(page, reloadOnce, build), newer);
+}
+
+const REPAIR_RELOADS = 3;
+
+/** Claims one of the few reloads per build allowed after a real repair. */
+function claimRepairReload(reloadOnce: ReloadOnce, build: string): boolean {
+  for (let n = 1; n <= REPAIR_RELOADS; n++) {
+    if (reloadOnce.claim(`${build}#repaired-${n}`)) return true;
+  }
+  return false;
 }
 
 /** `page`, which reloads by itself once per `build`. */
@@ -287,20 +333,27 @@ const reloadingOnce = (
 
 /**
  * A newer build of the app has the local cache, so the tab should move to that
- * build. A server that still serves this build would bring the tab back to the
- * same place, so it reloads by itself once per build per tab session.
+ * build, but only when the server serves it: a newer build kept alive in
+ * another tab or worker while the server serves this one would otherwise
+ * offer a reload that lands right back here, every time. This tab already
+ * works on the network without the cache, so then it offers nothing. It reloads
+ * by itself at most once per build per tab session.
  */
-export function reloadForSupersededCache(
+export async function reloadForSupersededCache(
   page: ReloadPage = browserPage,
   reloadOnce: ReloadOnce = sessionReloadOnce,
   build: string = currentBuild
-): void {
-  reloadForNewerBuild(reloadingOnce(page, reloadOnce, build));
+): Promise<void> {
+  const newer = await page.newerBuild();
+  if (newer === undefined) return;
+  reloadForNewerBuild(reloadingOnce(page, reloadOnce, build), newer);
 }
 
 /** Test seam: forget the scheduled reload and every hold. */
 export function resetReloadForNewerBuildForTests(): void {
   scheduled = false;
+  setUpdateNotice(undefined);
+  setPendingWebUpdate(undefined);
   nativeHoldSyncing = false;
   holds.clear();
 }

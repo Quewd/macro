@@ -1,6 +1,7 @@
 import { AuthButton } from '@app/features/auth/components/form-fields';
 import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { repairBeforeReload } from '@core/util/servedBuild';
 import { Telemetry } from '@quewd/observability';
 import { ResultAsync } from 'neverthrow';
 import { createSignal, Show } from 'solid-js';
@@ -23,6 +24,13 @@ export function fatalErrorDetails(error: unknown): string {
       .join('\n');
   }
   return `${String(error ?? 'Unknown error')}\nURL: ${window.location.href}`;
+}
+
+/** Replaces app files the browser kept broken, then loads the page again, so
+ * Reload fixes a screen whose code the browser kept as a broken copy. */
+async function reloadRepaired(): Promise<void> {
+  await repairBeforeReload();
+  window.location.reload();
 }
 
 /**
@@ -63,7 +71,9 @@ export function FatalError(props: FatalErrorProps) {
           Quewd hit a problem loading this screen. Reload to try again.
         </p>
         <div class="mt-9 flex w-full flex-col gap-3">
-          <AuthButton onClick={() => window.location.reload()}>
+          <AuthButton
+            onClick={() => fireAndForget(reloadRepaired(), 'fatal-error')}
+          >
             Reload
           </AuthButton>
           <AuthButton
