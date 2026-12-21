@@ -9,7 +9,10 @@ use axum::{
     http::StatusCode,
 };
 use connectors::McpConnectionsService;
-use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
+use quewd_authorization::{
+    OptionalQuewdAuthorizationExtractor, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    UserOrInternal,
+};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -249,17 +252,36 @@ pub(crate) async fn share_create_handler<
 
 /// What a guest link points at; an unknown, expired or old-style link is a 404.
 pub(crate) struct Guest {
+    pub link_sha256: Vec<u8>,
     pub owner_id: String,
     pub file_id: String,
     pub approved_by: Option<String>,
     pub approved: bool,
+    /// The newest request for revisions on this link, if any.
+    pub revisions: Option<RevisionRequest>,
+    /// How many times revisions were asked for on this link.
+    pub revision_rounds: i64,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RevisionRequest {
+    pub name: String,
+    pub note: String,
+    /// Seconds since 1970.
+    pub at: f64,
+}
+
+pub(crate) fn token_digest(token: &str) -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(token.as_bytes()).to_vec()
 }
 
 pub(crate) async fn guest_link<S, Auth>(
     state: &QuewdRouterState<S, Auth>,
     token: &str,
 ) -> Result<Guest, Error> {
-    use sha2::{Digest, Sha256};
+    let digest = token_digest(token);
     let row: Option<(String, String, Option<String>, bool)> = sqlx::query_as(
         "SELECT owner_id, file_ids[1], approved_by, approved_at IS NOT NULL FROM quewd_share_link \
          WHERE token_sha256 = $1 AND scope = 'file' AND owner_id IS NOT NULL \
@@ -268,16 +290,32 @@ pub(crate) async fn guest_link<S, Auth>(
            AND f.stored_for_id = quewd_share_link.owner_id AND f.foreign_entity_id = 'file:' || file_ids[1] \
            AND COALESCE(f.metadata->'local'->>'hidden', '') <> 'true')",
     )
-    .bind(Sha256::digest(token.as_bytes()).to_vec())
+    .bind(&digest)
     .fetch_optional(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
     let (owner_id, file_id, approved_by, approved) = row.ok_or(Error::NotFound)?;
+    let rounds: Vec<(String, String, f64)> = sqlx::query_as(
+        "SELECT name, note, EXTRACT(EPOCH FROM created_at)::float8 FROM quewd_review_decision \
+         WHERE link_sha256 = $1 AND decision = 'revisions' ORDER BY created_at DESC LIMIT 100",
+    )
+    .bind(&digest)
+    .fetch_all(&state.db)
+    .await
+    .map_err(|_| Error::Failed)?;
+    let revision_rounds = rounds.len() as i64;
+    let revisions = rounds
+        .into_iter()
+        .next()
+        .map(|(name, note, at)| RevisionRequest { name, note, at });
     Ok(Guest {
+        link_sha256: digest,
         owner_id,
         file_id,
         approved_by,
         approved,
+        revisions,
+        revision_rounds,
     })
 }
 
@@ -310,7 +348,7 @@ pub struct GuestComment {
     pub body: String,
 }
 
-fn clean_name(name: &str) -> Result<&str, Error> {
+pub(crate) fn clean_name(name: &str) -> Result<&str, Error> {
     let name = name.trim();
     if name.is_empty() {
         return Err(Error::Invalid("a name is needed"));
@@ -370,9 +408,121 @@ pub(crate) async fn guest_add_handler<S: McpConnectionsService, Auth: QuewdAutho
     Ok(Json(comment))
 }
 
+// ---- Decisions: approve (final) or request revisions (with a note) ----
+
+/// What a guest decides on the video a link opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Decision {
+    Approved,
+    Revisions,
+}
+
+impl Decision {
+    /// The stored form (`quewd_review_decision.decision`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Decision::Approved => "approved",
+            Decision::Revisions => "revisions",
+        }
+    }
+}
+
+/// What a decision does to a link, given whether it is already approved.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    /// Record it, with its trimmed note (if any).
+    Record(Option<String>),
+    /// A second approval: the first one stands; nothing changes.
+    AlreadyApproved,
+}
+
+/// The rules every decision follows. Approval is final: once approved, a
+/// request for revisions is refused. A request for revisions needs a note
+/// that says what to change; an approval's note is optional.
+pub(crate) fn decide(
+    approved: bool,
+    decision: Decision,
+    note: Option<&str>,
+) -> Result<Outcome, Error> {
+    let note = note.map(str::trim).filter(|n| !n.is_empty());
+    if let Some(n) = note {
+        if n.chars().count() > MAX_BODY {
+            return Err(Error::Invalid("that note is too long"));
+        }
+    }
+    match (approved, decision) {
+        (true, Decision::Approved) => Ok(Outcome::AlreadyApproved),
+        (true, Decision::Revisions) => Err(Error::Decided),
+        (false, Decision::Revisions) if note.is_none() => {
+            Err(Error::Invalid("say what should change"))
+        }
+        (false, _) => Ok(Outcome::Record(note.map(str::to_owned))),
+    }
+}
+
+/// Who may download the file a link opens: anyone once the client approved,
+/// and before that only the people who already have the file (its owner).
+pub(crate) fn can_download(approved: bool, member: bool) -> bool {
+    approved || member
+}
+
 #[derive(Deserialize)]
-pub struct Approval {
+pub struct DecisionRequest {
     pub name: String,
+    pub note: Option<String>,
+}
+
+async fn record<S, Auth>(
+    state: &QuewdRouterState<S, Auth>,
+    token: &str,
+    decision: Decision,
+    request: &DecisionRequest,
+) -> Result<(), Error> {
+    let name = clean_name(&request.name)?;
+    let guest = guest_link(state, token).await?;
+    let note = match decide(guest.approved, decision, request.note.as_deref())? {
+        Outcome::AlreadyApproved => return Ok(()),
+        Outcome::Record(note) => note,
+    };
+    let mut tx = state.db.begin().await.map_err(|_| Error::Failed)?;
+    // Inserted only while the link is still unapproved, so a request for
+    // revisions racing an approval cannot land after it.
+    let inserted = sqlx::query(
+        "INSERT INTO quewd_review_decision (id, link_sha256, owner_id, file_id, decision, name, note) \
+         SELECT $1, $2, $3, $4, $5, $6, $7 WHERE NOT EXISTS (SELECT 1 FROM quewd_review_decision \
+           WHERE link_sha256 = $2 AND decision = 'approved') \
+         ON CONFLICT (link_sha256) WHERE decision = 'approved' DO NOTHING",
+    )
+    .bind(Uuid::now_v7())
+    .bind(&guest.link_sha256)
+    .bind(&guest.owner_id)
+    .bind(&guest.file_id)
+    .bind(decision.as_str())
+    .bind(name)
+    .bind(note)
+    .execute(&mut *tx)
+    .await
+    .map_err(|_| Error::Failed)?
+    .rows_affected();
+    if inserted == 0 {
+        return match decision {
+            Decision::Approved => Ok(()),
+            Decision::Revisions => Err(Error::Decided),
+        };
+    }
+    if decision == Decision::Approved {
+        sqlx::query(
+            "UPDATE quewd_share_link SET approved_at = now(), approved_by = $2 \
+             WHERE token_sha256 = $1 AND approved_at IS NULL",
+        )
+        .bind(&guest.link_sha256)
+        .bind(name)
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| Error::Failed)?;
+    }
+    tx.commit().await.map_err(|_| Error::Failed)?;
+    Ok(())
 }
 
 /// The first approval stands; a second one changes nothing.
@@ -383,19 +533,138 @@ pub(crate) async fn guest_approve_handler<
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,
-    Json(request): Json<Approval>,
+    Json(request): Json<DecisionRequest>,
 ) -> Result<StatusCode, Error> {
-    use sha2::{Digest, Sha256};
-    let name = clean_name(&request.name)?;
-    guest_link(&state, &token).await?;
-    sqlx::query(
-        "UPDATE quewd_share_link SET approved_at = now(), approved_by = $2 \
-         WHERE token_sha256 = $1 AND approved_at IS NULL",
-    )
-    .bind(Sha256::digest(token.as_bytes()).to_vec())
-    .bind(name)
-    .execute(&state.db)
-    .await
-    .map_err(|_| Error::Failed)?;
+    record(&state, &token, Decision::Approved, &request).await?;
     Ok(StatusCode::NO_CONTENT)
 }
+
+/// The guest asks for changes, saying what; refused once approved.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn guest_revise_handler<
+    S: McpConnectionsService,
+    Auth: QuewdAuthorizationService,
+>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    Path(token): Path<String>,
+    Json(request): Json<DecisionRequest>,
+) -> Result<StatusCode, Error> {
+    record(&state, &token, Decision::Revisions, &request).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Access {
+    /// The caller already has the file (signed in as its owner).
+    pub member: bool,
+    pub can_download: bool,
+}
+
+fn caller<Auth: QuewdAuthorizationService>(
+    authorization: &OptionalQuewdAuthorizationExtractor<Auth, UserOrInternal>,
+) -> Option<String> {
+    authorization
+        .authorization
+        .as_ref()
+        .map(|a| a.user.macro_user_id.as_ref().to_owned())
+}
+
+/// What the person holding the link may do beyond watching and commenting.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn guest_access_handler<
+    S: McpConnectionsService,
+    Auth: QuewdAuthorizationService,
+>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: OptionalQuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    Path(token): Path<String>,
+) -> Result<Json<Access>, Error> {
+    let guest = guest_link(&state, &token).await?;
+    let member = caller(&authorization).is_some_and(|me| me == guest.owner_id);
+    Ok(Json(Access {
+        member,
+        can_download: can_download(guest.approved, member),
+    }))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DownloadLink {
+    /// Short-lived; the browser saves it as a file.
+    pub url: String,
+}
+
+/// A download link for the video, only once the client approved it (or for
+/// its owner). Before that the answer is 403 and no link is made.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn guest_download_handler<
+    S: McpConnectionsService,
+    Auth: QuewdAuthorizationService,
+>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: OptionalQuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    Path(token): Path<String>,
+) -> Result<axum::response::Response, Error> {
+    use axum::response::IntoResponse as _;
+    let guest = guest_link(&state, &token).await?;
+    let member = caller(&authorization).is_some_and(|me| me == guest.owner_id);
+    if !can_download(guest.approved, member) {
+        return Err(Error::Locked);
+    }
+    let metadata: serde_json::Value = sqlx::query_scalar(
+        "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 \
+         AND stored_for_id = $2 AND foreign_entity_id = $3 LIMIT 1",
+    )
+    .bind(SOURCE)
+    .bind(&guest.owner_id)
+    .bind(foreign_id("file", &guest.file_id))
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|_| Error::Failed)?
+    .ok_or(Error::NotFound)?;
+    let name = metadata["name"].as_str().unwrap_or("video").to_owned();
+    let url = match state.media.as_ref().filter(|_| metadata["key"].is_string()) {
+        Some(media) => media.sign_download(&metadata, &name).await,
+        None => {
+            crate::inbound::sign_through_connection(&state, &guest.owner_id, &guest.file_id).await?
+        }
+    };
+    let url = url.ok_or(Error::NotStored)?;
+    Ok(([("cache-control", "no-store")], Json(DownloadLink { url })).into_response())
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct DecisionRow {
+    pub decision: String,
+    pub name: String,
+    pub note: Option<String>,
+    /// Seconds since 1970.
+    pub created_at: f64,
+}
+
+/// Every decision guests made on the owner's file, newest first.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn decisions_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    Query(q): Query<ListQuery>,
+) -> Result<Json<Vec<DecisionRow>>, Error> {
+    let owner = user_key(&authorization);
+    owns(&state, &owner, &q.file_id).await?;
+    let rows = sqlx::query_as::<_, DecisionRow>(
+        "SELECT decision, name, note, EXTRACT(EPOCH FROM created_at)::float8 AS created_at \
+         FROM quewd_review_decision WHERE owner_id = $1 AND file_id = $2 \
+         ORDER BY created_at DESC LIMIT 100",
+    )
+    .bind(&owner)
+    .bind(&q.file_id)
+    .fetch_all(&state.db)
+    .await
+    .map_err(|_| Error::Failed)?;
+    Ok(Json(rows))
+}
+
+#[cfg(test)]
+mod test;

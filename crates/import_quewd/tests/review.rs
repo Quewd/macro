@@ -78,7 +78,12 @@ async fn app() -> (Router, sqlx::PgPool) {
         connections: Arc::new(fake.build()),
         db: db.clone(),
         authorization_state: QuewdAuthorizationState::new(Arc::new(NameIsToken)),
-        media: None,
+        media: Some(import_quewd::media::MediaSigner::new(
+            "https://r2.example.com",
+            "unused",
+            "unused",
+            "media",
+        )),
     };
     (quewd_router(state), db)
 }
@@ -167,8 +172,14 @@ async fn comments_belong_to_the_file_owner() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(late["body"], "cut here");
     assert_eq!(late["atSeconds"], 12.5);
-    assert_eq!(add("rc-ann", json!(1.0), "too loud").await.0, StatusCode::OK);
-    assert_eq!(add("rc-ann", Value::Null, "overall: good").await.0, StatusCode::OK);
+    assert_eq!(
+        add("rc-ann", json!(1.0), "too loud").await.0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        add("rc-ann", Value::Null, "overall: good").await.0,
+        StatusCode::OK
+    );
 
     // Listed by moment, general ones last.
     let (status, list) = get(&router, "/quewd/review-comments?fileId=clip1", "rc-ann").await;
@@ -183,10 +194,15 @@ async fn comments_belong_to_the_file_owner() {
 
     // Someone else cannot read, write or delete them.
     assert_eq!(
-        get(&router, "/quewd/review-comments?fileId=clip1", "rc-bob").await.0,
+        get(&router, "/quewd/review-comments?fileId=clip1", "rc-bob")
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
-    assert_eq!(add("rc-bob", json!(1.0), "hi").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(
+        add("rc-bob", json!(1.0), "hi").await.0,
+        StatusCode::NOT_FOUND
+    );
     let id = late["id"].as_str().unwrap();
     let uri = format!("/quewd/review-comments/{id}");
     assert_eq!(
@@ -195,13 +211,27 @@ async fn comments_belong_to_the_file_owner() {
     );
     // Signed out is refused.
     assert_eq!(
-        call(&router, "GET", "/quewd/review-comments?fileId=clip1", None, None).await.0,
+        call(
+            &router,
+            "GET",
+            "/quewd/review-comments?fileId=clip1",
+            None,
+            None
+        )
+        .await
+        .0,
         StatusCode::UNAUTHORIZED
     );
 
     // Bad input is refused; the owner can delete.
-    assert_eq!(add("rc-ann", json!(1.0), "   ").await.0, StatusCode::BAD_REQUEST);
-    assert_eq!(add("rc-ann", json!(-3.0), "x").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        add("rc-ann", json!(1.0), "   ").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        add("rc-ann", json!(-3.0), "x").await.0,
+        StatusCode::BAD_REQUEST
+    );
     assert_eq!(
         call(&router, "DELETE", &uri, Some("rc-ann"), None).await.0,
         StatusCode::NO_CONTENT
@@ -223,7 +253,14 @@ async fn a_guest_comments_and_approves_only_through_the_owners_link() {
     let make = |who: &'static str| {
         let router = router.clone();
         async move {
-            call(&router, "POST", "/quewd/review-shares", Some(who), Some(json!({"fileId": "clip9"}))).await
+            call(
+                &router,
+                "POST",
+                "/quewd/review-shares",
+                Some(who),
+                Some(json!({"fileId": "clip9"})),
+            )
+            .await
         }
     };
     assert_eq!(make("sh-bob").await.0, StatusCode::NOT_FOUND);
@@ -241,36 +278,242 @@ async fn a_guest_comments_and_approves_only_through_the_owners_link() {
     let (status, c) = guest_add(&token, "  Dana ", "logo too small").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(c["authorName"], "Dana");
-    assert_eq!(guest_add("not-a-token", "Dana", "x").await.0, StatusCode::NOT_FOUND);
-    assert_eq!(guest_add(&token, "  ", "x").await.0, StatusCode::BAD_REQUEST);
-    assert_eq!(guest_add(&token, "Dana", "  ").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        guest_add("not-a-token", "Dana", "x").await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        guest_add(&token, "  ", "x").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        guest_add(&token, "Dana", "  ").await.0,
+        StatusCode::BAD_REQUEST
+    );
 
     // The owner sees the guest's comment with the name; another person does not.
     let (_, list) = get(&router, "/quewd/review-comments?fileId=clip9", "sh-ann").await;
     assert_eq!(list[0]["body"], "logo too small");
     assert_eq!(list[0]["authorName"], "Dana");
     assert_eq!(
-        get(&router, "/quewd/review-comments?fileId=clip9", "sh-bob").await.0,
+        get(&router, "/quewd/review-comments?fileId=clip9", "sh-bob")
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
-    let (_, seen) = call(&router, "GET", &format!("/quewd/share/{token}/comments"), None, None).await;
+    let (_, seen) = call(
+        &router,
+        "GET",
+        &format!("/quewd/share/{token}/comments"),
+        None,
+        None,
+    )
+    .await;
     assert_eq!(seen.as_array().unwrap().len(), 1);
 
     // The first approval stands.
     let approve = |name: &'static str| {
         let router = router.clone();
         let uri = format!("/quewd/share/{token}/approve");
-        async move { call(&router, "POST", &uri, None, Some(json!({"name": name}))).await.0 }
+        async move {
+            call(&router, "POST", &uri, None, Some(json!({"name": name})))
+                .await
+                .0
+        }
     };
     assert_eq!(approve("Dana").await, StatusCode::NO_CONTENT);
     assert_eq!(approve("Eve").await, StatusCode::NO_CONTENT);
-    let who: String = sqlx::query_scalar("SELECT approved_by FROM quewd_share_link WHERE owner_id = $1")
-        .bind(uid("sh-ann"))
-        .fetch_one(&db)
-        .await
-        .unwrap();
+    let who: String =
+        sqlx::query_scalar("SELECT approved_by FROM quewd_share_link WHERE owner_id = $1")
+            .bind(uid("sh-ann"))
+            .fetch_one(&db)
+            .await
+            .unwrap();
     assert_eq!(who, "Dana");
 
-    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1").bind(uid("sh-ann")).execute(&db).await.unwrap();
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1")
+        .bind(uid("sh-ann"))
+        .execute(&db)
+        .await
+        .unwrap();
     wipe(&db, &["sh-ann", "sh-bob"]).await;
+}
+
+/// The one thing that must not break for client links: no download link is
+/// ever handed out before the client approved (except to the file's owner),
+/// approval is final, and a link decides on nothing but its own video.
+#[tokio::test]
+async fn no_download_before_approval_and_decisions_stay_on_their_link() {
+    let (router, db) = app().await;
+    let who = ["dl-ann", "dl-bob"];
+    wipe(&db, &who).await;
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = ANY($1)")
+        .bind(who.iter().map(|w| uid(w)).collect::<Vec<_>>())
+        .execute(&db)
+        .await
+        .unwrap();
+    link(
+        &db,
+        "dl-ann",
+        "file",
+        "clip7",
+        json!({"name": "final cut.mp4", "bucket": "media", "key": "u/clip7.mp4"}),
+    )
+    .await;
+    link(&db, "dl-bob", "file", "clip8", json!({"name": "other.mp4"})).await;
+
+    let make = || {
+        let router = router.clone();
+        async move {
+            let (status, made) = call(
+                &router,
+                "POST",
+                "/quewd/review-shares",
+                Some("dl-ann"),
+                Some(json!({"fileId": "clip7"})),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            made["token"].as_str().unwrap().to_owned()
+        }
+    };
+    let token = make().await;
+    let other = make().await;
+    let at = |path: &str| format!("/quewd/share/{token}/{path}");
+
+    // Before approval: no download link for a guest or another signed-in person.
+    assert_eq!(
+        call(&router, "GET", &at("download"), None, None).await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        call(&router, "GET", &at("download"), Some("dl-bob"), None)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    let (_, access) = call(&router, "GET", &at("access"), None, None).await;
+    assert_eq!(access, json!({"member": false, "canDownload": false}));
+    // The owner already has the file: allowed, and told they are a member.
+    let (_, access) = call(&router, "GET", &at("access"), Some("dl-ann"), None).await;
+    assert_eq!(access, json!({"member": true, "canDownload": true}));
+    assert_eq!(
+        call(&router, "GET", &at("download"), Some("dl-ann"), None)
+            .await
+            .0,
+        StatusCode::OK
+    );
+
+    // Revisions need a name and a note; a made-up token decides nothing.
+    let revise = |uri: String, body: Value| {
+        let router = router.clone();
+        async move { call(&router, "POST", &uri, None, Some(body)).await.0 }
+    };
+    assert_eq!(
+        revise(at("revisions"), json!({"name": "Dana"})).await,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        revise(at("revisions"), json!({"name": " ", "note": "x"})).await,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        revise(
+            "/quewd/share/not-a-token/revisions".into(),
+            json!({"name": "Dana", "note": "x"})
+        )
+        .await,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        revise(
+            at("revisions"),
+            json!({"name": "Dana", "note": " music louder "})
+        )
+        .await,
+        StatusCode::NO_CONTENT
+    );
+    // Still no download after a request for revisions.
+    assert_eq!(
+        call(&router, "GET", &at("download"), None, None).await.0,
+        StatusCode::FORBIDDEN
+    );
+
+    // The owner sees the decision; nobody else can read it.
+    let (status, decisions) = get(&router, "/quewd/review-decisions?fileId=clip7", "dl-ann").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(decisions[0]["decision"], "revisions");
+    assert_eq!(decisions[0]["name"], "Dana");
+    assert_eq!(decisions[0]["note"], "music louder");
+    assert_eq!(
+        get(&router, "/quewd/review-decisions?fileId=clip7", "dl-bob")
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        get(&router, "/quewd/review-decisions?fileId=clip8", "dl-ann")
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+
+    // Approve: final. A second approval changes nothing; revisions are refused.
+    assert_eq!(
+        revise(at("approve"), json!({"name": "Dana"})).await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        revise(at("approve"), json!({"name": "Eve"})).await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        revise(at("revisions"), json!({"name": "Eve", "note": "one more"})).await,
+        StatusCode::CONFLICT
+    );
+    let (_, decisions) = get(&router, "/quewd/review-decisions?fileId=clip7", "dl-ann").await;
+    let kinds: Vec<&str> = decisions
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["decision"].as_str().unwrap())
+        .collect();
+    assert_eq!(kinds, ["approved", "revisions"]);
+    assert_eq!(decisions[0]["name"], "Dana");
+
+    // Now the guest may download.
+    let (_, access) = call(&router, "GET", &at("access"), None, None).await;
+    assert_eq!(access, json!({"member": false, "canDownload": true}));
+    let (status, got) = call(&router, "GET", &at("download"), None, None).await;
+    assert_eq!(status, StatusCode::OK, "{got}");
+    let url = got["url"].as_str().unwrap();
+    assert!(
+        url.contains("u/clip7.mp4") && url.contains("response-content-disposition=attachment"),
+        "{url}"
+    );
+
+    // Another link to the same video has its own decision: still locked.
+    let other_dl = format!("/quewd/share/{other}/download");
+    assert_eq!(
+        call(&router, "GET", &other_dl, None, None).await.0,
+        StatusCode::FORBIDDEN
+    );
+
+    // A file the owner moved to Trash closes its link, download included.
+    sqlx::query("UPDATE foreign_entity SET metadata = jsonb_set(metadata, '{local}', '{\"hidden\": \"true\"}') WHERE stored_for_id = $1")
+        .bind(uid("dl-ann"))
+        .execute(&db)
+        .await
+        .unwrap();
+    assert_eq!(
+        call(&router, "GET", &at("download"), None, None).await.0,
+        StatusCode::NOT_FOUND
+    );
+
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = ANY($1)")
+        .bind(who.iter().map(|w| uid(w)).collect::<Vec<_>>())
+        .execute(&db)
+        .await
+        .unwrap();
+    wipe(&db, &who).await;
 }
