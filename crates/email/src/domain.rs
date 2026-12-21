@@ -58,6 +58,9 @@ pub mod draft_attachments;
 #[cfg(feature = "ports")]
 pub mod attachment_cleanup;
 
+/// Content-IDs Quewd gives the files it attaches to outgoing mail.
+pub mod attachment_content_id;
+
 #[cfg(feature = "mailbox")]
 pub mod attachment_access;
 

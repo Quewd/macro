@@ -69,7 +69,7 @@ async fn transfer_preserves_uploads_and_fences_old_saves_deletes_and_delivery(db
     assert_eq!(moved.attachments[0].s3_key, "shared-object");
     assert_eq!(
         moved.attachments[0].content_id,
-        Some(format!("{upload}@attachments.macro.com"))
+        Some(format!("{upload}@attachments.quewd.com"))
     );
     let TransferPreparation::Completed(replayed) =
         repo.begin_transfer(ACTOR, &request).await.unwrap()
@@ -756,4 +756,31 @@ async fn a_transfer_waiting_on_a_schedule_sees_it_and_refuses(db: PgPool) {
             .unwrap(),
         0
     );
+}
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn provider_copies_of_a_drafts_own_files_match_under_either_content_id_host(db: PgPool) {
+    let (_, request) = fixture(&db).await;
+    let upload = Uuid::now_v7();
+    sqlx::query!("INSERT INTO email_attachments_drafts(id,draft_id,file_name,content_type,sha,size,s3_key) VALUES($1,$2,'notes.txt','text/plain','sha',9,'cid-object')",upload,request.source_id).execute(&db).await.unwrap();
+    let [current, legacy] =
+        crate::domain::attachment_content_id::attachment_content_ids(upload);
+    let other = Uuid::now_v7();
+    for (cid, provider_id) in [
+        (current, "copy-current"),
+        (legacy, "copy-legacy"),
+        (format!("{other}@attachments.quewd.com"), "someone-else"),
+    ] {
+        sqlx::query!("INSERT INTO email_attachments(id,message_id,provider_attachment_id,filename,content_id) VALUES($1,$2,$3,'notes.txt',$4)",Uuid::now_v7(),request.source_id,provider_id,format!("<{cid}>")).execute(&db).await.unwrap();
+    }
+    let listed: Vec<String> = sqlx::query_scalar!(
+        r#"SELECT a.provider_attachment_id AS "id!" FROM email_attachments a
+            WHERE a.id IN (SELECT attachment_id FROM email_draft_provider_attachment_ids($1,$2))"#,
+        request.source_id,
+        request.source_link_id
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(listed, vec!["someone-else".to_string()]);
 }

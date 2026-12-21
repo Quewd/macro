@@ -12,6 +12,7 @@ use models_email::service::{address::ContactInfo, message::MessageToSend};
 use sha2::{Digest, Sha256};
 use std::future::Future;
 use uuid::Uuid;
+use crate::domain::attachment_content_id::attachment_content_id;
 
 pub struct ReplyContext {
     pub global_id: Option<String>,
@@ -240,7 +241,7 @@ where
                 content_type: upload.content_type,
                 content_id: upload
                     .content_id
-                    .unwrap_or_else(|| format!("{}@attachments.macro.com", upload.id)),
+                    .unwrap_or_else(|| attachment_content_id(upload.id)),
                 inline: upload.is_inline,
                 size: bytes.len() as u64,
                 sha256: format!("{:x}", Sha256::digest(&bytes)),
@@ -273,7 +274,7 @@ where
                     .trim_matches(['<', '>'])
                     .to_owned()
             } else {
-                format!("{}@attachments.macro.com", attachment.id)
+                attachment_content_id(attachment.id)
             };
             files.push(DraftFile {
                 source,
