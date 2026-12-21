@@ -5,6 +5,7 @@ import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { AppConnectionContext } from '@core/connectors/connection-context';
 import { requestConnectApp } from '@core/connectors/pendingConnect';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import { useConnectors } from '@queries/connectors';
@@ -59,14 +60,19 @@ function ConnectCatalogApp(props: ConnectAppDecoratorProps) {
 
 function ConnectHarness(props: ConnectAppDecoratorProps) {
   const { openSettings } = useSettingsState();
+  // Connecting a harness happens in Machines, a developer setting; without
+  // it the chip is left out rather than opening another page.
+  const isTabAvailable = useSettingsTabAvailable();
   const connected = useHarnessConnectionStatus(() => props.appSlug);
   return (
-    <ConnectChip
-      {...props}
-      connected={connected}
-      icon={<HarnessIcon harness={props.appSlug} class="size-3.5" />}
-      onConnect={() => openSettings('Harness')}
-    />
+    <Show when={isTabAvailable('Harness')}>
+      <ConnectChip
+        {...props}
+        connected={connected}
+        icon={<HarnessIcon harness={props.appSlug} class="size-3.5" />}
+        onConnect={() => openSettings('Harness')}
+      />
+    </Show>
   );
 }
 

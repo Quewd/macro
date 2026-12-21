@@ -54,6 +54,16 @@ const drafts = vi.hoisted(() => ({
   discard: vi.fn(),
 }));
 // The page's own client, without the app's persistence.
+// These cover a developer's setup (Cursor, paired machines): every
+// developer settings page is open to this viewer.
+vi.mock('@core/constant/settingsTabsConfig', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@core/constant/settingsTabsConfig')
+  >()),
+  useSettingsTabAvailable: () => () => true,
+  useShowsDeveloperSettings: () => () => true,
+}));
+
 vi.mock('@queries/client', async (importOriginal) => {
   const { QueryClient } = await import('@tanstack/solid-query');
   return {

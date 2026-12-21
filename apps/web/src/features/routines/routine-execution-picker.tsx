@@ -1,6 +1,7 @@
 import { requestRuntimeAccess } from '@app/features/runtime-sharing/core/request-access';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { JSX } from 'solid-js';
 import type { RosterAgent } from '../agents-view/core/roster';
@@ -27,6 +28,7 @@ function ConnectedPicker(props: RoutineExecutionPickerProps): JSX.Element {
   const roster = createAgentRosterSource();
   const layout = useSplitLayout();
   const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
 
   function connect(agent: RosterAgent): void {
     if (agent.needsRuntimeAccess && agent.harnessId) {
@@ -36,7 +38,8 @@ function ConnectedPicker(props: RoutineExecutionPickerProps): JSX.Element {
       );
       return;
     }
-    if (agent.harness === 'cursor') openSettings('Harness');
+    if (agent.harness === 'cursor' && isTabAvailable('Harness'))
+      openSettings('Harness');
   }
 
   return (

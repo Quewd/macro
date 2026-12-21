@@ -23,6 +23,7 @@ import {
 import {
   settingsSlugToTab,
   settingsTabToSlug,
+  useSettingsPermissionsKnown,
   useSettingsTabAvailable,
   useSettingsTabs,
 } from '@core/constant/settingsTabsConfig';
@@ -36,6 +37,7 @@ import { useOutlookAvailable } from '@queries/auth/outlook-link';
 import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { useSearchParams } from '@solidjs/router';
 import {
+  createEffect,
   createMemo,
   createRenderEffect,
   createSignal,
@@ -98,6 +100,7 @@ function MobileSettingsDeepLink() {
   const [searchParams] = useSearchParams();
   const { openSettings, restoreMobileDeepLink } = useSettingsState();
   const available = useSettingsTabAvailable();
+  const permissionsKnown = useSettingsPermissionsKnown();
 
   onMount(() => {
     // Restoring the app surface drops the URL, so a computer setup link is
@@ -106,8 +109,18 @@ function MobileSettingsDeepLink() {
       searchParams[COMPUTER_SETUP_PARAM]
     );
     if (computerId) requestComputerSetup(computerId);
-    openSettings(mobileDeepLinkPage(params.tab, available));
-    restoreMobileDeepLink();
+  });
+
+  // Developer pages depend on permissions, so the page is picked once they
+  // have loaded: an admin's link to Machines opens Machines, not the list.
+  let resolved = false;
+  createEffect(() => {
+    if (resolved || !permissionsKnown()) return;
+    resolved = true;
+    untrack(() => {
+      openSettings(mobileDeepLinkPage(params.tab, available));
+      restoreMobileDeepLink();
+    });
   });
 
   return null;
@@ -205,10 +218,17 @@ export function SettingsPanel(props: SettingsPanelProps) {
     navTabs().map((tab) => ({ value: tab.tab, label: tab.label }));
 
   // An address for a page this account can't open (a developer page, say)
-  // shows Account rather than an empty pane. It renders, not redirects, so an
-  // admin whose permission is still loading stays on the page they opened.
+  // shows Account rather than an empty pane, and once permissions have loaded
+  // it moves to Account so the address and the sidebar agree. Until then an
+  // admin stays on the page they opened.
   const tabAvailable = useSettingsTabAvailable();
+  const permissionsKnown = useSettingsPermissionsKnown();
   const shownTab = (tab: SettingsTab) => (tabAvailable(tab) ? tab : 'Account');
+  createEffect(() => {
+    const tab = activeTabId();
+    if (!tab || !permissionsKnown() || tabAvailable(tab)) return;
+    untrack(() => selectRoutedTab('Account'));
+  });
 
   const content = () => (
     <Show when={activeTabId()}>

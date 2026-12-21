@@ -5,6 +5,7 @@ import {
   catalogModelLabel,
   modelLabel,
 } from '@core/component/AI/constant/model-label';
+import { useShowsDeveloperSettings } from '@core/constant/settingsTabsConfig';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
@@ -64,7 +65,10 @@ function DesktopAgentPicker(props: AgentPickerProps) {
     props.agents.find((agent) => agent.id === QUEWD_PERSONA_ID);
   const quewdCatalog = createComposerModels(macro);
   const groups = () => agentPickerGroups(props.agents);
-  const setupChoices = () => localAgentSetupChoices(props.agents);
+  // Setting up a local agent opens Machines, a developer setting.
+  const developer = useShowsDeveloperSettings();
+  const setupChoices = () =>
+    developer() ? localAgentSetupChoices(props.agents) : [];
   const rawModel = () => props.selected?.id === QUEWD_PERSONA_ID;
   const model = () =>
     props.modelOverride ??

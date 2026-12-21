@@ -67,6 +67,16 @@ const mocks = vi.hoisted(() => ({
   setFlagsLoaded: (_loaded: boolean) => {},
   chooseAgentMode: vi.fn(async (_prompt: string) => 'chat' as 'chat' | 'code'),
 }));
+// These cover a developer's setup (Cursor, paired machines): every
+// developer settings page is open to this viewer.
+vi.mock('@core/constant/settingsTabsConfig', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@core/constant/settingsTabsConfig')
+  >()),
+  useSettingsTabAvailable: () => () => true,
+  useShowsDeveloperSettings: () => () => true,
+}));
+
 vi.mock('@app/lib/analytics/posthog', async () => {
   const { createSignal } = await import('solid-js');
   const [loaded, setLoaded] = createSignal(true);

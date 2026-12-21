@@ -27,6 +27,7 @@ import { useChatInputContext } from '@core/component/AI/context';
 import type { ItemMention } from '@core/component/LexicalMarkdown/plugins';
 import { toast } from '@core/component/Toast/Toast';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useChannelDirectory } from '@core/context/channels';
 import { useQuickAccess } from '@core/context/quickAccess';
 import { useAddInboxFlow } from '@core/email-link';
@@ -93,6 +94,7 @@ export function createInputActions(
   }
 ) {
   const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
   const openSearch = createGlobalSearchOpener(
     host.referredFrom ?? 'kommand-menu'
   );
@@ -558,7 +560,8 @@ export function createInputActions(
     roster: roster.roster,
     rosterLoading: roster.loading,
     connectAgent: (agent: RosterAgent) => {
-      if (agent.harness === 'cursor') openSettings('Harness');
+      if (agent.harness === 'cursor' && isTabAvailable('Harness'))
+        openSettings('Harness');
     },
     createAgent: () =>
       host.navigate({

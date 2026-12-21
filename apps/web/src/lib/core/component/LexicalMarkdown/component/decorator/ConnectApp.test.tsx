@@ -23,6 +23,16 @@ const mocks = vi.hoisted(() => ({
     data: { connected: false, environmentId: null as string | null },
   },
 }));
+// These cover a developer's setup (Cursor, paired machines): every
+// developer settings page is open to this viewer.
+vi.mock('@core/constant/settingsTabsConfig', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@core/constant/settingsTabsConfig')
+  >()),
+  useSettingsTabAvailable: () => () => true,
+  useShowsDeveloperSettings: () => () => true,
+}));
+
 vi.mock('@app/features/agents-view/primitives/open-page', () => ({
   openAgentsPage: mocks.openAgentsPage,
 }));
