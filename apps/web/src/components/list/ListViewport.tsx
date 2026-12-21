@@ -42,7 +42,7 @@ export function ListViewport<T>(props: {
       <div ref={setStart}>
         <div
           ref={setInset}
-          aria-hidden
+          aria-hidden="true"
           class={
             props.touchInset
               ? 'h-0 touch:h-(--mobile-content-inset-top)'
@@ -71,7 +71,7 @@ export function ListViewport<T>(props: {
       </Suspense>
       {props.touchInset && !props.scrollContainer && (
         <div
-          aria-hidden
+          aria-hidden="true"
           class="h-0 touch:h-[calc(max(var(--safe-bottom,0px),var(--mobile-content-inset-bottom,0px))+16px)]"
         />
       )}

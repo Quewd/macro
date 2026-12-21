@@ -1,4 +1,5 @@
 import { type ListActivation, useListInteractions } from '@app/components/list';
+import { GridContentRow } from '@app/components/list/GridContentRow';
 import { ListViewport } from '@app/components/list/ListViewport';
 import {
   resolveEntityActionViewContext,
@@ -520,91 +521,97 @@ export function TaskList(props: TaskListProps) {
             >
               <Switch>
                 <Match when={!forceEmptyState() && source.isLoading()}>
-                  <Show
-                    when={props.loadingContent !== undefined}
-                    fallback={
-                      <div class="grid min-h-0 flex-1 place-items-center text-ink-muted">
-                        <SpinnerIcon class="size-5 animate-spin" />
-                      </div>
-                    }
-                  >
-                    {props.loadingContent}
-                  </Show>
+                  <GridContentRow>
+                    <Show
+                      when={props.loadingContent !== undefined}
+                      fallback={
+                        <div class="grid min-h-0 flex-1 place-items-center text-ink-muted">
+                          <SpinnerIcon class="size-5 animate-spin" />
+                        </div>
+                      }
+                    >
+                      {props.loadingContent}
+                    </Show>
+                  </GridContentRow>
                 </Match>
 
                 <Match when={!forceEmptyState() && source.error()}>
-                  <Show
-                    when={props.errorContent !== undefined}
-                    fallback={
-                      <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
-                        <span>Quews couldn’t be loaded.</span>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() =>
-                            fireAndForget(source.refresh(), 'tasks-view')
-                          }
-                        >
-                          Try again
-                        </Button>
-                      </div>
-                    }
-                  >
-                    {props.errorContent}
-                  </Show>
+                  <GridContentRow>
+                    <Show
+                      when={props.errorContent !== undefined}
+                      fallback={
+                        <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
+                          <span>Quews couldn’t be loaded.</span>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() =>
+                              fireAndForget(source.refresh(), 'tasks-view')
+                            }
+                          >
+                            Try again
+                          </Button>
+                        </div>
+                      }
+                    >
+                      {props.errorContent}
+                    </Show>
+                  </GridContentRow>
                 </Match>
 
                 <Match when={forceEmptyState() || visibleRows().length === 0}>
-                  <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
-                    <Show
-                      when={props.emptyContent !== undefined}
-                      fallback={
-                        <EmptyStatePanel
-                          centered
-                          graphic={EmptyStateTasksGraphic}
-                          graphicClass="size-32"
-                          title={
-                            state.search.trim()
-                              ? t('viewMenus.noTaskSearchResults')
-                              : t('tasks.emptyTitle')
-                          }
-                          description={
-                            state.search.trim()
-                              ? t('viewMenus.emptyTaskSearch')
-                              : t('tasks.emptyDescription')
-                          }
-                          class={
-                            props.scrollContainer
-                              ? 'h-auto min-h-72 overflow-visible px-4 py-8 touch:pt-8'
-                              : undefined
-                          }
-                          topSpacerClass={
-                            props.scrollContainer ? 'basis-0' : undefined
-                          }
-                        />
-                      }
-                    >
-                      {props.emptyContent}
-                    </Show>
-                    <Show when={!forceEmptyState() && source.hasMore()}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={source.isLoadingMore()}
-                        onClick={() =>
-                          fireAndForget(source.loadMore(), 'tasks-view')
+                  <GridContentRow>
+                    <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
+                      <Show
+                        when={props.emptyContent !== undefined}
+                        fallback={
+                          <EmptyStatePanel
+                            centered
+                            graphic={EmptyStateTasksGraphic}
+                            graphicClass="size-32"
+                            title={
+                              state.search.trim()
+                                ? t('viewMenus.noTaskSearchResults')
+                                : t('tasks.emptyTitle')
+                            }
+                            description={
+                              state.search.trim()
+                                ? t('viewMenus.emptyTaskSearch')
+                                : t('tasks.emptyDescription')
+                            }
+                            class={
+                              props.scrollContainer
+                                ? 'h-auto min-h-72 overflow-visible px-4 py-8 touch:pt-8'
+                                : undefined
+                            }
+                            topSpacerClass={
+                              props.scrollContainer ? 'basis-0' : undefined
+                            }
+                          />
                         }
                       >
-                        <Show
-                          when={source.isLoadingMore()}
-                          fallback="Search more results"
+                        {props.emptyContent}
+                      </Show>
+                      <Show when={!forceEmptyState() && source.hasMore()}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={source.isLoadingMore()}
+                          onClick={() =>
+                            fireAndForget(source.loadMore(), 'tasks-view')
+                          }
                         >
-                          <SpinnerIcon class="size-3 animate-spin" />
-                          Searching
-                        </Show>
-                      </Button>
-                    </Show>
-                  </div>
+                          <Show
+                            when={source.isLoadingMore()}
+                            fallback="Search more results"
+                          >
+                            <SpinnerIcon class="size-3 animate-spin" />
+                            Searching
+                          </Show>
+                        </Button>
+                      </Show>
+                    </div>
+                  </GridContentRow>
                 </Match>
 
                 <Match when={true}>
@@ -626,7 +633,11 @@ export function TaskList(props: TaskListProps) {
                             onTimestampWidthChange={setTimestampHeaderWidth}
                           />
                         </Show>
-                        {props.listStart}
+                        <Show when={props.listStart}>
+                          {(start) => (
+                            <GridContentRow>{start()}</GridContentRow>
+                          )}
+                        </Show>
                       </>
                     }
                     onScroll={() => {

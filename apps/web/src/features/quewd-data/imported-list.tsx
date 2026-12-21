@@ -130,7 +130,7 @@ const LAYOUT = {
 const EM_DASH = '—';
 
 /** The owner cell: the signed-in person's avatar and "me". */
-function OwnerCell() {
+function OwnerCell(props: { plain?: boolean }) {
   const userId = useUserId();
   return (
     <OwnerLabel
@@ -138,6 +138,7 @@ function OwnerCell() {
       viewerLabel={t('drive.ownerYou')}
       iconClass="size-6"
       suppressClick
+      showTooltip={props.plain ? false : undefined}
     />
   );
 }
@@ -755,50 +756,58 @@ export function ImportedCategoryRow(props: {
   created?: string;
   onOpen: () => void;
 }) {
+  // The landing's list is a table: each row is a row with one cell, so the
+  // button is a table's content rather than a child the table cannot own.
   return (
-    <button
-      type="button"
-      data-testid={props.testId}
-      onClick={props.onOpen}
-      class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
-        'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-list-row-hover',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-        'active:bg-row-press',
-        ROW_PRESS_MOTION
-      )}
-    >
-      <span class="flex size-6 shrink-0 items-center justify-center transition-transform duration-150 not-touch:group-hover/row:scale-110 motion-reduce:transition-none">
-        <FolderIcon
-          class="size-6 text-ink-muted group-active/row:hidden"
-          aria-hidden="true"
-        />
-        <FolderFillIcon
-          class="hidden size-6 text-accent group-active/row:block"
-          aria-hidden="true"
-        />
-      </span>
-      <span class="min-w-0 flex-1 truncate font-medium text-ink">
-        {props.name}
-      </span>
-      <span class={cn('flex text-xs text-ink-muted', LAYOUT.drive.owner)}>
-        <OwnerCell />
-      </span>
-      <span
-        class={cn('text-xs tabular-nums text-ink-muted', LAYOUT.drive.date)}
-        data-column="date"
-      >
-        <Show when={props.created} fallback={EM_DASH}>
-          {(date) => formatRelativeTimestamp(new Date(date()))}
-        </Show>
-      </span>
-      <span class={cn('flex shrink-0 justify-end', LAYOUT.drive.actions)}>
-        <Show when={(props.count ?? 0) > 0}>
-          <span class="rounded-full bg-inset px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-ink-muted">
-            {props.count}
+    <div role="row" class="contents">
+      <div role="cell" class="contents">
+        <button
+          type="button"
+          data-testid={props.testId}
+          onClick={props.onOpen}
+          class={cn(
+            'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
+            'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-list-row-hover',
+            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+            'active:bg-row-press',
+            ROW_PRESS_MOTION
+          )}
+        >
+          <span class="flex size-6 shrink-0 items-center justify-center transition-transform duration-150 not-touch:group-hover/row:scale-110 motion-reduce:transition-none">
+            <FolderIcon
+              class="size-6 text-ink-muted group-active/row:hidden"
+              aria-hidden="true"
+            />
+            <FolderFillIcon
+              class="hidden size-6 text-accent group-active/row:block"
+              aria-hidden="true"
+            />
           </span>
-        </Show>
-      </span>
-    </button>
+          <span class="min-w-0 flex-1 truncate font-medium text-ink">
+            {props.name}
+          </span>
+          <span class={cn('flex text-xs text-ink-muted', LAYOUT.drive.owner)}>
+            {/* The row is a button: a person card inside it would be a control
+            inside a control, so the owner here is a plain label. */}
+            <OwnerCell plain />
+          </span>
+          <span
+            class={cn('text-xs tabular-nums text-ink-muted', LAYOUT.drive.date)}
+            data-column="date"
+          >
+            <Show when={props.created} fallback={EM_DASH}>
+              {(date) => formatRelativeTimestamp(new Date(date()))}
+            </Show>
+          </span>
+          <span class={cn('flex shrink-0 justify-end', LAYOUT.drive.actions)}>
+            <Show when={(props.count ?? 0) > 0}>
+              <span class="rounded-full bg-inset px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-ink-muted">
+                {props.count}
+              </span>
+            </Show>
+          </span>
+        </button>
+      </div>
+    </div>
   );
 }

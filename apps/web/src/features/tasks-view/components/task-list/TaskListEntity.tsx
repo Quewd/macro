@@ -151,6 +151,8 @@ export function TaskListEntity(props: TaskListEntityProps) {
     splitId: useSplitPanel()?.handle?.id,
   });
 
+  const cellRole = () => (props.rowId ? 'gridcell' : undefined);
+
   return (
     <Entity.Root
       id={props.rowId}
@@ -204,12 +206,16 @@ export function TaskListEntity(props: TaskListEntityProps) {
       <Switch>
         <Match when={cardClock()}>
           {(now) => (
-            <MaybeEntityRow
-              entityId={props.entity.id}
-              config={props.entityRowConfig}
-            >
-              <QuewCardLayout {...layoutProps()} now={now()} />
-            </MaybeEntityRow>
+            // A card lays its controls out freely; as a grid row it is one
+            // cell, so the row owns only cells.
+            <div role={cellRole()} class="contents">
+              <MaybeEntityRow
+                entityId={props.entity.id}
+                config={props.entityRowConfig}
+              >
+                <QuewCardLayout {...layoutProps()} now={now()} />
+              </MaybeEntityRow>
+            </div>
           )}
         </Match>
         <Match when={!isMobile()}>
@@ -228,7 +234,7 @@ export function TaskListEntity(props: TaskListEntityProps) {
             <TaskGridLayout {...layoutProps()} compact />
             <Show when={props.referencePropertyIds}>
               {(ids) => (
-                <div class="px-3 pb-1">
+                <div role={cellRole()} class="px-3 pb-1">
                   <EntityReferenceProperties
                     entity={props.entity}
                     propertyIds={ids()}
@@ -243,6 +249,7 @@ export function TaskListEntity(props: TaskListEntityProps) {
 
       <Show when={showContentHits()}>
         <div
+          role={cellRole()}
           class={cn(
             'flex gap-2 w-full h-full items-center text-sm px-2 pb-1 min-w-0',
             cardClock() ? 'mt-1' : '-mt-2'
