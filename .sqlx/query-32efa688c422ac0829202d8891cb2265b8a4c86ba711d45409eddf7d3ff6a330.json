@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                SELECT 1 FROM \"Document\" d\n                JOIN document_sub_type t\n                    ON t.document_id = d.id AND t.sub_type = 'task'\n                WHERE d.id = $1 AND d.owner = $2 AND d.\"deletedAt\" IS NULL\n            ) AS \"owned!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "owned!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "32efa688c422ac0829202d8891cb2265b8a4c86ba711d45409eddf7d3ff6a330"
+}

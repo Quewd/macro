@@ -16,8 +16,8 @@ use quewd_auth::{
     quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use quewd_authorization::{
-    InternalAuthConfig, NoBotAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
-    QuewdAuthJwtValidator, QuewdAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState, NoBotAuthorizer,
+    PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::Value;

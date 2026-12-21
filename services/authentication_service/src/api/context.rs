@@ -72,12 +72,12 @@ use system_status::{
     },
 };
 use tokio_util::task::TaskTracker;
-use user_language::{
-    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
-};
 use voice_vocabulary::{
     domain::service::VoiceVocabularyServiceImpl,
     outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
+};
+use user_language::{
+    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
 };
 
 use crate::account_link_state::AccountLinkStateKey;

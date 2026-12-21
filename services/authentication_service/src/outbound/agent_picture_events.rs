@@ -6,7 +6,7 @@ use quewd_event_broker::QuewdEventBroker;
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::user_id::QuewdUserIdStr;
 use team_agents::domain::ports::AgentPictureEvents;
-use user_events::{UserPictureChangedMetadata, UserQuewdEvent};
+use user_events::{UserQuewdEvent, UserPictureChangedMetadata};
 
 use crate::api::context::AuthenticationEventBroker;
 

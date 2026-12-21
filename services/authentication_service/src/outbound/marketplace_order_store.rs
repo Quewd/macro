@@ -327,11 +327,11 @@ impl OrderStore for PgOrderStore {
     ) -> Result<bool, OrderStoreError> {
         let done = sqlx::query!(
             r#"UPDATE marketplace_order
-            SET status = CASE WHEN btrim(brief) = '' THEN 'awaiting_requirements'
+            SET status = CASE WHEN brief ~ '^[[:space:]]*$' THEN 'awaiting_requirements'
                     ELSE 'in_progress' END,
                 paypal_capture_id = $2, paid_at = $3::timestamptz,
                 -- No brief, no clock: it starts when the requirements arrive.
-                due_at = CASE WHEN btrim(brief) = '' THEN NULL
+                due_at = CASE WHEN brief ~ '^[[:space:]]*$' THEN NULL
                     ELSE $3::timestamptz + make_interval(days => delivery_days) END,
                 updated_at = $3::timestamptz
             WHERE id = $1 AND status IN ('awaiting_payment', 'canceled')
@@ -605,8 +605,10 @@ impl OrderStore for PgOrderStore {
         let mut tx = self.pool.begin().await?;
         let owned = sqlx::query_scalar!(
             r#"SELECT EXISTS (
-                SELECT 1 FROM "Document"
-                WHERE id = $1 AND owner = $2 AND "deletedAt" IS NULL
+                SELECT 1 FROM "Document" d
+                JOIN document_sub_type t
+                    ON t.document_id = d.id AND t.sub_type = 'task'
+                WHERE d.id = $1 AND d.owner = $2 AND d."deletedAt" IS NULL
             ) AS "owned!""#,
             task_id,
             seller_user_id,

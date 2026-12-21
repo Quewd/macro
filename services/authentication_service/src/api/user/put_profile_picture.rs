@@ -10,9 +10,9 @@ use super::profile_picture_change::{
 };
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use model::response::{EmptyResponse, ErrorResponse};
 use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::update_profile_picture;
+use model::response::{EmptyResponse, ErrorResponse};
 use serde::Deserialize;
 
 #[derive(Deserialize, Debug, utoipa::IntoParams)]

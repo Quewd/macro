@@ -5,8 +5,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::error::FusionAuthClientError;
-use model::response::{EmptyResponse, ErrorResponse};
 use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
+use model::response::{EmptyResponse, ErrorResponse};
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

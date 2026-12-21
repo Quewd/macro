@@ -6,8 +6,8 @@ use axum::{
     http::{StatusCode, request::Parts},
     response::{IntoResponse, Response},
 };
-use model::response::ErrorResponse;
 use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationState, UserOrInternal};
+use model::response::ErrorResponse;
 use sqlx::PgPool;
 
 use crate::api::context::AuthorizationService;

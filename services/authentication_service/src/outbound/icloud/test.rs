@@ -219,56 +219,26 @@ async fn two_addresses_connected_moments_apart_both_finish(db: PgPool) {
     let first = quewd_uuid::generate_uuid_v7();
     let second = quewd_uuid::generate_uuid_v7();
     let other = "icloud-second@example.com";
-    repo.store(
-        owner,
-        EMAIL,
-        first,
-        quewd_uuid::generate_uuid_v7(),
-        &envelope(1),
-    )
-    .await
-    .unwrap();
-    repo.store(
-        owner,
-        other,
-        second,
-        quewd_uuid::generate_uuid_v7(),
-        &envelope(2),
-    )
-    .await
-    .unwrap();
+    repo.store(owner, EMAIL, first, quewd_uuid::generate_uuid_v7(), &envelope(1))
+        .await
+        .unwrap();
+    repo.store(owner, other, second, quewd_uuid::generate_uuid_v7(), &envelope(2))
+        .await
+        .unwrap();
 
     // The second address's attempt does not cancel the first one.
-    assert_eq!(
-        repo.completed_grant(first, owner).await.unwrap().email,
-        EMAIL
-    );
-    assert_eq!(
-        repo.completed_grant(second, owner).await.unwrap().email,
-        other
-    );
+    assert_eq!(repo.completed_grant(first, owner).await.unwrap().email, EMAIL);
+    assert_eq!(repo.completed_grant(second, owner).await.unwrap().email, other);
 
     // A retry of the same address replaces its own earlier attempt.
     let retry = quewd_uuid::generate_uuid_v7();
-    repo.store(
-        owner,
-        EMAIL,
-        retry,
-        quewd_uuid::generate_uuid_v7(),
-        &envelope(3),
-    )
-    .await
-    .unwrap();
+    repo.store(owner, EMAIL, retry, quewd_uuid::generate_uuid_v7(), &envelope(3))
+        .await
+        .unwrap();
     assert!(matches!(
         repo.completed_grant(first, owner).await,
         Err(IcloudAuthError::InvalidAttempt)
     ));
-    assert_eq!(
-        repo.completed_grant(retry, owner).await.unwrap().email,
-        EMAIL
-    );
-    assert_eq!(
-        repo.completed_grant(second, owner).await.unwrap().email,
-        other
-    );
+    assert_eq!(repo.completed_grant(retry, owner).await.unwrap().email, EMAIL);
+    assert_eq!(repo.completed_grant(second, owner).await.unwrap().email, other);
 }

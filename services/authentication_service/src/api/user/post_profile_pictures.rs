@@ -7,10 +7,10 @@ use axum::{
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use model::response::ErrorResponse;
-use model::user::ProfilePictures;
 use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::get_profile_pictures;
+use model::response::ErrorResponse;
+use model::user::ProfilePictures;
 use utoipa::ToSchema;
 
 #[derive(Default, Debug, serde::Serialize, serde::Deserialize, ToSchema)]

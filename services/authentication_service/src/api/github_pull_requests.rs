@@ -17,8 +17,8 @@ use github::domain::{
     },
     ports::GithubLinkService,
 };
-use model::response::ErrorResponse;
 use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use model::response::ErrorResponse;
 use upstream_error::UpstreamErrorResponse;
 
 use crate::api::context::{ApiContext, AuthorizationService};

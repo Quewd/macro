@@ -2,14 +2,14 @@
 //! other people's clients the picture changed.
 
 use axum::{Json, http::StatusCode};
-use model::response::ErrorResponse;
 use quewd_event_broker::QuewdEventBroker;
 use quewd_user_id::user_id::QuewdUserIdStr;
+use model::response::ErrorResponse;
 use rate_limit::domain::{
     models::{RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitResult},
     ports::RateLimitService,
 };
-use user_events::{UserPictureChangedMetadata, UserQuewdEvent};
+use user_events::{UserQuewdEvent, UserPictureChangedMetadata};
 
 use crate::api::{context::ApiContext, middleware::rate_limit::RATE_LIMIT_ENABLED};
 

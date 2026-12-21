@@ -10,6 +10,7 @@ import { createTask } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
+import { storageServiceClient } from '@service-storage/client';
 import { Badge } from '@ui/components/Badge';
 import { Button } from '@ui/components/Button';
 import { TextField } from '@ui/components/TextField';
@@ -357,7 +358,13 @@ function OrderTaskButton(props: { order: OrderDetail }) {
       step.mutateAsync(() => ordersApi.linkTask(props.order.id, id))
     );
     setAdding(false);
-    if (linked.isErr()) alertFailure(linked.error);
+    if (linked.isOk()) return;
+    // Not linked: take back the task just made, so no stray task is left.
+    fireAndForget(
+      storageServiceClient.deleteDocument({ documentId: id }),
+      'orders.add-to-tasks-undo'
+    );
+    alertFailure(linked.error);
   };
   return (
     <Show

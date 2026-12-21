@@ -5,10 +5,10 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use github::domain::{models::GithubError, ports::GithubLinkService};
-use model::authentication::github_token::GithubAccessToken;
-use model::response::ErrorResponse;
 use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserId};
+use model::authentication::github_token::GithubAccessToken;
+use model::response::ErrorResponse;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

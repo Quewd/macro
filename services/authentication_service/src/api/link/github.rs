@@ -9,9 +9,9 @@ use github::domain::{
     models::{GithubError, GithubLinkStatus},
     ports::GithubLinkService,
 };
-use model::response::{EmptyResponse, ErrorResponse};
 use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
+use model::response::{EmptyResponse, ErrorResponse};
 use serde_utils::urlencode::UrlEncoded;
 use upstream_error::{UpstreamError, UpstreamErrorResponse};
 use url::Url;
