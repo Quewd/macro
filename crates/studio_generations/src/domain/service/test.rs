@@ -12,7 +12,8 @@ use crate::domain::models::{
     HistoryQuery, NewStudioGeneration, StudioError, StudioGeneration, StudioImageRequest,
 };
 use crate::domain::ports::{StudioRepo, StudioService};
-use crate::domain::service::StudioServiceImpl;
+use crate::domain::service::{StudioImageHistory, StudioServiceImpl};
+use image_generation::domain::ports::GeneratedImageHistory;
 
 #[derive(Default)]
 struct MemoryRepo {
@@ -231,4 +232,58 @@ async fn history_reports_more_past_the_page_and_rejects_bad_tools() {
         )
         .await;
     assert!(matches!(bad, Err(StudioError::BadRequest(_))));
+}
+
+fn history_query() -> HistoryQuery {
+    HistoryQuery {
+        tool: None,
+        before: None,
+        limit: 10,
+    }
+}
+
+#[tokio::test]
+async fn an_assistant_image_lands_only_in_its_requesters_history() {
+    let repo = Arc::new(MemoryRepo::default());
+    let service = StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }));
+    let assistant = StudioImageHistory::new(repo.clone());
+    let a = QuewdUserIdStr::parse_from_str("macro|studio-a@test.com").unwrap();
+    let b = QuewdUserIdStr::parse_from_str("macro|studio-b@test.com").unwrap();
+
+    // A makes one in Studio; B's assistant makes one for B.
+    let in_studio = service
+        .generate_image(&principal(), request())
+        .await
+        .unwrap();
+    let image = FakeImages { refuse: false }
+        .create_generated_image(
+            &principal(),
+            NewGeneratedImage {
+                prompt: "a blue whale".into(),
+                aspect_ratio: Some(ImageAspectRatio::Portrait),
+                reference_images: vec![],
+                agent_session_id: None,
+            },
+        )
+        .await
+        .unwrap();
+    let id = assistant
+        .record(&b, "a blue whale", Some(ImageAspectRatio::Portrait), &image)
+        .await
+        .unwrap();
+
+    let a_page = service.history(&a, history_query()).await.unwrap();
+    let b_page = service.history(&b, history_query()).await.unwrap();
+    assert_eq!(a_page.generations, vec![in_studio]);
+    assert_eq!(b_page.generations.len(), 1);
+    let row = &b_page.generations[0];
+    assert_eq!(row.id, id);
+    // Recorded exactly like a Studio generation.
+    assert_eq!(
+        (row.tool.as_str(), row.model.as_str(), row.prompt.as_str()),
+        ("image", "nano-banana", "a blue whale")
+    );
+    assert_eq!(row.aspect_ratio.as_deref(), Some("3:4"));
+    assert_eq!(row.url, "https://static.example.test/fox.png");
+    assert_eq!(row.static_file_id, Some(uuid::Uuid::nil()));
 }

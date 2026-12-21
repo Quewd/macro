@@ -16,6 +16,8 @@ inbound = [
 postgres = ["dep:sqlx"]
 
 [dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
 axum = { workspace = true, optional = true }
 chrono = { workspace = true }
 image_generation = { path = "../image_generation" }
@@ -36,6 +38,5 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 model_user = { path = "../model_user" }
 serde_json = { workspace = true }
 tower = { workspace = true, features = ["util"] }
-async-trait = { workspace = true }
 quewd_db_migrator = { path = "../quewd_db_migrator" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

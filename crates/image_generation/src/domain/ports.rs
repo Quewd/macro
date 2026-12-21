@@ -1,8 +1,8 @@
 //! Inbound image-generation service and outbound provider/storage capabilities.
 use super::models::{
-    GenerateImageError, GeneratedImage, ImageGenerationError, ImageGenerationRequest,
-    ImageReference, NewGeneratedImage, NewStaticImage, ReadImageError, ReferenceImage,
-    SaveImageError, StoredGeneratedImage, StoredImage,
+    GenerateImageError, GeneratedImage, ImageAspectRatio, ImageGenerationError,
+    ImageGenerationRequest, ImageReference, NewGeneratedImage, NewStaticImage, ReadImageError,
+    ReferenceImage, SaveImageError, StoredGeneratedImage, StoredImage,
 };
 use ai_usage::{UsageContext, UsageRecorder};
 use model_owner::CreationPrincipal;
@@ -91,4 +91,19 @@ pub trait ImageMarkdownComposer: Send + Sync {
         width: u32,
         height: u32,
     ) -> Result<String, super::models::ComposeImageError>;
+}
+
+/// Keeps each person's generated images in their Studio History, so a picture
+/// made by an assistant lands where pictures made in Studio do.
+#[async_trait::async_trait]
+pub trait GeneratedImageHistory: Send + Sync + 'static {
+    /// Record `image`, made from `prompt`, in `user_id`'s History only.
+    /// Returns the History row's id.
+    async fn record(
+        &self,
+        user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
+        prompt: &str,
+        aspect_ratio: Option<ImageAspectRatio>,
+        image: &StoredGeneratedImage,
+    ) -> anyhow::Result<uuid::Uuid>;
 }

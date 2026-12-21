@@ -5,7 +5,10 @@ mod test;
 
 use std::sync::Arc;
 
-use image_generation::domain::{models::NewGeneratedImage, ports::ImageGenerationService};
+use image_generation::domain::{
+    models::{ImageAspectRatio, NewGeneratedImage, StoredGeneratedImage},
+    ports::{GeneratedImageHistory, ImageGenerationService},
+};
 use model_owner::CreationPrincipal;
 use quewd_user_id::user_id::QuewdUserIdStr;
 
@@ -37,6 +40,76 @@ fn pixels(value: u32) -> Option<i32> {
     i32::try_from(value).ok()
 }
 
+/// Record an image that is already made (and paid for) in `user_id`'s
+/// History. The one way rows are written: Studio's Generate and the
+/// assistant's image tool both come through here.
+async fn record_image<R: StudioRepo>(
+    repo: &R,
+    user_id: &QuewdUserIdStr<'_>,
+    prompt: String,
+    aspect_ratio: Option<ImageAspectRatio>,
+    image: &StoredGeneratedImage,
+) -> Result<StudioGeneration, StudioError> {
+    let generation = NewStudioGeneration {
+        id: uuid::Uuid::now_v7(),
+        tool: IMAGE_TOOL.into(),
+        model: NANO_BANANA_MODEL_ID.into(),
+        media_type: StudioMediaType::Image,
+        prompt,
+        aspect_ratio: aspect_ratio.map(|a| aspect_label(a).to_string()),
+        url: image.static_file.url.clone(),
+        static_file_id: Some(image.static_file.id),
+        width: pixels(image.width),
+        height: pixels(image.height),
+    };
+    tracing::Span::current().record("generation_id", tracing::field::display(generation.id));
+    // The image is already paid for: try the History row twice, and if it
+    // still fails, log the stored file so it can be recovered by hand.
+    match repo.insert(user_id, &generation).await {
+        Ok(row) => Ok(row),
+        Err(first) => {
+            tracing::warn!(error = %first, "studio history insert failed; retrying once");
+            repo.insert(user_id, &generation).await.map_err(|error| {
+                tracing::error!(
+                    static_file_id = ?generation.static_file_id,
+                    generation_id = %generation.id,
+                    "paid studio image not recorded in history"
+                );
+                internal(error)
+            })
+        }
+    }
+}
+
+/// Studio History as the image tool's History, so a picture an assistant
+/// makes for a person lands in their History exactly like one made in Studio.
+pub struct StudioImageHistory<R> {
+    repo: R,
+}
+
+impl<R> StudioImageHistory<R> {
+    /// History over `repo`.
+    pub fn new(repo: R) -> Self {
+        Self { repo }
+    }
+}
+
+#[async_trait::async_trait]
+impl<R: StudioRepo> GeneratedImageHistory for StudioImageHistory<R> {
+    #[tracing::instrument(err, skip_all, fields(generation_id = tracing::field::Empty))]
+    async fn record(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        prompt: &str,
+        aspect_ratio: Option<ImageAspectRatio>,
+        image: &StoredGeneratedImage,
+    ) -> anyhow::Result<uuid::Uuid> {
+        let row =
+            record_image(&self.repo, user_id, prompt.to_string(), aspect_ratio, image).await?;
+        Ok(row.id)
+    }
+}
+
 impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for StudioServiceImpl<R, I> {
     // The prompt is the person's words: only sizes go in the span.
     #[tracing::instrument(err, skip_all, fields(
@@ -49,7 +122,7 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
         request: StudioImageRequest,
     ) -> Result<StudioGeneration, StudioError> {
         let user_id = principal.user().ok_or(StudioError::UserRequired)?.clone();
-        let aspect_ratio = request.aspect_ratio.map(|a| aspect_label(a).to_string());
+        let aspect_ratio = request.aspect_ratio;
         let prompt = request.prompt.clone();
         let image = self
             .images
@@ -57,44 +130,13 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
                 principal,
                 NewGeneratedImage {
                     prompt: request.prompt,
-                    aspect_ratio: request.aspect_ratio,
+                    aspect_ratio,
                     reference_images: request.reference_images,
                     agent_session_id: None,
                 },
             )
             .await?;
-        let generation = NewStudioGeneration {
-            id: uuid::Uuid::now_v7(),
-            tool: IMAGE_TOOL.into(),
-            model: NANO_BANANA_MODEL_ID.into(),
-            media_type: StudioMediaType::Image,
-            prompt,
-            aspect_ratio,
-            url: image.static_file.url,
-            static_file_id: Some(image.static_file.id),
-            width: pixels(image.width),
-            height: pixels(image.height),
-        };
-        tracing::Span::current().record("generation_id", tracing::field::display(generation.id));
-        // The image is already paid for: try the History row twice, and if it
-        // still fails, log the stored file so it can be recovered by hand.
-        match self.repo.insert(&user_id, &generation).await {
-            Ok(row) => Ok(row),
-            Err(first) => {
-                tracing::warn!(error = %first, "studio history insert failed; retrying once");
-                self.repo
-                    .insert(&user_id, &generation)
-                    .await
-                    .map_err(|error| {
-                        tracing::error!(
-                            static_file_id = ?generation.static_file_id,
-                            generation_id = %generation.id,
-                            "paid studio image not recorded in history"
-                        );
-                        internal(error)
-                    })
-            }
-        }
+        record_image(&self.repo, &user_id, prompt, aspect_ratio, &image).await
     }
 
     #[tracing::instrument(err, skip_all, fields(limit = query.limit))]
