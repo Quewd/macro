@@ -85,7 +85,10 @@ pub(crate) async fn list_handler<S: McpConnectionsService, Auth: QuewdAuthorizat
     .bind(&q.file_id)
     .fetch_all(&state.db)
     .await
-    .map_err(|_| Error::Failed)?;
+    .map_err(|error| {
+        tracing::error!(error = ?error, "review decisions lookup failed");
+        Error::Failed
+    })?;
     Ok(Json(rows))
 }
 
@@ -336,7 +339,10 @@ pub(crate) async fn guest_list_handler<
     .bind(&guest.file_id)
     .fetch_all(&state.db)
     .await
-    .map_err(|_| Error::Failed)?;
+    .map_err(|error| {
+        tracing::error!(error = ?error, "review decisions lookup failed");
+        Error::Failed
+    })?;
     Ok(Json(rows))
 }
 
@@ -614,14 +620,17 @@ pub(crate) async fn guest_download_handler<
     }
     let metadata: serde_json::Value = sqlx::query_scalar(
         "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 \
-         AND stored_for_id = $2 AND foreign_entity_id = $3 LIMIT 1",
+         AND stored_for_id = $2 AND foreign_entity_id = $3 ORDER BY id LIMIT 1",
     )
     .bind(SOURCE)
     .bind(&guest.owner_id)
     .bind(foreign_id("file", &guest.file_id))
     .fetch_optional(&state.db)
     .await
-    .map_err(|_| Error::Failed)?
+    .map_err(|error| {
+        tracing::error!(error = ?error, "share download lookup failed");
+        Error::Failed
+    })?
     .ok_or(Error::NotFound)?;
     let name = metadata["name"].as_str().unwrap_or("video").to_owned();
     let url = match state.media.as_ref().filter(|_| metadata["key"].is_string()) {
@@ -662,7 +671,10 @@ pub(crate) async fn decisions_handler<S: McpConnectionsService, Auth: QuewdAutho
     .bind(&q.file_id)
     .fetch_all(&state.db)
     .await
-    .map_err(|_| Error::Failed)?;
+    .map_err(|error| {
+        tracing::error!(error = ?error, "review decisions lookup failed");
+        Error::Failed
+    })?;
     Ok(Json(rows))
 }
 
