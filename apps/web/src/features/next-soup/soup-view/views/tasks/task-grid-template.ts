@@ -2,17 +2,8 @@ import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { DataType } from '@service-storage/generated/schemas/dataType';
 import { EntityType } from '@service-storage/generated/schemas/entityType';
 
+// No Priority column: tasks show no priority anywhere (Eric 12-20).
 export const TASK_GRID_COLUMNS = [
-  {
-    id: 'priority',
-    label: 'Priority',
-    defId: SYSTEM_PROPERTY_IDS.PRIORITY,
-    dataType: DataType.SELECT_STRING,
-    isMultiSelect: false,
-    specificEntityType: null,
-    sortKey: 'priority',
-    width: 'var(--task-col-priority, 7rem)',
-  },
   {
     id: 'status',
     label: 'Status',

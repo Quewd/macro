@@ -4,7 +4,6 @@ import { useListLayout } from '@entity/composed/list-entity/shared';
 import ArrowDownIcon from '@icon/system/regular/arrow-down.svg';
 import StatusInProgress from '@icon/system/regular/task-in-progress.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
-import PriorityHigh from '@icon/wide-priority-high.svg';
 import { Tooltip } from '@ui';
 import { cn } from '@ui/utils/classname';
 import { createMemo, For, type JSX, Show } from 'solid-js';
@@ -25,7 +24,6 @@ const COLUMN_PRESENTATION: Record<
   { icon: () => JSX.Element; compactClass?: string; compactIconClass?: string }
 > = {
   status: { icon: () => <StatusInProgress class={HEADER_ICON_CLASS} /> },
-  priority: { icon: () => <PriorityHigh class={HEADER_ICON_CLASS} /> },
   assignees: {
     icon: () => <UsersIcon class={HEADER_ICON_CLASS} />,
     compactClass: '@max-[840px]/u-list:justify-start',
@@ -36,7 +34,6 @@ const COLUMN_PRESENTATION: Record<
 /** Which `TASK_GRID_COLUMNS.id` values map to a sort key (others are read-only). */
 const COLUMN_SORT_KEYS: Partial<Record<string, SystemSortOption>> = {
   status: 'status',
-  priority: 'priority',
 };
 
 /**
@@ -58,7 +55,7 @@ export function ResponsiveTaskListHeader(props: { class?: string }) {
  * Sticky table header that mirrors the column template of TaskGridLayout
  * so the column labels line up with the property values in each row.
  *
- * Status, Priority, and Updated columns are clickable to set the active sort.
+ * Status and Updated columns are clickable to set the active sort.
  */
 function TaskListHeader(props: { class?: string }) {
   const { soup } = useSoupView();
