@@ -1,6 +1,8 @@
+import { createSaveChatImage } from '@app/features/studio/primitives/save-chat-image';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { constrainImageDimensions } from '@quewd/lexical-core/utils/media';
 import { LoadingIcon as LoadingSpinner } from '@ui/icons';
-import { createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, on, Show, untrack } from 'solid-js';
 import { createToolRenderer, useToolError } from './ToolRenderer';
 
 function GeneratedImage(props: {
@@ -59,6 +61,19 @@ export const generateImageHandler = createToolRenderer({
   name: 'GenerateImage',
   render: (ctx) => {
     const error = () => useToolError();
+    // Copy into the person's Studio folder in Assets only an image this card
+    // watched arrive, so reopening an old thread never copies it again.
+    const watchedArrive = untrack(() => !ctx.response?.data);
+    const saveChatImage = createSaveChatImage();
+    createEffect(
+      on(
+        () => ctx.response?.data?.studioGenerationId,
+        (generationId) => {
+          if (!watchedArrive || !generationId) return;
+          fireAndForget(saveChatImage(generationId), 'studio');
+        }
+      )
+    );
     return (
       <Show
         when={ctx.response?.data}

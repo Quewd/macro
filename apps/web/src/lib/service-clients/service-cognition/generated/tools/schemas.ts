@@ -10906,6 +10906,7 @@ export const GenerateImageResponse = z.object({
   height: z.union([z.number().int().gte(0), z.null()]).optional(),
   markdown: z.union([z.string(), z.null()]).optional(),
   note: z.union([z.string(), z.null()]).optional(),
+  studioGenerationId: z.union([z.string(), z.null()]).optional(),
 });
 
 export const GenerateObject = z.intersection(

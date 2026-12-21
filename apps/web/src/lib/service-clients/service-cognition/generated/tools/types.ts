@@ -10538,6 +10538,11 @@ export interface GenerateImageResponse {
    * Commentary the model produced alongside the image, when any.
    */
   note?: string | null;
+  /**
+   * The image's row in the person's Studio History, when it was recorded
+   * there. The app copies it into the person's Studio folder in Assets.
+   */
+  studioGenerationId?: string | null;
 }
 /**
  * Generate structured data from supplied context, without running any tools.
