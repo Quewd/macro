@@ -340,8 +340,6 @@ export default {
   reviewShare: 'Copy link to send',
   reviewShareCopied: 'Link copied',
   reviewShareFailed: 'Could not make a link',
-  reviewApprovedBy: 'Approved by {{name}}',
-  reviewRevisionsBy: 'Revisions requested by {{name}}',
   columnType: 'Type',
   searchTypeVideo: 'Videos',
   searchTypeImage: 'Images',

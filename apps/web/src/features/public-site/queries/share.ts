@@ -6,6 +6,7 @@ import { safeFetch } from '@core/util/safeFetch';
 import type {
   ShareAccess,
   ShareComment,
+  ShareDownload,
   ShareResponse,
 } from '../core/share-model';
 
@@ -67,19 +68,23 @@ export function requestShareRevisions(
 
 /**
  * Signed in, the request carries the person's token so the owner is known
- * (they download without approving); signed out it is a plain guest.
+ * (they download without approving); signed out it is a plain guest. A
+ * stale sign-in the server refuses falls back to asking as a guest.
  */
-function asViewer<T extends ObjectLike>(url: string) {
-  return hasLoginCookie()
-    ? fetchWithToken<T>(url, { method: 'GET' })
-    : safeFetch<T>(url, { method: 'GET', credentials: 'omit' });
+async function asViewer<T extends ObjectLike>(url: string) {
+  const asGuest = () =>
+    safeFetch<T>(url, { method: 'GET', credentials: 'omit' });
+  if (!hasLoginCookie()) return asGuest();
+  const signedIn = await fetchWithToken<T>(url, { method: 'GET' });
+  if (signedIn.isOk()) return signedIn;
+  return asGuest();
 }
 
 export function readShareAccess(token: string) {
   return asViewer<ShareAccess>(`${base(token)}/access`);
 }
 
-/** A short-lived link the browser saves as a file; 403 before approval. */
+/** A short-lived link to the file; 403 before approval. */
 export function readShareDownload(token: string) {
-  return asViewer<{ url: string }>(`${base(token)}/download`);
+  return asViewer<ShareDownload>(`${base(token)}/download`);
 }

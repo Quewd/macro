@@ -25,6 +25,7 @@ import {
   type ReviewComment,
   type ReviewDecision,
 } from '../api';
+import { DecisionStatusView } from './DecisionStatusView';
 import {
   byMoment,
   clientStatus,
@@ -294,43 +295,9 @@ export function ReviewPage(props: { id: string }) {
               </span>
             </Show>
           </div>
-          <Switch>
-            <Match
-              when={(() => {
-                const s = status();
-                return s.kind === 'approved' ? s : undefined;
-              })()}
-            >
-              {(s) => (
-                <span
-                  class="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 font-medium text-sm text-success"
-                  data-testid="review-client-approved"
-                >
-                  {t('drive.reviewApprovedBy', { name: s().by })}
-                </span>
-              )}
-            </Match>
-            <Match
-              when={(() => {
-                const s = status();
-                return s.kind === 'revisions' ? s : undefined;
-              })()}
-            >
-              {(s) => (
-                <div
-                  class="flex max-w-6xl flex-col items-center gap-1"
-                  data-testid="review-client-revisions"
-                >
-                  <span class="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 font-medium text-sm text-warning-ink">
-                    {t('drive.reviewRevisionsBy', { name: s().by })}
-                  </span>
-                  <p class="whitespace-pre-wrap break-words text-center text-ink text-sm">
-                    {s().note}
-                  </p>
-                </div>
-              )}
-            </Match>
-          </Switch>
+          <div class="flex w-full max-w-6xl justify-center">
+            <DecisionStatusView status={status()} testId="review-client" />
+          </div>
           <Switch
             fallback={
               <a

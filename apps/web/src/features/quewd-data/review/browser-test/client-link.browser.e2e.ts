@@ -119,6 +119,20 @@ for (const [label, size] of [
     await client.goto(`${BASE}/app/share/${token}`);
     await expect(client.getByTestId('share-approve')).toBeVisible();
     await expect(client.getByTestId('share-download')).toHaveCount(0);
+    // The player offers no download, picture-in-picture or context menu.
+    const player = client.getByTestId('share-player');
+    await expect(player).toHaveAttribute('controlslist', /nodownload/);
+    await expect(player).toHaveAttribute('disablepictureinpicture', '');
+    expect(
+      await player.evaluate(
+        (v) =>
+          !v.dispatchEvent(
+            new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+          )
+      )
+    ).toBe(true);
+    // Playback links live 15 minutes.
+    expect(await player.getAttribute('src')).toContain('X-Amz-Expires=900');
     await expect(client.getByTestId('share-download-locked')).toBeVisible();
     await expect(client.getByTestId('share-signup')).toBeVisible();
     // The server refuses a download before approval, whatever the page shows.
@@ -145,7 +159,7 @@ for (const [label, size] of [
     await expect(client.getByTestId('share-revisions')).toContainText(
       'Revisions requested by Dana Example'
     );
-    await expect(client.getByTestId('share-revision-note')).toHaveText(
+    await expect(client.getByTestId('share-note')).toHaveText(
       'Swap the end card'
     );
     await expect(client.getByTestId('share-download')).toHaveCount(0);
@@ -157,12 +171,16 @@ for (const [label, size] of [
       'Brighter logo here'
     );
     await expect(owner.getByTestId('review-client-revisions')).toContainText(
+      'Revisions requested by Dana Example'
+    );
+    await expect(owner.getByTestId('review-client-note')).toHaveText(
       'Swap the end card'
     );
     await shot(owner, `${label}-owner-revisions`);
 
     // Approve: final, and the download opens.
     await client.getByTestId('share-approve').click();
+    await client.getByTestId('share-decision-note').fill('Looks great');
     await client.getByTestId('share-decision-confirm').click();
     await expect(client.getByTestId('share-approved')).toContainText(
       'Approved by Dana Example'
@@ -172,11 +190,15 @@ for (const [label, size] of [
     await client.getByTestId('share-download').click();
     await expect.poll(() => downloads.length).toBe(1);
     expect(downloads[0]).toContain('response-content-disposition=attachment');
+    await expect(client.getByTestId('share-note')).toHaveText('Looks great');
     await shot(client, `${label}-client-approved`);
 
     await owner.reload();
     await expect(owner.getByTestId('review-client-approved')).toContainText(
       'Approved by Dana Example'
+    );
+    await expect(owner.getByTestId('review-client-note')).toHaveText(
+      'Looks great'
     );
     await shot(owner, `${label}-owner-approved`);
 

@@ -79,10 +79,11 @@ describe('client link decisions', () => {
     const status = guestStatus({
       approved: true,
       approvedBy: 'Dana',
+      approvalNote: 'ship it',
       revisions: { name: 'Dana', note: 'louder', at: 1 },
       revisionRounds: 2,
     });
-    expect(status).toEqual({ kind: 'approved', by: 'Dana' });
+    expect(status).toEqual({ kind: 'approved', by: 'Dana', note: 'ship it' });
     expect(decisionsOpen(status)).toBe(false);
   });
 
@@ -120,8 +121,12 @@ describe('client link decisions', () => {
       note: 'b',
     });
     expect(two).toMatchObject({ kind: 'revisions', round: 2, note: 'b' });
-    const done = afterDecision(two, { kind: 'approved', name: 'Eve' });
-    expect(done).toEqual({ kind: 'approved', by: 'Eve' });
+    const done = afterDecision(two, {
+      kind: 'approved',
+      name: 'Eve',
+      note: '',
+    });
+    expect(done).toEqual({ kind: 'approved', by: 'Eve', note: null });
     expect(
       afterDecision(done, { kind: 'revisions', name: 'X', note: 'c' })
     ).toEqual(done);

@@ -1,14 +1,22 @@
+import { DecisionStatusView } from '@app/features/quewd-data/review/DecisionStatusView';
 import { clock } from '@app/features/quewd-data/review/model';
 import { t } from '@app/lib/i18n';
 import { hasLoginCookie } from '@core/util/cookies';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { catchToResult } from '@core/util/result';
 import ReviseIcon from '@phosphor/arrow-counter-clockwise.svg';
 import CheckIcon from '@phosphor/check.svg';
 import DownloadIcon from '@phosphor/download-simple.svg';
 import { A } from '@solidjs/router';
-import { ActionDialogShell, Button, buttonClasses, Dialog } from '@ui';
-import { cn } from '@ui/utils/classname';
-import { createSignal, For, Match, onMount, Show, Switch } from 'solid-js';
+import {
+  ActionDialogShell,
+  Button,
+  buttonClasses,
+  Dialog,
+  Input,
+  TextField,
+} from '@ui';
+import { createSignal, For, onMount, Show } from 'solid-js';
 import {
   afterDecision,
   decisionsOpen,
@@ -16,11 +24,13 @@ import {
   guestStatus,
   type ShareAccess,
   type ShareComment,
+  type ShareDownload,
   type ShareGuest,
 } from '../core/share-model';
 import {
   addShareComment,
   approveShare,
+  readShare,
   readShareAccess,
   readShareComments,
   readShareDownload,
@@ -31,86 +41,24 @@ const NAME_KEY = 'quewd:share-guest-name';
 
 type Decision = 'approve' | 'revise';
 
-/** The decision pair from the old review page: green Approve, orange Revise. */
-function DecisionPill(props: {
-  disabled: boolean;
-  onApprove: () => void;
-  onRevise: () => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={t('publicSite.share_decisionGroup')}
-      class="inline-flex overflow-hidden rounded-full shadow-button"
-    >
-      <button
-        type="button"
-        class={cn(
-          'inline-flex h-10 items-center gap-2 px-4 font-medium text-sm text-white transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100',
-          'bg-success'
-        )}
-        disabled={props.disabled}
-        onClick={props.onApprove}
-        data-testid="share-approve"
-      >
-        <CheckIcon class="size-4" aria-hidden="true" />
-        {t('publicSite.share_approve')}
-      </button>
-      <button
-        type="button"
-        class={cn(
-          'inline-flex h-10 items-center gap-2 px-4 font-medium text-sm text-white transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100',
-          'border-white/30 border-l bg-warning'
-        )}
-        disabled={props.disabled}
-        onClick={props.onRevise}
-        data-testid="share-revise"
-      >
-        <ReviseIcon class="size-4" aria-hidden="true" />
-        {t('publicSite.share_revise')}
-      </button>
-    </div>
-  );
-}
-
-function StatusPill(props: { status: GuestStatus }) {
-  const approved = () => {
-    const s = props.status;
-    return s.kind === 'approved' ? s : undefined;
-  };
-  const revisions = () => {
-    const s = props.status;
-    return s.kind === 'revisions' ? s : undefined;
-  };
-  return (
-    <Switch>
-      <Match when={approved()}>
-        {(s) => (
-          <span
-            class="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 font-medium text-sm text-success"
-            data-testid="share-approved"
-          >
-            <CheckIcon class="size-3.5" aria-hidden="true" />
-            {t('publicSite.share_approvedBy', { name: s().by })}
-          </span>
-        )}
-      </Match>
-      <Match when={revisions()}>
-        {(s) => (
-          <span
-            class="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 font-medium text-sm text-warning-ink"
-            data-testid="share-revisions"
-          >
-            <ReviseIcon class="size-3.5" aria-hidden="true" />
-            {t('publicSite.share_revisionsBy', {
-              name: s().by,
-              count: s().round,
-            })}
-          </span>
-        )}
-      </Match>
-    </Switch>
-  );
+/**
+ * Saves a link that only plays (no R2 attachment): fetched here and handed to
+ * the browser as a named file.
+ */
+async function saveAs(file: ShareDownload) {
+  const fetched = await catchToResult(async () => {
+    const response = await fetch(file.url);
+    if (!response.ok) throw new Error(`download ${response.status}`);
+    return response.blob();
+  });
+  if (fetched.isErr()) return fetched;
+  const href = URL.createObjectURL(fetched.value);
+  const anchor = document.createElement('a');
+  anchor.href = href;
+  anchor.download = file.name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+  return fetched;
 }
 
 /**
@@ -133,13 +81,14 @@ export function GuestPanel(props: {
     member: false,
     canDownload: false,
   });
-  const [asking, setAsking] = createSignal<Decision | null>(null);
+  const [open, setOpen] = createSignal(false);
+  // What the dialog is about; kept while it closes so its words don't flip.
+  const [decision, setDecision] = createSignal<Decision>('approve');
   const [note, setNote] = createSignal('');
   const [deciding, setDeciding] = createSignal(false);
   const [decisionFailed, setDecisionFailed] = createSignal(false);
   const [downloading, setDownloading] = createSignal(false);
   const [downloadFailed, setDownloadFailed] = createSignal(false);
-  const signedIn = hasLoginCookie();
 
   const loadComments = async () => {
     const result = await readShareComments(props.token);
@@ -148,6 +97,12 @@ export function GuestPanel(props: {
   const loadAccess = async () => {
     const result = await readShareAccess(props.token);
     if (result.isOk()) setAccess(result.value);
+  };
+  /** Where the link stands now, e.g. after someone else approved it. */
+  const loadStatus = async () => {
+    const result = await readShare(props.token);
+    if (result.isOk() && result.value.guest)
+      setStatus(guestStatus(result.value.guest));
   };
 
   onMount(() => {
@@ -185,37 +140,45 @@ export function GuestPanel(props: {
     );
   };
 
-  const ask = (decision: Decision) => {
+  const ask = (next: Decision) => {
     setNote('');
     setDecisionFailed(false);
-    setAsking(decision);
+    setDecision(next);
+    setOpen(true);
   };
 
   const canConfirm = () =>
     !deciding() &&
     name().trim().length > 0 &&
-    (asking() !== 'revise' || note().trim().length > 0);
+    (decision() !== 'revise' || note().trim().length > 0);
 
   const confirm = async () => {
-    const decision = asking();
-    if (!decision || !canConfirm()) return;
+    if (!open() || !canConfirm()) return;
+    const chosen = decision();
     setDeciding(true);
     setDecisionFailed(false);
     remember();
     const who = name().trim();
     const said = note().trim();
     const result =
-      decision === 'approve'
+      chosen === 'approve'
         ? await approveShare(props.token, who, said)
         : await requestShareRevisions(props.token, who, said);
     setDeciding(false);
-    if (result.isErr()) return setDecisionFailed(true);
-    setAsking(null);
+    if (result.isErr()) {
+      // Someone may have approved meanwhile: show where the link stands.
+      await loadStatus();
+      if (!decisionsOpen(status())) setOpen(false);
+      else setDecisionFailed(true);
+      await loadAccess();
+      return;
+    }
+    setOpen(false);
     setStatus((now) =>
       afterDecision(
         now,
-        decision === 'approve'
-          ? { kind: 'approved', name: who }
+        chosen === 'approve'
+          ? { kind: 'approved', name: who, note: said }
           : { kind: 'revisions', name: who, note: said }
       )
     );
@@ -227,18 +190,22 @@ export function GuestPanel(props: {
     setDownloading(true);
     setDownloadFailed(false);
     const result = await readShareDownload(props.token);
+    if (result.isErr()) {
+      setDownloading(false);
+      return setDownloadFailed(true);
+    }
+    if (result.value.attachment) {
+      setDownloading(false);
+      window.location.assign(result.value.url);
+      return;
+    }
+    const saved = await saveAs(result.value);
     setDownloading(false);
-    if (result.isErr()) return setDownloadFailed(true);
-    window.location.assign(result.value.url);
-  };
-
-  const revisionNote = () => {
-    const s = status();
-    return s.kind === 'revisions' ? s.note : undefined;
+    if (saved.isErr()) setDownloadFailed(true);
   };
 
   const notePlaceholder = () =>
-    asking() === 'approve'
+    decision() === 'approve'
       ? t('publicSite.share_approveNote')
       : t('publicSite.share_reviseNote');
 
@@ -246,13 +213,33 @@ export function GuestPanel(props: {
     <section class="flex flex-col gap-4" data-testid="share-guest">
       <div class="flex flex-wrap items-center gap-3">
         <Show when={decisionsOpen(status())}>
-          <DecisionPill
-            disabled={deciding()}
-            onApprove={() => ask('approve')}
-            onRevise={() => ask('revise')}
-          />
+          <div
+            role="group"
+            aria-label={t('publicSite.share_decisionGroup')}
+            class="flex items-center gap-2"
+          >
+            <Button
+              variant="success"
+              size="md"
+              disabled={deciding()}
+              onClick={() => ask('approve')}
+              data-testid="share-approve"
+            >
+              <CheckIcon class="size-4" aria-hidden="true" />
+              {t('publicSite.share_approve')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              disabled={deciding()}
+              onClick={() => ask('revise')}
+              data-testid="share-revise"
+            >
+              <ReviseIcon class="size-4" aria-hidden="true" />
+              {t('publicSite.share_revise')}
+            </Button>
+          </div>
         </Show>
-        <StatusPill status={status()} />
         <Show
           when={access().canDownload}
           fallback={
@@ -276,24 +263,15 @@ export function GuestPanel(props: {
           </Button>
         </Show>
       </div>
-      <Show when={revisionNote()}>
-        {(said) => (
-          <p
-            class="whitespace-pre-wrap break-words rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-ink text-sm"
-            data-testid="share-revision-note"
-          >
-            {said()}
-          </p>
-        )}
-      </Show>
+      <DecisionStatusView status={status()} testId="share" />
       <Show when={downloadFailed()}>
         <p role="alert" class="text-ink-muted text-sm">
           {t('publicSite.share_downloadFailed')}
         </p>
       </Show>
       <div class="flex flex-col gap-2 rounded-xl border border-edge-muted bg-surface p-3">
-        <input
-          class="w-full rounded-md border border-edge bg-page px-3 py-2 text-ink text-sm @lg:w-56"
+        <Input
+          class="w-full @lg:w-56"
           type="text"
           maxLength={60}
           value={name()}
@@ -309,8 +287,8 @@ export function GuestPanel(props: {
             fireAndForget(send(), 'share-guest-panel');
           }}
         >
-          <input
-            class="min-w-0 flex-1 rounded-md border border-edge bg-page px-3 py-2 text-ink text-sm"
+          <Input
+            class="min-w-0 flex-1"
             type="text"
             maxLength={2000}
             value={body()}
@@ -341,9 +319,10 @@ export function GuestPanel(props: {
               class="flex items-start gap-3 py-2 text-sm"
               data-testid="share-comment"
             >
-              <button
-                type="button"
-                class="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 font-mono text-accent text-xs hover:bg-accent/20 disabled:bg-transparent disabled:text-ink-muted"
+              <Button
+                variant="ghost"
+                size="xs"
+                class="shrink-0"
                 disabled={comment.atSeconds === null}
                 onClick={() => {
                   const video = props.video();
@@ -354,7 +333,7 @@ export function GuestPanel(props: {
                 {comment.atSeconds === null
                   ? t('publicSite.share_commentGeneral')
                   : clock(comment.atSeconds)}
-              </button>
+              </Button>
               <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">
                 <Show when={comment.authorName}>
                   <strong class="mr-1">{comment.authorName}</strong>
@@ -365,7 +344,7 @@ export function GuestPanel(props: {
           )}
         </For>
       </ul>
-      <Show when={!signedIn && !access().member}>
+      <Show when={!hasLoginCookie() && !access().member}>
         <aside
           class="flex flex-col items-start gap-3 rounded-xl border border-edge-muted bg-surface p-4 @lg:flex-row @lg:items-center @lg:justify-between"
           data-testid="share-signup"
@@ -387,10 +366,8 @@ export function GuestPanel(props: {
         </aside>
       </Show>
       <Dialog
-        open={asking() !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setAsking(null);
-        }}
+        open={open()}
+        onOpenChange={setOpen}
         position="center"
         class="w-[min(28rem,calc(100vw-2rem))]"
         visibleScrim
@@ -406,18 +383,18 @@ export function GuestPanel(props: {
             <ActionDialogShell.Body class="space-y-4">
               <ActionDialogShell.Header>
                 <ActionDialogShell.Title>
-                  {asking() === 'approve'
+                  {decision() === 'approve'
                     ? t('publicSite.share_approveTitle')
                     : t('publicSite.share_reviseTitle')}
                 </ActionDialogShell.Title>
                 <ActionDialogShell.Description>
-                  {asking() === 'approve'
+                  {decision() === 'approve'
                     ? t('publicSite.share_approveBody')
                     : t('publicSite.share_reviseBody')}
                 </ActionDialogShell.Description>
               </ActionDialogShell.Header>
-              <input
-                class="w-full rounded-md border border-edge bg-page px-3 py-2 text-ink text-sm"
+              <Input
+                class="w-full"
                 type="text"
                 maxLength={60}
                 value={name()}
@@ -426,15 +403,15 @@ export function GuestPanel(props: {
                 data-testid="share-decision-name"
                 onInput={(event) => setName(event.currentTarget.value)}
               />
-              <textarea
-                class="min-h-24 w-full rounded-md border border-edge bg-page px-3 py-2 text-ink text-sm"
-                maxLength={2000}
-                value={note()}
-                placeholder={notePlaceholder()}
-                aria-label={notePlaceholder()}
-                data-testid="share-decision-note"
-                onInput={(event) => setNote(event.currentTarget.value)}
-              />
+              <TextField value={note()} onChange={setNote}>
+                <TextField.TextArea
+                  rows={4}
+                  maxLength={2000}
+                  placeholder={notePlaceholder()}
+                  aria-label={notePlaceholder()}
+                  data-testid="share-decision-note"
+                />
+              </TextField>
               <Show when={decisionFailed()}>
                 <p role="alert" class="text-ink-muted text-sm">
                   {t('publicSite.share_decisionFailed')}
@@ -446,7 +423,7 @@ export function GuestPanel(props: {
                 variant="ghost"
                 size="md"
                 type="button"
-                onClick={() => setAsking(null)}
+                onClick={() => setOpen(false)}
               >
                 {t('publicSite.share_cancel')}
               </Button>
@@ -457,7 +434,7 @@ export function GuestPanel(props: {
                 disabled={!canConfirm()}
                 data-testid="share-decision-confirm"
               >
-                {asking() === 'approve'
+                {decision() === 'approve'
                   ? t('publicSite.share_approve')
                   : t('publicSite.share_reviseSend')}
               </Button>

@@ -60,7 +60,6 @@ export default {
   share_commentFailed:
     'The comment was not sent. Check your name and try again.',
   share_approve: 'Approve',
-  share_approveFailed: 'Could not approve. Check your name and try again.',
   share_decisionGroup: 'Review decision',
   share_revise: 'Revise',
   share_revisionsBy: {

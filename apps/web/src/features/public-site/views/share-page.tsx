@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { fireAndForget } from '@core/util/fireAndForget';
 import FileIcon from '@phosphor/file.svg';
 import { useNavigate } from '@solidjs/router';
 import { EmptyStatePanel } from '@ui';
@@ -8,6 +9,8 @@ import {
   createSignal,
   For,
   Match,
+  onCleanup,
+  onMount,
   Show,
   Suspense,
   Switch,
@@ -52,6 +55,9 @@ function MainFile(props: {
             class="block max-h-[70dvh] w-full bg-page"
             src={props.file.url}
             controls
+            controlslist="nodownload noplaybackrate"
+            disablepictureinpicture
+            onContextMenu={(event) => event.preventDefault()}
             playsinline
             ref={(element) => props.onVideo?.(element)}
             data-testid="share-player"
@@ -70,6 +76,8 @@ function MainFile(props: {
             class="w-full p-4"
             src={props.file.url}
             controls
+            controlslist="nodownload noplaybackrate"
+            onContextMenu={(event) => event.preventDefault()}
             data-testid="share-audio"
           />
         </Match>
@@ -78,8 +86,37 @@ function MainFile(props: {
   );
 }
 
+/** The playback link lives 15 minutes; it is renewed before it ends. */
+const RENEW_MS = 12 * 60 * 1000;
+
 function ShareContent(props: { view: ShareView; token: string }) {
   const [video, setVideo] = createSignal<HTMLVideoElement>();
+  /** A fresh playback link, swapped in where the viewer is, still playing. */
+  const renew = async () => {
+    const result = await readShare(props.token);
+    const player = video();
+    if (result.isErr() || !player) return;
+    const next = shareView(result.value).main;
+    if (!next || next.name !== props.view.main?.name) return;
+    const at = player.currentTime;
+    const playing = !player.paused;
+    player.addEventListener(
+      'loadedmetadata',
+      () => {
+        player.currentTime = at;
+        if (playing) fireAndForget(player.play(), 'share-page');
+      },
+      { once: true }
+    );
+    player.src = next.url;
+  };
+  onMount(() => {
+    const timer = setInterval(
+      () => fireAndForget(renew(), 'share-page'),
+      RENEW_MS
+    );
+    onCleanup(() => clearInterval(timer));
+  });
   usePageTitle(() => props.view.title || t('publicSite.share_title'));
   return (
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-6 pb-16 touch:px-(--mobile-chrome-gutter) @4xl:px-8 @4xl:pt-10">

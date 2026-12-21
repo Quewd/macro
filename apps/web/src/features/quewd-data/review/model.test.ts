@@ -103,7 +103,7 @@ describe('clientStatus', () => {
   ) => ({ decision, name, note, createdAt });
 
   it('is nothing until a client decides', () => {
-    expect(clientStatus([])).toEqual({ kind: 'none' });
+    expect(clientStatus([])).toEqual({ kind: 'open' });
   });
 
   it('shows the newest revision request', () => {
@@ -112,12 +112,15 @@ describe('clientStatus', () => {
         d('revisions', 'Dana', 1, 'a'),
         d('revisions', 'Eve', 2, 'b'),
       ])
-    ).toEqual({ kind: 'revisions', by: 'Eve', note: 'b' });
+    ).toEqual({ kind: 'revisions', by: 'Eve', note: 'b', round: 2 });
   });
 
   it('approval wins over any request', () => {
     expect(
-      clientStatus([d('revisions', 'Eve', 3, 'late'), d('approved', 'Dana', 2)])
-    ).toEqual({ kind: 'approved', by: 'Dana' });
+      clientStatus([
+        d('revisions', 'Eve', 3, 'late'),
+        d('approved', 'Dana', 2, 'looks great'),
+      ])
+    ).toEqual({ kind: 'approved', by: 'Dana', note: 'looks great' });
   });
 });

@@ -114,7 +114,16 @@ export function byMoment<
   });
 }
 
-/** Where the owner's video stands with clients: approval wins, else the newest request. */
+/**
+ * Where a video stands with its client, on the client's page and the
+ * owner's: approval is final; revisions can repeat (round counts them).
+ */
+export type DecisionStatus =
+  | { kind: 'open' }
+  | { kind: 'revisions'; by: string; note: string; round: number }
+  | { kind: 'approved'; by: string; note: string | null };
+
+/** The owner's view: approval wins, else the newest request for revisions. */
 export function clientStatus(
   decisions: readonly {
     decision: 'approved' | 'revisions';
@@ -122,13 +131,19 @@ export function clientStatus(
     note: string | null;
     createdAt: number;
   }[]
-):
-  | { kind: 'none' }
-  | { kind: 'approved'; by: string }
-  | { kind: 'revisions'; by: string; note: string } {
+): DecisionStatus {
   const approved = decisions.find((d) => d.decision === 'approved');
-  if (approved) return { kind: 'approved', by: approved.name };
-  const newest = [...decisions].sort((a, b) => b.createdAt - a.createdAt)[0];
-  if (!newest) return { kind: 'none' };
-  return { kind: 'revisions', by: newest.name, note: newest.note ?? '' };
+  if (approved)
+    return { kind: 'approved', by: approved.name, note: approved.note };
+  const requests = decisions
+    .filter((d) => d.decision === 'revisions')
+    .sort((a, b) => b.createdAt - a.createdAt);
+  const newest = requests[0];
+  if (!newest) return { kind: 'open' };
+  return {
+    kind: 'revisions',
+    by: newest.name,
+    note: newest.note ?? '',
+    round: requests.length,
+  };
 }
