@@ -219,7 +219,9 @@ export type TaskClockUnit = {
  * - running: counting down to the deadline (whole-day tasks: end of day).
  * - late: past the deadline; counts up with a leading "+".
  * - stopped: in review (delivered), completed or canceled; no clock, a word.
- * - none: no due date.
+ * - waiting: no due date yet; the clock's place reads "Waiting on order
+ *   requirements" (legacy AWAITING_REQUIREMENTS wording). Display only: no
+ *   order sets a task's due date yet (see proof requirements-gap.md).
  * `urgent` turns it red from 12 hours out, as legacy did.
  */
 export type TaskClock =
@@ -232,9 +234,16 @@ export type TaskClock =
       /** "Time left" or "Late by" (legacy order page wording). */
       label: string;
     }
-  | { state: 'stopped' | 'none'; text: string; tone: 'done' | 'muted' };
+  | {
+      state: 'stopped' | 'waiting';
+      text: string;
+      tone: 'done' | 'muted';
+    };
 
 const URGENT_MS = 12 * HOUR_MS;
+
+/** Where the clock goes while a task has no due date. */
+export const TASK_WAITING_ON_REQUIREMENTS = 'Waiting on order requirements';
 
 export function taskClock(input: {
   status: TaskCardStatus | undefined;
@@ -248,7 +257,11 @@ export function taskClock(input: {
   if (input.status === 'in_review')
     return { state: 'stopped', text: 'In review', tone: 'muted' };
   if (input.deadline === null || !Number.isFinite(input.deadline))
-    return { state: 'none', text: 'No due date', tone: 'muted' };
+    return {
+      state: 'waiting',
+      text: TASK_WAITING_ON_REQUIREMENTS,
+      tone: 'muted',
+    };
   const signed = input.deadline - input.now;
   const value = Math.abs(signed);
   const pad = (n: number) => String(n).padStart(2, '0');

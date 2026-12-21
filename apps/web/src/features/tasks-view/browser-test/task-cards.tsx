@@ -1,0 +1,251 @@
+// The real task card (QuewCardLayout) over synthetic tasks, under the real
+// due-window headings. The page clock is fixed by the test.
+import '@app/index.css';
+import '../components/task-list/quew-card.css';
+import { TaskPageHeadView } from '@app/features/block-md/component/TaskPageHead';
+import { SoupEntityMenuOpenerProvider } from '@app/features/soup/SoupEntityContextMenu';
+import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
+import { PosthogProvider } from '@app/lib/analytics/posthog';
+import { EmailLinksContextProvider } from '@core/context/emailLinks';
+import { UserContextProvider } from '@core/context/user';
+import { Entity, type TaskEntityWithProperties } from '@entity';
+import { soupPropertyToProperty } from '@entity/extractors-property/property-helpers';
+import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
+import { TagSetsProvider } from '@property/tags/tag-sets-context';
+import { queryClient } from '@queries/client';
+import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
+import { QueryClientProvider } from '@tanstack/solid-query';
+import { For } from 'solid-js';
+import { render } from 'solid-js/web';
+import { QuewCardLayout } from '../components/task-list/QuewCardLayout';
+import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
+import { createDateBucketBoundaries } from '../core/task-due-date';
+
+const HOUR = 3_600_000;
+const NOW = Date.now();
+const EPOCH = new Date(0).toISOString();
+const calendar = createDateBucketBoundaries(new Date(NOW), 'UTC');
+
+const definition = (id: string, name: string, type: string) => ({
+  id,
+  display_name: name,
+  data_type: type,
+  is_metadata: false,
+  is_multi_select: false,
+  is_system: true,
+  owner: { scope: 'system' },
+  specific_entity_type: null,
+  created_at: EPOCH,
+  updated_at: EPOCH,
+});
+
+const S = PROPERTY_OPTION_IDS.STATUS;
+function task(
+  id: number,
+  name: string,
+  status: string,
+  due?: number,
+  who = 'mara.lopez',
+  // false: no one assigned; the card names the creator (`who`).
+  assigned = true
+): TaskEntityWithProperties {
+  const person = `macro|${who}@example.test`;
+  const properties = [
+    {
+      id: `assignees-${id}`,
+      definition: {
+        ...definition(SYSTEM_PROPERTY_IDS.ASSIGNEES, 'Assignees', 'ENTITY'),
+        is_multi_select: true,
+        specific_entity_type: 'USER',
+      },
+      value: {
+        type: 'EntityReference',
+        value: assigned ? [{ entity_type: 'USER', entity_id: person }] : [],
+      },
+    },
+    {
+      id: `status-${id}`,
+      definition: definition(
+        SYSTEM_PROPERTY_IDS.STATUS,
+        'Status',
+        'SELECT_STRING'
+      ),
+      value: { type: 'SelectOption', value: [status] },
+    },
+    ...(due === undefined
+      ? []
+      : [
+          {
+            id: `due-${id}`,
+            definition: definition(
+              SYSTEM_PROPERTY_IDS.DUE_DATE,
+              'Due Date',
+              'DATE'
+            ),
+            value: {
+              type: 'Date',
+              value: new Date(due).toISOString(),
+              has_time: true,
+            },
+          },
+        ]),
+  ] as unknown as SoupProperty[];
+  return {
+    id: `00000000-0000-0000-0000-0000000002${String(id).padStart(2, '0')}`,
+    name,
+    ownerId: person,
+    type: 'document',
+    fileType: 'md',
+    subType: { type: 'task', is_completed: status === S.COMPLETED },
+    createdAt: new Date(NOW - 48 * HOUR).toISOString(),
+    properties,
+  } as unknown as TaskEntityWithProperties;
+}
+
+const GROUPS: {
+  id: string;
+  label: string;
+  tasks: TaskEntityWithProperties[];
+}[] = [
+  {
+    id: 'overdue',
+    label: 'Overdue',
+    tasks: [
+      task(
+        1,
+        'Fix captions on reel 4',
+        S.IN_PROGRESS,
+        NOW - 5.5 * HOUR,
+        'ari.chen'
+      ),
+    ],
+  },
+  {
+    id: 'next_24_hours',
+    label: 'Due in the next 24 hours',
+    tasks: [
+      task(
+        2,
+        'Color pass on product demo',
+        S.NOT_STARTED,
+        NOW + 5 * HOUR,
+        'jon.reyes'
+      ),
+      task(3, 'Thumbnail set for launch', S.IN_REVIEW, NOW + 20 * HOUR),
+    ],
+  },
+  {
+    id: 'next_2_5_days',
+    label: 'Due in the next 2\u20135 days',
+    tasks: [task(4, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR)],
+  },
+  {
+    id: 'no_due_date',
+    label: 'No due date',
+    tasks: [
+      task(5, 'How we use tasks at Quewd', S.NOT_STARTED),
+      task(6, 'Intro to tasks', S.NOT_STARTED, undefined, 'sam.ortiz', false),
+    ],
+  },
+];
+
+const PAGES = [
+  task(7, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
+  task(8, 'How we use tasks at Quewd', S.NOT_STARTED),
+];
+
+function TaskPages() {
+  return (
+    <main class="mx-auto flex max-w-[640px] flex-col gap-4 py-6 text-ink">
+      <For each={PAGES}>
+        {(entity) => (
+          <div role="region" aria-label={`Task page: ${entity.name}`}>
+            <TaskPageHeadView
+              title={entity.name}
+              properties={() =>
+                (entity.properties ?? []).map((sp) =>
+                  soupPropertyToProperty(sp)
+                )
+              }
+            />
+          </div>
+        )}
+      </For>
+    </main>
+  );
+}
+
+function Fixture() {
+  if (new URLSearchParams(location.search).has('page')) return <TaskPages />;
+  return (
+    <main class="mx-auto max-w-[640px] text-ink">
+      <div class="quew-card-list" role="grid" aria-label="Task cards">
+        <For each={GROUPS}>
+          {(group) => (
+            <section aria-label={group.label}>
+              <TaskGroupHeader
+                row={{
+                  kind: 'group-header',
+                  id: `group-${group.id}`,
+                  groupId: group.id,
+                  label: group.label,
+                  count: group.tasks.length,
+                }}
+                groupBy="due_window"
+                cards
+                expanded
+                focused={false}
+                columnCount={1}
+                onFocus={() => {}}
+                onToggle={() => {}}
+              />
+              <For each={group.tasks}>
+                {(entity) => (
+                  <Entity.Root
+                    role="row"
+                    aria-label={entity.name}
+                    entity={entity}
+                    class="soup-list-entity @container/entity relative group/narrow flex flex-col rounded-xl quew-card-row"
+                  >
+                    <QuewCardLayout
+                      entity={entity}
+                      calendar={() => calendar}
+                      now={() => NOW}
+                      unread={false}
+                      isShared={false}
+                      hasNotifications={false}
+                      showHitSnippet={false}
+                      setSnippetContainerRef={() => {}}
+                      chars={0}
+                    />
+                  </Entity.Root>
+                )}
+              </For>
+            </section>
+          )}
+        </For>
+      </div>
+    </main>
+  );
+}
+
+render(
+  () => (
+    <QueryClientProvider client={queryClient}>
+      <AnalyticsContextProvider>
+        <PosthogProvider>
+          <UserContextProvider>
+            <EmailLinksContextProvider>
+              <TagSetsProvider tagSets={() => []}>
+                <SoupEntityMenuOpenerProvider value={{ open: () => {} }}>
+                  <Fixture />
+                </SoupEntityMenuOpenerProvider>
+              </TagSetsProvider>
+            </EmailLinksContextProvider>
+          </UserContextProvider>
+        </PosthogProvider>
+      </AnalyticsContextProvider>
+    </QueryClientProvider>
+  ),
+  document.getElementById('root')!
+);

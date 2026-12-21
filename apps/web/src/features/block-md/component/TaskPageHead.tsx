@@ -68,6 +68,15 @@ function firstOptionId(property: Property | undefined) {
 export function TaskPageHead(props: { title: JSX.Element }) {
   const { documentId } = useMarkdownDocument();
   const { properties } = useEntityProperties(documentId(), 'TASK', false);
+  return <TaskPageHeadView title={props.title} properties={properties} />;
+}
+
+/** The header card from the task's properties alone (also used by fixtures). */
+export function TaskPageHeadView(props: {
+  title: JSX.Element;
+  properties: () => Property[];
+}) {
+  const properties = () => props.properties();
   const now = useSecondClock();
 
   const statusOptionId = () =>
@@ -172,7 +181,8 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />
       </div>
-      <Show when={ticking()}>
+      {/* No due date yet: the clock's place says what it waits on. */}
+      <Show when={ticking() || clock().state === 'waiting'}>
         <div class="task-page-head-clock">
           <QuewClock clock={clock()} variant="boxes" />
         </div>

@@ -3,7 +3,7 @@ import { usePropertiesContext } from '@property/context/PropertiesContext';
 import type { Property as PropertyType } from '@property/types';
 import { getEntityValues, hasValue } from '@property/utils';
 import { cn, Layer } from '@ui';
-import { type Accessor, Match, Show, Switch } from 'solid-js';
+import { type Accessor, type JSX, Match, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { SYSTEM_PROPERTY_IDS } from '../constants';
 import { PropertyEmptyIcon } from '../extractors/PropertyEmpty';
@@ -19,6 +19,8 @@ export function ListPropertyValue(props: {
   onFilterByUser?: (userId: string) => void;
   /** Text shown with the date icon in place of the value, such as a range. */
   valueText?: string;
+  /** Shown while the value is empty, in place of the property's name. */
+  emptyText?: JSX.Element;
   /** The editor the cell opens instead of the property's own. */
   editor?: typeof Property.PopoverEditor;
   /** A line added under the value in its hover card. */
@@ -70,6 +72,7 @@ export function ListPropertyValue(props: {
           class={props.class}
           onFilterByUser={props.onFilterByUser}
           valueText={props.valueText}
+          emptyText={props.emptyText}
           editor={props.editor}
           hoverNote={props.hoverNote}
         />
@@ -84,6 +87,7 @@ function ListPropertyCell(props: {
   class?: string;
   onFilterByUser?: (userId: string) => void;
   valueText?: string;
+  emptyText?: JSX.Element;
   editor?: typeof Property.PopoverEditor;
   hoverNote?: string;
 }) {
@@ -168,7 +172,7 @@ function ListPropertyCell(props: {
                     aria-hidden="true"
                     class="min-w-0 flex-1 truncate opacity-50 @max-[840px]/u-list:hidden"
                   >
-                    {props.property().displayName}
+                    {props.emptyText ?? props.property().displayName}
                   </span>
                 </>
               }
