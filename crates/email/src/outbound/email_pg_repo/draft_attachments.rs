@@ -1,4 +1,5 @@
 use super::EmailPgRepo;
+use crate::domain::attachment_content_id::attachment_content_ids;
 use crate::domain::{draft_attachments::*, models::UserProvider};
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -94,8 +95,8 @@ impl DraftAttachmentRepository for EmailPgRepo {
                 + COALESCE((SELECT sum(a.size_bytes)::bigint FROM email_attachments_fwd f JOIN email_attachments a ON a.id = f.attachment_id WHERE f.message_id = $1),0)
                 + COALESCE((SELECT sum(a.size_bytes)::bigint FROM email_attachments a WHERE a.message_id = $1
                     AND NOT EXISTS (SELECT 1 FROM email_draft_attachment_removals r WHERE r.message_id = $1 AND (r.provider_id = a.provider_attachment_id OR trim(both '<>' from r.content_id) = trim(both '<>' from a.content_id)))
-                    AND NOT EXISTS (SELECT 1 FROM email_attachments_drafts d WHERE d.draft_id = $1 AND trim(both '<>' from a.content_id) = COALESCE(trim(both '<>' from d.content_id),d.id::text || '@attachments.macro.com'))
-                    AND NOT EXISTS (SELECT 1 FROM email_attachments_fwd f JOIN email_attachments original ON original.id=f.attachment_id WHERE f.message_id = $1 AND (trim(both '<>' from a.content_id) = f.attachment_id::text || '@attachments.macro.com' OR trim(both '<>' from a.content_id)=trim(both '<>' from original.content_id)))),0) AS "total!"
+                    AND NOT EXISTS (SELECT 1 FROM email_attachments_drafts d WHERE d.draft_id = $1 AND email_attachment_cid_matches(a.content_id,d.content_id,d.id))
+                    AND NOT EXISTS (SELECT 1 FROM email_attachments_fwd f JOIN email_attachments original ON original.id=f.attachment_id WHERE f.message_id = $1 AND (email_attachment_cid_matches(a.content_id,NULL,f.attachment_id) OR trim(both '<>' from a.content_id)=trim(both '<>' from original.content_id)))),0) AS "total!"
         "#,draft).fetch_one(&mut *tx).await.map_err(db_error)?;
         let already_forwarded = if let AttachmentChange::Forward(source) = &change {
             sqlx::query_scalar!("SELECT EXISTS(SELECT 1 FROM email_attachments_fwd WHERE message_id = $1 AND attachment_id = $2) AS \"exists!\"",draft,source.id).fetch_one(&mut *tx).await.map_err(db_error)?
@@ -177,8 +178,8 @@ impl DraftAttachmentRepository for EmailPgRepo {
                 // Re-adding a removed file restores both its Quewd and original
                 // inline Content-ID, rather than retaining a delete intention.
                 sqlx::query!(r#"DELETE FROM email_draft_attachment_removals r WHERE r.message_id=$1 AND
-                    (trim(both '<>' from r.content_id)=$2 OR trim(both '<>' from r.content_id)=(SELECT trim(both '<>' from content_id) FROM email_attachments WHERE id=$3))"#,
-                    draft,format!("{}@attachments.macro.com",source.id),source.id).execute(&mut *tx).await.map_err(db_error)?;
+                    (trim(both '<>' from r.content_id)=ANY($2) OR trim(both '<>' from r.content_id)=(SELECT trim(both '<>' from content_id) FROM email_attachments WHERE id=$3))"#,
+                    draft,&attachment_content_ids(source.id)[..],source.id).execute(&mut *tx).await.map_err(db_error)?;
                 sqlx::query!("INSERT INTO email_attachments_fwd (message_id,attachment_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",draft,source.id).execute(&mut *tx).await.map_err(db_error)?;
             }
             AttachmentChange::Remove {
@@ -189,12 +190,7 @@ impl DraftAttachmentRepository for EmailPgRepo {
                 if row.is_none() {
                     return Err(AttachmentError::NotFound);
                 }
-                content_removal(
-                    &mut tx,
-                    draft,
-                    &format!("{attachment_id}@attachments.macro.com"),
-                )
-                .await?;
+                content_removal(&mut tx, draft, &attachment_content_ids(attachment_id)).await?;
                 // Inline forwarded files keep their original Content-ID.
                 let cid = sqlx::query_scalar!(
                     "SELECT content_id FROM email_attachments WHERE id = $1",
@@ -205,7 +201,7 @@ impl DraftAttachmentRepository for EmailPgRepo {
                 .map_err(db_error)?
                 .flatten();
                 if let Some(cid) = cid {
-                    content_removal(&mut tx, draft, cid.trim_matches(['<', '>'])).await?;
+                    content_removal(&mut tx, draft, &[cid]).await?;
                 }
             }
             AttachmentChange::Remove {
@@ -218,9 +214,10 @@ impl DraftAttachmentRepository for EmailPgRepo {
                     content_removal(
                         &mut tx,
                         draft,
-                        &upload
-                            .content_id
-                            .unwrap_or_else(|| format!("{attachment_id}@attachments.macro.com")),
+                        &upload.content_id.map_or_else(
+                            || attachment_content_ids(attachment_id).to_vec(),
+                            |cid| vec![cid],
+                        ),
                     )
                     .await?;
                 } else {
@@ -251,12 +248,15 @@ impl DraftAttachmentRepository for EmailPgRepo {
     }
 }
 
+/// Records the draft's removal of a file under each Content-ID it may carry.
 async fn content_removal(
     tx: &mut Transaction<'_, Postgres>,
     draft: Uuid,
-    cid: &str,
+    cids: &[impl AsRef<str>],
 ) -> Result<(), AttachmentError> {
-    let cid = cid.trim_matches(['<', '>']);
-    sqlx::query!("INSERT INTO email_draft_attachment_removals (id,message_id,content_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",quewd_uuid::generate_uuid_v7(),draft,cid).execute(&mut **tx).await.map_err(db_error)?;
+    for cid in cids {
+        let cid = cid.as_ref().trim_matches(['<', '>']);
+        sqlx::query!("INSERT INTO email_draft_attachment_removals (id,message_id,content_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",quewd_uuid::generate_uuid_v7(),draft,cid).execute(&mut **tx).await.map_err(db_error)?;
+    }
     Ok(())
 }

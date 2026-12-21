@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO email_attachment_blobs(attachment_id,object_key,sha256,size_bytes)\n            SELECT a.id,u.s3_key,u.sha,u.size::bigint FROM email_attachments a JOIN email_attachments_drafts u\n                ON u.draft_id=a.message_id AND email_attachment_cid_matches(a.content_id,u.content_id,u.id)\n            WHERE a.message_id=$1 AND NOT u.upload_pending\n            ON CONFLICT(attachment_id) DO UPDATE SET object_key=EXCLUDED.object_key,sha256=EXCLUDED.sha256,size_bytes=EXCLUDED.size_bytes",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2554aa28ecd78f24058f26630649a011d09563f91ee12e2cf9af71a170319da8"
+}
