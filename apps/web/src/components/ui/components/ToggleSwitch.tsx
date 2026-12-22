@@ -104,7 +104,7 @@ export const ToggleSwitch = (props: ToggleSwitchProps): JSX.Element => {
       <KobalteSwitch.Input class="peer sr-only" />
       <KobalteSwitch.Control
         class={cn(
-          'relative shrink-0 rounded-full border border-border-secondary bg-border-tertiary transition-colors duration-150 ease-out data-checked:border-(--quewd-brand-azure) data-checked:bg-(--quewd-brand-azure) data-invalid:border-failure peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent motion-reduce:transition-none',
+          'relative shrink-0 rounded-full border border-border-secondary bg-border-tertiary transition-colors duration-150 ease-out data-checked:border-accent data-checked:bg-accent data-invalid:border-failure peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent motion-reduce:transition-none',
           sizing().control,
           local.controlClass
         )}
