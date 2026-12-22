@@ -4,6 +4,7 @@ import type { BackgroundEffect } from '@core/media/background-effect';
 import { isMobile } from '@core/mobile/isMobile';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
+import CaretLeft from '@icon/system/regular/caret-left.svg';
 import { Telemetry } from '@quewd/observability';
 import { Button, Input } from '@ui';
 import { CallIcon as Phone } from '@ui/icons';
@@ -215,15 +216,18 @@ export function MeetingPage(props: {
       }
     >
       <Show when={isMobile() && inCall()}>
-        <header class="absolute inset-x-0 top-[calc(var(--safe-top,0px)+12px)] z-30 flex items-center justify-between px-(--mobile-chrome-gutter)">
-          <HeaderIsland class="h-11 px-1">
+        <header
+          data-mobile-header-bar=""
+          class="absolute inset-x-0 top-(--safe-top) z-30 flex h-(--mobile-header-button-size) items-center justify-between px-(--mobile-header-edge)"
+        >
+          <HeaderIsland data-header-icon="" class="justify-center !px-0">
             <Button
               variant="ghost"
               size="icon-lg"
               aria-label="Back"
               onClick={props.onBack}
             >
-              <ArrowLeft class="size-6" />
+              <CaretLeft class="size-6" />
             </Button>
           </HeaderIsland>
           <div class="flex items-center gap-2">

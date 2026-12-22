@@ -47,7 +47,9 @@ export function MobileListLayout(props: {
           <header
             ref={setHeader}
             data-mobile-list-header
-            class={`pointer-events-none absolute inset-x-0 z-split-panel-chrome min-w-0 px-(--mobile-chrome-gutter) pb-3 ${parentInset ? 'pt-0' : 'pt-[calc(var(--safe-top,0px)+0.5rem)]'}`}
+            // The measured phone header (index.css --mobile-header-*).
+            data-mobile-header-bar=""
+            class={`pointer-events-none absolute inset-x-0 z-split-panel-chrome min-w-0 px-(--mobile-header-edge) pb-3 ${parentInset ? 'pt-0' : 'pt-(--safe-top)'}`}
             style={{
               top: parentInset?.() ?? '0px',
               'padding-left':
@@ -56,7 +58,7 @@ export function MobileListLayout(props: {
                   : undefined,
             }}
           >
-            <div class="pointer-events-auto flex min-h-10 min-w-0 flex-col">
+            <div class="pointer-events-auto flex min-h-(--mobile-header-button-size) min-w-0 flex-col">
               {content()}
             </div>
           </header>

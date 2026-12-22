@@ -40,7 +40,8 @@ export function ChannelDetailLayout(props: {
         <div
           ref={setHeader}
           data-channel-detail-header
-          class="shrink-0 touch:pointer-events-none touch:absolute touch:inset-x-0 touch:top-0 touch:z-split-panel-chrome touch:px-(--mobile-chrome-gutter) touch:pt-[calc(var(--safe-top,0px)+0.5rem)] touch:pb-3"
+          data-mobile-header-bar=""
+          class="shrink-0 touch:pointer-events-none touch:absolute touch:inset-x-0 touch:top-0 touch:z-split-panel-chrome touch:px-(--mobile-header-edge) touch:pt-(--safe-top) touch:pb-3"
         >
           {props.header}
         </div>

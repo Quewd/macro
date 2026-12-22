@@ -1017,8 +1017,10 @@ function TopBar(
           hasOverlayTitleBar() && 'not-touch:h-11',
           local.touch && 'touch:flex',
           local.class,
+          // The measured phone header (index.css --mobile-header-*): 44px
+          // buttons 20px from each edge, centred 22px under the safe area.
           floats() &&
-            'touch:pointer-events-none touch:absolute touch:inset-x-0 touch:top-0 touch:z-split-panel-chrome touch:h-auto touch:min-h-0 touch:gap-2 touch:px-(--mobile-chrome-gutter) touch:pt-[calc(var(--safe-top,0px)+0.5rem)] touch:pb-3'
+            'touch:pointer-events-none touch:absolute touch:inset-x-0 touch:top-0 touch:z-split-panel-chrome touch:h-auto touch:min-h-0 touch:gap-2 touch:px-(--mobile-header-edge) touch:pt-(--safe-top) touch:pb-3'
         )}
         style={
           floats() && inset.offset() > 0
@@ -1028,6 +1030,7 @@ function TopBar(
               : undefined
         }
         data-view-shell-top-bar=""
+        data-mobile-header-bar={floats() ? '' : undefined}
       >
         {local.navigation ?? <ViewNavigationControls />}
         {/* Desktop's title row ends in icons only (ChatGPT's): More, Share,

@@ -466,13 +466,16 @@ export const SoupView = (props: SoupViewProps) => {
           <Show
             when={!isTouchDevice()}
             fallback={
-              <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 flex-col gap-2 pt-[calc(var(--safe-top,0px)+0.5rem)]">
+              <header
+                data-mobile-header-bar=""
+                class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 flex-col gap-2 pt-(--safe-top)"
+              >
                 {/* The phone website names the page, centred, as ChatGPT,
                     Claude and Grok do; Search shows its field there instead. */}
                 <Show when={showsMobileTitle()}>
                   <h1
                     // Level with the menu button the phone shell pins top left.
-                    class="flex h-11 items-center justify-center truncate px-16 text-base font-semibold text-ink"
+                    class="flex h-(--mobile-header-button-size) items-center justify-center truncate px-16 text-base font-semibold text-ink"
                     data-soup-mobile-title=""
                   >
                     {props.viewName}

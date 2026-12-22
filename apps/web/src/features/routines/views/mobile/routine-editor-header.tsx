@@ -22,7 +22,7 @@ export function MobileRoutineEditorHeader(props: {
           </Show>
           <Show when={props.actions}>
             {(actions) => (
-              <MobileHeader.Island class="size-10 justify-center !px-0">
+              <MobileHeader.Island data-header-icon="" class="justify-center !px-0">
                 {actions()}
               </MobileHeader.Island>
             )}

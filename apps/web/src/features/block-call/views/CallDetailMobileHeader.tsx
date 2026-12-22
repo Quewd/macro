@@ -48,7 +48,7 @@ export function CallDetailMobileHeader(props: {
         <StaticSplitLabel label={name()} />
       </SplitHeaderLeft>
       <SplitHeaderRight>
-        <HeaderIsland class="size-10 justify-center !px-0">
+        <HeaderIsland data-header-icon="" class="justify-center !px-0">
           <SidePanel.Toggle />
         </HeaderIsland>
       </SplitHeaderRight>

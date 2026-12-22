@@ -7,7 +7,7 @@ export function MobileComposerControls(props: ParentProps) {
   return (
     <div
       data-composer-controls
-      class="phone-composer-controls flex h-9 w-full shrink-0 items-center gap-1"
+      class="phone-composer-controls flex h-11 w-full shrink-0 items-center gap-2"
       inert={state.collapsed()}
       aria-hidden={state.collapsed()}
     >
@@ -31,7 +31,7 @@ export function MobileComposerRestActions(props: ParentProps) {
       <div
         ref={setElement}
         data-composer-rest-actions
-        class="absolute top-1/2 right-1.5 z-10 flex -translate-y-1/2 items-center gap-1"
+        class="absolute top-1/2 right-3 z-10 flex -translate-y-1/2 items-center gap-2"
         role="group"
         aria-label={t('dictation.voiceAndSend')}
         onPointerDown={(event) => event.preventDefault()}

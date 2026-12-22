@@ -1160,11 +1160,14 @@ export function NotificationsView(props: NotificationsViewProps) {
               : 'calc(var(--safe-top, 0px) + 3.75rem)',
           }}
         >
-          <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex shrink-0 flex-col px-(--mobile-chrome-gutter) pt-[calc(var(--safe-top,0px)+0.5rem)]">
+          <header
+            data-mobile-header-bar=""
+            class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex shrink-0 flex-col px-(--mobile-header-edge) pt-(--safe-top)"
+          >
             {/* Phone website: menu left, centred title, as on the Quew and Q
                 lists; the filters and All/Unread sit on the row below. */}
             <Show when={isMobileWeb()}>
-              <div class="relative mb-2 flex h-10 items-center">
+              <div class="relative mb-2 flex h-(--mobile-header-button-size) items-center">
                 <MobileWebMenuButton />
                 <MobileWebTitle>{t('nav.notifications')}</MobileWebTitle>
               </div>

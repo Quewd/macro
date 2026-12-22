@@ -161,7 +161,7 @@ function Back(props: { onBack?: () => void } = {}) {
   return (
     <MobileHeaderIsland
       data-header-icon=""
-      class="size-10 justify-center !px-0"
+      class="justify-center !px-0"
     >
       <SplitBackButton onBack={props.onBack} />
     </MobileHeaderIsland>
@@ -176,7 +176,7 @@ function Info() {
       <MobileHeaderIsland
         data-header-icon=""
         class={cn(
-          'size-10 justify-center !px-0',
+          'justify-center !px-0',
           sidePanel?.isOpen() && 'text-accent'
         )}
       >
@@ -211,7 +211,7 @@ function More() {
           tabIndex={0}
           aria-label={t('qAssistant.moreActions')}
           aria-haspopup="dialog"
-          class={cn('size-10 justify-center !px-0', touchHitSlop)}
+          class={cn('justify-center !px-0', touchHitSlop)}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
