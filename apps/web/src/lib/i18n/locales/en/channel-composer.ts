@@ -5,7 +5,7 @@ export default {
   attachFiles: 'Attach files',
   gif: 'GIF',
   create: 'Create',
-  newTask: 'New Quew',
+  newTask: 'New task',
   newPoll: 'New poll',
   newForm: 'New form',
   newDocument: 'New document',

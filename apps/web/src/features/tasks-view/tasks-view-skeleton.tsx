@@ -5,11 +5,14 @@ import { t } from '@app/lib/i18n';
 export function TasksViewSkeleton() {
   return (
     <ViewSkeleton.Root asidePreferenceKey="tasks">
-      <ViewSkeleton.Sidebar title={t('nav.tasks')} createLabel="New Quew" />
+      <ViewSkeleton.Sidebar
+        title={t('nav.tasks')}
+        createLabel={t('tasks.newQuew')}
+      />
       <ViewSkeleton.Main
-        title="My Quews"
+        title="My tasks"
         controls={[1, 3, 2, '+ New ⌄', 1]}
-        searchPlaceholder="Search Quews"
+        searchPlaceholder="Search tasks"
       />
     </ViewSkeleton.Root>
   );

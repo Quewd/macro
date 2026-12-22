@@ -35,7 +35,7 @@ function fallbackBreadcrumbName(target: EntityDetailTarget) {
   if (target.fallbackName) return target.fallbackName;
 
   if (target.type === 'document' && target.subType?.type === 'task') {
-    return 'New Quew';
+    return 'New task';
   }
   if (
     target.type === 'channel' ||

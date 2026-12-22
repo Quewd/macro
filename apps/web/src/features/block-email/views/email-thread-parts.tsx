@@ -163,8 +163,8 @@ export function EmailThreadActions(props: {
           <HeaderActionButton
             grouped
             size="icon-md"
-            tooltip="Create Quew"
-            label="Create Quew"
+            tooltip="Create task"
+            label="Create task"
             onClick={props.onCreateTask}
             icon={<TaskIcon class="size-3.5 shrink-0 pointer-events-none" />}
           />

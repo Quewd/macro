@@ -43,7 +43,7 @@ export default {
   ask_tags_order: 'Order',
   ask_tags_spokesperson: 'Spokesperson',
   ask_tags_script: 'Script',
-  ask_tags_quew: 'Quew',
+  ask_tags_quew: 'Tasks',
   ask_tags_schedule: 'Schedule',
   ask_tags_bulk: 'Bulk',
   ask_tags_studio: 'Studio',
@@ -52,7 +52,7 @@ export default {
   ask_tags_spending: 'Spending',
   ask_orderSpokesperson: 'Order a spokesperson video',
   ask_scriptToOrder: 'Turn my script into an order',
-  ask_checkQuew: 'Check my Quew',
+  ask_checkQuew: 'Check my tasks',
   ask_schedulePlan: 'Schedule my plan',
   ask_monthOfContent: 'Plan a month of content',
   ask_editInStudio: 'Edit my video in Studio',
@@ -144,7 +144,7 @@ export default {
   funnelEvent_now: 'just now',
   faq_receive_q: 'How do I receive my order?',
   faq_receive_a:
-    'Service orders live in your Quew, where you can send requirements, review deliveries, and request included revisions. For digital products, open Orders in your account menu to find your order and available files.',
+    'Service orders live in quewd., where you can send requirements, review deliveries, and request included revisions. For digital products, open Orders in your account menu to find your order and available files.',
   faq_countdown_q: 'When does the delivery countdown start?',
   faq_countdown_a:
     'The selected package’s delivery window begins after you submit the requirements or we explicitly skip them. Your order shows the due date once that countdown starts.',

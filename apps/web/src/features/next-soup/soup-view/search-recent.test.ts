@@ -18,7 +18,7 @@ describe('search recent names', () => {
     );
     expect(
       searchRecentName(entity({ type: 'document', subType: { type: 'task' } }))
-    ).toBe('Untitled Quew');
+    ).toBe('Untitled task');
     expect(searchRecentName(entity({ type: 'crm_contact' }))).toBe(
       'Unnamed contact'
     );

@@ -1,8 +1,8 @@
 export default {
   emailTeam: 'Email everyone',
   email: 'Email',
-  addTask: 'Add Quew',
-  task: 'Quew',
+  addTask: 'Add task',
+  task: 'Task',
   sharing: 'Sharing',
   share: 'Share',
   shareTooltip: 'Send to a channel or a direct message',

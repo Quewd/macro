@@ -219,9 +219,10 @@ export type TaskClockUnit = {
  * - running: counting down to the deadline (whole-day tasks: end of day).
  * - late: past the deadline; counts up with a leading "+".
  * - stopped: in review (delivered), completed or canceled; no clock, a word.
- * - waiting: no due date yet; the clock's place reads "Waiting on order
- *   requirements" (legacy AWAITING_REQUIREMENTS wording). Display only: no
- *   order sets a task's due date yet (see proof requirements-gap.md).
+ * - waiting: no due date because the task's order is missing its
+ *   requirements; the clock's place reads "Waiting on order requirements"
+ *   (legacy AWAITING_REQUIREMENTS wording). Only for a task with an order.
+ * - none: no due date and no order waiting; no clock and no words.
  * `urgent` turns it red from 12 hours out, as legacy did.
  */
 export type TaskClock =
@@ -235,20 +236,22 @@ export type TaskClock =
       label: string;
     }
   | {
-      state: 'stopped' | 'waiting';
+      state: 'stopped' | 'waiting' | 'none';
       text: string;
       tone: 'done' | 'muted';
     };
 
 const URGENT_MS = 12 * HOUR_MS;
 
-/** Where the clock goes while a task has no due date. */
+/** Where the clock goes while a task's order waits on its requirements. */
 export const TASK_WAITING_ON_REQUIREMENTS = 'Waiting on order requirements';
 
 export function taskClock(input: {
   status: TaskCardStatus | undefined;
   deadline: number | null;
   now: number;
+  /** The task carries an order that is missing its requirements. */
+  awaitingRequirements?: boolean;
 }): TaskClock {
   if (input.status === 'completed')
     return { state: 'stopped', text: 'Complete', tone: 'done' };
@@ -257,11 +260,9 @@ export function taskClock(input: {
   if (input.status === 'in_review')
     return { state: 'stopped', text: 'In review', tone: 'muted' };
   if (input.deadline === null || !Number.isFinite(input.deadline))
-    return {
-      state: 'waiting',
-      text: TASK_WAITING_ON_REQUIREMENTS,
-      tone: 'muted',
-    };
+    return input.awaitingRequirements === true
+      ? { state: 'waiting', text: TASK_WAITING_ON_REQUIREMENTS, tone: 'muted' }
+      : { state: 'none', text: '', tone: 'muted' };
   const signed = input.deadline - input.now;
   const value = Math.abs(signed);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -279,6 +280,21 @@ export function taskClock(input: {
     text: `${late ? '+' : ''}${units.map((u) => u.value).join(':')}`,
     label: late ? 'Late by' : 'Time left',
   };
+}
+
+/**
+ * What the list card shows in the clock's place: the countdown to the due
+ * date, a closed card's word ("Complete"), "Waiting on order requirements"
+ * only when the task's order is missing them, or nothing.
+ */
+export function quewCardClockFace(input: {
+  closed: boolean;
+  hasCountdown: boolean;
+  awaitingRequirements: boolean;
+}): 'countdown' | 'closed' | 'waiting' | 'none' {
+  if (input.closed) return 'closed';
+  if (input.hasCountdown) return 'countdown';
+  return input.awaitingRequirements ? 'waiting' : 'none';
 }
 
 /**

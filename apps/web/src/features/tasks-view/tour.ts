@@ -6,7 +6,7 @@ export const TASKS_TOUR = defineTourTargets('tasks', ['filter']);
 
 export const tasksTour = defineViewTour({
   id: 'tasks',
-  title: 'Quew',
+  title: 'quewd.',
   connector: { kind: 'mcp', label: 'Linear', apps: ['linear'] },
   video: { youtubeId: 'gxJquVXRX5A', title: 'Quewd Tasks', duration: '1:35' },
   steps: [

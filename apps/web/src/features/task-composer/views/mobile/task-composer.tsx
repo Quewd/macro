@@ -113,7 +113,10 @@ export function MobileTaskComposer(props: {
             <TaskComposerParts.Attach />
           </div>
         </Show>
-        <div class="-mx-4 shrink-0 overflow-x-auto overscroll-x-contain scrollbar-hidden">
+        {/* The row scrolls sideways, which also clips it top and bottom:
+            4px of room each way keeps the chips' rims and 44px touch
+            targets whole without moving them. */}
+        <div class="-mx-4 -my-1 shrink-0 overflow-x-auto overscroll-x-contain py-1 scrollbar-hidden">
           <TaskComposerParts.Properties class="w-max flex-nowrap px-4" />
         </div>
       </EntityComposer.Main>

@@ -142,7 +142,7 @@ function TasksPanelControls(props: TasksHeaderProps) {
         </NavigationPanelActions>
       </Show>
       <NavigationPanelSearch
-        label="Search Quews"
+        label="Search tasks"
         value={state.search}
         onValueChange={(search) => setState('search', search)}
         focusResults={props.focusSearchResults}
@@ -161,7 +161,7 @@ export function TasksHeader(props: TasksHeaderProps) {
     scopeId: panel.splitHotkeyScope,
     enabled: () => panel.isPanelActive() && !isTouchDevice(),
     search: {
-      description: 'Search Quews',
+      description: 'Search tasks',
       run: () => {
         focusSearch?.();
         return true;
@@ -194,7 +194,7 @@ export function TasksHeader(props: TasksHeaderProps) {
         </Show>
         <ListHeaderSearch
           hideTrigger={hosted()}
-          label="Search Quews"
+          label="Search tasks"
           value={state.search}
           onValueChange={(search) => setState('search', search)}
           focusResults={props.focusSearchResults}
