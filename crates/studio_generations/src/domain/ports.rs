@@ -100,6 +100,16 @@ pub trait StudioService: Send + Sync + 'static {
         id: uuid::Uuid,
     ) -> impl Future<Output = Result<StudioGeneration, StudioError>> + Send;
 
+    /// Write the History row of an image whose row could not be written when
+    /// it was made, linking the Assets copy already filed (when the person
+    /// owns it) or filing one now. Writing the same record twice keeps one
+    /// row.
+    fn record(
+        &self,
+        principal: &CreationPrincipal,
+        record: image_generation::domain::models::PendingHistoryRecord,
+    ) -> impl Future<Output = Result<StudioGeneration, StudioError>> + Send;
+
     /// Link a row to its Assets copy; a row already linked keeps its copy.
     fn set_document(
         &self,
@@ -167,4 +177,10 @@ pub trait AssetsShelf: Send + Sync + 'static {
 
     /// Remove a copy this shelf just filed (another copy of the image won).
     async fn remove(&self, principal: &CreationPrincipal, document_id: &str) -> anyhow::Result<()>;
+
+    /// Whether `static_file_id` is a stored image.
+    async fn is_stored_image(&self, static_file_id: uuid::Uuid) -> anyhow::Result<bool>;
+
+    /// Whether the person `principal` acts for owns `document_id`.
+    async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool;
 }

@@ -184,4 +184,29 @@ impl AssetsShelf for StudioAssetsShelf {
             .await
             .map_err(|error| anyhow::anyhow!("studio copy not removed: {error}"))
     }
+
+    #[tracing::instrument(err, skip_all, fields(%static_file_id))]
+    async fn is_stored_image(&self, static_file_id: uuid::Uuid) -> anyhow::Result<bool> {
+        let content_type = self
+            .images
+            .content_type(&static_file_id.to_string())
+            .await?;
+        Ok(content_type.type_().as_str() == "image")
+    }
+
+    async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool {
+        let Ok(scope) = self.scope(principal) else {
+            return false;
+        };
+        self.documents
+            .entity_access_service
+            .generate_bot_entity_access_receipt::<OwnerAccessLevel>(
+                self.documents.actor,
+                scope,
+                document_id,
+                EntityType::Document,
+            )
+            .await
+            .is_ok()
+    }
 }

@@ -118,6 +118,10 @@ pub struct GenerateImageResponse {
     /// when the copy failed and the History row waits to be saved.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved_to_assets: Option<bool>,
+    /// Present when the image could not be written to Studio History: send
+    /// it to `POST /studio/generations/record` to keep it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history_retry: Option<crate::domain::models::PendingHistoryRecord>,
 }
 
 impl From<StoredGeneratedImage> for GenerateImageResponse {
@@ -132,6 +136,7 @@ impl From<StoredGeneratedImage> for GenerateImageResponse {
             note: image.note,
             studio_generation_id: None,
             saved_to_assets: None,
+            history_retry: None,
         }
     }
 }
@@ -342,8 +347,11 @@ pub async fn generate_image_handler<
     };
     let mut response = GenerateImageResponse::from(image);
     if let Some(recorded) = recorded {
-        response.studio_generation_id = Some(recorded.generation_id);
         response.saved_to_assets = Some(recorded.document_id.is_some());
+        match recorded.not_in_history {
+            Some(pending) => response.history_retry = Some(pending),
+            None => response.studio_generation_id = Some(recorded.generation_id),
+        }
     }
     Ok(Json(response))
 }

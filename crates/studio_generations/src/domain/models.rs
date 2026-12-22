@@ -175,6 +175,10 @@ pub enum StudioError {
     /// The copy into Assets did not go through; the row is unchanged.
     #[error("not saved to Assets")]
     AssetsUnavailable,
+    /// The image is made and paid for but its History row could not be
+    /// written; the record sent back keeps it on a retry.
+    #[error("not saved to Studio History")]
+    NotRecorded(Box<image_generation::domain::models::PendingHistoryRecord>),
     /// Storage failed.
     #[error("internal error")]
     Internal(rootcause::Report),

@@ -118,4 +118,7 @@ pub struct RecordedImage {
     /// The copy in the person's Studio folder in Assets; `None` when the copy
     /// failed and the row waits to be saved.
     pub document_id: Option<String>,
+    /// Set when the History row could not be written: the image is still
+    /// answered, and this records it on a retry.
+    pub not_in_history: Option<crate::domain::models::PendingHistoryRecord>,
 }

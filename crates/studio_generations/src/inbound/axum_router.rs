@@ -10,6 +10,7 @@ use axum::{
     routing::{get, patch, post},
 };
 use chrono::{DateTime, Utc};
+use image_generation::domain::models::PendingHistoryRecord;
 use image_generation::inbound::axum_router::{
     GenerateImageAspectRatio, GenerateImageFailure, GenerateImageReference,
 };
@@ -113,6 +114,10 @@ pub struct StudioErrorBody {
     pub error: String,
     /// Stable failure code.
     pub code: String,
+    /// With `history_unavailable`: the made image, to send to
+    /// `POST /studio/generations/record` so it is kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<PendingHistoryRecord>,
 }
 
 /// Build the Studio router.
@@ -121,6 +126,7 @@ pub struct StudioErrorBody {
 /// - `GET /studio/generations`: the caller's History, newest first.
 /// - `PATCH|DELETE /studio/generations/{id}`: link to Assets, or remove.
 /// - `POST /studio/generations/{id}/assets`: copy into the Studio folder.
+/// - `POST /studio/generations/record`: keep a made image whose row failed.
 /// - `GET|PUT /studio/assets-folder`: the folder Studio saves into.
 pub fn studio_router<S, Auth, T>(state: StudioRouterState<S, Auth>) -> Router<T>
 where
@@ -141,6 +147,10 @@ where
         .route(
             "/studio/generations/{id}/assets",
             post(save_to_assets_handler::<S, Auth>),
+        )
+        .route(
+            "/studio/generations/record",
+            post(record_handler::<S, Auth>),
         )
         .route(
             "/studio/assets-folder",
@@ -287,6 +297,32 @@ pub async fn save_to_assets_handler<S: StudioService, Auth: QuewdAuthorizationSe
     Ok(Json(generation))
 }
 
+/// Keep a made image whose History row could not be written, as the image
+/// call answered it (`historyRetry`): writes the caller's row once and
+/// links the Assets copy already made when the caller owns it.
+#[utoipa::path(
+    post,
+    path = "/studio/generations/record",
+    operation_id = "studio_record",
+    tag = "studio",
+    request_body = PendingHistoryRecord,
+    responses(
+        (status = 200, body = StudioGeneration),
+        (status = 400, body = StudioErrorBody),
+        (status = 503, body = StudioErrorBody),
+    )
+)]
+pub async fn record_handler<S: StudioService, Auth: QuewdAuthorizationService>(
+    State(state): State<StudioRouterState<S, Auth>>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    body: Result<Json<PendingHistoryRecord>, JsonRejection>,
+) -> Result<Json<StudioGeneration>, StudioError> {
+    let Json(record) = body.map_err(|r| bad_request(&r))?;
+    let principal = CreationPrincipal::User(user.authorization.user.macro_user_id.clone());
+    let generation = state.service.record(&principal, record).await?;
+    Ok(Json(generation))
+}
+
 /// Remove one of the caller's History rows; its Assets copy stays.
 #[utoipa::path(
     delete,
@@ -391,7 +427,16 @@ pub async fn delete_assets_folder_handler<S: StudioService, Auth: QuewdAuthoriza
 
 impl IntoResponse for StudioError {
     fn into_response(self) -> Response {
+        let mut record = None;
         let (status, code, message) = match self {
+            StudioError::NotRecorded(pending) => {
+                record = Some(*pending);
+                (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "history_unavailable",
+                    "Made, but not saved to Studio History; try again".to_string(),
+                )
+            }
             StudioError::Image(error) => return GenerateImageFailure::from(error).into_response(),
             StudioError::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found".to_string()),
             StudioError::BadRequest(message) => (StatusCode::BAD_REQUEST, "bad_request", message),
@@ -419,6 +464,7 @@ impl IntoResponse for StudioError {
             Json(StudioErrorBody {
                 error: message,
                 code: code.to_string(),
+                record,
             }),
         )
             .into_response()

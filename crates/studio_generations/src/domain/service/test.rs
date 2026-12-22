@@ -20,6 +20,10 @@ struct MemoryRepo {
     rows: Mutex<Vec<(String, StudioGeneration)>>,
     /// Each person's saved Studio folder.
     folders: Mutex<std::collections::HashMap<String, String>>,
+    /// How many writes fail before writes go through again.
+    failing_inserts: std::sync::atomic::AtomicUsize,
+    /// Signalled when a row is linked to its copy.
+    linked: tokio::sync::Notify,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -34,6 +38,18 @@ impl StudioRepo for Arc<MemoryRepo> {
         user_id: &QuewdUserIdStr<'_>,
         g: &NewStudioGeneration,
     ) -> Result<StudioGeneration, MemoryErr> {
+        use std::sync::atomic::Ordering;
+        if self
+            .failing_inserts
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+            .is_ok()
+        {
+            return Err(MemoryErr);
+        }
+        // As in Postgres: a row id is taken once, whoever holds it.
+        if self.rows.lock().unwrap().iter().any(|(_, row)| row.id == g.id) {
+            return Err(MemoryErr);
+        }
         let row = StudioGeneration {
             id: g.id,
             tool: g.tool.clone(),
@@ -101,6 +117,7 @@ impl StudioRepo for Arc<MemoryRepo> {
             })
             .map(|(_, row)| {
                 row.document_id = Some(document_id.to_string());
+                self.linked.notify_one();
                 row.clone()
             }))
     }
@@ -148,6 +165,9 @@ impl StudioRepo for Arc<MemoryRepo> {
     }
 }
 
+/// The stored image's address, as the static file service answers it.
+const STORED_URL: &str = "https://static.example.test/file/00000000-0000-0000-0000-000000000000";
+
 /// Stands in for the paid image model: never calls a provider.
 struct FakeImages {
     refuse: bool,
@@ -169,7 +189,7 @@ impl ImageGenerationService for FakeImages {
             markdown: String::new(),
             static_file: StoredImage {
                 id: uuid::Uuid::nil(),
-                url: "https://static.example.test/fox.png".into(),
+                url: STORED_URL.into(),
             },
             mime_type: "image/png".into(),
             size_bytes: 10,
@@ -327,7 +347,7 @@ async fn an_assistant_image_lands_only_in_its_requesters_history() {
         ("image", "nano-banana", "a blue whale")
     );
     assert_eq!(row.aspect_ratio.as_deref(), Some("3:4"));
-    assert_eq!(row.url, "https://static.example.test/fox.png");
+    assert_eq!(row.url, STORED_URL);
     assert_eq!(row.static_file_id, Some(uuid::Uuid::nil()));
 }
 
@@ -346,6 +366,10 @@ struct FakeShelf {
     down: bool,
     /// Another device links this row while this shelf is filing.
     other_device: Option<(Arc<MemoryRepo>, String, uuid::Uuid)>,
+    /// Filing waits for this before it goes through (a slow Assets).
+    hold: Option<Arc<tokio::sync::Notify>>,
+    /// Signalled when a copy is taken back.
+    took_back: tokio::sync::Notify,
 }
 
 fn owner(principal: &CreationPrincipal) -> String {
@@ -380,6 +404,9 @@ impl AssetsShelf for FakeShelf {
         {
             return Ok(Filed::FolderGone);
         }
+        if let Some(hold) = &self.hold {
+            hold.notified().await;
+        }
         if let Some((repo, user, id)) = &self.other_device {
             let user = QuewdUserIdStr::parse_from_str(user).unwrap();
             repo.set_document(&user, *id, "doc-other-device")
@@ -401,7 +428,27 @@ impl AssetsShelf for FakeShelf {
         document_id: &str,
     ) -> anyhow::Result<()> {
         self.removed.lock().unwrap().push(document_id.to_string());
+        self.took_back.notify_one();
         Ok(())
+    }
+
+    async fn is_stored_image(&self, _static_file_id: uuid::Uuid) -> anyhow::Result<bool> {
+        Ok(true)
+    }
+
+    async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool {
+        // Copies are named doc-1, doc-2, ... in filing order.
+        let Some(index) = document_id
+            .strip_prefix("doc-")
+            .and_then(|n| n.parse::<usize>().ok())
+        else {
+            return false;
+        };
+        self.filed
+            .lock()
+            .unwrap()
+            .get(index.wrapping_sub(1))
+            .is_some_and(|(who, _, _)| *who == owner(principal))
     }
 }
 
@@ -651,4 +698,194 @@ async fn a_link_never_replaces_the_first_copy() {
 
     assert_eq!(first.document_id.as_deref(), Some("doc-first"));
     assert_eq!(second.document_id.as_deref(), Some("doc-first"));
+}
+
+fn studio_service(
+    repo: &Arc<MemoryRepo>,
+    shelf: &Arc<FakeShelf>,
+) -> StudioServiceImpl<Arc<MemoryRepo>, FakeImages> {
+    StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }))
+        .with_shelf(shelf.clone())
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_slow_copy_never_holds_up_the_image_and_is_linked_when_it_lands() {
+    let repo = Arc::new(MemoryRepo::default());
+    let hold = Arc::new(tokio::sync::Notify::new());
+    let shelf = Arc::new(FakeShelf {
+        hold: Some(hold.clone()),
+        ..FakeShelf::default()
+    });
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+    let b = person("studio-b@test.com");
+
+    let started = tokio::time::Instant::now();
+    let recorded = assistant
+        .record(&b, "a whale", None, &made_image().await)
+        .await
+        .unwrap();
+    // Answered at the time limit, kept in History, not yet in Assets.
+    assert_eq!(started.elapsed(), crate::domain::service::ASSETS_COPY_LIMIT);
+    assert_eq!(recorded.document_id, None);
+    assert_eq!(recorded.not_in_history, None);
+
+    // Assets catches up: the late copy is linked to that row, not lost.
+    hold.notify_one();
+    repo.linked.notified().await;
+    let who = QuewdUserIdStr::parse_from_str("macro|studio-b@test.com").unwrap();
+    let row = repo.get(&who, recorded.generation_id).await.unwrap().unwrap();
+    assert_eq!(row.document_id.as_deref(), Some("doc-1"));
+    assert!(shelf.removed.lock().unwrap().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_late_copy_with_no_row_to_link_is_taken_back() {
+    let repo = Arc::new(MemoryRepo::default());
+    repo.failing_inserts
+        .store(2, std::sync::atomic::Ordering::SeqCst);
+    let hold = Arc::new(tokio::sync::Notify::new());
+    let shelf = Arc::new(FakeShelf {
+        hold: Some(hold.clone()),
+        ..FakeShelf::default()
+    });
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+
+    let recorded = assistant
+        .record(&person("studio-b@test.com"), "a whale", None, &made_image().await)
+        .await
+        .unwrap();
+    assert!(recorded.not_in_history.is_some());
+
+    hold.notify_one();
+    shelf.took_back.notified().await;
+    assert_eq!(shelf.removed.lock().unwrap().clone(), ["doc-1"]);
+}
+
+#[tokio::test]
+async fn a_row_that_cannot_be_written_comes_back_with_its_copy_and_a_retry_links_that_copy() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+    let b = person("studio-b@test.com");
+    repo.failing_inserts
+        .store(2, std::sync::atomic::Ordering::SeqCst);
+
+    // The image is still answered, with what a retry needs.
+    let recorded = assistant
+        .record(&b, "a whale", None, &made_image().await)
+        .await
+        .unwrap();
+    let pending = recorded.not_in_history.expect("not in history");
+    assert_eq!(pending.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(pending.generation_id, recorded.generation_id);
+    assert!(repo.rows.lock().unwrap().is_empty());
+
+    // The retry writes the row and links the copy already made: no upload.
+    let service = studio_service(&repo, &shelf);
+    let row = service.record(&b, pending.clone()).await.unwrap();
+    assert_eq!(row.id, pending.generation_id);
+    assert_eq!(row.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(shelf.filed.lock().unwrap().len(), 1, "never a second copy");
+    assert!(shelf.removed.lock().unwrap().is_empty(), "no copy left behind");
+
+    // Sent again (two devices), it is still one row.
+    let again = service.record(&b, pending).await.unwrap();
+    assert_eq!(again, row);
+    assert_eq!(repo.rows.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_retry_never_writes_links_or_reads_another_persons_rows_or_copies() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let service = studio_service(&repo, &shelf);
+    let a = person("studio-a@test.com");
+    let b = person("studio-b@test.com");
+
+    // A's image, in A's History and A's Studio folder (doc-1).
+    let a_row = service.generate_image(&a, request()).await.unwrap();
+    assert_eq!(a_row.document_id.as_deref(), Some("doc-1"));
+    let a_record = image_generation::domain::models::PendingHistoryRecord {
+        generation_id: a_row.id,
+        static_file_id: uuid::Uuid::nil(),
+        url: STORED_URL.into(),
+        prompt: "a red fox".into(),
+        aspect_ratio: Some("3:4".into()),
+        width: Some(768),
+        height: Some(1024),
+        document_id: Some("doc-1".into()),
+    };
+
+    // B sends A's row id: A's row is untouched and B gets nothing of A's.
+    let error = service.record(&b, a_record.clone()).await.unwrap_err();
+    assert!(matches!(error, StudioError::NotRecorded(_)), "{error:?}");
+    let a_now = repo.rows.lock().unwrap().clone();
+    assert_eq!(a_now, [("macro|studio-a@test.com".to_string(), a_row.clone())]);
+
+    // B sends A's copy under a fresh row: B's row never links A's document.
+    let b_row = service
+        .record(
+            &b,
+            image_generation::domain::models::PendingHistoryRecord {
+                generation_id: uuid::Uuid::now_v7(),
+                ..a_record
+            },
+        )
+        .await
+        .unwrap();
+    assert_ne!(b_row.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(b_row.document_id.as_deref(), Some("doc-2"));
+    let filed = shelf.filed.lock().unwrap().clone();
+    assert_eq!(filed[1].0, "macro|studio-b@test.com");
+}
+
+#[tokio::test]
+async fn studio_generate_writes_one_row_per_image() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let service = studio_service(&repo, &shelf);
+    service
+        .generate_image(&person("studio-a@test.com"), request())
+        .await
+        .unwrap();
+    assert_eq!(repo.rows.lock().unwrap().len(), 1);
+    assert_eq!(shelf.filed.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_retried_record_must_be_a_stored_image_plainly_described() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let service = studio_service(&repo, &shelf);
+    let good = image_generation::domain::models::PendingHistoryRecord {
+        generation_id: uuid::Uuid::now_v7(),
+        static_file_id: uuid::Uuid::nil(),
+        url: STORED_URL.into(),
+        prompt: "a whale".into(),
+        aspect_ratio: None,
+        width: None,
+        height: None,
+        document_id: None,
+    };
+    for bad in [
+        image_generation::domain::models::PendingHistoryRecord {
+            url: "https://elsewhere.example/whale.png".into(),
+            ..good.clone()
+        },
+        image_generation::domain::models::PendingHistoryRecord {
+            aspect_ratio: Some("2:1".into()),
+            ..good.clone()
+        },
+        image_generation::domain::models::PendingHistoryRecord {
+            prompt: " ".into(),
+            ..good.clone()
+        },
+    ] {
+        let error = service
+            .record(&person("studio-a@test.com"), bad)
+            .await
+            .unwrap_err();
+        assert!(matches!(error, StudioError::BadRequest(_)));
+    }
+    assert!(repo.rows.lock().unwrap().is_empty());
 }

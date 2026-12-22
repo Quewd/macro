@@ -29,6 +29,7 @@ rootcause = { workspace = true }
 serde = { workspace = true }
 sqlx = { workspace = true, optional = true }
 thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 tracing = { workspace = true }
 utoipa = { workspace = true, optional = true }
 uuid = { workspace = true }
@@ -39,4 +40,4 @@ model_user = { path = "../model_user" }
 serde_json = { workspace = true }
 tower = { workspace = true, features = ["util"] }
 quewd_db_migrator = { path = "../quewd_db_migrator" }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }

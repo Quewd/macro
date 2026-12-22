@@ -153,6 +153,7 @@ fn response_omits_an_absent_note() {
         note: None,
         studio_generation_id: None,
         saved_to_assets: None,
+        history_retry: None,
     })
     .unwrap();
     assert_eq!(
@@ -258,6 +259,7 @@ mod studio_history {
             Ok(RecordedImage {
                 generation_id: uuid::Uuid::from_u128(42),
                 document_id: Some("doc-1".to_string()),
+                not_in_history: None,
             })
         }
     }

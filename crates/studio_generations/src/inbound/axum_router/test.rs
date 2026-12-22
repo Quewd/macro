@@ -25,7 +25,8 @@ use super::{StudioRouterState, studio_router};
 use crate::domain::service::StudioServiceImpl;
 use crate::outbound::pg_studio_repo::PgStudioRepo;
 
-/// Token `a` signs in as one account, `b` as another; anything else fails.
+/// Token `a` signs in as one account, `b` as another, `m` as A holding an
+/// account manager's credential for B; anything else fails.
 #[derive(Clone)]
 struct TwoAccounts;
 
@@ -33,7 +34,7 @@ impl QuewdAuthorizationService for TwoAccounts {
     async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         let user_id = match jwt {
             "a" => "macro|studio-a@test.com",
-            "b" => "macro|studio-b@test.com",
+            "b" | "m" => "macro|studio-b@test.com",
             _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         };
         Ok(UserContext {
@@ -48,7 +49,16 @@ impl QuewdAuthorizationService for TwoAccounts {
         &self,
         jwt: &str,
     ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
-        self.authorize(jwt).await.map(ValidatedCredential::session)
+        let mut credential = self.authorize(jwt).await.map(ValidatedCredential::session)?;
+        if jwt == "m" {
+            credential.origin = quewd_authorization::CredentialOrigin::AccountManager(
+                quewd_authorization::AccountManagerCredential {
+                    grant_id: uuid::Uuid::nil(),
+                    manager_user_id: "macro|studio-a@test.com".to_string().try_into().unwrap(),
+                },
+            );
+        }
+        Ok(credential)
     }
 
     async fn authorize_internal(
@@ -69,11 +79,12 @@ impl ImageGenerationService for FakeImages {
         _principal: &CreationPrincipal,
         _image: NewGeneratedImage,
     ) -> Result<StoredGeneratedImage, GenerateImageError> {
+        let id = uuid::Uuid::now_v7();
         Ok(StoredGeneratedImage {
             markdown: String::new(),
             static_file: StoredImage {
-                id: uuid::Uuid::now_v7(),
-                url: "https://static.example.test/fox.png".into(),
+                id,
+                url: format!("https://static.example.test/file/{id}"),
             },
             mime_type: "image/png".into(),
             size_bytes: 10,
@@ -244,10 +255,15 @@ struct SlowShelf {
 
 impl SlowShelf {
     fn new() -> Self {
+        Self::waiting_for(2)
+    }
+
+    /// Filing goes through once `devices` are filing.
+    fn waiting_for(devices: usize) -> Self {
         Self {
             filed: Default::default(),
             removed: Default::default(),
-            both_filing: tokio::sync::Barrier::new(2),
+            both_filing: tokio::sync::Barrier::new(devices),
         }
     }
 }
@@ -282,6 +298,14 @@ impl crate::domain::ports::AssetsShelf for SlowShelf {
     ) -> anyhow::Result<()> {
         self.removed.lock().unwrap().push(document_id.to_string());
         Ok(())
+    }
+
+    async fn is_stored_image(&self, _static_file_id: uuid::Uuid) -> anyhow::Result<bool> {
+        Ok(true)
+    }
+
+    async fn owns(&self, _principal: &CreationPrincipal, _document_id: &str) -> bool {
+        false
     }
 }
 
@@ -329,4 +353,85 @@ async fn two_devices_saving_one_image_leave_one_copy(pool: Pool<Postgres>) {
     let kept = phone.1["documentId"].as_str().unwrap();
     assert!(filed.iter().any(|doc| doc == kept));
     assert!(!removed.iter().any(|doc| doc == kept));
+}
+
+/// What a made image's failed History write answered, for `/record`.
+fn record_body(made: &Value, generation_id: &str) -> Value {
+    json!({
+        "generationId": generation_id,
+        "staticFileId": made["staticFileId"],
+        "url": made["url"],
+        "prompt": made["prompt"],
+    })
+}
+
+#[sqlx::test(
+    migrator = "QUEWD_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("studio_users"))
+)]
+async fn no_one_records_into_or_retries_another_accounts_history(pool: Pool<Postgres>) {
+    let shelf = Arc::new(SlowShelf::waiting_for(1));
+    let service = StudioServiceImpl::new(PgStudioRepo::new(pool.clone()), Arc::new(FakeImages))
+        .with_shelf(shelf);
+    let with_shelf = studio_router(StudioRouterState::new(
+        Arc::new(service),
+        QuewdAuthorizationState::new(Arc::new(TwoAccounts)),
+    ));
+    let app = app(pool);
+    let (status, made) = send(
+        &app,
+        "POST",
+        "/studio/generations/image",
+        Some("a"),
+        Some(json!({ "prompt": "a red fox" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{made}");
+    let id = made["id"].as_str().unwrap().to_owned();
+    let a_before = send(&app, "GET", "/studio/generations", Some("a"), None).await.1;
+
+    // B replays A's row: never answered A's row, never changes it.
+    let (status, body) = send(
+        &with_shelf,
+        "POST",
+        "/studio/generations/record",
+        Some("b"),
+        Some(record_body(&made, &id)),
+    )
+    .await;
+    assert_ne!(status, StatusCode::OK, "{body}");
+    assert_ne!(body["id"], json!(id), "B was answered A's row");
+    // A manager holding B's credential can neither record nor save for B.
+    for path in ["/studio/generations/record".to_string(), format!("/studio/generations/{id}/assets")] {
+        let (status, _) = send(
+            &with_shelf,
+            "POST",
+            &path,
+            Some("m"),
+            Some(record_body(&made, &uuid::Uuid::now_v7().to_string())),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}");
+    }
+    assert_eq!(
+        send(&app, "GET", "/studio/generations", Some("a"), None).await.1,
+        a_before
+    );
+    let (_, b_page) = send(&app, "GET", "/studio/generations", Some("b"), None).await;
+    assert_eq!(b_page["generations"], json!([]));
+
+    // A's own retry under a fresh id lands in A's History only.
+    let fresh = uuid::Uuid::now_v7().to_string();
+    let (status, kept) = send(
+        &with_shelf,
+        "POST",
+        "/studio/generations/record",
+        Some("a"),
+        Some(record_body(&made, &fresh)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{kept}");
+    assert_eq!(kept["id"], json!(fresh));
+    let (_, b_page) = send(&app, "GET", "/studio/generations", Some("b"), None).await;
+    assert_eq!(b_page["generations"], json!([]));
 }

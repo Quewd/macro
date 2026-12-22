@@ -146,7 +146,7 @@ async fn an_image_is_filed_into_the_persons_own_studio_folder(pool: PgPool) -> a
     assert_eq!(
         shelf
             .file_image(
-                &CreationPrincipal::User(bob),
+                &CreationPrincipal::User(bob.clone()),
                 &folder,
                 "x.png",
                 &image(file)
@@ -154,6 +154,10 @@ async fn an_image_is_filed_into_the_persons_own_studio_folder(pool: PgPool) -> a
             .await?,
         Filed::FolderGone
     );
+
+    // Only Alice owns her copy, so a retried record links it only for her.
+    assert!(shelf.owns(&as_alice, &document).await);
+    assert!(!shelf.owns(&CreationPrincipal::User(bob), &document).await);
     Ok(())
 }
 
