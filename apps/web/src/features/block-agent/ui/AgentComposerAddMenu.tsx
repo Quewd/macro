@@ -113,8 +113,8 @@ export function AgentComposerAddMenu(props: {
     if (isMobile()) queueMicrotask(() => setTarget(next));
     else setTarget(next);
   };
-  // Tools first, as in `/`: built-in tools, then the person's own apps.
-  // Apps still to connect stay in Connections below.
+  // Built-in tools, then the person's own apps, as in `/`. Apps still to
+  // connect stay in Connections below.
   const composerTools = useComposerTools(
     () => (props.lexical ? props.tools : undefined),
     () => '',
@@ -146,7 +146,6 @@ export function AgentComposerAddMenu(props: {
         };
       });
   const groups = (): ComposerAddMenuGroup[] => [
-    { label: t('composerTools.group'), items: toolItems() },
     {
       items: [
         ...agentAttachmentItems(
@@ -174,6 +173,8 @@ export function AgentComposerAddMenu(props: {
         },
       ],
     },
+    // After attaching, so the rows people reach for most keep their place.
+    { label: t('composerTools.group'), items: toolItems() },
     {
       label: 'Connections',
       items: [

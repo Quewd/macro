@@ -46,7 +46,7 @@ export function ToolRow(props: {
         <ToolIcon
           icon={props.tool.kind === 'builtin' ? props.tool.icon : undefined}
           appSlug={props.tool.kind === 'builtin' ? null : props.tool.appSlug}
-          name={label()}
+          name={props.tool.kind === 'builtin' ? label() : props.tool.name}
           class="size-4 shrink-0 text-ink-muted"
         />
       </div>

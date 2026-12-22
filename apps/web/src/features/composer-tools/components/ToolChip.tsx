@@ -17,7 +17,7 @@ export function ToolChip(props: ToolMentionDecoratorProps) {
   };
   return (
     <span
-      data-tool-mention={props.id}
+      data-tool-chip={props.id}
       data-tool-kind={props.kind}
       aria-label={t('composerTools.chipLabel', { name: props.name })}
       class={cn(

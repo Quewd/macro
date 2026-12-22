@@ -512,7 +512,8 @@ function MentionsMenuInner(props: MentionsMenuProps) {
     const users = sourceEnabled('users') ? mentionUsers() : [];
     // Phones pin people above every other row and rank the rest around them,
     // so the list waits for its people instead of moving when they land.
-    if (waitingForPeople()) return users;
+    // Tools stay below them, as below every other row.
+    if (waitingForPeople()) return [...users, ...toolItems()];
     const combined: MentionItem[] = [
       ...(sourceEnabled('bookingLinks') ? bookingLinks() : []),
       ...users,
