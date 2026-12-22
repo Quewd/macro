@@ -183,8 +183,8 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 );
 
 /**
- * iQ's no-fill icons, one per character (the Orb: its glass ring with plasma
- * arcs branching out from the core), in the helmet's old white-outline
+ * iQ's no-fill icons, one per character (the Orb: its glass ring, the soft wave
+ * line across it and a small highlight), in the helmet's old white-outline
  * style: a stroke in the current color with a few solid details, drawn to
  * read at 16px. They go in front of the iQ wordmark.
  */
@@ -198,13 +198,12 @@ export const IQOrbOutlineIcon = (props: IconProps) => (
   >
     <circle cx="48" cy="48" r="38" stroke="currentColor" stroke-width="7" />
     <path
-      d="M45.4 38.3 47.4 28.5 37.4 23.9 40.2 14.9M56.2 42.3 61 33.4 71.6 36.4 75.3 27.7M56.7 53 62.2 61.4 72.5 57.5 76.9 65.9M45.4 57.7 47.4 67.5 37.4 72.1 40.2 81.1M38 48.9 28.7 45.2 22.4 54.3 14 50"
+      d="M17 53c8-9 15-9 21 0s15 9 21 0 14-9 20 0M27 33a24 24 0 0 1 11-8"
       stroke="currentColor"
-      stroke-width="4.5"
+      stroke-width="5"
       stroke-linecap="round"
       stroke-linejoin="round"
     />
-    <circle cx="48" cy="48" r="9" fill="currentColor" />
   </svg>
 );
 
