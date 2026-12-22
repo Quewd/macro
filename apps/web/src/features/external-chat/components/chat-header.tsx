@@ -104,7 +104,7 @@ export function ExternalChatHeader(props: {
       </SplitHeaderLeft>
       <SplitHeaderRight>
         <HeaderIsland class="px-1">{props.share}</HeaderIsland>
-        <HeaderIsland class="size-10 justify-center !px-0">
+        <HeaderIsland data-header-icon="" class="justify-center !px-0">
           {props.details}
         </HeaderIsland>
       </SplitHeaderRight>

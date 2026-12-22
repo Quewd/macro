@@ -17,7 +17,7 @@ export function MobileComposeActions(props: {
   onSend: () => void;
 }) {
   return (
-    <HeaderIsland class="h-(--mobile-chrome-button-size) p-[5px]">
+    <HeaderIsland class="p-[5px]">
       <Show when={props.discard}>
         {(discard) => (
           <Button
