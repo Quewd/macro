@@ -1,0 +1,46 @@
+id: tsx-header-island-own-size
+snapshots:
+  "<HeaderIsland class=\"h-(--mobile-chrome-button-size) p-[5px]\">x</HeaderIsland>":
+    labels:
+    - source: <HeaderIsland class="h-(--mobile-chrome-button-size) p-[5px]">
+      style: primary
+      start: 0
+      end: 62
+    - source: HeaderIsland
+      style: secondary
+      start: 1
+      end: 13
+    - source: class="h-(--mobile-chrome-button-size) p-[5px]"
+      style: secondary
+      start: 14
+      end: 61
+  <MobileHeader.Island class="size-10 justify-center">x</MobileHeader.Island>:
+    labels:
+    - source: <MobileHeader.Island class="size-10 justify-center">
+      style: primary
+      start: 0
+      end: 52
+    - source: MobileHeader.Island
+      style: secondary
+      start: 1
+      end: 20
+    - source: class="size-10 justify-center"
+      style: secondary
+      start: 21
+      end: 51
+  "<MobileHeaderIsland class={cn('touch:size-9 justify-center', on && 'text-accent')} />":
+    labels:
+    - source: >-
+        <MobileHeaderIsland class={cn('touch:size-9 justify-center', on &&
+        'text-accent')} />
+      style: primary
+      start: 0
+      end: 85
+    - source: MobileHeaderIsland
+      style: secondary
+      start: 1
+      end: 19
+    - source: class={cn('touch:size-9 justify-center', on && 'text-accent')}
+      style: secondary
+      start: 20
+      end: 82

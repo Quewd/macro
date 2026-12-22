@@ -27,6 +27,7 @@ export function MobileWebMenuButton() {
         aria-label={t('nav.openMenu')}
         aria-expanded={MobileWebMenuState.open()}
         data-mobile-web-menu-button=""
+        data-header-icon=""
         variant="ghost"
         size="icon-md"
         finish="island"
@@ -72,7 +73,7 @@ export function MobileWebTopBar(props: {
   return (
     <header
       data-mobile-web-top-bar=""
-      class="pointer-events-none absolute inset-x-0 top-0 z-mobile-nav-bar grid h-[calc(var(--safe-top,0px)+3.5rem)] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-(--mobile-chrome-gutter) pt-(--safe-top)"
+      class="pointer-events-none absolute inset-x-0 top-0 z-mobile-nav-bar grid h-[calc(var(--safe-top,0px)+var(--mobile-header-button-size))] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-(--mobile-header-edge) pt-(--safe-top)"
     >
       <div class="flex min-w-0 items-center">
         <MobileWebMenuButton />
@@ -102,7 +103,7 @@ export function MobileWebTitle(props: {
     <Show when={isMobileWeb() && !props.hidden}>
       <h1
         data-mobile-web-title=""
-        class="pointer-events-none absolute inset-x-0 top-0 m-0 flex h-10 items-center justify-center"
+        class="pointer-events-none absolute inset-x-0 top-0 m-0 flex h-(--mobile-header-button-size) items-center justify-center"
       >
         <span class="min-w-0 max-w-[calc(100%-12rem)] truncate text-center text-base font-semibold text-ink">
           {props.children}
