@@ -22,3 +22,20 @@ export function qModelToApply(
   localStorage.setItem(KEY + sessionId, '1');
   return model === Model.gemini4Hydrogen ? Q_DEFAULT_MODEL : undefined;
 }
+
+/**
+ * The model to name in iQ's menu as "Powered by", if any. iQ picks its own
+ * model (Q_DEFAULT_MODEL on a paid plan, Gemini 4 Hydrogen on Free) and says
+ * nothing about it; a model the person chose, or one from their own Claude or
+ * ChatGPT, is theirs and is named.
+ */
+export function qPoweredByModel(
+  model: string | null | undefined,
+  hasPaidAccess: boolean
+): string | undefined {
+  if (!model) return undefined;
+  const own = hasPaidAccess ? Q_DEFAULT_MODEL : Model.gemini4Hydrogen;
+  // A runtime may report the model without its provider prefix.
+  const bare = (id: string) => id.slice(id.lastIndexOf('/') + 1);
+  return bare(model) === bare(own) ? undefined : model;
+}

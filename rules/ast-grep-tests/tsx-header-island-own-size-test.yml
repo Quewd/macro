@@ -1,0 +1,10 @@
+id: tsx-header-island-own-size
+valid:
+  - <MobileHeader.Island data-header-icon="">x</MobileHeader.Island>
+  - <HeaderIsland class="shrink min-w-0 gap-1">x</HeaderIsland>
+  - <MobileHeaderIsland class="justify-center !px-0" />
+  - <Button variant="ghost" finish="island" class="size-10" />
+invalid:
+  - <MobileHeader.Island class="size-10 justify-center">x</MobileHeader.Island>
+  - <HeaderIsland class="h-(--mobile-chrome-button-size) p-[5px]">x</HeaderIsland>
+  - <MobileHeaderIsland class={cn('touch:size-9 justify-center', on && 'text-accent')} />

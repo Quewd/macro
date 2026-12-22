@@ -16,6 +16,22 @@ export function isControlMessage(message: FoldedMessage): boolean {
 }
 
 /**
+ * A model or model-setting change: iQ picks its own model, so its thread
+ * leaves these lines out.
+ */
+export function isModelControlMessage(message: FoldedMessage): boolean {
+  return (
+    message.parts.length > 0 &&
+    message.parts.every(
+      (part) =>
+        part.kind === 'control' &&
+        (part.control.kind === 'set_model' ||
+          part.control.kind === 'set_config_option')
+    )
+  );
+}
+
+/**
  * The newest message that is not a control, which is the one that says
  * whether a turn is running.
  *
