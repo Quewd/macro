@@ -9,6 +9,7 @@ import {
   enableUnifiedNotifications,
   enableWhatsappLinked,
   featureFlagAnswer,
+  LIST_PULL_REQUESTS,
   type RemoteFlag,
 } from '@core/constant/featureFlags';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -38,7 +39,7 @@ export function landingNavItemGates(
     showForYou: notOff(enableSuggestions),
     showCustomers: true,
     showCalls: ENABLE_CALLS,
-    showReviews: notOff(enableTasksReviews),
+    showReviews: LIST_PULL_REQUESTS && notOff(enableTasksReviews),
     showActivity: notOff(enableActivityFeed),
     showPasswords: notOff(enablePasswords),
     showExternal: notOff(enableWhatsappLinked),

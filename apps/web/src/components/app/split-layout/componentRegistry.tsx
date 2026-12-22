@@ -126,10 +126,6 @@ const CallsRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'CallsRouteView'
 );
-const FoldersRouteView = lazyNamed(
-  () => import('@app/features/next-soup/route-views'),
-  'FoldersRouteView'
-);
 const RecentRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'RecentRouteView'
@@ -177,6 +173,14 @@ const OrderRouteView = lazyNamed(
 const CheckoutRouteView = lazyNamed(
   () => import('@app/features/orders/route-views'),
   'CheckoutRouteView'
+);
+const StudioRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioRouteView'
+);
+const StudioToolRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioToolRouteView'
 );
 const TeleprompterRouteView = lazyNamed(
   () => import('@app/features/teleprompter/route-views'),
@@ -475,7 +479,10 @@ registerComponent('companies', () => <CompaniesRouteView />, {
   ownsCollectionState: true,
   splitPanelLayout: 'composable',
 });
-registerComponent('folders', () => <FoldersRouteView />);
+// Folders became Assets: a saved layout holding the old page opens Assets.
+registerComponent('folders', () => (
+  <RedirectSplit to={{ type: 'component', id: 'documents' }} />
+));
 registerComponent('search', () => <SearchRouteView />);
 registerComponent('firehose', () => (
   <RedirectSplit to={{ type: 'component', id: 'activity' }} />
@@ -587,7 +594,7 @@ registerComponent(
 registerComponent(
   'booking-links',
   () => <BookingLinksRouteView />,
-  () => composableLayout()
+  () => composableLayout(true)
 );
 registerComponent(
   'external',
@@ -597,7 +604,7 @@ registerComponent(
 registerComponent(
   'orders',
   () => <OrdersRouteView />,
-  () => composableLayout()
+  () => composableLayout(true)
 );
 registerComponent(
   'clients',
@@ -612,6 +619,16 @@ registerComponent(
 registerComponent(
   'teleprompter',
   () => <TeleprompterRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'studio',
+  () => <StudioRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'studio-tool',
+  () => <StudioToolRouteView />,
   () => composableLayout()
 );
 registerComponent(

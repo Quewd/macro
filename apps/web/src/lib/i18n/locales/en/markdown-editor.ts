@@ -8,7 +8,7 @@ export default {
   missingChannel: 'Missing channel',
   missingFolder: 'Missing folder',
   missingProject: 'Missing project',
-  missingTask: 'Missing Quew',
+  missingTask: 'Missing task',
   missingEmail: 'Missing email thread',
   missingChat: 'Missing chat',
   missingConversation: 'Missing conversation',

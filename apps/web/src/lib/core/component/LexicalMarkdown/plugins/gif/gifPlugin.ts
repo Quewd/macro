@@ -8,6 +8,7 @@ import {
 } from 'lexical';
 import { $insertNodesAndSplitList } from '../../utils';
 import type { Gif } from './klipy';
+import { hasGifSearch } from './klipy';
 
 const MAX_GIF_WIDTH = 400;
 
@@ -26,6 +27,8 @@ function registerGifPickerPlugin(
   return editor.registerCommand(
     TRY_INSERT_GIF_COMMAND,
     () => {
+      // A build without a Klipy key has no GIF search, so nothing opens.
+      if (!hasGifSearch()) return false;
       // iOS can clear the Lexical selection on the tap that chose /gif
       // before this command runs. The picker still opens; insert restores
       // the caret or falls back to the end of the document.

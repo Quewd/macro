@@ -201,6 +201,7 @@ scheduled_action = { path = "../../crates/scheduled_action" }
 task_date_firings = { path = "../../crates/task_date_firings" }
 models_properties = { path = "../../crates/models_properties" }
 suggestions = { path = "../../crates/suggestions" }
+studio_generations = { path = "../../crates/studio_generations", features = ["inbound", "postgres"] }
 suggestion_generation = { path = "../../crates/suggestion_generation" }
 trigger_context = { path = "../../crates/trigger_context" }
 schemars = { workspace = true }

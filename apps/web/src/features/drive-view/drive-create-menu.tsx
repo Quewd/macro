@@ -7,6 +7,7 @@ import {
   runCreateAction,
   useCreatableEnabled,
 } from '@app/features/command/Launcher';
+import { newMenuBlocks } from '@app/features/command/new-menu-items';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
@@ -75,8 +76,9 @@ export function DriveCreateMenu(props: {
   const label = () =>
     t('create.newFileOrFolderIn', { destination: destination() });
 
+  // Assets' New lists what the sidebar's New does (#8).
   const options = () =>
-    CREATABLE_BLOCKS.filter(
+    newMenuBlocks(CREATABLE_BLOCKS).filter(
       (block) =>
         [
           'md',

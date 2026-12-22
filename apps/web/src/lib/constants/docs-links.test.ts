@@ -20,6 +20,14 @@ const constantSources = import.meta.glob<string>(['./*.ts', '!./*.test.ts'], {
 });
 
 describe('docs links', () => {
+  it('give no address while the docs site is not up, so no Documentation button shows', () => {
+    expect(docsLinks.DOCS_PUBLISHED).toBe(false);
+    expect(
+      docsLinks.docsLink(docsLinks.LIST_VIEW_DOCS_URL.mail)
+    ).toBeUndefined();
+    expect(docsLinks.docsLink(undefined)).toBeUndefined();
+  });
+
   it('point at Quewd docs', () => {
     expect(docsLinks.DOCS_BASE).toBe('https://quewd.com/docs');
     for (const url of strings(docsLinks)) {

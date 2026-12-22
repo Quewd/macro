@@ -8,11 +8,14 @@ import { AGENTS_TOUR } from '@app/features/agents-view/tour';
 import { t } from '@app/lib/i18n';
 import { useSplitBackInterceptor } from '@components/app/split-layout/back-interceptor';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import { useHasPaidAccess } from '@core/auth/license';
 import { ModelCatalogPicker } from '@core/component/AI/component/input/ModelCatalogPicker';
 import {
   currentModelId,
+  DEFAULT_MODEL,
+  FREE_DEFAULT_MODEL,
   MODEL_PRETTYNAME,
-  Model,
+  type Model,
 } from '@core/component/AI/constant/model';
 import {
   catalogModelLabel,
@@ -166,15 +169,18 @@ const IN_MEMORY_HARNESS: ConnectedHarness = {
   target: { harness: 'in-memory' },
 };
 
-/** Quewd's own row, its labels in the interface language. */
-function quewdAgentSummary(): AgentSummary {
+/**
+ * Quewd's own row, its labels in the interface language. Its model is the one
+ * the composer starts on for this plan, so both name the same model.
+ */
+function quewdAgentSummary(paid: boolean): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
     name: MACRO_AGENT_NAME,
     tag: QUEWD_AGENT_HANDLE,
     instructions: '',
     whereItRuns: t('settingsAgents.inQuewd'),
-    defaultModel: MODEL_PRETTYNAME[Model.sonnet55],
+    defaultModel: MODEL_PRETTYNAME[paid ? DEFAULT_MODEL : FREE_DEFAULT_MODEL],
     channelSummary: t('settingsAgents.allChannels'),
     share: 'Team',
   };
@@ -195,6 +201,7 @@ export function Agents(props: {
   onManageRuntimes: () => void;
 }) {
   const agentDm = ENABLE_AGENT_DMS ? useOpenAgentDm() : undefined;
+  const paid = useHasPaidAccess();
   const messageAgent = (id: string) =>
     agentDm?.open(id === MACRO_AGENT_BOT_ID ? MACRO_NEW_BOT_ID : id);
   const agentList = tourTarget(AGENTS_TOUR.agentList);
@@ -345,7 +352,7 @@ export function Agents(props: {
     )
   );
   const teamAgents = createMemo(() => [
-    quewdAgentSummary(),
+    quewdAgentSummary(paid()),
     ...agents().filter((agent) => agent.share === 'Team'),
   ]);
   const privateAgents = createMemo(() =>

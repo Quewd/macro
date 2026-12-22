@@ -2438,6 +2438,90 @@
         }
       }
     },
+    "/lessons": {
+      "get": {
+        "tags": ["lessons"],
+        "summary": "List the caller's lessons, newest first.",
+        "operationId": "list_lessons",
+        "parameters": [
+          {
+            "name": "includeRetired",
+            "in": "query",
+            "description": "Also list lessons that were contradicted and are no longer used.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The caller's lessons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonsErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lessons/{id}": {
+      "delete": {
+        "tags": ["lessons"],
+        "summary": "Delete one of the caller's lessons.",
+        "operationId": "delete_lesson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The lesson id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "No such lesson",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonsErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mcp/servers/auth/callback": {
       "get": {
         "tags": ["connectors"],
@@ -3228,6 +3312,441 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StructuredCompletionError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/assets-folder": {
+      "get": {
+        "tags": ["studio"],
+        "summary": "The Assets folder Studio saves the caller's generations into.",
+        "operationId": "studio_get_assets_folder",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsFolderBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["studio"],
+        "summary": "Save the Assets folder Studio saves into.",
+        "operationId": "studio_put_assets_folder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetsFolderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The folder kept: the one already saved, if any",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsFolderBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["studio"],
+        "summary": "Forget the saved Assets folder after it was deleted there, only while it is\nstill the folder named; Studio makes a new one on the next save.",
+        "operationId": "studio_clear_assets_folder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetsFolderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Forgotten (or already another folder)"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/generations": {
+      "get": {
+        "tags": ["studio"],
+        "summary": "The caller's History, newest first.",
+        "operationId": "studio_history",
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "description": "Only this tool's rows.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beforeCreatedAt",
+            "in": "query",
+            "description": "Start after the row created at this time (with `beforeId`).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "beforeId",
+            "in": "query",
+            "description": "Start after this row id (with `beforeCreatedAt`).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size, at most 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/studio/generations/image": {
+      "post": {
+        "tags": ["studio"],
+        "summary": "Make a picture with Nano Banana and record it in the caller's History.\nCharged to the caller's AI allowance.",
+        "operationId": "studio_generate_image",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioImageBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "402": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/generations/record": {
+      "post": {
+        "tags": ["studio"],
+        "summary": "Keep a made image whose History row could not be written, as the image\ncall answered it (`historyRetry`): writes the caller's row once and\nlinks the Assets copy already made when the caller owns it.",
+        "operationId": "studio_record",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingHistoryRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/generations/{id}": {
+      "delete": {
+        "tags": ["studio"],
+        "summary": "Remove one of the caller's History rows; its Assets copy stays.",
+        "operationId": "studio_delete_generation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Generation id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["studio"],
+        "summary": "Link one of the caller's History rows to its Assets copy.",
+        "operationId": "studio_link_document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Generation id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDocumentBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/generations/{id}/assets": {
+      "post": {
+        "tags": ["studio"],
+        "summary": "Copy one of the caller's History rows into their Studio folder in Assets,\nunless it is already there. Two calls at once leave one copy.",
+        "operationId": "studio_save_to_assets",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Generation id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
                 }
               }
             }
@@ -4067,6 +4586,16 @@
           "email_draft_reply_free"
         ]
       },
+      "AssetsFolderBody": {
+        "type": "object",
+        "description": "The Assets folder Studio saves into.",
+        "properties": {
+          "folderId": {
+            "type": ["string", "null"],
+            "description": "The folder id; `null` before one is saved."
+          }
+        }
+      },
       "AssistantMessagePart": {
         "oneOf": [
           {
@@ -4391,28 +4920,6 @@
           "slug": {
             "type": "string",
             "description": "Its canonical slug."
-          }
-        }
-      },
-      "ConnectorAvailability": {
-        "type": "object",
-        "description": "What the user can connect here at all. An app or GitHub this\ndeployment has no working client for is not offered, rather than\noffered and failing.",
-        "required": ["apps", "github", "directApps"],
-        "properties": {
-          "apps": {
-            "type": "boolean",
-            "description": "Every catalog app can be connected."
-          },
-          "github": {
-            "type": "boolean",
-            "description": "GitHub can be connected."
-          },
-          "directApps": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Apps that connect to their vendor's own MCP server, by slug: offered\nwithout Pipedream."
           }
         }
       },
@@ -5062,6 +5569,28 @@
           "target": {
             "$ref": "#/components/schemas/ConnectorTarget",
             "description": "What the key names."
+          }
+        }
+      },
+      "ConnectorAvailability": {
+        "type": "object",
+        "description": "What the user can connect here at all. An app or GitHub this\ndeployment has no working client for is not offered, rather than\noffered and failing.",
+        "required": ["apps", "github", "directApps"],
+        "properties": {
+          "apps": {
+            "type": "boolean",
+            "description": "Every catalog app can be connected."
+          },
+          "directApps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Apps that connect to their vendor's own MCP server, by slug: offered\nwithout Pipedream."
+          },
+          "github": {
+            "type": "boolean",
+            "description": "GitHub can be connected."
           }
         }
       },
@@ -6272,6 +6801,17 @@
             "description": "Intrinsic pixel height.",
             "minimum": 0
           },
+          "historyRetry": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PendingHistoryRecord",
+                "description": "Present when the image could not be written to Studio History: send\nit to `POST /studio/generations/record` to keep it there."
+              }
+            ]
+          },
           "mimeType": {
             "type": "string",
             "description": "IANA media type of the image, e.g. `image/png`."
@@ -6279,6 +6819,10 @@
           "note": {
             "type": ["string", "null"],
             "description": "Commentary the model produced alongside the image, when any."
+          },
+          "savedToAssets": {
+            "type": ["boolean", "null"],
+            "description": "Whether a copy is in the caller's Studio folder in Assets; `false`\nwhen the copy failed and the History row waits to be saved."
           },
           "sizeBytes": {
             "type": "integer",
@@ -6290,6 +6834,11 @@
             "type": "string",
             "format": "uuid",
             "description": "Static file ID, reusable as a reference image or a message attachment."
+          },
+          "studioGenerationId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "The image's row in the caller's Studio History, when it was recorded\nthere."
           },
           "url": {
             "type": "string",
@@ -6393,6 +6942,24 @@
         "type": "string",
         "description": "Fixed calendar granularity, always in UTC, with Monday-start weeks.",
         "enum": ["day", "week", "month", "summary"]
+      },
+      "HistoryPage": {
+        "type": "object",
+        "description": "One page of History, newest first.",
+        "required": ["generations", "hasMore"],
+        "properties": {
+          "generations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioGeneration"
+            },
+            "description": "Rows, newest first."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether older rows exist past the last one."
+          }
+        }
       },
       "HttpSendChatMessageRequest": {
         "type": "object",
@@ -6721,6 +7288,132 @@
           }
         }
       },
+      "Lesson": {
+        "type": "object",
+        "description": "One lesson, as stored.",
+        "required": [
+          "id",
+          "scope",
+          "tried",
+          "wentWrong",
+          "doInstead",
+          "source",
+          "agent",
+          "status",
+          "promoted",
+          "confirmations",
+          "contradictions",
+          "occurrences",
+          "timesLoaded",
+          "fingerprint",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "description": "Who wrote it: `quew`, `claude-code`, `codex`, ..."
+          },
+          "confirmations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contradictions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "doInstead": {
+            "type": "string",
+            "description": "What to do instead. Empty until an agent supplies the fix."
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastLoadedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "occurrences": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many times the same mistake was recorded."
+          },
+          "promoted": {
+            "type": "boolean",
+            "description": "Proven enough to load on every turn."
+          },
+          "scope": {
+            "type": "string",
+            "description": "The kind of task: `tasks`, `tool:CreateDocument`, `code:crm`, `general`."
+          },
+          "source": {
+            "$ref": "#/components/schemas/LessonSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "timesLoaded": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tried": {
+            "type": "string",
+            "description": "What was tried."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "wentWrong": {
+            "type": "string",
+            "description": "What went wrong."
+          }
+        }
+      },
+      "LessonSource": {
+        "type": "string",
+        "description": "Where a lesson came from.",
+        "enum": [
+          "tool_failure",
+          "user_correction",
+          "user_rejection",
+          "agent_note"
+        ]
+      },
+      "LessonStatus": {
+        "type": "string",
+        "description": "Whether a lesson is still used.",
+        "enum": ["active", "retired"]
+      },
+      "LessonsErrorBody": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "LessonsResponse": {
+        "type": "object",
+        "required": ["lessons"],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Lesson"
+            }
+          }
+        }
+      },
       "LinearIssueMeta": {
         "type": "object",
         "description": "Metadata for one staged Linear issue.",
@@ -6764,13 +7457,21 @@
           }
         }
       },
+      "LinkDocumentBody": {
+        "type": "object",
+        "description": "Link a History row to its copy in Assets.",
+        "required": ["documentId"],
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "The Assets document id."
+          }
+        }
+      },
       "LinkShare": {
         "type": "string",
         "description": "Defines who can access an item through its share link.",
         "enum": ["PUBLIC", "TEAM"]
-      },
-      "QuewdUserIdStr": {
-        "type": "string"
       },
       "MemoryEdit": {
         "oneOf": [
@@ -7749,6 +8450,51 @@
           }
         }
       },
+      "PendingHistoryRecord": {
+        "type": "object",
+        "description": "A made (and paid for) image whose Studio History row could not be\nwritten. Sent back as is, it records the row and links the Assets copy\nalready made, so a retry never uploads a second copy.",
+        "required": ["generationId", "staticFileId", "url", "prompt"],
+        "properties": {
+          "aspectRatio": {
+            "type": ["string", "null"],
+            "description": "The `width:height` shape asked for, when one was."
+          },
+          "documentId": {
+            "type": ["string", "null"],
+            "description": "The copy already filed in the person's Studio folder in Assets."
+          },
+          "generationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The History row's id, kept so a retry writes the same row once."
+          },
+          "height": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Intrinsic pixel height.",
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "description": "What the image was made from."
+          },
+          "staticFileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The stored image."
+          },
+          "url": {
+            "type": "string",
+            "description": "The stored image's permanent URL, as it was answered."
+          },
+          "width": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Intrinsic pixel width.",
+            "minimum": 0
+          }
+        }
+      },
       "Price": {
         "type": "object",
         "description": "Rates applied to an invocation and its resolved dollar cost.",
@@ -7790,6 +8536,9 @@
             "description": "Total cost (USD)."
           }
         }
+      },
+      "QuewdUserIdStr": {
+        "type": "string"
       },
       "ReadActivityResponse": {
         "type": "object",
@@ -8406,6 +9155,134 @@
             "$ref": "#/components/schemas/ToolOutcome"
           }
         }
+      },
+      "StudioErrorBody": {
+        "type": "object",
+        "description": "A failed Studio request.",
+        "required": ["error", "code"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable failure code."
+          },
+          "error": {
+            "type": "string",
+            "description": "What went wrong, for the person."
+          },
+          "record": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PendingHistoryRecord",
+                "description": "With `history_unavailable`: the made image, to send to\n`POST /studio/generations/record` so it is kept."
+              }
+            ]
+          }
+        }
+      },
+      "StudioGeneration": {
+        "type": "object",
+        "description": "One thing a person made in Studio.",
+        "required": [
+          "id",
+          "tool",
+          "model",
+          "mediaType",
+          "prompt",
+          "url",
+          "createdAt"
+        ],
+        "properties": {
+          "aspectRatio": {
+            "type": ["string", "null"],
+            "description": "Shape as `width:height`, e.g. `3:4`, when one was asked for."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was made."
+          },
+          "documentId": {
+            "type": ["string", "null"],
+            "description": "Its copy in Assets, once saved there."
+          },
+          "height": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Pixel height, when known."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Generation id (UUIDv7)."
+          },
+          "mediaType": {
+            "$ref": "#/components/schemas/StudioMediaType",
+            "description": "Picture, clip or sound."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model that made it, e.g. `nano-banana`."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The prompt as the person wrote it."
+          },
+          "staticFileId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Static file id, reusable as a reference image."
+          },
+          "tool": {
+            "type": "string",
+            "description": "The Studio tool that made it, e.g. `image`."
+          },
+          "url": {
+            "type": "string",
+            "description": "Permanent URL of the media."
+          },
+          "width": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Pixel width, when known."
+          }
+        }
+      },
+      "StudioImageBody": {
+        "type": "object",
+        "description": "A picture to make with Studio's image tool.",
+        "required": ["prompt"],
+        "properties": {
+          "aspectRatio": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GenerateImageAspectRatio",
+                "description": "Shape; the model default when omitted."
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Description of the image."
+          },
+          "referenceImages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerateImageReference"
+            },
+            "description": "Up to three reference images, in prompt order."
+          }
+        }
+      },
+      "StudioMediaType": {
+        "type": "string",
+        "description": "What a generation is.",
+        "enum": ["image", "video", "audio"]
       },
       "ToolActivityAction": {
         "oneOf": [
@@ -9283,7 +10160,7 @@
   },
   "tags": [
     {
-      "name": "macro document cognition service",
+      "name": "quewd document cognition service",
       "description": "Document Cognition Service"
     }
   ]

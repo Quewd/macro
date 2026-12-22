@@ -122,3 +122,19 @@ export function clientTaskProperties(
     ],
   ];
 }
+
+/**
+ * What the Assets root lists for its root view. Projects is every top-level
+ * item but the Clients folder; Clients (before a Clients folder exists) is
+ * empty. A search or filter shows its results whatever the view.
+ */
+export function rootViewItems<T extends { id: string }>(
+  items: readonly T[],
+  rootView: 'categories' | 'projects' | 'clients',
+  clientsRootId: string | undefined,
+  narrowed: boolean
+): T[] {
+  if (narrowed || rootView === 'categories') return [...items];
+  if (rootView === 'clients') return [];
+  return items.filter((item) => item.id !== clientsRootId);
+}

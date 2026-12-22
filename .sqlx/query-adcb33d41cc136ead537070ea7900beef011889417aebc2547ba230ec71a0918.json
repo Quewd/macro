@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT id, tool, model, media_type, prompt, aspect_ratio, url,\n                   static_file_id, width, height, document_id, created_at\n            FROM studio_generation\n            WHERE user_id = $1\n              AND ($2::text IS NULL OR tool = $2)\n              -- The cursor stays an index condition: no `IS NULL OR` around it.\n              AND (created_at, id) < (\n                  COALESCE($3::timestamptz, 'infinity'),\n                  COALESCE($4::uuid, 'ffffffff-ffff-ffff-ffff-ffffffffffff')\n              )\n            ORDER BY created_at DESC, id DESC\n            LIMIT $5\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "tool",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "model",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "media_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "prompt",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "aspect_ratio",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "static_file_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "width",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "height",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "document_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "adcb33d41cc136ead537070ea7900beef011889417aebc2547ba230ec71a0918"
+}

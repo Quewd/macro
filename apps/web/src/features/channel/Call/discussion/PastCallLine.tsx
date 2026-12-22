@@ -4,7 +4,11 @@ import PhoneFillIcon from '@icon/system/fill/phone-fill.svg';
 import type { Message } from '@service-storage/messages';
 
 export function callerName(message: Message): string {
-  return getDisplayName(tryQuewdId(message.sender_id)) || 'Someone';
+  return (
+    getDisplayName(tryQuewdId(message.sender_id), {
+      emailFallback: 'local-part',
+    }) || 'Someone'
+  );
 }
 
 /** The system line for a call that is over, or whose record is gone. */

@@ -98,14 +98,14 @@ function RecordTasksBody(props: { scope: CrmRecordScope }) {
       onSearchChange={(search) => setState('search', search)}
       onSearchEscape={() => listElement?.focus()}
       actions={<TasksControls />}
-      createAction={{ label: 'New Quew', onClick: composeTask }}
+      createAction={{ label: 'New task', onClick: composeTask }}
       toolbarCreate
     >
       <TaskList
-        loadingContent={<CrmListSkeleton label="Loading Quews" />}
+        loadingContent={<CrmListSkeleton label="Loading tasks" />}
         errorContent={
           <CrmListError
-            title="Quews couldn’t be loaded."
+            title="Tasks couldn’t be loaded."
             onRetry={() => source.refresh()}
           />
         }
@@ -119,10 +119,10 @@ function RecordTasksBody(props: { scope: CrmRecordScope }) {
             />
           ) : (
             <CrmListEmpty
-              title="No Quews yet"
+              title="No tasks yet"
               graphic={EmptyStateTasksGraphic}
               description="Tasks associated with this record will appear here."
-              action={{ label: 'New Quew', onClick: composeTask }}
+              action={{ label: 'New task', onClick: composeTask }}
             />
           )
         }

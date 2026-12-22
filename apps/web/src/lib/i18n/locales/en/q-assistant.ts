@@ -3,18 +3,26 @@ export default {
   messageQ: 'Message iQ',
   // A new chat's composer; "Message iQ" belongs to Q's own thread only.
   askAnything: 'Ask anything',
-  askAnythingMention:
-    'Ask anything, or type @ to mention docs, people, or channels',
+  // Short enough for a phone's composer, so every screen says the same.
+  askAnythingMention: 'Ask anything or @mention',
   // Q's actions, top right of its thread
   activity: 'Activity',
   settings: 'iQ settings',
   // iQ's panel, top to bottom
   customize: 'Customize iQ',
-  pickGuy: 'Pick your guy',
-  pickBody: 'Body',
-  accessories: 'Accessories',
-  wearNothing: 'None',
-  face: 'Face',
+  pickCharacter: 'Pick a character',
+  pickStyle: 'Pick a style',
+  // iQ's two characters and their styles
+  lookOrb: 'Orb',
+  lookFloater: 'Floater',
+  lookCore: 'Glass core',
+  lookWaves: 'Waves',
+  lookSand: 'Sand',
+  lookLiquid: 'Liquid',
+  lookFloater3d: 'Clean 3D',
+  lookFloaterGlass: 'Glass',
+  lookFloaterFlat: 'Flat',
+  lookFloaterComic: 'Comic',
   close: 'Close',
   moreActions: 'More',
   openInNewWindow: 'Open in new window',

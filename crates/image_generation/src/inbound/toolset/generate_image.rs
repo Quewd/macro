@@ -121,6 +121,19 @@ pub struct GenerateImageResponse {
     /// Commentary the model produced alongside the image, when any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// The image's row in the person's Studio History, when it was recorded
+    /// there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub studio_generation_id: Option<String>,
+    /// Whether a copy is in the person's Studio folder in Assets. `false`
+    /// when the copy failed: the image is still in History, where it can be
+    /// saved again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_to_assets: Option<bool>,
+    /// Present when the image could not be written to Studio History: send
+    /// it to `POST /studio/generations/record` to keep it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history_retry: Option<crate::domain::models::PendingHistoryRecord>,
 }
 
 impl ToolAnnotated for GenerateImage {
@@ -147,16 +160,18 @@ where
         service_context: ServiceContext<ImageGenerationToolContext<Svc>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
+        let aspect_ratio = self.aspect_ratio.map(Into::into);
+        let principal = CreationPrincipal::BotForUser {
+            bot: service_context.actor,
+            user: request_context.user_id.clone(),
+        };
         let created = service_context
             .service
             .create_generated_image(
-                &CreationPrincipal::BotForUser {
-                    bot: service_context.actor,
-                    user: request_context.user_id,
-                },
+                &principal,
                 NewGeneratedImage {
                     prompt: self.prompt.clone(),
-                    aspect_ratio: self.aspect_ratio.map(Into::into),
+                    aspect_ratio,
                     reference_images: self
                         .reference_images
                         .iter()
@@ -170,7 +185,34 @@ where
             .await
             .map_err(generate_error)?;
 
-        Ok(created.into())
+        // The image is made and paid for: a History hiccup must not lose it,
+        // so a failed record still answers the image, without a History id.
+        let recorded = match &service_context.history {
+            Some(history) => history
+                .record(&principal, &self.prompt, aspect_ratio, &created)
+                .await
+                .inspect_err(|error| {
+                    tracing::error!(
+                        error = ?error,
+                        static_file_id = %created.static_file.id,
+                        "generated image not recorded in studio history"
+                    );
+                })
+                .ok(),
+            None => None,
+        };
+
+        let mut response = GenerateImageResponse::from(created);
+        if let Some(recorded) = recorded {
+            response.saved_to_assets = Some(recorded.document_id.is_some());
+            match recorded.not_in_history {
+                Some(pending) => response.history_retry = Some(pending),
+                None => {
+                    response.studio_generation_id = Some(recorded.generation_id.to_string());
+                }
+            }
+        }
+        Ok(response)
     }
 }
 
@@ -185,6 +227,9 @@ impl From<StoredGeneratedImage> for GenerateImageResponse {
             height: Some(created.height),
             markdown: Some(created.markdown),
             note: created.note,
+            studio_generation_id: None,
+            saved_to_assets: None,
+            history_retry: None,
         }
     }
 }

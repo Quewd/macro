@@ -1,15 +1,12 @@
 import { GithubPullRequestStatusIcon } from '@components/app/side-panel';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { USE_QUEWD_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
-import { TOKENS } from '@core/hotkey/tokens';
-import { copyBranchNameToClipboard } from '@core/util/branchName';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import GithubIcon from '@icon/mcp-github.svg';
-import GitBranch from '@icon/system/regular/git-branch.svg';
 import { useDocumentGithubPullRequestsQuery } from '@queries/storage/github-pull-requests';
 import type { GithubPullRequest } from '@service-storage/generated/schemas';
-import { badgeTriggerClasses, CopyButton, Layer } from '@ui';
+import { Layer } from '@ui';
 import { cn } from '@ui/utils/classname';
 import { createMemo, For, type JSX, Show, Suspense } from 'solid-js';
 import { useMarkdownDocument } from '../context/markdown-document-context';
@@ -173,26 +170,6 @@ function InlineTaskGithubPullRequestsContent(props: {
         <InlineTaskGithubPullRequestsSkeleton />
       </Show>
       <For each={pullRequests()}>{(pr) => <PullRequestPill pr={pr} />}</For>
-      <Show when={!isWaitingForPullRequests() && pullRequests().length === 0}>
-        <CopyButton
-          variant="secondary"
-          size="sm"
-          tooltip={{
-            content: 'Copy branch name',
-            hotkey: TOKENS.entity.action.copyBranchName,
-          }}
-          aria-label="Copy branch name"
-          class={badgeTriggerClasses({
-            variant: 'outline',
-            size: 'sm',
-            class: 'gap-1.5 bg-surface-2 border border-edge',
-          })}
-          onClick={() =>
-            copyBranchNameToClipboard(props.blockId, { silent: true })
-          }
-          icon={<GitBranch class="size-3 shrink-0" />}
-        ></CopyButton>
-      </Show>
     </>
   );
 }

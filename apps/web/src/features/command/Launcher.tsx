@@ -95,6 +95,7 @@ import { createCallCommand } from './create-call-command';
 import { createNewChatCommand } from './create-new-chat-command';
 import { createQaptureCommand } from './create-qapture-command';
 import { MobileCreateSheet } from './mobile/MobileCreateSheet';
+import { newMenuBlocks } from './new-menu-items';
 import type { CreatableBlock, CreatableName, OpenCreatedItem } from './types';
 
 const LAUNCHER_FRECENCY_STORE = 'launcher-frecency-v1';
@@ -1150,7 +1151,8 @@ export const LauncherShell = (
   const hkGroup = createHotkeyGroup();
   const commands = useCreateCommands();
   const candidates = () => props.blocks ?? commands;
-  const availableBlocks = useCreateMenuBlocks(candidates);
+  const menuBlocks = useCreateMenuBlocks(candidates);
+  const availableBlocks = () => newMenuBlocks(menuBlocks());
   const sortedBlocks = createMemo(() =>
     sortLauncherBlocks(availableBlocks(), launcherFrecencyStore)
   );
@@ -1587,7 +1589,8 @@ type LauncherProps = {
 };
 
 function MobileLauncher(props: LauncherProps) {
-  const availableBlocks = useCreateMenuBlocks();
+  const menuBlocks = useCreateMenuBlocks();
+  const availableBlocks = () => newMenuBlocks(menuBlocks());
   const items = createMemo(() =>
     sortLauncherBlocks(availableBlocks(), launcherFrecencyStore)
   );

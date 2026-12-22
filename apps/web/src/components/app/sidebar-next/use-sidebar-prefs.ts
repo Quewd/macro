@@ -30,6 +30,23 @@ type StoredPrefs = {
   order?: string[];
 };
 
+/**
+ * Destinations added to More after people saved their prefs. A saved
+ * choice that never mentions one keeps it in More instead of putting it on
+ * the rail; once the person places it, their choice stands.
+ */
+const MORE_ONLY_ADDITIONS: readonly string[] = ['studio'];
+
+function withMoreOnlyAdditions(
+  hidden: Set<string>,
+  order: readonly string[]
+): Set<string> {
+  for (const id of MORE_ONLY_ADDITIONS) {
+    if (!hidden.has(id) && !order.includes(id)) hidden.add(id);
+  }
+  return hidden;
+}
+
 function defaultPrefs(): SidebarPrefs {
   return {
     hidden: new Set(DEFAULT_HIDDEN_IDS),
@@ -48,9 +65,10 @@ export function loadSidebarPrefs(): SidebarPrefs {
       const parsed = JSON.parse(stored) as StoredPrefs;
       // The nav map replaced the old rail; earlier choices start over from it.
       if ((parsed.version ?? 0) < PREFS_VERSION) return defaultPrefs();
+      const order = Array.isArray(parsed.order) ? parsed.order : [];
       return {
-        hidden: new Set(parsed.hidden ?? []),
-        order: Array.isArray(parsed.order) ? parsed.order : [],
+        hidden: withMoreOnlyAdditions(new Set(parsed.hidden ?? []), order),
+        order,
       };
     }
 

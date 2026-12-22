@@ -12,7 +12,8 @@ export type ModelSelectorPage =
 export function createModelSelectorNavigation(
   onOpenChange?: (open: boolean) => void,
   anchor?: () => HTMLElement | undefined,
-  model?: () => string | undefined
+  /** Open straight on the model list: the card would have nothing to set. */
+  startOnList?: () => boolean
 ) {
   const [state, setState] = createStore({
     open: false,
@@ -23,7 +24,7 @@ export function createModelSelectorNavigation(
     if (open === state.open) return;
     // Choose the entry once; model updates must not reroute an open selector.
     const page: ModelSelectorPage = open
-      ? untrack(() => (model?.()?.toLowerCase() === 'auto' ? 'list' : 'card'))
+      ? untrack(() => (startOnList?.() ? 'list' : 'card'))
       : 'card';
     batch(() => {
       setState(open ? { open, page } : { open, query: '', page });

@@ -57,6 +57,11 @@ import {
   ROUTINES_ROUTE_ID,
 } from '@app/features/routines/routine-navigation';
 import { bookingLinksSearch } from '@app/features/scheduling/booking-links-search';
+import { STUDIO_LEGACY_TOOL_ROUTE_ID } from '@app/features/studio/core/route';
+import {
+  LEGACY_STUDIO_PATH_NAMES,
+  STUDIO_TOOL_IDS,
+} from '@app/features/studio/core/tools';
 import { forYouSearch } from '@app/features/suggestions/for-you-search';
 import { projectDetailSearch } from '@app/features/tasks-view/project-detail-search';
 import {
@@ -511,7 +516,8 @@ export const driveSplitRoute = defineRoute({
   info: OPEN_TO_AGENTS,
   id: 'drive',
   path: 'drive',
-  aliases: ['drive/owned', 'drive/tab/owned'],
+  // `folders` was a second, empty folder page; it now opens Assets.
+  aliases: ['drive/owned', 'drive/tab/owned', 'folders'],
   search: ['drive'],
   state: driveDetailTrailSchema,
   externalSearch: (entry: Readonly<Entry>) => {
@@ -1007,6 +1013,27 @@ export const teleprompterRoute = defineRoute({
   path: 'teleprompter',
 });
 
+/** Studio: every AI tool, and History. */
+export const studioRoute = defineRoute({
+  id: 'view-studio',
+  path: 'studio',
+});
+
+/** One Studio tool: its composer and its History. */
+export const studioToolRoute = defineRoute({
+  id: 'view-studio-tool',
+  path: 'studio/:tool',
+  params: z.object({ tool: z.enum(STUDIO_TOOL_IDS) }),
+  remountKey: ({ tool }) => tool,
+});
+
+/** An old tool address (`/image`, `/video`, ...); redirects to its Studio tool. */
+export const studioLegacyToolRoute = defineRoute({
+  id: STUDIO_LEGACY_TOOL_ROUTE_ID,
+  path: ':legacyTool',
+  params: z.object({ legacyTool: z.enum(LEGACY_STUDIO_PATH_NAMES) }),
+});
+
 /** One order; PayPal returns the buyer here (`?paypal=return|cancel`). */
 export const orderDetailRoute = defineRoute({
   id: 'view-order',
@@ -1216,14 +1243,6 @@ export const crmPipelineRoute = defineRoute({
     id: `pipeline:${pipelineId}`,
   }),
   toReference: ({ pipelineId }) => crmPipelineReference(pipelineId),
-});
-
-export const foldersRoute = defineRoute({
-  info: OPEN_TO_AGENTS,
-  id: 'view-folders',
-  path: 'folders',
-  search: '*' as const,
-  claim: () => ({ namespace: 'component', id: 'folders' }),
 });
 
 export const searchRoute = defineRoute({

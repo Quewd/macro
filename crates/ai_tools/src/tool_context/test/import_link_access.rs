@@ -12,7 +12,7 @@ use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
 mod drive;
-mod host;
+pub(super) mod host;
 
 struct Users {
     owner: QuewdUserIdStr<'static>,

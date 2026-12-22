@@ -109,6 +109,8 @@ vi.mock('@service-storage/websocket', () => ({
 }));
 
 beforeEach(() => {
+  // The picker only opens in builds that have a Klipy key.
+  vi.stubEnv('VITE_KLIPY_API_KEY', 'test-key');
   uploadGif.mockResolvedValue(ok('static-gif-id'));
   vi.stubGlobal(
     'ResizeObserver',
@@ -129,6 +131,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   insertGif.mockClear();
   uploadGif.mockReset();
   discardUpload.mockClear();

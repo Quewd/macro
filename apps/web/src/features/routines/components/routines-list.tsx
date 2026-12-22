@@ -589,12 +589,16 @@ function RoutinesTable(
                     ? t('routinesList.unavailable')
                     : props.search.trim() || props.show === 'on'
                       ? t('routinesList.noMatches')
-                      : t('routinesList.noRoutines')}
+                      : t('routinesList.emptyTitle')}
               </p>
               <Show
                 when={!props.loading && !props.error && !props.search.trim()}
               >
-                <p>{t('routinesList.createHint')}</p>
+                <p>
+                  {props.discover
+                    ? t('routinesList.emptyBody')
+                    : t('routinesList.emptyBodyNoSuggestions')}
+                </p>
               </Show>
             </div>
           </div>

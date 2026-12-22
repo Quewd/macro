@@ -38,6 +38,14 @@ export const CheckoutRouteView = lazyNamed(
   () => import('@app/features/orders/route-views'),
   'CheckoutRouteView'
 );
+export const StudioRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioRouteView'
+);
+export const StudioToolRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioToolRouteView'
+);
 export const TeleprompterRouteView = lazyNamed(
   () => import('@app/features/teleprompter/route-views'),
   'TeleprompterRouteView'
@@ -138,10 +146,6 @@ export const MeetingRouter = lazyNamed(
 export const CallsRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'CallsRouteView'
-);
-export const FoldersRouteView = lazyNamed(
-  () => import('@app/features/next-soup/route-views'),
-  'FoldersRouteView'
 );
 export const RecentRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
@@ -258,7 +262,6 @@ export const OTHER_APP_VIEWS = [
   NotificationsRouteView,
   NotificationsCalendarRouteView,
   RecentRouteView,
-  FoldersRouteView,
   CallsRouteView,
   CallsCallDetail,
   CallDetailRouteView,
@@ -280,6 +283,8 @@ export const OTHER_APP_VIEWS = [
   ClientRouteView,
   CheckoutRouteView,
   TeleprompterRouteView,
+  StudioRouteView,
+  StudioToolRouteView,
   ExternalRouteView,
   ExternalChatRouteView,
   PasswordsRouteView,

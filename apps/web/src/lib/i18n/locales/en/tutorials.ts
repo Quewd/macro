@@ -13,7 +13,7 @@ export default {
   mailTitle: 'Learn how to use Quewd Mail',
   mailBlock: 'Quewd Mail',
   mailSnippet:
-    'Every account in one inbox, plus channels, Quews, routines and agents',
+    'Every account in one inbox, plus channels, tasks, routines and agents',
   mailLength: '1:42',
   crmTitle: 'Learn how to use Quewd Customers',
   crmBlock: 'Quewd Customers',
@@ -45,15 +45,15 @@ export default {
   canvasSnippet:
     'Shapes and sketches, @mention anything as live pills, agents edit it too',
   canvasLength: '0:50',
-  tasksTitle: 'Learn how to use Quewd Quews',
-  tasksBlock: 'Quewd Quews',
+  tasksTitle: 'Learn how to use Quewd tasks',
+  tasksBlock: 'Quewd tasks',
   tasksSnippet:
     'List, board and timeline, projects and tags, linked to email, docs and channels',
   tasksLength: '1:57',
   chatTitle: 'Learn how to use Quewd Chat',
   chatBlock: 'Quewd Chat',
   chatSnippet:
-    'Mention anything, turn messages into Quews, inline replies and a real inbox',
+    'Mention anything, turn messages into tasks, inline replies and a real inbox',
   chatLength: '1:30',
   callsTitle: 'Learn how to use Qonnect',
   callsBlock: 'Qonnect',
@@ -82,7 +82,7 @@ export default {
   whatsappLength: '0:43',
   agentsTitle: 'Learn how to use iQ and agents',
   agentsBlock: 'iQ and agents',
-  agentsSnippet: 'Agents in your channels, Quews for agents and unified memory',
+  agentsSnippet: 'Agents in your channels, tasks for agents and unified memory',
   agentsLength: '1:05',
   driveTitle: 'Learn how to use Quewd Assets',
   driveBlock: 'Quewd Assets',

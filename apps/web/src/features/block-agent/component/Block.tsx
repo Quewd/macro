@@ -6,12 +6,13 @@ import {
 } from '@app/features/changes/changes';
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import {
+  Q_HERO_BELOW_HEADER,
   Q_HERO_CLEARANCE,
   QHero,
 } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
-import { setPickerOpen } from '@app/features/q-assistant/mascot/composer-draft';
-import { IQMascotTop } from '@app/features/q-assistant/mascot/IQMascotTop';
+import { setPickerOpen } from '@app/features/q-assistant/iq/composer-activity';
+import { IQTop } from '@app/features/q-assistant/iq/IQTop';
 import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -26,7 +27,10 @@ import {
 } from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
+import {
+  useCanAutofocusSplitContent,
+  useSplitPanel,
+} from '@components/app/split-layout/layoutUtils';
 import {
   canOpenInNewTab,
   openInNewTab,
@@ -86,6 +90,7 @@ import { AgentSessionReadMarker } from './AgentSessionReadMarker';
 import { ArchivedSessionFooter } from './ArchivedSessionFooter';
 import { useAgentSessionHeader } from './agent-session-header';
 import { MergedChatsNotice } from './MergedChatsNotice';
+import { QThreadWelcome } from './q-thread-welcome';
 import { StaleRuntimeCredentialNotice } from './StaleRuntimeCredentialNotice';
 import { AgentSidePanelSections } from './sidepanel/AgentSidePanelSections';
 import { Transcript } from './Transcript';
@@ -291,6 +296,13 @@ function AgentBlockContent(props: {
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
   const persistentFloating = () => activityFlag().enabled;
+  // The thread starts below iQ and its name: on a phone iQ sits on the title
+  // bar's row, so that is the bar plus the part of iQ below it.
+  const splitPanel = useSplitPanel();
+  const heroClearance = () =>
+    isTouchDevice()
+      ? (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER
+      : Q_HERO_CLEARANCE;
 
   // Nothing loaded and no way forward: the load failed outright, or the
   // device is offline and the pending load cannot complete until
@@ -398,11 +410,11 @@ function AgentBlockContent(props: {
               <Show when={qThread()}>
                 <QHero
                   mark={
-                    <IQMascotTop>
+                    <IQTop>
                       <QNeedsYou
                         notificationSource={props.notificationSource}
                       />
-                    </IQMascotTop>
+                    </IQTop>
                   }
                 />
               </Show>
@@ -411,10 +423,17 @@ function AgentBlockContent(props: {
                 class="flex min-h-0 flex-1 @min-[900px]/agent-session:pr-(--details-clearance)"
               >
                 <AgentConnections>
-                  <Transcript
-                    searchTarget={searchTarget()}
-                    topClearance={qThread() ? Q_HERO_CLEARANCE : undefined}
-                  />
+                  <Show
+                    when={qThread()}
+                    fallback={<Transcript searchTarget={searchTarget()} />}
+                  >
+                    <QThreadWelcome topClearance={heroClearance()}>
+                      <Transcript
+                        searchTarget={searchTarget()}
+                        topClearance={heroClearance()}
+                      />
+                    </QThreadWelcome>
+                  </Show>
                 </AgentConnections>
               </AgentPanelClearance>
               {/* The mobile composer owns the bottom accessory; the session

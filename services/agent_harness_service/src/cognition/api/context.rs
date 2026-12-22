@@ -19,13 +19,13 @@ use documents::inbound::attachment::DocumentAttachmentService;
 use email::inbound::attachment::EmailAttachmentService;
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use entity_registry::NonUserOwners;
+use notification::domain::service::SqsNotificationIngress;
+use notification::outbound::queue::SqsQueue;
+use notification::outbound::websocket::ConnectionGatewayClient;
 use quewd_auth::InternalApiKey;
 use quewd_authorization::{
     QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
-use notification::domain::service::SqsNotificationIngress;
-use notification::outbound::queue::SqsQueue;
-use notification::outbound::websocket::ConnectionGatewayClient;
 use search_service_client::SearchServiceClient;
 use sqlx::PgPool;
 use static_file::inbound::attachment::StaticFileAttachmentService;

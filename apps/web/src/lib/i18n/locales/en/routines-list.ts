@@ -16,7 +16,7 @@ export default {
   noMatches: 'No matching routines',
   noRoutines: 'No routines yet',
   createHint:
-    'Create a routine to act on new email, Quews and messages, or on a schedule.',
+    'Create a routine to act on new email, tasks and messages, or on a schedule.',
   columnName: 'Name',
   columnTrigger: 'Trigger',
   columnSteps: 'Steps',

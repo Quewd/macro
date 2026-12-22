@@ -3,7 +3,7 @@ import { useUserId } from '@core/context/user';
 import { deepEqual } from '@core/util/compareUtils';
 import { getDefaultTimezone } from '@core/util/cron';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { throwOnErr } from '@core/util/result';
+import { ThrownResultError, throwOnErr } from '@core/util/result';
 import {
   type DraftLifecycleChange,
   subscribeToDraftLifecycleChanges,
@@ -31,6 +31,15 @@ import { suggestionsKeys } from './keys';
 
 /** How often to read the feed again while a run or a generation is under way. */
 const WORKING_POLL_MS = 10_000;
+
+/** A request the page cut off as it left, not one the server refused. */
+export function onlyNetworkErrors(
+  errors: readonly { code: string }[]
+): boolean {
+  return (
+    errors.length > 0 && errors.every((error) => error.code === 'NETWORK_ERROR')
+  );
+}
 
 export function feedOptions(
   userId: string,
@@ -313,10 +322,17 @@ export function useSuggestionsSource(): SuggestionsSource {
     },
     viewed: () =>
       fireAndForget(
-        // Sent as the page goes away, it must outlive it.
-        throwOnErr(() =>
-          scheduledActionClient.recordSuggestionsViewed({ keepalive: true })
-        ),
+        // Sent as the page goes away, it must outlive it. A page that leaves
+        // first (a reload, a closed tab) cuts it off as a network error: the
+        // mark is best effort, so only a real refusal is reported (#13).
+        (async () => {
+          const result = await scheduledActionClient.recordSuggestionsViewed({
+            keepalive: true,
+          });
+          if (result.isErr() && !onlyNetworkErrors(result.error)) {
+            throw new ThrownResultError(result.error);
+          }
+        })(),
         'suggestions.viewed'
       ),
   };

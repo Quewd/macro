@@ -1,0 +1,43 @@
+[package]
+edition = "2024"
+name = "studio_generations"
+publish = false
+version = "0.1.0"
+
+[features]
+default = []
+inbound = [
+  "dep:axum",
+  "dep:quewd_authorization",
+  "dep:model-error-response",
+  "dep:utoipa",
+  "image_generation/axum",
+]
+postgres = ["dep:sqlx"]
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+axum = { workspace = true, optional = true }
+chrono = { workspace = true }
+image_generation = { path = "../image_generation" }
+model-error-response = { path = "../model-error-response", optional = true }
+model_owner = { path = "../model_owner" }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_user_id = { path = "../quewd_user_id" }
+rootcause = { workspace = true }
+serde = { workspace = true }
+sqlx = { workspace = true, optional = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+tracing = { workspace = true }
+utoipa = { workspace = true, optional = true }
+uuid = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+model_user = { path = "../model_user" }
+serde_json = { workspace = true }
+tower = { workspace = true, features = ["util"] }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }

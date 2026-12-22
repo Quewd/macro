@@ -11,8 +11,8 @@ use ::forms::{
 use calendar_scheduling::{
     domain::service::Service as SchedulingService,
     outbound::{
-        quewd_services::{QuewdCalendars, QuewdDirectory},
         postgres::PostgresRepository,
+        quewd_services::{QuewdCalendars, QuewdDirectory},
     },
 };
 use collab_surface::outbound::{PgCollabSurfaceService, pg_collab_surface_service};

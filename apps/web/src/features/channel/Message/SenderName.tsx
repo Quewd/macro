@@ -31,7 +31,10 @@ export function MessageSenderName(props: SenderNameProps) {
 
 export function SenderName(props: { message: MessageData }) {
   const macroId = () => tryQuewdId(props.message.sender_id);
-  const displayName = () => getDisplayName(macroId());
+  // Someone with no name set reads as their handle, as everywhere else in the
+  // app, never as their full email address.
+  const displayName = () =>
+    getDisplayName(macroId(), { emailFallback: 'local-part' });
   const sender = useLiveBotSender(
     () => props.message.sender ?? senderFromStorageId(props.message.sender_id)
   );

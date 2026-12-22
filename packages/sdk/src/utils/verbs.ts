@@ -144,27 +144,31 @@ const methods: Record<string, Partial<Record<SdkVerb, string>>> = {
     cancelled: 'discardCalendarReplacement',
   },
   cognition: {
-    listed: 'listSkills listImportEntities',
-    added: 'trackImportEntity',
+    listed: 'listSkills listImportEntities studioHistory',
+    added: 'trackImportEntity studioRecord',
     rejected: 'declineImportEntity',
     imported: 'importNotionPage',
     read: `
       getUsageHandler getChatHistoryHandler getChat fetchWebPage
       getChatPermissions getUserActivity readExplicitMemory readMyActivity readSkill
+      studioGetAssetsFolder
     `,
     searched: 'searchWeb',
     queried: 'decisions decisionsBatch structuredCompletion',
     created: 'createConfirmedCalendarEvent createChat',
-    deleted: 'deleteChat permanentlyDeleteChat',
+    deleted: 'deleteChat permanentlyDeleteChat studioDeleteGeneration',
     edited: `
       patchChat
       editExplicitMemory
+      studioPutAssetsFolder
     `,
-    copied: 'copyChat',
+    copied: 'copyChat studioSaveToAssets',
     restored: 'revertDeleteChat',
     sent: 'sendConfirmedEmail sendChatMessage',
-    generated: 'generateImage',
+    generated: 'generateImage studioGenerateImage',
     stopped: 'stopChatStream',
+    linked: 'studioLinkDocument',
+    unlinked: 'studioClearAssetsFolder',
   },
   'static-files': { uploaded: 'putPresignedUrl' },
   contacts: { searched: 'searchPeople', listed: 'listContactListMembers' },

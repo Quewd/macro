@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE studio_settings\n            SET assets_folder_id = NULL, modified_at = now()\n            WHERE user_id = $1 AND assets_folder_id = $2\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4014f0f90679e3757631f859ba91098f1c4608e5f8425c02ea497876995b9e4d"
+}

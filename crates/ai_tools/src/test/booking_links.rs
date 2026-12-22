@@ -17,11 +17,11 @@ use calendar_scheduling::{
     outbound::postgres::PostgresRepository,
 };
 use chrono::{DateTime, Duration, Utc};
+use model_user::UserContext;
 use quewd_authorization::{
     InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
     QuewdAuthorizationState,
 };
-use model_user::UserContext;
 use rootcause::Report;
 use uuid::Uuid;
 

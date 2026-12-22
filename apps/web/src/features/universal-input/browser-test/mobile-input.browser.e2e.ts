@@ -50,7 +50,7 @@ test('keeps the mobile editor focused as forms appear above it and Enter adds a 
     inputBounds!.y
   );
   expect(inputBounds!.y + inputBounds!.height).toBeLessThanOrEqual(500);
-  const create = page.getByRole('button', { name: 'Create Quew', exact: true });
+  const create = page.getByRole('button', { name: 'Create task', exact: true });
   await expect(create).toBeEnabled();
   await expect(create).toBeInViewport({ ratio: 1 });
   const card = page.locator('.universal-input-fields');
@@ -103,7 +103,7 @@ test('replaces the normal results and search starters with the card until the in
   const original = await input.elementHandle();
   await input.fill('notification clicks are broken on iOS');
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).toBeEnabled();
   await expect(input).not.toHaveAttribute('spellcheck', 'false');
   await expect(starters).not.toBeVisible();
@@ -117,7 +117,7 @@ test('replaces the normal results and search starters with the card until the in
   await input.fill('');
   await expect(starters).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).not.toBeVisible();
   await expect(input).toBeFocused();
   expect(failures).toEqual([]);
@@ -175,14 +175,14 @@ test('waits for IME composition before predicting from the mobile editor', async
   });
   await expect(page.getByTestId('mobile-query')).toHaveText('');
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).not.toBeVisible();
   await input.dispatchEvent('compositionend');
   await expect(page.getByTestId('mobile-query')).toHaveText(
     'notification clicks are broken on iOS'
   );
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).toBeEnabled();
   await expect(input).toBeFocused();
 });
@@ -282,7 +282,7 @@ test('keeps ordinary mobile search when the rollout flag is off and closes clean
     '"query":"notification clicks are broken on iOS"'
   );
   await expect(
-    page.getByRole('button', { name: 'Create Quew', exact: true })
+    page.getByRole('button', { name: 'Create task', exact: true })
   ).not.toBeVisible();
   await page.getByRole('button', { name: 'Close search', exact: true }).tap();
   await expect(input).not.toBeVisible();

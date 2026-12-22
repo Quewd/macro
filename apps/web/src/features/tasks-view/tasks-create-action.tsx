@@ -104,7 +104,7 @@ export function TasksCreateAction(props: {
           config={{
             isMultiSelect: false,
             specificEntityType: EntityType.TASK,
-            placeholder: 'Search Quews',
+            placeholder: 'Search tasks',
           }}
           onClose={() => setParentPickerOpen(false)}
           selectedOptions={() => new Set<string>()}

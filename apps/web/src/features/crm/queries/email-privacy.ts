@@ -310,7 +310,9 @@ export function createEmailPrivacySource(
         ),
       () => deps.client
     );
-  return { query, update, createExcludedThreads };
+  // Whether the person has a mailbox at all: the opt-in nudge waits for one.
+  const hasMailbox = () => primaryLinkId() !== undefined;
+  return { query, update, createExcludedThreads, hasMailbox };
 }
 
 /** The header reads one owner-scoped exclusion, sharing list invalidation. */

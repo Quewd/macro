@@ -113,7 +113,7 @@ test.describe('completing a task from the calendar Tasks list', () => {
     await page.keyboard.press('Space');
     await land(page);
 
-    await expect(page.getByText('No open Quews')).toBeVisible();
+    await expect(page.getByText('No open tasks')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tasks' })).toBeFocused();
   });
 });

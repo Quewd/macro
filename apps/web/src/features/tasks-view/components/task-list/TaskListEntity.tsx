@@ -41,7 +41,7 @@ import {
   useContext,
 } from 'solid-js';
 import type { DateBucketBoundaries } from '../../core/task-due-date';
-import { QuewCardLayout } from './QuewCardLayout';
+import { QUEW_CARD_SWIPE_SURFACE, QuewCardLayout } from './QuewCardLayout';
 import { TaskGridLayout } from './TaskGridLayout';
 
 type TaskListEntityProps = Omit<BaseListEntityProps, 'entity'> & {
@@ -70,6 +70,7 @@ function MaybeEntityRow(props: {
   entityId: string;
   children: JSX.Element;
   config?: EntityRowConfig;
+  rowBgClass?: string;
 }) {
   const ctx = useContext(SwipableRowContext);
   return (
@@ -80,6 +81,7 @@ function MaybeEntityRow(props: {
         swipeLeftRevealedComponent={props.config?.swipeLeftRevealedComponent}
         swipeRightColor={props.config?.swipeRightColor}
         swipeRightRevealedComponent={props.config?.swipeRightRevealedComponent}
+        rowBgClass={props.rowBgClass}
       >
         {props.children}
       </SwipableRow>
@@ -212,6 +214,7 @@ export function TaskListEntity(props: TaskListEntityProps) {
               <MaybeEntityRow
                 entityId={props.entity.id}
                 config={props.entityRowConfig}
+                rowBgClass={QUEW_CARD_SWIPE_SURFACE}
               >
                 <QuewCardLayout {...layoutProps()} now={now()} />
               </MaybeEntityRow>

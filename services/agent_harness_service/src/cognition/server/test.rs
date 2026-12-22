@@ -7,8 +7,8 @@ use axum::{
 use connectors::fake::{FakeConnection, FakeConnectors};
 use connectors::inbound::axum_router::{ConnectorsRouterState, connectors_router};
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, InternalAuthConfig, QuewdAuthorizationServiceImpl,
-    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopQuewdAuthJwtValidator,
+    INTERNAL_API_KEY_HEADER, InternalAuthConfig, NoBotAuthorizer, NoUserApiKeyAuthorizer,
+    NoopQuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;

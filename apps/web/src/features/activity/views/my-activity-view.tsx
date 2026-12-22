@@ -409,11 +409,14 @@ function ResolvedTopEntityChip(props: {
     () => props.entity.entityType,
     props.onOpen
   );
+  // A channel or task that is gone has no name to show: leave it out.
   return (
-    <TopEntityChip
-      entity={props.entity}
-      display={opener()?.display}
-      rowProps={opener()?.handlers}
-    />
+    <Show when={!opener()?.display.missingKind?.()}>
+      <TopEntityChip
+        entity={props.entity}
+        display={opener()?.display}
+        rowProps={opener()?.handlers}
+      />
+    </Show>
   );
 }

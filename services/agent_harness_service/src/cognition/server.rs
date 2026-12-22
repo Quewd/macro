@@ -43,22 +43,22 @@ use github_pull_requests::{
     domain::service::GithubPullRequestServiceImpl,
     outbound::pg_github_pull_request_repo::PgGithubPullRequestRepo,
 };
-use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use quewd_authorization::{
-    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
-    QuewdAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
-};
-use quewd_service_urls::{
-    AppServiceUrl, AuthServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
-    DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, StaticFileServiceUrl,
-    SyncServiceUrl,
-};
 use notification::domain::service::{
     NotificationReaderService, PlatformArnConfig, SqsNotificationIngress,
 };
 use notification::outbound::queue::SqsQueue;
 use notification::outbound::repository::DbNotificationRepository;
 use notification::outbound::websocket::ConnectionGatewayClient;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_authorization::{
+    InternalAuthConfig, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
+};
+use quewd_service_urls::{
+    AppServiceUrl, AuthServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
+    DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, StaticFileServiceUrl,
+    SyncServiceUrl,
+};
 use readonly_pool::ReadOnlyPool;
 use search_service_client::SearchServiceClient;
 
@@ -609,10 +609,9 @@ pub async fn build(
             .transpose()
             .context("failed to configure the decision classifier")?
         {
-            Some(provider) => DecisionClassifier::Jev(jev::domain::JevClassifier::new(
-                provider,
-                recorder.clone(),
-            )),
+            Some(provider) => {
+                DecisionClassifier::Jev(jev::domain::JevClassifier::new(provider, recorder.clone()))
+            }
             None => DecisionClassifier::Completion(CompletionClassifier::new(recorder.clone())),
         },
     );
@@ -880,8 +879,10 @@ pub async fn build(
         ),
         image_generation_tool_context: ai_tools::build_image_generation_tool_context(
             &document_tool_context,
+            project_tool_context.service.clone(),
             ai_tools::build_image_generator_from_env(),
             recorder.clone(),
+            db.clone(),
         )?,
         message_tool_context: ai_tools::build_message_tool_context(&document_tool_context),
         document_tool_context: document_tool_context.clone(),

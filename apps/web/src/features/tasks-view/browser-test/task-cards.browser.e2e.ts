@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 // Must not break: the real task card is the legacy.quewd.com list card
 // (legacy QuewTaskCard variant "stack"). A dated card counts down to its due
 // date ("1d | 23h | 30m", red inside 12 hours, "+" once late); a card with no
-// due date waits on order requirements (no clock, empty bar, no marker).
+// due date and no order shows no clock and no waiting words (empty bar, no
+// marker); one whose order lacks its requirements says "Waiting on order
+// requirements".
 // Person row avatar + name; status line over the title; time bar. Desktop
 // 1440 and phone 390.
 const NOW = Date.UTC(2026, 11, 19, 14, 20);
@@ -187,27 +189,38 @@ for (const mobile of [false, true]) {
         'destructive'
       );
 
-      // No due date: waits on order requirements, read in full; no clock,
-      // empty bar with no marker.
+      // No due date and no order: nothing in the clock's place (no
+      // "Waiting on order requirements"); empty bar with no marker.
       for (const name of ['How we use tasks at Quewd', 'Intro to tasks']) {
-        await expect(clock(name)).toHaveText('Waiting on order requirements');
+        await expect(clock(name)).toHaveText('');
+        await expect(card(name)).not.toContainText(
+          'Waiting on order requirements'
+        );
         await expect(clock(name).locator('[role="timer"]')).toHaveCount(0);
         await status(name).toBe('Not started');
         await expect(bar(name).locator('.quew-bar-fill')).toHaveCount(0);
         await expect(bar(name).locator('.quew-bar-marker')).toHaveCount(0);
-        const fits = await clock(name).evaluate((el) => {
-          const note = el.firstElementChild as HTMLElement;
-          const r = note.getBoundingClientRect();
-          const c = el.closest('.quew-card')?.getBoundingClientRect();
-          return (
-            note.scrollWidth <= note.clientWidth + 1 &&
-            c !== undefined &&
-            r.bottom <= c.bottom &&
-            r.right <= c.right
-          );
-        });
-        expect(fits).toBe(true);
       }
+
+      // An order still missing its requirements says so, read in full and
+      // inside the card; no clock, empty bar with no marker.
+      const awaiting = 'Logo reveal order';
+      await expect(clock(awaiting)).toHaveText('Waiting on order requirements');
+      await expect(clock(awaiting).locator('[role="timer"]')).toHaveCount(0);
+      await expect(bar(awaiting).locator('.quew-bar-fill')).toHaveCount(0);
+      await expect(bar(awaiting).locator('.quew-bar-marker')).toHaveCount(0);
+      const fits = await clock(awaiting).evaluate((el) => {
+        const note = el.firstElementChild as HTMLElement;
+        const r = note.getBoundingClientRect();
+        const c = el.closest('.quew-card')?.getBoundingClientRect();
+        return (
+          note.scrollWidth <= note.clientWidth + 1 &&
+          c !== undefined &&
+          r.bottom <= c.bottom &&
+          r.right <= c.right
+        );
+      });
+      expect(fits).toBe(true);
 
       // The status line opens the due date picker (a tap on phones).
       const picker = card('Cut 30s UGC ad, v2').getByRole('button', {
@@ -285,9 +298,7 @@ for (const mobile of [false, true]) {
       }
     });
 
-    test('task page: clock, or waiting on order requirements', async ({
-      page,
-    }) => {
+    test('task page: clock, or nothing with no due date', async ({ page }) => {
       await page.clock.setFixedTime(NOW);
       await page.routeWebSocket('**', (socket) => socket.close());
       await page.goto(
@@ -305,7 +316,12 @@ for (const mobile of [false, true]) {
       await expect(undated.locator('.task-page-head-date')).toHaveText(
         'No due date'
       );
-      await expect(undated.locator('.quew-clock')).toHaveText(
+      await expect(undated.locator('.quew-clock')).toHaveCount(0);
+      await expect(undated).not.toContainText('Waiting on order requirements');
+      const awaitingPage = page.getByRole('region', {
+        name: 'Task page: Logo reveal order',
+      });
+      await expect(awaitingPage.locator('.quew-clock')).toHaveText(
         'Waiting on order requirements'
       );
       if (SHOTS) {
