@@ -119,7 +119,7 @@ fn a_hosted_release_cannot_be_built_with_updates_off() {
     let release = |enabled: bool, build: u64, key: &str| {
         serde_json::json!({ "plugins": {
             "desktop-update": { "enabled": enabled },
-            "macro-bundle-updater": { "nativeBuild": build },
+            "quewd-bundle-updater": { "nativeBuild": build },
             "updater": { "pubkey": key, "endpoints": ["https://cdn.example.test/latest.json"] },
         }})
     };

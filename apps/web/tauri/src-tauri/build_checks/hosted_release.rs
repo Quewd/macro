@@ -11,7 +11,7 @@ pub fn check(config: &serde_json::Value, profile: &str) -> Result<(), String> {
     let plugins = &config["plugins"];
     let missing = if plugins["desktop-update"]["enabled"] != true {
         "updates are off"
-    } else if plugins["macro-bundle-updater"]["nativeBuild"]
+    } else if plugins["quewd-bundle-updater"]["nativeBuild"]
         .as_u64()
         .is_none_or(|build| build == 0)
     {
