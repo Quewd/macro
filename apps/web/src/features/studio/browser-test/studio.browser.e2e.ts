@@ -57,8 +57,8 @@ type Server = {
   generateStatus: number;
   deleted: string[];
   deleteStatus: number;
-  assetsFolderReads: number;
-  assetsCalls: string[];
+  assetsSaves: string[];
+  dssCalls: string[];
   offMachine: string[];
 };
 
@@ -90,8 +90,8 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
     generateStatus: 200,
     deleted: [],
     deleteStatus: 204,
-    assetsFolderReads: 0,
-    assetsCalls: [],
+    assetsSaves: [],
+    dssCalls: [],
     offMachine: [],
   };
   await page.goto('about:blank');
@@ -150,9 +150,11 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
         server.rows = server.rows.filter((r) => !path.endsWith(r.id));
         return route.fulfill({ status: 204 });
       }
-      if (path === '/studio/assets-folder') {
-        server.assetsFolderReads += 1;
-        return json(200, { folderId: 'folder-1' });
+      // The server's save into Assets: answers "unavailable" so Studio must
+      // say the copy failed (the crates' tests cover a successful save).
+      if (path.endsWith('/assets') && request.method() === 'POST') {
+        server.assetsSaves.push(path.split('/').at(-2)!);
+        return json(503, { error: 'Not saved', code: 'assets_unavailable' });
       }
       return json(404, {});
     }
@@ -161,11 +163,9 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
       server.offMachine.push(url.href);
       return route.abort('blockedbyclient');
     }
-    // Assets' own upload service is not part of this suite: it answers
-    // "unavailable", and Studio must say the copy failed (unit tests cover
-    // the successful upload and link).
+    // The browser never uploads to Assets itself.
     if (url.pathname.includes('/gateway/dss/')) {
-      server.assetsCalls.push(url.pathname);
+      server.dssCalls.push(url.pathname);
       return route.fulfill({ status: 503, body: '' });
     }
     if (url.pathname.startsWith('/__macro_dev/')) {
@@ -254,8 +254,8 @@ for (const viewport of [
         prompt: 'A lighthouse at dusk',
         aspectRatio: 'widescreen',
       });
-      // Generating also copies the picture into Assets.
-      await expect.poll(() => server.assetsFolderReads).toBe(1);
+      // The server's copy into Assets failed, so Studio asks it once more.
+      await expect.poll(() => server.assetsSaves.length).toBe(1);
       // The newest generation leads History.
       await expect(tiles.first()).toHaveAttribute(
         'aria-label',
@@ -314,7 +314,7 @@ for (const viewport of [
       await page.keyboard.press('Escape');
 
       // The new one's copy failed (Assets answered "unavailable"): it says so.
-      expect(server.assetsCalls.length).toBeGreaterThan(0);
+      expect(server.dssCalls).toEqual([]);
       await tiles.first().click();
       await expect(viewer).toContainText('Couldn’t save to Assets');
       await expect(viewer.getByTestId('studio-save-assets')).toBeEnabled();

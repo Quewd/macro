@@ -50,7 +50,11 @@ function row(index: number, overrides: Partial<Row> = {}): Row {
 type Server = {
   rows: Row[];
   toolRuns: unknown[];
-  assetsFolderReads: number;
+  /** Whether the server's copy into Assets goes through as the image is made. */
+  filesIntoAssets: boolean;
+  /** Retries of a failed copy (POST .../assets), by row id. */
+  assetsSaves: string[];
+  historyReads: number;
   dssCalls: string[];
   offMachine: string[];
 };
@@ -81,7 +85,9 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
   const server: Server = {
     rows,
     toolRuns: [],
-    assetsFolderReads: 0,
+    filesIntoAssets: true,
+    assetsSaves: [],
+    historyReads: 0,
     dssCalls: [],
     offMachine: [],
   };
@@ -102,8 +108,9 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
       const index = Number(url.pathname.replace(/\D/g, '')) % pictures.length;
       return route.fulfill({ contentType: 'image/png', body: pictures[index] });
     }
-    // The server's side of iQ's GenerateImage call (mocked model): the tool
-    // records the History row for the person, then answers its result.
+    // The server's side of iQ's GenerateImage call (mocked model): it files
+    // the image into the Studio folder in Assets, records the History row
+    // already linked, then answers the tool's result.
     if (url.pathname === '/iq-fixture/generate-image') {
       const input = request.postDataJSON() as { prompt: string };
       server.toolRuns.push(input);
@@ -114,6 +121,9 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
         width: 1344,
         height: 768,
         createdAt: new Date().toISOString(),
+        documentId: server.filesIntoAssets
+          ? `doc-${server.toolRuns.length}`
+          : null,
       });
       server.rows.unshift(made);
       return json(200, {
@@ -124,17 +134,24 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
         width: made.width,
         height: made.height,
         studioGenerationId: made.id,
+        savedToAssets: server.filesIntoAssets,
       });
     }
     const studio = url.pathname.search(/\/studio\/(generations|assets-folder)/);
     if (studio !== -1) {
       const path = url.pathname.slice(studio);
       if (path === '/studio/generations' && request.method() === 'GET') {
+        server.historyReads += 1;
         return json(200, { generations: server.rows, hasMore: false });
       }
-      if (path === '/studio/assets-folder') {
-        server.assetsFolderReads += 1;
-        return json(200, { folderId: 'folder-1' });
+      // Try again on a failed copy: the server files it and links the row.
+      if (path.endsWith('/assets') && request.method() === 'POST') {
+        const id = path.split('/').at(-2)!;
+        server.assetsSaves.push(id);
+        const target = server.rows.find((r) => r.id === id);
+        if (!target) return json(404, {});
+        target.documentId ??= `doc-retry-${server.assetsSaves.length}`;
+        return json(200, target);
       }
       return json(404, {});
     }
@@ -203,8 +220,8 @@ for (const viewport of [
         { prompt: ASK, aspectRatio: 'widescreen' },
       ]);
 
-      // The same image leads Studio's History, and its copy into the Studio
-      // folder in Assets was started with Studio's own save.
+      // The same image leads Studio's History, already in the Studio folder
+      // in Assets: the server filed it, the browser uploaded nothing.
       await expect(tiles).toHaveCount(4);
       await expect(tiles.first()).toHaveAttribute('aria-label', ASK);
       const chatSrc = await chatImage.getAttribute('src');
@@ -212,19 +229,53 @@ for (const viewport of [
         'src',
         chatSrc!
       );
-      await expect.poll(() => server.assetsFolderReads).toBe(1);
-      await expect.poll(() => server.dssCalls.length).toBeGreaterThan(0);
+      await expect(thread.getByText(/Not saved to Assets/)).toHaveCount(0);
+      await tiles.first().click();
+      await expect(
+        page.getByTestId('studio-viewer').getByTestId('studio-in-assets')
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+      expect(server.assetsSaves).toEqual([]);
+      expect(server.dssCalls).toEqual([]);
       await page.waitForFunction(() =>
         [...document.querySelectorAll('img')].every(
           (img) => img.complete && img.naturalWidth > 0
         )
       );
       await shot(page, '2-image-in-chat-and-history');
-      console.log('dss calls:', server.dssCalls.join(', '));
       expect(server.offMachine).toEqual([]);
     });
 
-    test('reopening a thread with an earlier image copies nothing again', async ({
+    test('a failed Assets copy says so in chat and saves on Try again', async ({
+      page,
+    }) => {
+      const server = await serve(page, [row(0)]);
+      server.filesIntoAssets = false;
+      await page.goto(PAGE, { waitUntil: 'commit' });
+      const tiles = page.getByTestId('studio-history-tile');
+      await expect(tiles).toHaveCount(1, { timeout: 90_000 });
+
+      await page.evaluate((prompt) => window.iqAsk(prompt), ASK);
+      const thread = page.getByTestId('iq-thread');
+      await expect(thread.getByText(/Not saved to Assets/)).toBeVisible();
+      // Still in Studio History, unsaved.
+      await expect(tiles).toHaveCount(2);
+      await expect(tiles.first()).toHaveAttribute('aria-label', ASK);
+      await shot(page, '3-not-saved');
+
+      await thread.getByRole('button', { name: 'Try again' }).click();
+      await expect(thread.getByText(/Not saved to Assets/)).toHaveCount(0);
+      expect(server.assetsSaves).toEqual([server.rows[0]!.id]);
+      await tiles.first().click();
+      await expect(
+        page.getByTestId('studio-viewer').getByTestId('studio-in-assets')
+      ).toBeVisible();
+      await shot(page, '4-saved-after-retry');
+      expect(server.dssCalls).toEqual([]);
+      expect(server.offMachine).toEqual([]);
+    });
+
+    test('reopening a thread with an earlier image reads and copies nothing', async ({
       page,
     }) => {
       const earlier = row(0, { documentId: 'doc-0' });
@@ -245,6 +296,7 @@ for (const viewport of [
             width: earlier.width,
             height: earlier.height,
             studioGenerationId: earlier.id,
+            savedToAssets: true,
           },
         ] as const
       );
@@ -253,8 +305,10 @@ for (const viewport of [
           .getByTestId('iq-thread')
           .getByRole('img', { name: 'Generated image' })
       ).toBeVisible();
+      const reads = server.historyReads;
       await page.waitForTimeout(1500);
-      expect(server.assetsFolderReads).toBe(0);
+      expect(server.historyReads).toBe(reads);
+      expect(server.assetsSaves).toEqual([]);
       expect(server.dssCalls).toEqual([]);
     });
   });
