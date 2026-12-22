@@ -670,19 +670,17 @@ describe('the Yap wave and the AI notice', () => {
     render(() => <AgentInput onSend={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
-    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
+    expect(await screen.findByText('Use AI features?')).toBeTruthy();
     expect(createSession).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     await waitFor(() =>
-      expect(screen.queryByText('Before you use AI in Quewd')).toBeNull()
+      expect(screen.queryByText('Use AI features?')).toBeNull()
     );
     expect(createSession).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Agree and continue' })
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Agree' }));
     await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
   });
 
@@ -696,7 +694,7 @@ describe('the Yap wave and the AI notice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
     await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
-    expect(screen.queryByText('Before you use AI in Quewd')).toBeNull();
+    expect(screen.queryByText('Use AI features?')).toBeNull();
     localStorage.clear();
   });
 });

@@ -98,7 +98,7 @@ test.describe('the resting phone pill', () => {
     await restAgain();
     await pill.getByRole('button', { name: 'Send' }).tap();
     // The first send asks once for AI consent; the press reached Send.
-    await page.getByRole('button', { name: 'Agree and continue' }).tap();
+    await page.getByRole('button', { name: 'Agree', exact: true }).tap();
     await expect(page.getByText('Started iQ: hi')).toHaveCount(1);
     await expect(expanded).toHaveCount(0);
     await expect(
