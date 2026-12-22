@@ -5,6 +5,7 @@ import {
   type QueryClient,
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/solid-query';
 import {
@@ -130,4 +131,12 @@ export function rememberDocument(
 /** Studio History may have new rows (an image made in chat or iQ). */
 export function refreshStudioHistory(client: QueryClient) {
   return client.invalidateQueries({ queryKey: studioKeys.history._def });
+}
+
+/** The Assets folder Studio files into, or undefined before the first save. */
+export function useAssetsFolder() {
+  return useQuery(() => ({
+    queryKey: studioKeys.assetsFolder.queryKey,
+    queryFn: () => throwOnErr(() => studioClient.assetsFolder()),
+  }));
 }
