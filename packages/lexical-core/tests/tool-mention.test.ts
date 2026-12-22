@@ -21,9 +21,7 @@ const GMAIL = toolMentionMarkdown({
 
 /** The private context block the composer puts in front of the prompt. */
 function contextOf(markdown: string): string {
-  const match = markdown.match(
-    /<m-agent-context>(.*?)<\/m-agent-context>/s
-  );
+  const match = markdown.match(/<m-agent-context>(.*?)<\/m-agent-context>/s);
   if (!match) return '';
   return (JSON.parse(match[1]) as { text: string }).text;
 }
@@ -57,9 +55,11 @@ describe('tagged tools reach the agent as that exact tool', () => {
       promptMarkdown: `Look this up ${WEB_SEARCH} and email it ${GMAIL} ${WEB_SEARCH}`,
     });
     const context = contextOf(prompt);
-    const tools = [...context.matchAll(/<tool name="([^"]+)" kind="([^"]+)">([^<]+)<\/tool>/g)].map(
-      (m) => ({ id: m[1], kind: m[2], name: m[3] })
-    );
+    const tools = [
+      ...context.matchAll(
+        /<tool name="([^"]+)" kind="([^"]+)">([^<]+)<\/tool>/g
+      ),
+    ].map((m) => ({ id: m[1], kind: m[2], name: m[3] }));
     expect(tools).toEqual([
       { id: 'WebSearch', kind: 'builtin', name: 'Web search' },
       { id: 'app/gmail', kind: 'app', name: 'Gmail' },

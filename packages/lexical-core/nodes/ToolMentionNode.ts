@@ -66,7 +66,9 @@ export function isToolMentionKind(value: unknown): value is ToolMentionKind {
 }
 
 /** The chip payload, or undefined when any field is malformed. */
-export function parseToolMentionInfo(value: unknown): ToolMentionInfo | undefined {
+export function parseToolMentionInfo(
+  value: unknown
+): ToolMentionInfo | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { id, name, kind, appSlug } = value as Record<string, unknown>;
   if (!isToolMentionId(id) || !isToolMentionKind(kind)) return undefined;

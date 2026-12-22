@@ -25,12 +25,6 @@ import {
   isConnectAppSlug,
   isConnectAppTarget,
 } from '../nodes/ConnectAppNode';
-import {
-  parseToolMentionInfo,
-  TOOL_MENTION_TAG,
-  ToolMentionNode,
-  toolMentionMarkdown,
-} from '../nodes/ToolMentionNode';
 import { ContactMentionNode } from '../nodes/ContactMentionNode';
 import {
   DateMentionNode,
@@ -45,6 +39,12 @@ import {
 } from '../nodes/PullRequestMentionNode';
 import { TagMentionNode } from '../nodes/TagMentionNode';
 import { ThemeMentionNode } from '../nodes/ThemeMentionNode';
+import {
+  parseToolMentionInfo,
+  TOOL_MENTION_TAG,
+  ToolMentionNode,
+  toolMentionMarkdown,
+} from '../nodes/ToolMentionNode';
 import { UserMentionNode } from '../nodes/UserMentionNode';
 import {
   replaceElementWithUnknownMention,
