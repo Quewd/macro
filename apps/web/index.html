@@ -10,10 +10,10 @@
     <!-- Browser bars and the iOS status bar take the page colour; the boot
          script and themeSignals keep it in step with the saved theme. -->
     <meta name="theme-color" content="#0b0b0f" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <!-- No apple-mobile-web-app-status-bar-style: "black-translucent" makes
+         iOS 27 blur the top 105pt of an installed app, header included. Without
+         it (and with .ios-edge-strip) the status bar is the page colour. The
+         phone reads this when the icon is added to the Home Screen. -->
     <meta name="apple-mobile-web-app-title" content="Quewd" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />

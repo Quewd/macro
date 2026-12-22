@@ -141,8 +141,9 @@ body.tauri-ios {
   }
 }
 
-/* iOS 26 blurs the top ~40pt of an installed Home Screen web app, over the
-   header's buttons, and no meta tag turns it off. WebKit leaves the blur out
+/* iOS blurs the top of an installed Home Screen web app (105pt on iOS 27),
+   over the header's buttons. It never stops for an app installed with the
+   "black-translucent" status bar (index.html); without it, WebKit leaves the blur out
    when the box under the middle of the top edge is fixed, nearly full width
    and has a background. This strip is that box: its background is clipped to
    text it does not have, so it paints nothing and takes no taps. */
