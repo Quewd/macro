@@ -27,10 +27,12 @@ const base = {
   revisionsAllowed: 2,
   revisionsUsed: 0,
   dueAt: null as string | null,
-  paidAt: iso(NOW - DAY),
+  paidAt: iso(NOW - 8 * DAY),
   requirementsSubmittedAt: null as string | null,
+  requirementsRemindedAt: null as string | null,
+  requirementsSkippedAt: null as string | null,
   taskId: null as string | null,
-  createdAt: iso(NOW - DAY),
+  createdAt: iso(NOW - 8 * DAY),
   messages: [] as unknown[],
   deliveries: [] as unknown[],
   revisions: [] as unknown[],
@@ -113,6 +115,18 @@ function orders(): Record<string, Order> {
         { id: 'r-2', note: 'Brighter music.', createdAt: iso(NOW - 2 * DAY) },
       ],
     },
+    'o-remind-seller': {
+      ...base,
+      id: 'o-remind-seller',
+      status: 'awaiting_requirements',
+      role: 'seller',
+      actions: [
+        'message',
+        'link_task',
+        'remind_requirements',
+        'skip_requirements',
+      ],
+    },
     'o-wait-task': {
       ...base,
       id: 'o-wait-task',
@@ -147,7 +161,10 @@ function orders(): Record<string, Order> {
 // A bearer the client accepts (exp in 2100); the fake service ignores it.
 const TOKEN = `e30.${Buffer.from(JSON.stringify({ exp: 4_102_444_800 })).toString('base64url')}.x`;
 
+const remindCalls: string[] = [];
+
 async function fakeServices(page: Page) {
+  remindCalls.length = 0;
   const state = orders();
   const json = (body: unknown) => ({
     status: 200,
@@ -187,6 +204,32 @@ async function fakeServices(page: Page) {
     }
     const order = state[id];
     if (!order) return route.fulfill({ status: 404, body: '{}' });
+    if (step === 'remind') {
+      remindCalls.push(id);
+      if (!order.requirementsRemindedAt) {
+        order.requirementsRemindedAt = iso(Date.now());
+        order.messages = [
+          ...order.messages,
+          {
+            id: 'm-remind',
+            authorRole: 'seller',
+            authorName: order.sellerName,
+            body: 'Please send your requirements so I can start this order.',
+            createdAt: order.requirementsRemindedAt,
+          },
+        ];
+      }
+    }
+    if (step === 'requirements' && parts[at + 3] === 'skip') {
+      const now = Date.now();
+      Object.assign(order, {
+        status: 'in_progress',
+        requirementsSkippedAt: iso(now),
+        dueAt: iso(now + order.deliveryDays * DAY),
+        actions: ['message', 'deliver', 'link_task'],
+      });
+      return route.fulfill(json(order));
+    }
     if (step === 'requirements') {
       const now = Date.now();
       Object.assign(order, {
@@ -226,8 +269,11 @@ for (const [device, viewport] of [
         'Northside Studio',
         { timeout: 30_000 }
       );
-      await expect(order.getByTestId('order-waiting')).toBeVisible();
+      await expect(order.getByTestId('order-date-label')).toHaveText(
+        'Waiting for brief'
+      );
       await expect(order.getByTestId('order-due')).toHaveCount(0);
+      await expect(order.getByTestId('order-countdown')).toHaveCount(0);
       await expect(order.getByTestId('order-requirements-form')).toBeVisible();
       await expect(order.getByTestId('order-deliver')).toHaveCount(0);
       await expect(
@@ -242,7 +288,13 @@ for (const [device, viewport] of [
       const sent = Date.now();
       await order.getByTestId('order-requirements-send').click();
       await expect(order.getByTestId('order-due')).toBeVisible();
-      await expect(order.getByTestId('order-waiting')).toHaveCount(0);
+      await expect(order.getByTestId('order-date-label')).toHaveText(
+        'Expected delivery'
+      );
+      await expect(order.getByTestId('order-countdown')).toBeVisible();
+      await expect(
+        order.locator('[data-testid="order-event"][data-kind="brief"]')
+      ).toHaveCount(1);
       await expect(order.getByTestId('order-requirements')).toHaveText(
         'Thirty seconds, upbeat, end on the offer.'
       );
@@ -254,7 +306,7 @@ for (const [device, viewport] of [
         day: 'numeric',
       });
       await expect(order.getByTestId('order-due')).toContainText(
-        due.split(' ')[0]
+        due.split(' ')[0].toUpperCase()
       );
       await shot(page, `order-buyer-started-${device}`);
       expect(errors).toEqual([]);
@@ -294,28 +346,84 @@ for (const [device, viewport] of [
       expect(links).toEqual([]);
     });
 
+    test('seller: one reminder, then "Reminder sent"; Skip brief starts the clock', async ({
+      page,
+    }) => {
+      await fakeServices(page);
+      await page.goto('/order-lifecycle.html?id=o-remind-seller');
+      const order = page.getByTestId('order-page');
+      const remind = order.getByTestId('order-send-reminder');
+      await expect(remind).toHaveText('Send reminder', { timeout: 30_000 });
+      await expect(order.getByTestId('order-brief-waiting-text')).toHaveText(
+        'Waiting for the buyer to fill out the brief.'
+      );
+      await shot(page, `order-seller-brief-waiting-${device}`);
+      await remind.click();
+      await expect(remind).toHaveText('Reminder sent');
+      await expect(remind).toBeDisabled();
+      await remind.click({ force: true });
+      await expect(order.getByTestId('order-brief-waiting-text')).toHaveText(
+        'A reminder was sent to provide the brief.'
+      );
+      await expect(
+        order.locator('[data-testid="order-event"][data-kind="reminder"]')
+      ).toHaveCount(1);
+      expect(remindCalls).toEqual(['o-remind-seller']);
+      await shot(page, `order-seller-reminder-sent-${device}`);
+
+      await order.getByTestId('order-skip-brief').click();
+      await expect(order.getByTestId('order-date-label')).toHaveText(
+        'Expected delivery'
+      );
+      await expect(order.getByTestId('order-brief-waiting')).toHaveCount(0);
+      await expect(
+        order.locator('[data-testid="order-event"][data-kind="skipped"]')
+      ).toHaveCount(1);
+      await expect(order.getByTestId('order-deliver-card')).toBeVisible();
+      await shot(page, `order-seller-skipped-${device}`);
+    });
+
     test('deliveries are versions; revision rounds count to the cap', async ({
       page,
     }) => {
       await fakeServices(page);
       await page.goto('/order-lifecycle.html?id=o-review-seller');
       const order = page.getByTestId('order-page');
+      // One rail, oldest first, as legacy's order activity.
       const versions = order.getByTestId('order-delivery');
       await expect(versions).toHaveCount(2, { timeout: 30_000 });
-      await expect(versions.first()).toHaveAttribute('data-version', '2');
-      await expect(versions.first()).toContainText('Version 2');
+      await expect(versions.last()).toHaveAttribute('data-version', '2');
       await expect(
-        versions.first().getByTestId('order-latest-version')
+        order
+          .locator('[data-testid="order-event"][data-kind="delivered"]')
+          .last()
+      ).toContainText('Version 2');
+      await expect(
+        versions.last().getByTestId('order-latest-version')
       ).toBeVisible();
       await expect(order.getByTestId('order-latest-version')).toHaveCount(1);
-      await expect(order.getByTestId('order-revisions')).toHaveText(
+      expect(
+        await order
+          .getByTestId('order-event')
+          .evaluateAll((rows) =>
+            rows.map((row) => row.getAttribute('data-kind'))
+          )
+      ).toEqual([
+        'created',
+        'paid',
+        'brief',
+        'delivered',
+        'revision',
+        'delivered',
+      ]);
+      await expect(order.getByTestId('order-details-box')).toContainText(
         'Revision 1 of 2'
       );
       await expect(order.getByTestId('order-open-task')).toBeVisible();
       await shot(page, `order-seller-versions-${device}`);
 
       await page.goto('/order-lifecycle.html?id=o-cap-buyer');
-      await expect(order.getByTestId('order-revisions')).toHaveText(
+      await expect(order.getByTestId('order-details-box')).toContainText(
         'Revision 2 of 2',
         { timeout: 30_000 }
       );
@@ -342,18 +450,22 @@ for (const [device, viewport] of [
       await expect(live).not.toContainText('Waiting on order requirements');
       await expect(live).toContainText(/\d+[dh]/);
       const panel = page.getByRole('region', { name: 'Task page task-live' });
-      await expect(panel.getByTestId('task-order-price')).toHaveText('$150');
-      await expect(panel.getByTestId('task-order-revisions')).toHaveText(
+      await expect(panel.getByTestId('order-price')).toHaveText('$150');
+      await expect(panel.getByTestId('order-details-box')).toContainText(
         'Revision 1 of 2'
       );
-      await expect(panel.getByTestId('task-order-versions')).toContainText(
-        'Version 1'
-      );
+      await expect(panel.getByTestId('order-countdown')).toBeVisible();
+      await expect(
+        panel.locator('[data-testid="order-event"][data-kind="delivered"]')
+      ).toContainText('Version 1');
+      await expect(
+        panel.locator('[data-testid="order-event"][data-tone="revision"]')
+      ).not.toHaveCount(0);
       await expect(
         page
           .getByRole('region', { name: 'Task page task-wait' })
-          .getByTestId('task-order-waiting')
-      ).toBeVisible();
+          .getByTestId('order-date-label')
+      ).toHaveText('Waiting for brief');
       expect(await page.locator('main').innerText()).not.toMatch(
         /Priority|Urgent|High|Medium|Low\b/
       );

@@ -19,25 +19,19 @@ import {
   For,
   Match,
   on,
-  type ParentProps,
   Show,
   Switch,
 } from 'solid-js';
 import { BriefWaiting } from '../components/brief-waiting';
 import {
-  formatDate,
-  formatDateTime,
-  OrderStageTrack,
-  OrderStatusBadge,
-  OtherPartyAvatar,
-  orderPrice,
-  otherPartyName,
-  revisionRoundText,
-} from '../components/order-parts';
+  OrderActivityCard,
+  OrderCard,
+  OrderHeaderCard,
+} from '../components/order-stack';
 import {
   type DeliveryFile,
-  deliveryVersions,
   type OrderAction,
+  type OrderDelivery,
   type OrderDetail,
   orderErrorKey,
   revisionRounds,
@@ -89,15 +83,6 @@ function FileLink(props: { orderId: string; file: DeliveryFile }) {
   );
 }
 
-function Section(props: ParentProps<{ title: string }>) {
-  return (
-    <section class="flex flex-col gap-3 rounded-xl border border-edge-muted bg-panel p-4">
-      <h2 class="font-semibold text-ink text-sm">{props.title}</h2>
-      {props.children}
-    </section>
-  );
-}
-
 /**
  * Upload the seller's files as their own private documents. The server
  * shares them with the buyer (view only) once the delivery is stored.
@@ -112,7 +97,7 @@ async function uploadDeliveryFiles(files: File[]): Promise<DeliveryFile[]> {
   }));
 }
 
-function Actions(props: { order: OrderDetail }) {
+function Actions(props: { order: OrderDetail; part: 'deliver' | 'review' }) {
   const step = useOrderStepMutation();
   const [note, setNote] = createSignal('');
   const [files, setFiles] = createSignal<File[]>([]);
@@ -141,8 +126,8 @@ function Actions(props: { order: OrderDetail }) {
   let picker: HTMLInputElement | undefined;
   return (
     <>
-      <Show when={can(props.order, 'deliver')}>
-        <Section title={t('orders.deliver')}>
+      <Show when={props.part === 'deliver' && can(props.order, 'deliver')}>
+        <OrderCard title={t('orders.deliver')} testId="order-deliver-card">
           <TextField value={note()} onChange={setNote}>
             <TextField.Label>{t('orders.deliverNote')}</TextField.Label>
             <TextField.TextArea autoResize rows={3} />
@@ -180,16 +165,17 @@ function Actions(props: { order: OrderDetail }) {
               {uploading() ? t('orders.uploading') : t('orders.deliver')}
             </Button>
           </div>
-        </Section>
+        </OrderCard>
       </Show>
       <Show
         when={
-          can(props.order, 'accept') ||
-          can(props.order, 'request_revision') ||
-          can(props.order, 'cancel')
+          props.part === 'review' &&
+          (can(props.order, 'accept') ||
+            can(props.order, 'request_revision') ||
+            can(props.order, 'cancel'))
         }
       >
-        <div class="flex flex-col gap-3">
+        <div class="flex w-full flex-col items-end gap-3">
           <Show when={revising()}>
             <TextField value={note()} onChange={setNote}>
               <TextField.Label>{t('orders.revisionNote')}</TextField.Label>
@@ -280,7 +266,7 @@ function Requirements(props: { order: OrderDetail }) {
   return (
     <Switch>
       <Match when={can(props.order, 'submit_requirements')}>
-        <Section title={t('orders.requirements')}>
+        <OrderCard title={t('orders.requirements')}>
           <div data-testid="order-requirements-form" class="contents">
             <p class="text-ink-muted text-sm">
               {t('orders.requirementsPrompt')}
@@ -304,7 +290,7 @@ function Requirements(props: { order: OrderDetail }) {
               </Button>
             </div>
           </div>
-        </Section>
+        </OrderCard>
       </Match>
       <Match
         when={
@@ -316,7 +302,7 @@ function Requirements(props: { order: OrderDetail }) {
         <BriefWaiting order={props.order} />
       </Match>
       <Match when={props.order.status === 'awaiting_requirements'}>
-        <Section title={t('orders.requirements')}>
+        <OrderCard title={t('orders.requirements')}>
           <p
             class="text-ink-muted text-sm"
             data-testid="order-requirements-waiting"
@@ -325,17 +311,17 @@ function Requirements(props: { order: OrderDetail }) {
               name: props.order.buyerName,
             })}
           </p>
-        </Section>
+        </OrderCard>
       </Match>
       <Match when={props.order.brief}>
-        <Section title={t('orders.requirements')}>
+        <OrderCard title={t('orders.requirements')}>
           <p
             class="whitespace-pre-wrap text-ink text-sm"
             data-testid="order-requirements"
           >
             {props.order.brief}
           </p>
-        </Section>
+        </OrderCard>
       </Match>
     </Switch>
   );
@@ -395,7 +381,8 @@ function OrderTaskButton(props: { order: OrderDetail }) {
   );
 }
 
-function Thread(props: { order: OrderDetail }) {
+/** The order's message box, under its activity (legacy merged feed). */
+function Composer(props: { order: OrderDetail }) {
   const step = useOrderStepMutation();
   const [draft, setDraft] = createSignal('');
   const send = async () => {
@@ -408,133 +395,61 @@ function Thread(props: { order: OrderDetail }) {
     else alertFailure(result.error);
   };
   return (
-    <Section title={t('orders.messages')}>
-      <Show
-        when={props.order.messages.length > 0}
-        fallback={
-          <p class="text-ink-muted text-sm">{t('orders.noMessages')}</p>
-        }
-      >
-        <ol class="flex flex-col gap-3">
-          <For each={props.order.messages}>
-            {(message) => (
-              <Show
-                when={message.authorRole !== 'system'}
-                fallback={
-                  <li
-                    class="whitespace-pre-wrap text-center text-ink-muted text-xs"
-                    data-testid="order-notice"
-                  >
-                    {message.body} · {formatDateTime(message.createdAt)}
-                  </li>
-                }
-              >
-                <li class="flex flex-col gap-0.5" data-testid="order-message">
-                  <span class="text-ink-muted text-xs">
-                    {message.authorRole === props.order.role
-                      ? t('orders.you')
-                      : message.authorName}{' '}
-                    · {formatDateTime(message.createdAt)}
-                  </span>
-                  <p class="whitespace-pre-wrap text-ink text-sm">
-                    {message.body}
-                  </p>
-                </li>
-              </Show>
-            )}
-          </For>
-        </ol>
-      </Show>
-      <Show when={can(props.order, 'message')}>
-        <div class="flex items-end gap-2">
-          <TextField class="flex-1" value={draft()} onChange={setDraft}>
-            <TextField.TextArea
-              autoResize
-              rows={1}
-              aria-label={t('orders.messagePlaceholder')}
-              placeholder={t('orders.messagePlaceholder')}
-            />
-          </TextField>
-          <Button
-            disabled={step.isPending || !draft().trim()}
-            onClick={() => fireAndForget(send(), 'orders.message')}
-            data-testid="order-send"
-          >
-            {t('orders.send')}
-          </Button>
-        </div>
-      </Show>
-    </Section>
+    <Show when={can(props.order, 'message')}>
+      <div class="flex items-end gap-2 border-edge-muted border-t pt-3">
+        <TextField class="flex-1" value={draft()} onChange={setDraft}>
+          <TextField.TextArea
+            autoResize
+            rows={1}
+            aria-label={t('orders.messagePlaceholder')}
+            placeholder={t('orders.messagePlaceholder')}
+          />
+        </TextField>
+        <Button
+          disabled={step.isPending || !draft().trim()}
+          onClick={() => fireAndForget(send(), 'orders.message')}
+          data-testid="order-send"
+        >
+          {t('orders.send')}
+        </Button>
+      </div>
+    </Show>
   );
 }
 
-function Deliveries(props: { order: OrderDetail }) {
+/** One delivery on the activity rail: its note and files, "Latest" marked. */
+function DeliveryBody(props: {
+  orderId: string;
+  delivery: OrderDelivery;
+  version: number;
+  latest: boolean;
+}) {
   return (
-    <Section title={t('orders.deliveries')}>
-      <Show
-        when={props.order.deliveries.length > 0}
-        fallback={
-          <p class="text-ink-muted text-sm">{t('orders.noDeliveries')}</p>
-        }
-      >
-        <For each={deliveryVersions(props.order.deliveries)}>
-          {(delivery) => (
-            <div
-              class="flex flex-col gap-2"
-              data-testid="order-delivery"
-              data-version={delivery.version}
-            >
-              <span class="flex items-center gap-2 text-ink-muted text-xs">
-                <span class="font-semibold text-ink">
-                  {t('orders.version', { number: delivery.version })}
-                </span>
-                <Show when={delivery.latest}>
-                  <Badge variant="accent" data-testid="order-latest-version">
-                    {t('orders.latestVersion')}
-                  </Badge>
-                </Show>
-                <span>· {formatDateTime(delivery.createdAt)}</span>
-              </span>
-              <Show when={delivery.message}>
-                <p class="whitespace-pre-wrap text-ink text-sm">
-                  {delivery.message}
-                </p>
-              </Show>
-              <div class="flex flex-wrap gap-2">
-                <For each={delivery.files}>
-                  {(file) => <FileLink orderId={props.order.id} file={file} />}
-                </For>
-              </div>
-            </div>
-          )}
-        </For>
+    <div
+      class="flex flex-col gap-2"
+      data-testid="order-delivery"
+      data-version={props.version}
+    >
+      <Show when={props.latest}>
+        <Badge
+          variant="accent"
+          class="self-start"
+          data-testid="order-latest-version"
+        >
+          {t('orders.latestVersion')}
+        </Badge>
       </Show>
-      <Show when={props.order.revisions.length > 0}>
-        <h3 class="pt-2 font-semibold text-ink-muted text-xs">
-          {t('orders.revisions')}
-        </h3>
-        <For each={props.order.revisions}>
-          {(revision, index) => (
-            <p
-              class="whitespace-pre-wrap text-ink text-sm"
-              data-testid="order-revision-note"
-            >
-              <span class="font-semibold text-warning text-xs">
-                {t('orders.revisionRound', {
-                  used: index() + 1,
-                  allowed: props.order.revisionsAllowed,
-                })}
-              </span>
-              <span class="text-ink-muted text-xs">
-                {' '}
-                · {formatDateTime(revision.createdAt)} ·{' '}
-              </span>
-              {revision.note}
-            </p>
-          )}
-        </For>
+      <Show when={props.delivery.message}>
+        <p class="whitespace-pre-wrap text-ink text-sm">
+          {props.delivery.message}
+        </p>
       </Show>
-    </Section>
+      <div class="flex flex-wrap gap-2">
+        <For each={props.delivery.files}>
+          {(file) => <FileLink orderId={props.orderId} file={file} />}
+        </For>
+      </div>
+    </div>
   );
 }
 
@@ -556,7 +471,7 @@ function PayBanner(props: { order: OrderDetail; returned: boolean }) {
   return (
     <Show when={props.order.status === 'awaiting_payment'}>
       <div
-        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge-muted bg-panel px-4 py-3"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-[28px] border border-edge-muted bg-panel px-5 py-4 shadow-control"
         data-testid="order-pay-banner"
       >
         <p class="text-ink-muted text-sm">
@@ -613,7 +528,7 @@ export function OrderPage(props: {
     <SplitPanel.Root>
       <SplitPanel.Body>
         <div
-          class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 touch:pt-(--mobile-content-inset-top)"
+          class="mx-auto flex w-full max-w-[640px] flex-col gap-2 px-4 py-6 touch:pt-(--mobile-content-inset-top)"
           data-testid="order-page"
         >
           <Switch>
@@ -623,8 +538,8 @@ export function OrderPage(props: {
                   {t('orders.pay_confirming')}
                 </p>
               </Show>
-              <div class="skeleton-shimmer h-24 rounded-xl bg-skeleton" />
-              <div class="skeleton-shimmer h-48 rounded-xl bg-skeleton" />
+              <div class="skeleton-shimmer h-[300px] rounded-[28px] bg-skeleton" />
+              <div class="skeleton-shimmer h-48 rounded-[28px] bg-skeleton" />
             </Match>
             <Match when={!loaded()}>
               <p class="text-ink-muted text-sm">{t('orders.loadFailed')}</p>
@@ -632,76 +547,33 @@ export function OrderPage(props: {
             <Match when={loaded()}>
               {(detail) => (
                 <>
-                  <header class="flex flex-col gap-3">
-                    {/* The other party leads: a seller sees the buyer, a
-                        buyer the seller (order page law). */}
-                    <div class="flex items-center gap-3">
-                      <OtherPartyAvatar name={otherPartyName(detail())} />
-                      <div class="flex min-w-0 flex-1 flex-col">
-                        <span
-                          class="truncate font-semibold text-ink text-lg"
-                          data-testid="order-other-party"
-                        >
-                          {otherPartyName(detail())}
-                        </span>
-                        <span class="truncate text-ink-muted text-sm">
-                          {detail().title}
-                        </span>
-                      </div>
-                      <OrderStatusBadge status={detail().status} />
-                    </div>
-                    <p class="text-ink-muted text-sm">
-                      {detail().packageTitle} ·{' '}
-                      <span data-testid="order-price">
-                        {orderPrice(detail())}
-                      </span>
-                      <Show when={detail().words}>
-                        {(words) => (
-                          <> · {t('orders.words', { count: words() })}</>
-                        )}
-                      </Show>
-                    </p>
-                    <p
-                      class="flex flex-wrap items-center gap-x-1 text-ink-muted text-xs"
-                      data-testid="order-meta"
-                    >
-                      <Show
-                        when={detail().dueAt}
-                        fallback={
-                          <Show
-                            when={detail().status === 'awaiting_requirements'}
-                          >
-                            <span data-testid="order-waiting">
-                              {t('orders.requirementsWaiting')} ·
-                            </span>
-                          </Show>
-                        }
-                      >
-                        {(due) => (
-                          <span data-testid="order-due">
-                            {t('orders.due', { date: formatDate(due()) })} ·
-                          </span>
-                        )}
-                      </Show>
-                      <span data-testid="order-revisions">
-                        {revisionRoundText(detail())}
-                      </span>
+                  <OrderHeaderCard
+                    order={detail()}
+                    menu={
                       <Show when={detail().role === 'seller'}>
-                        <span class="ml-auto">
-                          <OrderTaskButton order={detail()} />
-                        </span>
+                        <OrderTaskButton order={detail()} />
                       </Show>
-                    </p>
-                    <OrderStageTrack status={detail().status} />
-                  </header>
+                    }
+                    actions={<Actions order={detail()} part="review" />}
+                  />
                   <PayBanner
                     order={detail()}
                     returned={props.paypal === 'return'}
                   />
                   <Requirements order={detail()} />
-                  <Actions order={detail()} />
-                  <Deliveries order={detail()} />
-                  <Thread order={detail()} />
+                  <Actions order={detail()} part="deliver" />
+                  <OrderActivityCard
+                    order={detail()}
+                    renderDelivery={(entry) => (
+                      <DeliveryBody
+                        orderId={detail().id}
+                        delivery={entry.delivery}
+                        version={entry.version}
+                        latest={entry.latest}
+                      />
+                    )}
+                    composer={<Composer order={detail()} />}
+                  />
                 </>
               )}
             </Match>

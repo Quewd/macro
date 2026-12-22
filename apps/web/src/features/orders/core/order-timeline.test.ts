@@ -1,0 +1,215 @@
+import { describe, expect, it } from 'vitest';
+import {
+  countdownParts,
+  headerDate,
+  orderTimeline,
+  railTones,
+} from './order-timeline';
+import type { OrderDetail } from './orders-model';
+
+const order = (patch: Partial<OrderDetail> = {}): OrderDetail => ({
+  id: 'o1',
+  storeSlug: 's',
+  listingSlug: 'l',
+  title: 'Explainer video',
+  packageKey: 'basic',
+  packageTitle: 'Basic',
+  words: null,
+  amountCents: 15000,
+  currency: 'USD',
+  buyerName: 'Ada Buyer',
+  sellerName: 'Sam Seller',
+  brief: '',
+  status: 'awaiting_requirements',
+  deliveryDays: 3,
+  revisionsAllowed: 2,
+  revisionsUsed: 0,
+  dueAt: null,
+  paidAt: '2026-12-01T10:00:00Z',
+  requirementsSubmittedAt: null,
+  taskId: null,
+  createdAt: '2026-12-01T09:59:00Z',
+  role: 'seller',
+  actions: [],
+  messages: [],
+  deliveries: [],
+  revisions: [],
+  ...patch,
+});
+
+describe('orderTimeline', () => {
+  it('puts lifecycle steps, deliveries, revisions and messages on one rail in time order', () => {
+    const kinds = orderTimeline(
+      order({
+        status: 'in_revision',
+        requirementsRemindedAt: '2026-12-02T10:00:00Z',
+        requirementsSubmittedAt: '2026-12-02T12:00:00Z',
+        deliveries: [
+          {
+            id: 'd2',
+            sequence: 2,
+            message: '',
+            files: [],
+            createdAt: '2026-12-05T10:00:00Z',
+          },
+          {
+            id: 'd1',
+            sequence: 1,
+            message: '',
+            files: [],
+            createdAt: '2026-12-03T10:00:00Z',
+          },
+        ],
+        revisions: [
+          { id: 'r1', note: 'Shorter', createdAt: '2026-12-04T10:00:00Z' },
+        ],
+        messages: [
+          {
+            id: 'm1',
+            authorRole: 'seller',
+            authorName: 'Sam',
+            body: 'Please send it',
+            createdAt: '2026-12-02T10:00:00Z',
+          },
+          {
+            id: 'm2',
+            authorRole: 'system',
+            authorName: '',
+            body: 'Started',
+            createdAt: '2026-12-02T12:00:01Z',
+          },
+        ],
+      })
+    ).map((entry) => entry.kind);
+    expect(kinds).toEqual([
+      'created',
+      'paid',
+      'reminder',
+      'message',
+      'brief',
+      'notice',
+      'delivered',
+      'revision',
+      'delivered',
+    ]);
+  });
+
+  it('numbers deliveries as versions and marks the latest', () => {
+    const delivered = orderTimeline(
+      order({
+        deliveries: [
+          {
+            id: 'd2',
+            sequence: 2,
+            message: '',
+            files: [],
+            createdAt: '2026-12-05T10:00:00Z',
+          },
+          {
+            id: 'd1',
+            sequence: 1,
+            message: '',
+            files: [],
+            createdAt: '2026-12-03T10:00:00Z',
+          },
+        ],
+      })
+    ).filter((entry) => entry.kind === 'delivered');
+    expect(
+      delivered.map(
+        (entry) => entry.kind === 'delivered' && [entry.version, entry.latest]
+      )
+    ).toEqual([
+      [1, false],
+      [2, true],
+    ]);
+  });
+
+  it('shows a skipped brief instead of a submitted one, and closes the feed on a terminal state', () => {
+    const kinds = orderTimeline(
+      order({
+        status: 'complete',
+        requirementsSkippedAt: '2026-12-02T10:00:00Z',
+        requirementsSubmittedAt: '2026-12-02T10:00:00Z',
+      })
+    ).map((entry) => entry.kind);
+    expect(kinds).toEqual(['created', 'paid', 'skipped', 'completed']);
+    expect(orderTimeline(order({ status: 'refunded' })).at(-1)?.kind).toBe(
+      'canceled'
+    );
+  });
+});
+
+describe('railTones', () => {
+  it('turns the rail orange from the latest revision request while a revision is open', () => {
+    const entries = orderTimeline(
+      order({
+        revisions: [
+          { id: 'r1', note: 'a', createdAt: '2026-12-03T10:00:00Z' },
+          { id: 'r2', note: 'b', createdAt: '2026-12-05T10:00:00Z' },
+        ],
+        messages: [
+          {
+            id: 'm',
+            authorRole: 'buyer',
+            authorName: 'Ada',
+            body: 'x',
+            createdAt: '2026-12-06T10:00:00Z',
+          },
+        ],
+      })
+    );
+    expect(railTones(entries, true)).toEqual([
+      'default',
+      'default',
+      'default',
+      'revision',
+      'revision',
+    ]);
+    expect(railTones(entries, false).every((tone) => tone === 'default')).toBe(
+      true
+    );
+  });
+});
+
+describe('headerDate', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  it('waits for the brief with no date until the clock starts', () => {
+    expect(
+      headerDate({ status: 'awaiting_requirements', dueAt: null }, now)
+    ).toEqual({ label: 'waitingForBrief', date: null, late: false });
+  });
+  it('shows the expected delivery, and "was due" once late', () => {
+    expect(
+      headerDate({ status: 'in_progress', dueAt: '2026-12-11T12:00:00Z' }, now)
+        .label
+    ).toBe('expected');
+    expect(
+      headerDate({ status: 'in_progress', dueAt: '2026-12-09T12:00:00Z' }, now)
+    ).toEqual({ label: 'wasDue', date: '2026-12-09T12:00:00Z', late: true });
+  });
+  it('labels a revision deadline as revision due', () => {
+    expect(
+      headerDate({ status: 'in_revision', dueAt: '2026-12-11T12:00:00Z' }, now)
+        .label
+    ).toBe('revisionDue');
+  });
+});
+
+describe('countdownParts', () => {
+  it('splits the time left and stops at zero', () => {
+    const now = Date.parse('2026-12-10T12:00:00Z');
+    expect(countdownParts('2026-12-12T15:04:05Z', now)).toEqual({
+      days: 2,
+      hours: 3,
+      minutes: 4,
+      seconds: 5,
+    });
+    expect(countdownParts('2026-12-09T12:00:00Z', now)).toEqual({
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    });
+  });
+});

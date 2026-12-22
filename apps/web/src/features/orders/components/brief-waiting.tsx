@@ -36,10 +36,10 @@ export function BriefWaiting(props: { order: OrderView }) {
     >
       <section
         aria-label={t('orders.briefWaitingLabel')}
-        class="flex flex-col gap-3 rounded-xl border border-edge-muted bg-panel p-4"
+        class="flex flex-col gap-3 rounded-[28px] border border-edge-muted bg-panel p-5 shadow-control"
         data-testid="order-brief-waiting"
       >
-        <h2 class="font-semibold text-base text-ink">
+        <h2 class="font-semibold text-ink text-xl leading-[22px]">
           {t('orders.briefTitle')}
         </h2>
         <p
