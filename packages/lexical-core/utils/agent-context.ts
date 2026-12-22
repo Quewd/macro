@@ -1514,7 +1514,7 @@ function routineEventChildren(event: RoutineEvent): FxpNode[] {
         [
           item.payload === undefined
             ? note(
-                "The item was too large to carry; read it with the app's tools."
+                'The item was too large to carry; read it with the app\'s tools.'
               )
             : el('payload', [text(JSON.stringify(item.payload))]),
         ],

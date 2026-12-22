@@ -16,7 +16,6 @@ import {
 import {
   INSERT_DOCUMENT_MENTION_COMMAND,
   INSERT_PR_MENTION_COMMAND,
-  INSERT_TOOL_MENTION_COMMAND,
 } from '../../../plugins/mentions';
 import { createMenuOperations } from '../../../shared/inlineMenu';
 import { SkillsMenu } from './SkillsMenu';
@@ -25,8 +24,7 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   delete: vi.fn(),
   create: vi.fn(),
-  openAgentsPage: vi.fn(),
-  requestConnect: vi.fn(),
+  imageAvailable: true,
 }));
 const skill = (id: string, name: string, ownerId: string): EntityItem => ({
   kind: 'entity',
@@ -79,44 +77,15 @@ vi.mock('@queries/soup/slash-menu-pull-requests', () => ({
     ],
   }),
 }));
-// The signed-in person's own connections: the only list the menu reads.
-vi.mock('@queries/connectors', () => ({
-  useConnectors: () => ({
-    ready: () => true,
+vi.mock('@queries/slash-menu-mcps', () => ({
+  useSlashMenuMcps: () => ({
+    loading: () => false,
     error: () => false,
-    list: () => [
-      {
-        key: 'app/linear',
-        name: 'Linear',
-        status: 'connected',
-        mcp: true,
-        connectable: true,
-        target: { type: 'app', slug: 'linear' },
-      },
-      {
-        key: 'server/eC5kZXY',
-        name: 'Sentry MCP',
-        status: 'connected',
-        mcp: true,
-        connectable: false,
-        target: { type: 'server' },
-      },
-      {
-        key: 'app/higgsfield',
-        name: 'Higgsfield',
-        status: 'notConnected',
-        mcp: true,
-        connectable: true,
-        target: { type: 'app', slug: 'higgsfield' },
-      },
+    mcps: () => [
+      { id: 'app/linear', name: 'Linear', appSlug: 'linear' },
+      { id: 'server/eC5kZXY', name: 'Sentry MCP', appSlug: null },
     ],
   }),
-}));
-vi.mock('@app/features/agents-view/primitives/open-page', () => ({
-  openAgentsPage: mocks.openAgentsPage,
-}));
-vi.mock('@core/connectors/pendingConnect', () => ({
-  requestConnectApp: mocks.requestConnect,
 }));
 vi.mock('@core/connectors/ConnectorIcon', () => ({
   ConnectorIcon: () => null,
@@ -148,6 +117,14 @@ vi.mock('../../../plugins/mentions', () => ({
   INSERT_PR_MENTION_COMMAND: { type: 'insert-pr' },
   INSERT_TOOL_MENTION_COMMAND: { type: 'insert-tool' },
 }));
+// The server's image makers: one can run unless a test says otherwise.
+vi.mock(import('@tanstack/solid-query'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  useQuery: (() => ({
+    isSuccess: true,
+    data: mocks.imageAvailable,
+  })) as never,
+}));
 vi.mock('@ui', () => ({
   Surface: (props: ParentProps) => <div>{props.children}</div>,
   cn: (base: string) => base,
@@ -155,11 +132,15 @@ vi.mock('@ui', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.imageAvailable = true;
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(cleanup);
 
-function setup(agent = true) {
+function setup(
+  agent = true,
+  composerTools?: Parameters<typeof SkillsMenu>[0]['composerTools']
+) {
   const editor = createEditor();
   const dispatch = vi.spyOn(editor, 'dispatchCommand');
   const menu = createMenuOperations();
@@ -171,7 +152,7 @@ function setup(agent = true) {
       editor={editor}
       menu={menu}
       agentCommands={agent ? commands : undefined}
-      composerTools={{ runtime: () => 'quewd' }}
+      composerTools={composerTools}
     />
   ));
   menu.openMenu();
@@ -234,7 +215,7 @@ describe('skill slash menu', () => {
 
   it('navigates across sections and inserts a PR chip then a command', () => {
     const { dispatch, menu } = setup();
-    for (let i = 0; i < 10; i++)
+    for (let i = 0; i < 5; i++)
       fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Enter' });
     expect(dispatch).toHaveBeenCalledWith(INSERT_PR_MENTION_COMMAND, {
@@ -242,7 +223,7 @@ describe('skill slash menu', () => {
       label: 'macro/app#42',
     });
     menu.openMenu();
-    for (let i = 0; i < 11; i++)
+    for (let i = 0; i < 6; i++)
       fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Enter' });
     expect(dispatch).toHaveBeenCalledWith(INSERT_AGENT_COMMAND_COMMAND, {
@@ -265,63 +246,29 @@ describe('skill slash menu', () => {
     );
   });
 
-  it('lists built-in tools first, then the person’s apps, then Connect', () => {
-    setup();
-    const rows = [...document.querySelectorAll('[data-composer-tool]')].map(
-      (row) => row.getAttribute('data-composer-tool')
-    );
-    expect(rows).toEqual([
-      'WebSearch',
-      'WebFetch',
-      'CreateDocument',
-      'ExecuteCode',
-      'app/linear',
-      'server/eC5kZXY',
-      'app/higgsfield',
-    ]);
-  });
-
-  it('inserts a chip naming the picked app, never plain text', () => {
-    const { dispatch, menu } = setup();
+  it('lists connected MCPs and inserts the chosen one by name', () => {
+    const { editor, dispatch, menu } = setup();
+    const update = vi.spyOn(editor, 'update');
+    expect(screen.getByText('Connections')).toBeTruthy();
+    expect(screen.getByText('Sentry MCP')).toBeTruthy();
     fireEvent.click(screen.getByText('Linear'));
     expect(dispatch).toHaveBeenCalledWith(
       REMOVE_AGENT_COMMAND_SEARCH_COMMAND,
       undefined
     );
-    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
-      id: 'app/linear',
-      name: 'Linear',
-      kind: 'app',
-      appSlug: 'linear',
-    });
+    expect(update).toHaveBeenCalledTimes(1);
     expect(menu.isOpen()).toBe(false);
   });
 
-  it('picks the first built-in tool with Enter and filters as you type', async () => {
-    const { dispatch, menu } = setup();
+  it('selects MCPs from the keyboard between skills and PRs', () => {
+    const { editor, dispatch } = setup();
+    const update = vi.spyOn(editor, 'update');
+    for (let i = 0; i < 3; i++)
+      fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Enter' });
-    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
-      id: 'WebSearch',
-      name: 'Web search',
-      kind: 'builtin',
-    });
-    menu.openMenu();
-    menu.setSearchTerm('run');
-    await waitFor(() => expect(screen.queryByText('Web search')).toBeNull());
-    fireEvent.keyDown(document, { key: 'Enter' });
-    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
-      id: 'ExecuteCode',
-      name: 'Run code',
-      kind: 'builtin',
-    });
-  });
-
-  it('starts connecting an app that is not connected instead of tagging it', () => {
-    const { dispatch } = setup();
-    fireEvent.click(screen.getByText('Connect Higgsfield'));
-    expect(mocks.requestConnect).toHaveBeenCalledWith('higgsfield');
+    expect(update).toHaveBeenCalledTimes(1);
     expect(dispatch).not.toHaveBeenCalledWith(
-      INSERT_TOOL_MENTION_COMMAND,
+      INSERT_PR_MENTION_COMMAND,
       expect.anything()
     );
   });
@@ -332,5 +279,72 @@ describe('skill slash menu', () => {
     expect(screen.queryByText('Pull requests')).toBeNull();
     expect(screen.queryByText('Commands')).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit My skill' })).toBeTruthy();
+  });
+
+  it('lists no AI tools where the box sends to people', () => {
+    setup(false);
+    expect(screen.queryByText('Tools')).toBeNull();
+    expect(document.querySelector('[data-composer-tool]')).toBeNull();
+  });
+
+  it('adds Quewd tools after connections and tags the picked one as a chip', () => {
+    const { dispatch } = setup(true, { runtime: () => 'quewd' });
+    const ids = [...document.querySelectorAll('[data-composer-tool]')].map(
+      (row) => row.getAttribute('data-composer-tool')
+    );
+    expect(ids).toEqual([
+      'GenerateImage',
+      'WebSearch',
+      'WebFetch',
+      'CreateDocument',
+      'ExecuteCode',
+    ]);
+    // Existing groups keep their places: skills, connections, tools, PRs.
+    const labels = [
+      ...document.body.textContent!.matchAll(
+        /Connections|Tools|Pull requests/g
+      ),
+    ].map((m) => m[0]);
+    expect(labels).toEqual(['Connections', 'Tools', 'Pull requests']);
+    fireEvent.click(screen.getByText('Web search'));
+    expect(dispatch).toHaveBeenCalledWith(
+      { type: 'insert-tool' },
+      { id: 'WebSearch', name: 'Web search', kind: 'builtin' }
+    );
+  });
+
+  it('reaches tools from the keyboard between connections and PRs', () => {
+    const { dispatch } = setup(true, { runtime: () => 'quewd' });
+    // 3 skills, 2 connections, then the first tool.
+    for (let i = 0; i < 5; i++)
+      fireEvent.keyDown(document, { key: 'ArrowDown' });
+    fireEvent.keyDown(document, { key: 'Enter' });
+    expect(dispatch).toHaveBeenCalledWith(
+      { type: 'insert-tool' },
+      { id: 'GenerateImage', name: 'Create image', kind: 'builtin' }
+    );
+  });
+
+  it('hides Create image when no image maker can run', () => {
+    mocks.imageAvailable = false;
+    setup(true, { runtime: () => 'quewd' });
+    expect(
+      document.querySelector('[data-composer-tool="GenerateImage"]')
+    ).toBeNull();
+    expect(
+      document.querySelector('[data-composer-tool="WebSearch"]')
+    ).toBeTruthy();
+  });
+
+  it('offers Claude Code only its own web tools, and another agent none', () => {
+    setup(true, { runtime: () => 'claude-code' });
+    expect(
+      [...document.querySelectorAll('[data-composer-tool]')].map((row) =>
+        row.getAttribute('data-composer-tool')
+      )
+    ).toEqual(['WebSearch', 'WebFetch']);
+    cleanup();
+    setup(true, { runtime: () => 'other' });
+    expect(screen.queryByText('Tools')).toBeNull();
   });
 });

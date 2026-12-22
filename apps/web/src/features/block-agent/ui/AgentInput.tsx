@@ -92,7 +92,7 @@ export interface AgentInputProps {
    * shown alongside skills and pull requests in the `/` menu.
    */
   commands?: () => AgentCommandItem[];
-  /** The AI's tools the `/`, `@` and `+` menus offer. */
+  /** The AI's tools the `/` menu offers. */
   tools?: ComposerToolsConfig;
   /**
    * Receives the composed markdown, including any `<m-document-mention>`
@@ -504,8 +504,6 @@ export function AgentInput(props: AgentInputProps) {
                             )
                           }
                           getEditor={() => editor.lexical.getRootElement()}
-                          lexical={() => editor.lexical}
-                          tools={props.tools ?? DEFAULT_COMPOSER_TOOLS}
                           session
                           disabled={props.disabled || props.readOnly}
                         />

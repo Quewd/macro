@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  appTools,
   type BuiltinNameKey,
   builtinTools,
   filterTools,
-  type ToolConnector,
+  imageMakersAvailable,
   toolMentionFor,
 } from './tools';
 
@@ -17,20 +16,6 @@ const NAMES: Record<BuiltinNameKey, string> = {
   'composerTools.design': 'Design',
 };
 const translate = (key: BuiltinNameKey) => NAMES[key];
-
-const connector = (
-  key: string,
-  status: ToolConnector['status'],
-  extra: Partial<ToolConnector> = {}
-): ToolConnector => ({
-  key,
-  name: key.split('/')[1] ?? key,
-  status,
-  mcp: true,
-  connectable: true,
-  target: { type: 'app', slug: key.split('/')[1] ?? key },
-  ...extra,
-});
 
 describe('built-in tools', () => {
   it('lists Create image and Design only when this box can really use them', () => {
@@ -68,33 +53,24 @@ describe('built-in tools', () => {
   });
 });
 
-describe('app tools', () => {
-  it('lists connected apps with tools, then apps still to connect, last', () => {
-    const tools = appTools([
-      connector('app/higgsfield', 'notConnected'),
-      connector('app/gmail', 'connected'),
-      connector('app/slack', 'needsReauth'),
-      connector('app/notion', 'disabled'),
-      connector('app/drive', 'connected', { mcp: false }),
-      connector('server/abc', 'connected', { target: { type: 'server' } }),
-    ]);
-    expect(tools.map((tool) => `${tool.kind}:${tool.id}`)).toEqual([
-      'app:app/gmail',
-      'app:server/abc',
-      'connect:app/higgsfield',
-      'connect:app/slack',
-    ]);
-  });
-
-  it('never lists an app the person cannot connect from here', () => {
+describe('image makers', () => {
+  it('offers Create image only when a maker can run', () => {
     expect(
-      appTools([connector('app/x', 'notConnected', { connectable: false })])
-    ).toEqual([]);
+      imageMakersAvailable([
+        { id: 'nano-banana', available: false, reason: 'no key' },
+        { id: 'gpt-image', available: true },
+      ])
+    ).toBe(true);
+    expect(
+      imageMakersAvailable([{ id: 'nano-banana', available: false }])
+    ).toBe(false);
+    expect(imageMakersAvailable([])).toBe(false);
+    expect(imageMakersAvailable({ error: 'not found' })).toBe(false);
   });
 });
 
 describe('picking a tool', () => {
-  it('tags built-ins by their toolset name and apps by the person’s own connector key', () => {
+  it('tags built-ins by their toolset name', () => {
     const [search] = builtinTools({
       runtime: 'quewd',
       imageAvailable: false,
@@ -105,43 +81,28 @@ describe('picking a tool', () => {
       name: 'Web search',
       kind: 'builtin',
     });
-    const [gmail] = appTools([connector('app/gmail', 'connected')]);
-    expect(gmail && toolMentionFor(gmail, translate)).toEqual({
-      id: 'app/gmail',
-      name: 'gmail',
-      kind: 'app',
-      appSlug: 'gmail',
-    });
   });
 
-  it('makes no chip for Design or Connect, which act instead', () => {
+  it('makes no chip for Design, which acts instead', () => {
     const [design] = builtinTools({
       runtime: 'quewd',
       imageAvailable: false,
       designAvailable: true,
     });
-    const [connect] = appTools([connector('app/x', 'notConnected')]);
     expect(design && toolMentionFor(design, translate)).toBeUndefined();
-    expect(connect && toolMentionFor(connect, translate)).toBeUndefined();
   });
 
   it('filters by every typed word, keeping list order', () => {
-    const tools = [
-      ...builtinTools({
-        runtime: 'quewd',
-        imageAvailable: false,
-        designAvailable: false,
-      }),
-      ...appTools([connector('app/gmail', 'connected')]),
-    ];
+    const tools = builtinTools({
+      runtime: 'quewd',
+      imageAvailable: false,
+      designAvailable: false,
+    });
     expect(filterTools(tools, 'web', translate).map((tool) => tool.id)).toEqual(
       ['WebSearch', 'WebFetch']
     );
     expect(
       filterTools(tools, 'read page', translate).map((tool) => tool.id)
     ).toEqual(['WebFetch']);
-    expect(
-      filterTools(tools, 'gmail', translate).map((tool) => tool.id)
-    ).toEqual(['app/gmail']);
   });
 });

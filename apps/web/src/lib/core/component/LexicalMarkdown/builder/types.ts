@@ -76,19 +76,12 @@ export interface AgentCommandsOptions {
 }
 
 /**
- * The tools an AI message box offers in its `/`, `@` and `+` menus. Absent
+ * The built-in tools an AI message box offers in its `/` menu. Absent
  * in boxes that talk to people, which therefore list no AI tools.
  */
 export interface ComposerToolsConfig {
   /** Which runtime answers: Quewd's own agent, Claude Code, or another. */
   runtime: () => 'quewd' | 'claude-code' | 'other';
-  /**
-   * The person's own connected apps can be tagged: false when the turn runs
-   * with someone else's connections (another person's session).
-   */
-  appsAvailable?: () => boolean;
-  /** The server can make images for the picked model. */
-  imageAvailable?: () => boolean;
   /** Switch the box into AI Design; set only where a design can start. */
   onDesign?: () => void;
 }

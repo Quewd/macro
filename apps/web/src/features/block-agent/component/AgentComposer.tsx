@@ -254,8 +254,7 @@ export function AgentComposer(props: {
   };
 
   // Quewd's own agent has every Quewd tool; Claude Code only the web tools of
-  // its own; another agent, or one still loading, none. A turn runs with the
-  // session owner's connections, so only the owner can tag their apps.
+  // its own; another agent, or one still loading, none.
   const composerTools: ComposerToolsConfig = {
     runtime: () => {
       const current = session();
@@ -267,10 +266,6 @@ export function AgentComposer(props: {
             harness: current.harness,
           })
         : 'other';
-    },
-    appsAvailable: () => {
-      const owner = session()?.ownerId;
-      return !!owner && owner === userId();
     },
   };
 

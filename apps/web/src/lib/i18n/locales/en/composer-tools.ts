@@ -1,4 +1,4 @@
-/** The tools a person can pick in an AI message box with `/`, `@` or `+`. */
+/** The built-in tools a person can pick in an AI message box with `/`. */
 export default {
   group: 'Tools',
   webSearch: 'Web search',
@@ -7,9 +7,5 @@ export default {
   runCode: 'Run code',
   createImage: 'Create image',
   design: 'Design',
-  connect: 'Connect {{name}}',
-  noMatch: 'No matching tools',
-  loadingApps: 'Loading apps…',
-  appsUnavailable: 'Couldn’t load apps',
   chipLabel: 'Tool: {{name}}',
 };

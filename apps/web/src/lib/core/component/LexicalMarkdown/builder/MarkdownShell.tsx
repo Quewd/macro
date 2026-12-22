@@ -308,7 +308,6 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
                 builderConfig.mentions?.disableMentionTracking
               }
               sources={builderConfig.mentions?.sources}
-              composerTools={builderConfig.composerTools}
             />
           )}
         </Show>

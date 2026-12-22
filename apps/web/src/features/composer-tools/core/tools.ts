@@ -37,32 +37,17 @@ export type BuiltinIcon =
   | 'image'
   | 'design';
 
-/** One entry in the tools list. */
-export type ComposerTool =
-  | {
-      kind: 'builtin';
-      /** Toolset name; for Design, `design`. */
-      id: string;
-      /** i18n key of its name. */
-      nameKey: BuiltinNameKey;
-      icon: BuiltinIcon;
-      /** Picking it changes the box (Design) instead of tagging a tool. */
-      action?: 'design';
-    }
-  | {
-      kind: 'app';
-      /** The person's connector key. */
-      id: string;
-      name: string;
-      appSlug: string | null;
-    }
-  | {
-      kind: 'connect';
-      /** The person's connector key. */
-      id: string;
-      name: string;
-      appSlug: string;
-    };
+/** One entry in the tools list: a built-in tool, or Design, which acts. */
+export type ComposerTool = {
+  kind: 'builtin';
+  /** Toolset name; for Design, `design`. */
+  id: string;
+  /** i18n key of its name. */
+  nameKey: BuiltinNameKey;
+  icon: BuiltinIcon;
+  /** Picking it changes the box (Design) instead of tagging a tool. */
+  action?: 'design';
+};
 
 export type BuiltinNameKey =
   | 'composerTools.webSearch'
@@ -72,7 +57,7 @@ export type BuiltinNameKey =
   | 'composerTools.createImage'
   | 'composerTools.design';
 
-type Builtin = Extract<ComposerTool, { kind: 'builtin' }>;
+type Builtin = ComposerTool;
 
 const WEB_SEARCH: Builtin = {
   kind: 'builtin',
@@ -130,55 +115,18 @@ export function builtinTools(options: ComposerToolsOptions): Builtin[] {
   ];
 }
 
-/** The fields of a connector the list reads. */
-export type ToolConnector = {
-  key: string;
-  name: string;
-  status: 'connected' | 'disabled' | 'needsReauth' | 'notConnected';
-  mcp: boolean;
-  connectable: boolean;
-  target: { type: 'app'; slug: string } | { type: string };
-};
+/** One image maker as `GET /images/makers` lists it. */
+export type ImageMaker = { id: string; available: boolean };
 
-function appSlugOf(connector: ToolConnector): string | null {
-  return connector.target.type === 'app' && 'slug' in connector.target
-    ? connector.target.slug
-    : null;
-}
-
-/**
- * The person's own connections as list entries: connected ones that give
- * tools, then, last, apps they can still connect. The list is the viewer's
- * own (`useConnectors` reads only the signed-in person's), so no one else's
- * connection can appear.
- */
-export function appTools(connectors: readonly ToolConnector[]): ComposerTool[] {
-  const connected: ComposerTool[] = connectors
-    .filter((connector) => connector.status === 'connected' && connector.mcp)
-    .map((connector) => ({
-      kind: 'app',
-      id: connector.key,
-      name: connector.name,
-      appSlug: appSlugOf(connector),
-    }));
-  const toConnect: ComposerTool[] = connectors.flatMap((connector) => {
-    const slug = appSlugOf(connector);
-    if (!slug || !connector.connectable) return [];
-    if (
-      connector.status !== 'needsReauth' &&
-      connector.status !== 'notConnected'
-    )
-      return [];
-    return [
-      {
-        kind: 'connect',
-        id: connector.key,
-        name: connector.name,
-        appSlug: slug,
-      },
-    ];
-  });
-  return [...connected, ...toConnect];
+/** Create image is offered when at least one maker can run for this person. */
+export function imageMakersAvailable(makers: unknown): boolean {
+  if (!Array.isArray(makers)) return false;
+  return makers.some(
+    (maker) =>
+      typeof maker === 'object' &&
+      maker !== null &&
+      (maker as Partial<ImageMaker>).available === true
+  );
 }
 
 /** The entry's display name. */
@@ -186,7 +134,7 @@ export function toolName(
   tool: ComposerTool,
   translate: (key: BuiltinNameKey) => string
 ): string {
-  return tool.kind === 'builtin' ? translate(tool.nameKey) : tool.name;
+  return translate(tool.nameKey);
 }
 
 /** Entries whose name contains every word of `term`, in list order. */
@@ -204,24 +152,15 @@ export function filterTools(
 }
 
 /**
- * The chip a picked entry becomes, or undefined for entries that act instead
- * of tagging (Design, Connect).
+ * The chip a picked entry becomes, or undefined for Design, which switches
+ * the box instead of tagging a tool.
  */
 export function toolMentionFor(
   tool: ComposerTool,
   translate: (key: BuiltinNameKey) => string
 ): ToolMentionInfo | undefined {
-  if (tool.kind === 'connect') return undefined;
-  if (tool.kind === 'builtin') {
-    if (tool.action) return undefined;
-    return { id: tool.id, name: translate(tool.nameKey), kind: 'builtin' };
-  }
-  return {
-    id: tool.id,
-    name: tool.name,
-    kind: 'app',
-    ...(tool.appSlug ? { appSlug: tool.appSlug } : {}),
-  };
+  if (tool.action) return undefined;
+  return { id: tool.id, name: translate(tool.nameKey), kind: 'builtin' };
 }
 
 /** Quewd's own agent with no image maker and no Design: the safe default. */

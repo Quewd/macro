@@ -1,4 +1,3 @@
-import type { ComposerTool } from '@app/features/composer-tools/core/tools';
 import type { BlockAlias, BlockName } from '@core/block';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import type { EntityItem, QuickAccessItem } from '@core/context/quickAccess';
@@ -433,15 +432,7 @@ export type RoutineMentionItem = {
   data: { id: string; name: string };
 };
 
-/** A tool for the AI, offered by `@` in AI message boxes only. */
-export type ToolMentionItem = {
-  kind: 'tool';
-  id: string;
-  data: { name: string; tool: ComposerTool };
-};
-
 export type MentionItem =
-  | ToolMentionItem
   | QuickAccessItem
   | DateMentionItem
   | GroupMentionItem

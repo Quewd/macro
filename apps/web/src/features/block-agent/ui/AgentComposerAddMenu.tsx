@@ -1,18 +1,8 @@
-import { ToolIcon } from '@app/features/composer-tools/components/ToolIcon';
-import { toolName } from '@app/features/composer-tools/core/tools';
-import {
-  translateToolName,
-  useComposerTools,
-  useToolPicker,
-} from '@app/features/composer-tools/primitives/composer-tools';
-import { t } from '@app/lib/i18n';
 import {
   ComposerAddDrawer,
   ComposerAddMenu,
   type ComposerAddMenuGroup,
-  type ComposerAddMenuItem,
 } from '@channel/Input/ComposerAddMenu';
-import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
@@ -24,7 +14,6 @@ import PlugsIcon from '@icon/system/regular/plugs.svg';
 import BooksIcon from '@phosphor/books.svg';
 import { Button, Dialog } from '@ui';
 import { NewIcon as PlusIcon } from '@ui/icons';
-import type { LexicalEditor } from 'lexical';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { match } from 'ts-pattern';
 import { AddCustomMcpDialog } from '../../settings/connections/add-custom-mcp-dialog';
@@ -75,10 +64,6 @@ export function AgentComposerAddMenu(props: {
   openLibrary: () => void;
   openSkills: () => void;
   getEditor: () => HTMLElement | null | undefined;
-  /** The box's editor, which a picked tool's chip goes into. */
-  lexical?: () => LexicalEditor;
-  /** The AI's tools this box offers. */
-  tools?: ComposerToolsConfig;
   session?: boolean;
   disabled?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -113,38 +98,6 @@ export function AgentComposerAddMenu(props: {
     if (isMobile()) queueMicrotask(() => setTarget(next));
     else setTarget(next);
   };
-  // Built-in tools, then the person's own apps, as in `/`. Apps still to
-  // connect stay in Connections below.
-  const composerTools = useComposerTools(
-    () => (props.lexical ? props.tools : undefined),
-    () => '',
-    () => !!props.tools && !!props.lexical
-  );
-  const pickTool = useToolPicker(
-    () => props.lexical?.() as LexicalEditor,
-    () => props.tools
-  );
-  const toolItems = (): ComposerAddMenuItem[] =>
-    composerTools
-      .tools()
-      .filter((tool) => tool.kind !== 'connect')
-      .map((tool) => {
-        const name = toolName(tool, translateToolName);
-        return {
-          id: `tool:${tool.kind}:${tool.id}`,
-          label: name,
-          icon: (
-            <ToolIcon
-              icon={tool.kind === 'builtin' ? tool.icon : undefined}
-              appSlug={tool.kind === 'builtin' ? null : tool.appSlug}
-              name={name}
-              class="size-4"
-            />
-          ),
-          onSelect: () => pickTool(tool, () => {}),
-          focusesEditor: true,
-        };
-      });
   const groups = (): ComposerAddMenuGroup[] => [
     {
       items: [
@@ -173,8 +126,6 @@ export function AgentComposerAddMenu(props: {
         },
       ],
     },
-    // After attaching, so the rows people reach for most keep their place.
-    { label: t('composerTools.group'), items: toolItems() },
     {
       label: 'Connections',
       items: [

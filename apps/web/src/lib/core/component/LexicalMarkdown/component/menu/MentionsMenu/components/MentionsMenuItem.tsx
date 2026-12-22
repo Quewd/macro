@@ -1,4 +1,3 @@
-import { ToolIcon } from '@app/features/composer-tools/components/ToolIcon';
 import { supportsEntityAppearance } from '@app/features/entity-appearance/core/appearance';
 import { AgentOfflineBadge } from '@core/component/AgentOfflineBadge';
 import { EntityIcon } from '@core/component/EntityIcon';
@@ -106,17 +105,6 @@ export function MentionsMenuItem(props: {
         return <EntityIcon targetType="calendar" size="xs" />;
       case 'routine':
         return <EntityIcon targetType="routine" size="xs" />;
-      case 'tool': {
-        const tool = props.item.data.tool;
-        return (
-          <ToolIcon
-            icon={tool.kind === 'builtin' ? tool.icon : undefined}
-            appSlug={tool.kind === 'builtin' ? null : tool.appSlug}
-            name={props.item.data.name}
-            class="size-4 shrink-0 text-ink-muted"
-          />
-        );
-      }
 
       case 'entity':
         if (props.item.bucket === 'email') {

@@ -958,3 +958,23 @@ async fn an_unreadable_returned_image_is_reported_without_pixels() {
         "main succeeded, but image missing could not be shown: return a PNG from the SDK, such as await canvas.render()."
     );
 }
+
+/// A tool chip from the composer's `/` menu names a built-in tool and, for code
+/// mode, the SDK call that replaces it (packages/lexical-core agent-context).
+/// Code mode hides each of these direct tools, so the chip's SDK call is the
+/// one route to the tool the person tagged.
+#[test]
+fn tagged_composer_tools_run_through_the_code_sdk() {
+    for (tool, call) in [
+        ("WebSearch", "macro.web.search()"),
+        ("WebFetch", "macro.web.fetch()"),
+        ("CreateDocument", "macro.documents.create()"),
+        ("GenerateImage", "macro.images.generate()"),
+    ] {
+        assert!(
+            covered_by_code_sdk(tool, false),
+            "{tool} must be reached through {call} in code mode"
+        );
+    }
+    assert!(!covered_by_code_sdk("ExecuteCode", false));
+}

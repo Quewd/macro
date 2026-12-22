@@ -471,8 +471,6 @@ export function ChatComposer(props: {
           openLibrary={() => openTypeahead('library')}
           openSkills={() => openTypeahead('skills')}
           getEditor={() => editor.lexical.getRootElement()}
-          lexical={() => editor.lexical}
-          tools={props.session?.tools ?? props.tools ?? DEFAULT_COMPOSER_TOOLS}
           session={!!props.session}
           disabled={disabled()}
           onFocusScopeChange={setAddControlsActive}

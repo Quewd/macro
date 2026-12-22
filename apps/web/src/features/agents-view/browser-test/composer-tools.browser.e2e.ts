@@ -22,13 +22,27 @@ test.setTimeout(120_000);
 // Set to save the screenshots used as proof.
 const SHOTS = process.env.COMPOSER_TOOLS_SHOTS;
 
+/** The image makers the server reports: one can run. */
+const MAKERS = [
+  {
+    id: 'nano-banana',
+    provider: 'google',
+    modelId: 'x',
+    label: 'Nano Banana',
+    edits: true,
+    available: true,
+  },
+];
+
 async function open(page: Page) {
-  // Only the person's connection list answers; nothing reaches a service.
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) =>
-    new URL(route.request().url()).pathname.endsWith('/connectors')
-      ? route.fulfill({ json: CONNECTORS })
-      : route.fulfill({ status: 404, json: {} })
-  );
+  // Only the person's connections and image makers answer; nothing reaches a service.
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/connectors'))
+      return route.fulfill({ json: CONNECTORS });
+    if (path.endsWith('/images/makers')) return route.fulfill({ json: MAKERS });
+    return route.fulfill({ status: 404, json: {} });
+  });
   await page.goto('/composer-tools.html', { timeout: 90_000 });
   const box = page.getByRole('textbox');
   await box.click();
@@ -50,26 +64,26 @@ async function send(page: Page) {
   await expect(page.getByTestId('sent').last()).toBeVisible();
 }
 
-test('/ lists tools first; picks become chips iQ is told to use', async ({
+test('/ keeps its groups and adds Quewd tools after connections', async ({
   page,
 }, info) => {
   const box = await open(page);
   await page.keyboard.type('/');
-  await expect(rows(page).filter({ hasText: 'Gmail' })).toBeVisible();
+  await expect(rows(page).first()).toBeVisible();
   expect(
     await rows(page).evaluateAll((all) =>
       all.map((row) => row.getAttribute('data-composer-tool'))
     )
   ).toEqual([
+    'GenerateImage',
     'WebSearch',
     'WebFetch',
     'CreateDocument',
     'ExecuteCode',
-    'app/gmail',
-    'app/slack',
-    'app/higgsfield',
   ]);
-  await expect(page.getByText('Connect Higgsfield')).toBeVisible();
+  // Connected apps stay in Connections, as before.
+  await expect(page.getByText('Gmail', { exact: true })).toBeVisible();
+  await expect(page.getByText('Slack', { exact: true })).toBeVisible();
   await shot(page, info.project.name, 'menu-open');
 
   // Filter as you type; Enter picks.
@@ -80,8 +94,8 @@ test('/ lists tools first; picks become chips iQ is told to use', async ({
   await expect(chips).toHaveCount(1);
 
   // A second tool, by tap or click.
-  await page.keyboard.type('/gma');
-  await rows(page).filter({ hasText: 'Gmail' }).click();
+  await page.keyboard.type('/imag');
+  await rows(page).filter({ hasText: 'Create image' }).click();
   await expect(chips).toHaveCount(2);
 
   // A third, then Backspace takes it out again.
@@ -92,7 +106,7 @@ test('/ lists tools first; picks become chips iQ is told to use', async ({
   await page.keyboard.press('Backspace');
   await expect(chips).toHaveCount(2);
 
-  await page.keyboard.type('find my latest invoice and email it to me');
+  await page.keyboard.type('find a reference and make a poster from it');
   await shot(page, info.project.name, 'chips-in-box');
 
   await send(page);
@@ -105,39 +119,37 @@ test('/ lists tools first; picks become chips iQ is told to use', async ({
     '<tool name="WebSearch" kind="builtin" code="macro.web.search()">Web search</tool>'
   );
   await expect(prompt).toContainText(
-    '<tool name="app/gmail" kind="app">Gmail</tool>'
+    '<tool name="GenerateImage" kind="builtin" code="macro.images.generate()">Create image</tool>'
   );
   await expect(prompt).toContainText('Never quietly use a different tool');
   await shot(page, info.project.name, 'sent-message');
 });
 
-test('@ finds tools after people and files', async ({ page }, info) => {
-  await open(page);
-  await page.keyboard.type('@sla');
+test('@ is unchanged: people and files only, no tools', async ({
+  page,
+}, info) => {
+  const box = await open(page);
+  await page.keyboard.type('@web');
+  // The @ menu opens as before; people and files load from the server.
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[data-mention-item="tool"]')).toHaveCount(0);
   await expect(rows(page)).toHaveCount(0);
-  const tools = page.locator('[data-mention-item="tool"]');
-  await expect(tools).toHaveCount(1);
-  await expect(tools).toHaveText(/Slack/);
   await shot(page, info.project.name, 'at-menu');
-  await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('textbox').locator('[data-tool-chip="app/slack"]')
-  ).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(box.locator('[data-tool-chip]')).toHaveCount(0);
 });
 
-test('+ offers the tools and inserts a chip', async ({ page }, info) => {
-  const box = await open(page);
+test('+ is unchanged: no tools group', async ({ page }, info) => {
+  await open(page);
   await page
     .getByRole('button', { name: /add|attach|\+/i })
     .first()
     .click();
-  const search = page
-    .getByRole('menuitem', { name: 'Web search' })
-    .or(page.getByRole('button', { name: 'Web search' }));
-  await expect(search.first()).toBeVisible();
+  // Its own rows, as before: attach, skills, connections.
+  await expect(page.getByText('Add files').first()).toBeVisible();
+  await expect(page.getByText('Web search')).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
   await shot(page, info.project.name, 'plus-menu');
-  await search.first().click();
-  await expect(box.locator('[data-tool-chip="WebSearch"]')).toHaveCount(1);
 });
 
 test('Escape closes the menu and plain words stay plain', async ({ page }) => {
