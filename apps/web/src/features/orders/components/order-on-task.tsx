@@ -6,6 +6,7 @@ import type { OrderView } from '../core/orders-model';
 import { orderContent } from '../order-navigation';
 import { useOrderQuery, useTaskOrder } from '../queries/orders';
 import { BriefWaiting } from './brief-waiting';
+import { OrderExtension } from './order-extension';
 import { OrderActivityCard, OrderHeaderCard } from './order-stack';
 
 /**
@@ -32,6 +33,7 @@ function OrderOnTask(props: { order: OrderView }) {
         }
       />
       <BriefWaiting order={props.order} />
+      <OrderExtension order={props.order} />
       <Show when={!detail.isPending && detail.data}>
         {(order) => (
           <OrderActivityCard

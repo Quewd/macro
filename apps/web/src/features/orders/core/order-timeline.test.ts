@@ -262,3 +262,56 @@ describe('review window (automatic completion)', () => {
     ).toBe('autoCompleted');
   });
 });
+
+describe('requests for more time on the rail', () => {
+  it('shows the request by the seller and the answer by the buyer or the site', () => {
+    const extension = (
+      id: string,
+      outcome: 'accepted' | 'declined' | 'auto_accepted' | null,
+      requestedAt: string,
+      decidedAt: string | null
+    ) => ({
+      id,
+      previousDueAt: '2026-12-20T10:00:00Z',
+      proposedDueAt: '2026-12-22T10:00:00Z',
+      reason: '',
+      requestedAt,
+      outcome,
+      decidedAt,
+    });
+    const detail = order({
+      extensions: [
+        extension(
+          'a',
+          'declined',
+          '2026-12-10T10:00:00Z',
+          '2026-12-10T12:00:00Z'
+        ),
+        extension(
+          'b',
+          'auto_accepted',
+          '2026-12-11T10:00:00Z',
+          '2026-12-13T10:00:00Z'
+        ),
+        extension('c', null, '2026-12-14T10:00:00Z', null),
+      ],
+    });
+    const rail = orderTimeline(detail).filter((entry) =>
+      entry.kind.startsWith('extension')
+    );
+    expect(rail.map((entry) => entry.id)).toEqual([
+      'extension-a',
+      'extension-ended-a',
+      'extension-b',
+      'extension-ended-b',
+      'extension-c',
+    ]);
+    expect(rail.map((entry) => entryActor(entry, detail))).toEqual([
+      'seller',
+      'buyer',
+      'seller',
+      'system',
+      'seller',
+    ]);
+  });
+});

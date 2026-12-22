@@ -99,6 +99,18 @@ export const ordersApi = {
   /** The seller reminds the buyer to send the requirements (once). */
   remind: (id: string) =>
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/remind`, {}),
+  /** The seller asks the buyer for a later delivery date. */
+  requestExtension: (id: string, dueAt: string, reason: string) =>
+    post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/extension`, {
+      dueAt,
+      reason,
+    }),
+  /** The buyer accepts or declines the pending request for more time. */
+  decideExtension: (id: string, accept: boolean) =>
+    post<OrderDetail>(
+      `/user/orders/${encodeURIComponent(id)}/extension/${accept ? 'accept' : 'decline'}`,
+      {}
+    ),
   /** The seller starts without the requirements; the clock starts. */
   skipRequirements: (id: string) =>
     post<OrderDetail>(

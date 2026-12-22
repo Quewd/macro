@@ -70,6 +70,15 @@ const bigDate = (iso: string) =>
     .format(new Date(iso))
     .toUpperCase();
 
+/** "Dec 23, 9:02 PM", in the viewer's timezone. */
+export const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(iso));
+
 const clockTime = (iso: string) =>
   new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
@@ -264,6 +273,18 @@ function entryAction(entry: TimelineEntry, order: OrderDetail): string {
         : t('orders.event_completed')
     )
     .with({ kind: 'canceled' }, () => t('orders.event_canceled'))
+    .with({ kind: 'extensionRequested' }, ({ extension }) =>
+      t('orders.event_extensionRequested', {
+        date: shortDate(extension.proposedDueAt),
+      })
+    )
+    .with({ kind: 'extensionEnded' }, ({ extension }) =>
+      match(extension.outcome)
+        .with('declined', () => t('orders.event_extensionDeclined'))
+        .with('auto_accepted', () => t('orders.event_extensionAutoAccepted'))
+        .with('accepted', null, () => t('orders.event_extensionAccepted'))
+        .exhaustive()
+    )
     .exhaustive();
 }
 

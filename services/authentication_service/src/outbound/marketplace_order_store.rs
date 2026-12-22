@@ -5,10 +5,12 @@ use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::domain::marketplace_orders::{Author, MANUAL_REMINDER_KEY, OrderStatus, Package};
+use crate::domain::marketplace_orders::{
+    Author, ExtensionOutcome, MANUAL_REMINDER_KEY, OrderStatus, Package,
+};
 use crate::service::marketplace_orders::{
-    Delivered, Delivery, DeliveryFile, FileKind, Linked, Listing, Message, Order, OrderStore,
-    Person, Reminded, Revision, Thread,
+    Delivered, Delivery, DeliveryFile, Extension, FileKind, Linked, Listing, Message, Order,
+    OrderStore, Person, Reminded, Revision, Thread,
 };
 
 #[cfg(test)]
@@ -75,6 +77,9 @@ struct OrderRow {
     requirements_skipped_at: Option<DateTime<Utc>>,
     delivered_at: Option<DateTime<Utc>>,
     auto_completed_at: Option<DateTime<Utc>>,
+    extension_requested_at: Option<DateTime<Utc>>,
+    extension_due_at: Option<DateTime<Utc>>,
+    extension_reason: Option<String>,
     task_id: Option<String>,
     created_at: DateTime<Utc>,
 }
@@ -113,6 +118,9 @@ impl TryFrom<OrderRow> for Order {
             requirements_skipped_at: row.requirements_skipped_at,
             delivered_at: row.delivered_at,
             auto_completed_at: row.auto_completed_at,
+            extension_requested_at: row.extension_requested_at,
+            extension_due_at: row.extension_due_at,
+            extension_reason: row.extension_reason,
             task_id: row.task_id,
             created_at: row.created_at,
         })
@@ -292,7 +300,8 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
             FROM marketplace_order WHERE id = $1"#,
             id,
         )
@@ -313,7 +322,8 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
             FROM marketplace_order WHERE paypal_order_id = $1"#,
             paypal_order_id,
         )
@@ -331,7 +341,8 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
             FROM marketplace_order WHERE paypal_capture_id = $1"#,
             capture_id,
         )
@@ -391,7 +402,8 @@ impl OrderStore for PgOrderStore {
                 revisions_allowed AS "revisions_allowed!", revisions_used AS "revisions_used!",
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at AS "created_at!"
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at AS "created_at!"
             FROM (
                 (SELECT * FROM marketplace_order WHERE buyer_user_id = $1
                     ORDER BY created_at DESC LIMIT $2)
@@ -476,10 +488,38 @@ impl OrderStore for PgOrderStore {
             created_at: row.created_at,
         })
         .collect();
+        let extensions = sqlx::query!(
+            r#"SELECT id, previous_due_at, proposed_due_at, reason, requested_at, outcome, decided_at
+            FROM marketplace_order_extension WHERE order_id = $1
+            ORDER BY requested_at, id"#,
+            id,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(|row| {
+            let outcome = match row.outcome.as_deref() {
+                None => None,
+                Some(value) => Some(
+                    ExtensionOutcome::parse(value).ok_or(OrderStoreError::Corrupt("outcome"))?,
+                ),
+            };
+            Ok(Extension {
+                id: row.id,
+                previous_due_at: row.previous_due_at,
+                proposed_due_at: row.proposed_due_at,
+                reason: row.reason,
+                requested_at: row.requested_at,
+                outcome,
+                decided_at: row.decided_at,
+            })
+        })
+        .collect::<Result<Vec<_>, OrderStoreError>>()?;
         Ok(Thread {
             messages,
             deliveries,
             revisions,
+            extensions,
         })
     }
 
@@ -806,7 +846,8 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
             FROM marketplace_order
             WHERE status = 'delivered' AND delivered_at <= $1
             ORDER BY delivered_at, id
@@ -871,6 +912,125 @@ impl OrderStore for PgOrderStore {
         Ok(true)
     }
 
+    async fn request_extension(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        request: &Extension,
+    ) -> Result<bool, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        let previous = sqlx::query_scalar!(
+            // The update leaves due_at alone, so it returns the current date.
+            r#"UPDATE marketplace_order
+            SET extension_requested_at = $3, extension_due_at = $4, extension_reason = $5,
+                updated_at = $3
+            WHERE id = $1 AND seller_user_id = $2
+                AND status IN ('in_progress', 'in_revision')
+                AND due_at IS NOT NULL AND $4 > due_at
+                AND extension_requested_at IS NULL
+            RETURNING due_at AS "due_at!""#,
+            id,
+            seller_user_id,
+            request.requested_at,
+            request.proposed_due_at,
+            request.reason,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(previous) = previous else {
+            return Ok(false);
+        };
+        sqlx::query!(
+            r#"INSERT INTO marketplace_order_extension
+                (id, order_id, previous_due_at, proposed_due_at, reason, requested_at)
+            VALUES ($1, $2, $3, $4, $5, $6)"#,
+            request.id,
+            id,
+            previous,
+            request.proposed_due_at,
+            request.reason,
+            request.requested_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    async fn end_extension(
+        &self,
+        id: Uuid,
+        by_buyer: Option<&str>,
+        outcome: ExtensionOutcome,
+        requested_before: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> Result<Option<Uuid>, OrderStoreError> {
+        let accept = outcome != ExtensionOutcome::Declined;
+        let mut tx = self.pool.begin().await?;
+        let ended = sqlx::query_scalar!(
+            r#"UPDATE marketplace_order
+            SET due_at = CASE WHEN $3 AND extension_due_at > due_at THEN extension_due_at ELSE due_at END,
+                extension_requested_at = NULL, extension_due_at = NULL, extension_reason = NULL,
+                updated_at = $5
+            WHERE id = $1 AND extension_requested_at IS NOT NULL
+                AND extension_requested_at <= $4
+                AND status IN ('in_progress', 'in_revision', 'delivered')
+                AND ($2::text IS NULL OR buyer_user_id = $2)
+            RETURNING id"#,
+            id,
+            by_buyer,
+            accept,
+            requested_before,
+            now,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        if ended.is_none() {
+            return Ok(None);
+        }
+        let request = sqlx::query_scalar!(
+            r#"UPDATE marketplace_order_extension SET outcome = $2, decided_at = $3
+            WHERE order_id = $1 AND outcome IS NULL
+            RETURNING id"#,
+            id,
+            outcome.as_str(),
+            now,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(request)
+    }
+
+    async fn unanswered_extensions(
+        &self,
+        requested_before: DateTime<Utc>,
+        limit: i64,
+    ) -> Result<Vec<Order>, OrderStoreError> {
+        sqlx::query_as!(
+            OrderRow,
+            r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
+                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
+                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
+            FROM marketplace_order
+            WHERE extension_requested_at IS NOT NULL AND extension_requested_at <= $1
+                AND status IN ('in_progress', 'in_revision', 'delivered')
+            ORDER BY extension_requested_at, id
+            LIMIT $2"#,
+            requested_before,
+            limit,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(Order::try_from)
+        .collect()
+    }
+
     async fn awaiting_requirements(
         &self,
         paid_from: DateTime<Utc>,
@@ -884,7 +1044,8 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at,
+                extension_requested_at, extension_due_at, extension_reason, task_id, created_at
             FROM marketplace_order
             WHERE status = 'awaiting_requirements' AND paid_at >= $1 AND paid_at <= $2
             ORDER BY paid_at, id

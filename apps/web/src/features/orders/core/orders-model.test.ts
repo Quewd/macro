@@ -8,6 +8,7 @@ import {
   confirmPollMs,
   countWords,
   deliveryVersions,
+  extensionDueAt,
   formatMoney,
   isOpen,
   orderErrorKey,
@@ -250,5 +251,18 @@ describe('autoCompleteCaption (legacy card caption)', () => {
         now
       )
     ).toBeNull();
+  });
+});
+
+describe('extensionDueAt', () => {
+  it('keeps the due time of day and only moves later', () => {
+    const due = new Date(2026, 11, 23, 21, 2).toISOString();
+    const later = extensionDueAt(due, '2026-12-25');
+    expect(later && new Date(later).getDate()).toBe(25);
+    expect(later && new Date(later).getHours()).toBe(21);
+    expect(extensionDueAt(due, '2026-12-23')).toBeNull();
+    expect(extensionDueAt(due, '2026-12-20')).toBeNull();
+    expect(extensionDueAt(null, '2026-12-25')).toBeNull();
+    expect(extensionDueAt(due, '')).toBeNull();
   });
 });

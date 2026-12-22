@@ -121,6 +121,9 @@ fn order(id: u128, seller: &str, buyer: &str, title: &str, brief: &str) -> Order
         requirements_skipped_at: None,
         delivered_at: None,
         auto_completed_at: None,
+        extension_requested_at: None,
+        extension_due_at: None,
+        extension_reason: None,
         task_id: None,
         created_at: day(1),
     }

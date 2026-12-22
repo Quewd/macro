@@ -8,6 +8,7 @@ import { match } from 'ts-pattern';
 import type {
   OrderDelivery,
   OrderDetail,
+  OrderExtension,
   OrderMessage,
   OrderRevision,
 } from './orders-model';
@@ -22,6 +23,8 @@ export type TimelineKind =
   | 'revision'
   | 'message'
   | 'notice'
+  | 'extensionRequested'
+  | 'extensionEnded'
   | 'completed'
   | 'canceled';
 
@@ -29,7 +32,12 @@ export type TimelineEntry =
   | {
       kind: Exclude<
         TimelineKind,
-        'delivered' | 'revision' | 'message' | 'notice'
+        | 'delivered'
+        | 'revision'
+        | 'message'
+        | 'notice'
+        | 'extensionRequested'
+        | 'extensionEnded'
       >;
       id: string;
       at: string | null;
@@ -54,6 +62,12 @@ export type TimelineEntry =
       id: string;
       at: string;
       message: OrderMessage;
+    }
+  | {
+      kind: 'extensionRequested' | 'extensionEnded';
+      id: string;
+      at: string;
+      extension: OrderExtension;
     };
 
 const time = (iso: string | null) => {
@@ -112,6 +126,21 @@ export function orderTimeline(order: OrderDetail): TimelineEntry[] {
       number: index + 1,
     })
   );
+  for (const extension of order.extensions ?? []) {
+    entries.push({
+      kind: 'extensionRequested',
+      id: `extension-${extension.id}`,
+      at: extension.requestedAt,
+      extension,
+    });
+    if (extension.outcome && extension.decidedAt)
+      entries.push({
+        kind: 'extensionEnded',
+        id: `extension-ended-${extension.id}`,
+        at: extension.decidedAt,
+        extension,
+      });
+  }
   for (const message of order.messages)
     entries.push({
       kind: message.authorRole === 'system' ? 'notice' : 'message',
@@ -270,7 +299,14 @@ export function entryActor(
         { kind: 'reminder' },
         { kind: 'skipped' },
         { kind: 'delivered' },
+        { kind: 'extensionRequested' },
         (): TimelineActor => 'seller'
+      )
+      // No answer in 48 hours: the site accepted it.
+      .with(
+        { kind: 'extensionEnded' },
+        ({ extension }): TimelineActor =>
+          extension.outcome === 'auto_accepted' ? 'system' : 'buyer'
       )
       .with(
         { kind: 'canceled' },

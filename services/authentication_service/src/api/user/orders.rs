@@ -389,6 +389,78 @@ pub(crate) async fn skip_requirements(
     ))
 }
 
+/// The seller's request for a later delivery date.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtensionBody {
+    /// The date asked for.
+    pub due_at: chrono::DateTime<chrono::Utc>,
+    /// Why (up to 300 characters).
+    #[serde(default)]
+    pub reason: String,
+}
+
+/// The seller asks the buyer for more time.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn request_extension(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<ExtensionBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .request_extension(
+                ctx.order_notifier.as_ref(),
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                body.due_at,
+                &body.reason,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The buyer accepts the seller's request for more time.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn accept_extension(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    decide_extension(ctx, user, id, true).await
+}
+
+/// The buyer declines the seller's request for more time.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn decline_extension(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    decide_extension(ctx, user, id, false).await
+}
+
+async fn decide_extension(
+    ctx: ApiContext,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    id: Uuid,
+    accept: bool,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .decide_extension(
+                ctx.order_notifier.as_ref(),
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                accept,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
 /// The seller's task to put an order on.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

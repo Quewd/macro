@@ -30,7 +30,9 @@ export type OrderAction =
   | 'submit_requirements'
   | 'link_task'
   | 'remind_requirements'
-  | 'skip_requirements';
+  | 'skip_requirements'
+  | 'request_extension'
+  | 'decide_extension';
 
 export interface OrderView {
   id: string;
@@ -63,6 +65,12 @@ export interface OrderView {
   autoCompletedAt?: string | null;
   /** When the delivery under review completes on its own (only while on). */
   reviewDueAt?: string | null;
+  /** The pending request for more time: when the seller asked. */
+  extensionRequestedAt?: string | null;
+  /** The pending request for more time: the date asked for. */
+  extensionDueAt?: string | null;
+  /** The pending request for more time: why. */
+  extensionReason?: string | null;
   /** The seller's task carrying the order (the buyer never gets it). */
   taskId: string | null;
   createdAt: string;
@@ -100,10 +108,22 @@ export interface OrderRevision {
   createdAt: string;
 }
 
+/** A request for more time and how it ended (`outcome` null: pending). */
+export interface OrderExtension {
+  id: string;
+  previousDueAt: string;
+  proposedDueAt: string;
+  reason: string;
+  requestedAt: string;
+  outcome: 'accepted' | 'declined' | 'auto_accepted' | null;
+  decidedAt: string | null;
+}
+
 export interface OrderDetail extends OrderView {
   messages: OrderMessage[];
   deliveries: OrderDelivery[];
   revisions: OrderRevision[];
+  extensions?: OrderExtension[];
 }
 
 /** The server's price of a package: the one price checkout shows. */
@@ -373,4 +393,21 @@ export function autoCompleteCaption(
     .slice(first, first + 2)
     .filter(([value], index) => index === 0 || value > 0);
   return `-${shown.map(([value, unit]) => `${value}${unit}`).join(' ')}`;
+}
+
+/**
+ * The date a seller asks for: the picked day (YYYY-MM-DD, in the viewer's
+ * timezone) at the current due time of day. Null unless it is later than
+ * the current due date.
+ */
+export function extensionDueAt(
+  dueAt: string | null,
+  day: string
+): string | null {
+  if (!dueAt || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const due = new Date(dueAt);
+  const [year, month, date] = day.split('-').map(Number);
+  const proposed = new Date(due);
+  proposed.setFullYear(year, month - 1, date);
+  return proposed.getTime() > due.getTime() ? proposed.toISOString() : null;
 }

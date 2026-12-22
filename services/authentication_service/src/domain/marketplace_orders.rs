@@ -142,6 +142,11 @@ pub enum Action {
     /// Start without the requirements; the clock starts (seller, while
     /// waiting). Legacy "Skip brief".
     SkipRequirements,
+    /// Ask the buyer for a later delivery date (seller, while the work is
+    /// owed and no request is pending).
+    RequestExtension,
+    /// Accept or decline the seller's pending request for more time (buyer).
+    DecideExtension,
 }
 
 /// Why a step is refused.
@@ -263,6 +268,20 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
                 _ => Err(StepRefused::WrongStatus),
             }
         }
+        A::RequestExtension => {
+            party(Role::Seller)?;
+            match state.status {
+                S::InProgress | S::InRevision => Ok(state.status),
+                _ => Err(StepRefused::WrongStatus),
+            }
+        }
+        A::DecideExtension => {
+            party(Role::Buyer)?;
+            match state.status {
+                S::InProgress | S::InRevision | S::Delivered => Ok(state.status),
+                _ => Err(StepRefused::WrongStatus),
+            }
+        }
         A::Accept => {
             party(Role::Buyer)?;
             match state.status {
@@ -286,6 +305,8 @@ pub fn allowed(state: OrderState, role: Role) -> Vec<Action> {
         Action::LinkTask,
         Action::RemindRequirements,
         Action::SkipRequirements,
+        Action::RequestExtension,
+        Action::DecideExtension,
     ]
     .into_iter()
     .filter(|action| step(state, role, *action).is_ok())
@@ -830,4 +851,76 @@ pub fn auto_completed_note(window: chrono::Duration) -> String {
         "Completed automatically {days} day{} after delivery.",
         if days == 1 { "" } else { "s" }
     )
+}
+
+/// A request for more time answers itself after this long: accepted
+/// (legacy `EXTENSION_ANSWER_WINDOW_MS`, rule O8).
+pub const EXTENSION_ANSWER_WINDOW: chrono::Duration = chrono::Duration::hours(48);
+
+/// Longest reason kept with a request for more time.
+pub const EXTENSION_REASON_MAX: usize = 300;
+
+/// How a request for more time ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ExtensionOutcome {
+    /// The buyer accepted; the new date applies.
+    Accepted,
+    /// The buyer declined; the date stays.
+    Declined,
+    /// No answer within 48 hours: accepted by the site.
+    AutoAccepted,
+}
+
+impl ExtensionOutcome {
+    /// Stored name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Accepted => "accepted",
+            Self::Declined => "declined",
+            Self::AutoAccepted => "auto_accepted",
+        }
+    }
+
+    /// From the stored name.
+    pub fn parse(value: &str) -> Option<Self> {
+        Some(match value {
+            "accepted" => Self::Accepted,
+            "declined" => Self::Declined,
+            "auto_accepted" => Self::AutoAccepted,
+            _ => return None,
+        })
+    }
+}
+
+fn utc_date(at: chrono::DateTime<chrono::Utc>) -> String {
+    at.format("%b %-d, %Y, %-I:%M %p UTC").to_string()
+}
+
+/// The buyer's notice of a request for more time (legacy copy).
+pub fn extension_requested_copy(
+    proposed: chrono::DateTime<chrono::Utc>,
+    reason: &str,
+) -> NoticeCopy {
+    let reason: String = reason.trim().chars().take(EXTENSION_REASON_MAX).collect();
+    let reason = if reason.is_empty() {
+        String::new()
+    } else {
+        format!(" Reason: {reason}")
+    };
+    NoticeCopy {
+        title: "The seller asked for more time".to_owned(),
+        body: format!(
+            "New delivery date requested: {}.{reason} Accept or decline it on the order page; with no answer within 48 hours it is accepted.",
+            utc_date(proposed)
+        ),
+    }
+}
+
+/// The seller's notice of a declined request (legacy copy).
+pub fn extension_declined_copy() -> NoticeCopy {
+    NoticeCopy {
+        title: "The buyer declined the new delivery date".to_owned(),
+        body: "The original delivery date stays. Open the order to see it.".to_owned(),
+    }
 }

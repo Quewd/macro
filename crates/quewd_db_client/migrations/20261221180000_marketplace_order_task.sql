@@ -64,3 +64,25 @@ ALTER TABLE marketplace_order ADD COLUMN auto_completed_at TIMESTAMPTZ;
 -- The review sweep reads only delivered orders, oldest delivery first.
 CREATE INDEX marketplace_order_delivered ON marketplace_order (delivered_at)
     WHERE status = 'delivered';
+
+-- Requests for more time (legacy rule O8): the seller asks for a later
+-- delivery date; the buyer accepts or declines; no answer in 48 hours
+-- accepts it. The pending request sits on the order (one at a time); every
+-- request and how it ended is kept below for the order's activity.
+ALTER TABLE marketplace_order ADD COLUMN extension_requested_at TIMESTAMPTZ;
+ALTER TABLE marketplace_order ADD COLUMN extension_due_at TIMESTAMPTZ;
+ALTER TABLE marketplace_order ADD COLUMN extension_reason TEXT
+    CHECK (char_length(extension_reason) <= 300);
+CREATE INDEX marketplace_order_extension_pending ON marketplace_order (extension_requested_at)
+    WHERE extension_requested_at IS NOT NULL;
+CREATE TABLE marketplace_order_extension (
+    id UUID PRIMARY KEY,
+    order_id UUID NOT NULL REFERENCES marketplace_order (id) ON DELETE CASCADE,
+    previous_due_at TIMESTAMPTZ NOT NULL,
+    proposed_due_at TIMESTAMPTZ NOT NULL,
+    reason TEXT NOT NULL DEFAULT '' CHECK (char_length(reason) <= 300),
+    requested_at TIMESTAMPTZ NOT NULL,
+    outcome TEXT CHECK (outcome IN ('accepted', 'declined', 'auto_accepted')),
+    decided_at TIMESTAMPTZ
+);
+CREATE INDEX marketplace_order_extension_order ON marketplace_order_extension (order_id);

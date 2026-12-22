@@ -17,8 +17,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{
-    self, Action, Author, Expected, NotPaid, NoticeCopy, NoticeFacts, OrderState, OrderStatus,
-    Package, PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
+    self, Action, Author, Expected, ExtensionOutcome, NotPaid, NoticeCopy, NoticeFacts, OrderState,
+    OrderStatus, Package, PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
 };
 use crate::service::paypal_billing::WebhookSignature;
 
@@ -175,6 +175,12 @@ pub struct Order {
     pub delivered_at: Option<DateTime<Utc>>,
     /// When the site completed it at the end of the review window.
     pub auto_completed_at: Option<DateTime<Utc>>,
+    /// The pending request for more time: when the seller asked.
+    pub extension_requested_at: Option<DateTime<Utc>>,
+    /// The pending request for more time: the date asked for.
+    pub extension_due_at: Option<DateTime<Utc>>,
+    /// The pending request for more time: why.
+    pub extension_reason: Option<String>,
     /// The seller's task carrying the order. Shown to the seller only.
     pub task_id: Option<String>,
     /// Created.
@@ -281,9 +287,29 @@ pub struct Thread {
     pub deliveries: Vec<Delivery>,
     /// Revision requests, oldest first.
     pub revisions: Vec<Revision>,
+    /// Requests for more time, oldest first.
+    pub extensions: Vec<Extension>,
 }
 
-/// Storage of listings and orders.
+/// One request for more time and how it ended.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Extension {
+    /// Id.
+    pub id: Uuid,
+    /// The due date when it was asked.
+    pub previous_due_at: DateTime<Utc>,
+    /// The date asked for.
+    pub proposed_due_at: DateTime<Utc>,
+    /// Why.
+    pub reason: String,
+    /// When the seller asked.
+    pub requested_at: DateTime<Utc>,
+    /// How it ended; `None` while pending.
+    pub outcome: Option<marketplace_orders::ExtensionOutcome>,
+    /// When it ended.
+    pub decided_at: Option<DateTime<Utc>>,
+}
 pub trait OrderStore: Send + Sync + 'static {
     /// Adapter error retaining the original failure.
     type Error: std::error::Error + Send + Sync + 'static;
@@ -471,6 +497,36 @@ pub trait OrderStore: Send + Sync + 'static {
         delivered_at: DateTime<Utc>,
         note: &Message,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// The seller asks for `proposed` as the new due date, in one
+    /// transaction: only the order's seller, only while the work is owed
+    /// with a due date, only for a later date, one pending request at a
+    /// time. `false` (nothing written) otherwise.
+    fn request_extension(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        request: &Extension,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// End the pending request, in one transaction: accepted moves the due
+    /// date to the requested one. `by_buyer`: only the order's buyer may;
+    /// `None` is the site's 48-hour rule, which only accepts a request made
+    /// at or before `requested_before`. The request's id when this call
+    /// ended it; `None` when there was nothing to end.
+    fn end_extension(
+        &self,
+        id: Uuid,
+        by_buyer: Option<&str>,
+        outcome: marketplace_orders::ExtensionOutcome,
+        requested_before: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Option<Uuid>, Self::Error>> + Send;
+    /// Orders with a request for more time made at or before
+    /// `requested_before` and still unanswered, oldest first.
+    fn unanswered_extensions(
+        &self,
+        requested_before: DateTime<Utc>,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<Order>, Self::Error>> + Send;
     /// Move `from` -> `to`; `false` when the order is no longer in `from`.
     fn set_status(
         &self,
@@ -708,6 +764,8 @@ pub struct OrderDetail {
     pub deliveries: Vec<Delivery>,
     /// Revision requests.
     pub revisions: Vec<Revision>,
+    /// Requests for more time.
+    pub extensions: Vec<Extension>,
 }
 
 /// The PayPal webhook events about one-time orders.
@@ -921,6 +979,9 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             requirements_skipped_at: None,
             delivered_at: None,
             auto_completed_at: None,
+            extension_requested_at: None,
+            extension_due_at: None,
+            extension_reason: None,
             task_id: None,
             created_at: now,
         };
@@ -1198,7 +1259,16 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
     }
 
     fn view(&self, mut order: Order, role: Role) -> OrderView {
-        let actions = marketplace_orders::allowed(order.state(), role);
+        let pending = order.extension_requested_at.is_some();
+        let actions: Vec<Action> = marketplace_orders::allowed(order.state(), role)
+            .into_iter()
+            .filter(|action| match action {
+                // One request at a time, and only with a date to move.
+                Action::RequestExtension => !pending && order.due_at.is_some(),
+                Action::DecideExtension => pending,
+                _ => true,
+            })
+            .collect();
         let (window, mode) = self.review;
         let review_due_at = (order.status == OrderStatus::Delivered
             && mode == marketplace_orders::SweepMode::On)
@@ -1243,6 +1313,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             messages: thread.messages,
             deliveries: thread.deliveries,
             revisions: thread.revisions,
+            extensions: thread.extensions,
         })
     }
 
@@ -1517,6 +1588,135 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             return Err(OrderError::Conflict);
         }
         self.get(caller, id).await
+    }
+
+    /// The seller asks for a later delivery date (legacy rule O8). The
+    /// buyer is told and has 48 hours to answer; no answer accepts it.
+    #[tracing::instrument(name = "orders.request_extension", skip_all, fields(order_id = %id), err)]
+    pub async fn request_extension(
+        &self,
+        notifier: &impl OrderNotifier,
+        caller: &str,
+        id: Uuid,
+        proposed_due_at: DateTime<Utc>,
+        reason: &str,
+        now: DateTime<Utc>,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::RequestExtension)?;
+        let reason = reason.trim();
+        if reason.chars().count() > marketplace_orders::EXTENSION_REASON_MAX {
+            return Err(OrderError::Invalid("The reason is too long"));
+        }
+        if order.due_at.is_none_or(|due| proposed_due_at <= due) {
+            return Err(OrderError::Invalid(
+                "Pick a date after the current delivery date",
+            ));
+        }
+        let request = Extension {
+            id: Uuid::now_v7(),
+            previous_due_at: order.due_at.unwrap_or(now),
+            proposed_due_at,
+            reason: reason.to_owned(),
+            requested_at: now,
+            outcome: None,
+            decided_at: None,
+        };
+        if !self
+            .store
+            .request_extension(id, caller, &request)
+            .await
+            .map_err(internal)?
+        {
+            return Err(OrderError::Conflict);
+        }
+        if let Some(buyer) = order.buyer_user_id.as_deref() {
+            self.deliver_notice(
+                notifier,
+                id,
+                "extension-requested",
+                buyer,
+                marketplace_orders::extension_requested_copy(proposed_due_at, reason),
+            )
+            .await;
+        }
+        self.get(caller, id).await
+    }
+
+    /// The buyer accepts (the new date applies at once) or declines (the
+    /// seller is told) the pending request for more time.
+    #[tracing::instrument(name = "orders.decide_extension", skip_all, fields(order_id = %id), err)]
+    pub async fn decide_extension(
+        &self,
+        notifier: &impl OrderNotifier,
+        caller: &str,
+        id: Uuid,
+        accept: bool,
+        now: DateTime<Utc>,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::DecideExtension)?;
+        let outcome = if accept {
+            ExtensionOutcome::Accepted
+        } else {
+            ExtensionOutcome::Declined
+        };
+        if self
+            .store
+            .end_extension(id, Some(caller), outcome, now, now)
+            .await
+            .map_err(internal)?
+            .is_none()
+        {
+            return Err(OrderError::Conflict);
+        }
+        if !accept && let Some(seller) = order.seller_user_id.as_deref() {
+            self.deliver_notice(
+                notifier,
+                id,
+                "extension-declined",
+                seller,
+                marketplace_orders::extension_declined_copy(),
+            )
+            .await;
+        }
+        self.get(caller, id).await
+    }
+
+    /// Requests for more time unanswered for 48 hours are accepted (legacy
+    /// `applyLapsedExtensions`; no notice on an order, as legacy). `DryRun`
+    /// lists them and changes nothing.
+    #[tracing::instrument(name = "orders.extension_sweep", skip_all, err)]
+    pub async fn extension_sweep(
+        &self,
+        now: DateTime<Utc>,
+        mode: marketplace_orders::SweepMode,
+    ) -> Result<Vec<Uuid>, OrderError> {
+        use marketplace_orders::SweepMode;
+        if mode == SweepMode::Off {
+            return Ok(Vec::new());
+        }
+        let before = now - marketplace_orders::EXTENSION_ANSWER_WINDOW;
+        let orders = self
+            .store
+            .unanswered_extensions(before, SWEEP_CAP)
+            .await
+            .map_err(internal)?;
+        let mut accepted = Vec::new();
+        for order in orders {
+            if mode == SweepMode::DryRun
+                || self
+                    .store
+                    .end_extension(order.id, None, ExtensionOutcome::AutoAccepted, before, now)
+                    .await
+                    .map_err(internal)?
+                    .is_some()
+            {
+                accepted.push(order.id);
+            }
+        }
+        tracing::info!(dry_run = mode == SweepMode::DryRun, accepted = ?accepted, "extension sweep");
+        Ok(accepted)
     }
 
     /// The brief-reminder sweep (legacy `brief-reminders.ts`, every 15

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET due_at = CASE WHEN $3 AND extension_due_at > due_at THEN extension_due_at ELSE due_at END,\n                extension_requested_at = NULL, extension_due_at = NULL, extension_reason = NULL,\n                updated_at = $5\n            WHERE id = $1 AND extension_requested_at IS NOT NULL\n                AND extension_requested_at <= $4\n                AND status IN ('in_progress', 'in_revision', 'delivered')\n                AND ($2::text IS NULL OR buyer_user_id = $2)\n            RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e280ac4b55238155ed9b896210895d5ecf5d84aee745030ddbaa92d02e2b5c7c"
+}

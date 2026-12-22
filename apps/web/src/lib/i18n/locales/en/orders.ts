@@ -152,6 +152,25 @@ export default {
   event_completed: 'accepted the delivery',
   event_autoCompleted: 'completed the order after the review window',
   event_canceled: 'canceled the order',
+  event_extensionRequested: 'asked for more time, until {{date}}',
+  event_extensionAccepted: 'accepted the new delivery date',
+  event_extensionDeclined: 'declined the new delivery date',
+  event_extensionAutoAccepted:
+    'accepted the new delivery date after 48 hours without an answer',
+  extensionLabel: 'More time',
+  extensionAsk: 'Ask for more time',
+  extensionDate: 'New delivery date',
+  extensionReason: 'Reason (optional)',
+  extensionSend: 'Send request',
+  extensionSending: 'Sending…',
+  extensionCancel: 'Cancel',
+  extensionPendingSeller:
+    'Waiting for {{name}} to answer your request for {{date}}. With no answer within 48 hours it is accepted.',
+  extensionPendingBuyer:
+    '{{name}} asked to move the delivery date to {{date}}. With no answer within 48 hours it is accepted.',
+  extensionReasonQuote: 'Reason: {{reason}}',
+  extensionAccept: 'Accept new date',
+  extensionDecline: 'Decline',
   systemActor: 'Quewd',
   you: 'You',
 };

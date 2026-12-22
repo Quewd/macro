@@ -31,11 +31,17 @@ const base = {
   requirementsSubmittedAt: null as string | null,
   requirementsRemindedAt: null as string | null,
   requirementsSkippedAt: null as string | null,
+  deliveredAt: null as string | null,
+  reviewDueAt: null as string | null,
+  extensionRequestedAt: null as string | null,
+  extensionDueAt: null as string | null,
+  extensionReason: null as string | null,
   taskId: null as string | null,
   createdAt: iso(NOW - 8 * DAY),
   messages: [] as unknown[],
   deliveries: [] as unknown[],
   revisions: [] as unknown[],
+  extensions: [] as unknown[],
 };
 const delivery = (n: number, daysAgo: number) => ({
   id: `d-${n}`,
@@ -130,6 +136,40 @@ function orders(): Record<string, Order> {
         'skip_requirements',
       ],
     },
+    'o-extend-seller': {
+      ...base,
+      id: 'o-extend-seller',
+      brief: 'Thirty seconds, upbeat, end on the offer.',
+      requirementsSubmittedAt: iso(NOW - DAY),
+      dueAt: iso(NOW + DAY),
+      status: 'in_progress',
+      role: 'seller',
+      actions: ['message', 'deliver', 'link_task', 'request_extension'],
+    },
+    'o-extend-buyer': {
+      ...base,
+      id: 'o-extend-buyer',
+      brief: 'Thirty seconds, upbeat, end on the offer.',
+      requirementsSubmittedAt: iso(NOW - DAY),
+      dueAt: iso(NOW + DAY),
+      extensionRequestedAt: iso(NOW - 3_600_000),
+      extensionDueAt: iso(NOW + 3 * DAY),
+      extensionReason: 'The location fell through; reshooting Friday.',
+      status: 'in_progress',
+      role: 'buyer',
+      actions: ['message', 'decide_extension'],
+      extensions: [
+        {
+          id: 'x-1',
+          previousDueAt: iso(NOW + DAY),
+          proposedDueAt: iso(NOW + 3 * DAY),
+          reason: 'The location fell through; reshooting Friday.',
+          requestedAt: iso(NOW - 3_600_000),
+          outcome: null,
+          decidedAt: null,
+        },
+      ],
+    },
     'o-wait-task': {
       ...base,
       id: 'o-wait-task',
@@ -165,9 +205,11 @@ function orders(): Record<string, Order> {
 const TOKEN = `e30.${Buffer.from(JSON.stringify({ exp: 4_102_444_800 })).toString('base64url')}.x`;
 
 const remindCalls: string[] = [];
+const extensionCalls: string[] = [];
 
 async function fakeServices(page: Page) {
   remindCalls.length = 0;
+  extensionCalls.length = 0;
   const state = orders();
   const json = (body: unknown) => ({
     status: 200,
@@ -222,6 +264,48 @@ async function fakeServices(page: Page) {
           },
         ];
       }
+    }
+    if (step === 'extension' && !parts[at + 3]) {
+      const { dueAt, reason } = route.request().postDataJSON();
+      const now = iso(Date.now());
+      extensionCalls.push(`${id}:request`);
+      Object.assign(order, {
+        extensionRequestedAt: now,
+        extensionDueAt: dueAt,
+        extensionReason: reason || null,
+        actions: ['message', 'deliver', 'link_task'],
+        extensions: [
+          ...order.extensions,
+          {
+            id: 'x-new',
+            previousDueAt: order.dueAt,
+            proposedDueAt: dueAt,
+            reason,
+            requestedAt: now,
+            outcome: null,
+            decidedAt: null,
+          },
+        ],
+      });
+      return route.fulfill(json(order));
+    }
+    if (step === 'extension') {
+      const accept = parts[at + 3] === 'accept';
+      extensionCalls.push(`${id}:${parts[at + 3]}`);
+      const now = iso(Date.now());
+      Object.assign(order, {
+        dueAt: accept ? order.extensionDueAt : order.dueAt,
+        extensionRequestedAt: null,
+        extensionDueAt: null,
+        extensionReason: null,
+        actions: ['message'],
+        extensions: order.extensions.map((x) => ({
+          ...(x as object),
+          outcome: accept ? 'accepted' : 'declined',
+          decidedAt: now,
+        })),
+      });
+      return route.fulfill(json(order));
     }
     if (step === 'requirements' && parts[at + 3] === 'skip') {
       const now = Date.now();
@@ -392,6 +476,63 @@ for (const [device, viewport] of [
       ).toHaveCount(1);
       await expect(order.getByTestId('order-deliver-card')).toBeVisible();
       await shot(page, `order-seller-skipped-${device}`);
+    });
+
+    test('more time: the seller asks once, the buyer answers once', async ({
+      page,
+    }) => {
+      await fakeServices(page);
+      await page.goto('/order-lifecycle.html?id=o-extend-seller');
+      const order = page.getByTestId('order-page');
+      await order.getByTestId('order-extension-ask').click({ timeout: 30_000 });
+      const send = order.getByTestId('order-extension-send');
+      await expect(send).toBeDisabled();
+      await order.getByRole('button', { name: 'New delivery date' }).click();
+      const day = new Date(NOW + 3 * DAY).getDate();
+      await page
+        .locator('[data-corvu-calendar-cell] button:not([disabled])')
+        .getByText(String(day), { exact: true })
+        .first()
+        .click();
+      await order.getByTestId('order-extension-reason').fill('Reshoot needed.');
+      await shot(page, `order-seller-extension-ask-${device}`);
+      await send.click();
+      await expect(order.getByTestId('order-extension-pending')).toContainText(
+        'Waiting for Riley Moss to answer your request'
+      );
+      await expect(order.getByTestId('order-extension-ask')).toHaveCount(0);
+      await expect(
+        order.locator(
+          '[data-testid="order-event"][data-kind="extensionRequested"]'
+        )
+      ).toContainText('You asked for more time, until');
+      expect(extensionCalls).toEqual(['o-extend-seller:request']);
+      await shot(page, `order-seller-extension-pending-${device}`);
+
+      await page.goto('/order-lifecycle.html?id=o-extend-buyer');
+      const buyer = page.getByTestId('order-page');
+      await expect(buyer.getByTestId('order-extension-pending')).toContainText(
+        'Northside Studio asked to move the delivery date',
+        { timeout: 30_000 }
+      );
+      await expect(buyer).toContainText(
+        'Reason: The location fell through; reshooting Friday.'
+      );
+      await shot(page, `order-buyer-extension-ask-${device}`);
+      await buyer.getByTestId('order-extension-accept').click();
+      await expect(buyer.getByTestId('order-extension')).toHaveCount(0);
+      await expect(
+        buyer.locator('[data-testid="order-event"][data-kind="extensionEnded"]')
+      ).toContainText('You accepted the new delivery date');
+      const moved = new Date(NOW + 3 * DAY)
+        .toLocaleDateString('en-US', { month: 'short' })
+        .toUpperCase();
+      await expect(buyer.getByTestId('order-due')).toContainText(moved);
+      expect(extensionCalls).toEqual([
+        'o-extend-seller:request',
+        'o-extend-buyer:accept',
+      ]);
+      await shot(page, `order-buyer-extension-accepted-${device}`);
     });
 
     test('deliveries are versions; revision rounds count to the cap', async ({

@@ -112,6 +112,15 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
             post(orders::skip_requirements),
         )
         .route("/orders/{id}/task", post(orders::task))
+        .route("/orders/{id}/extension", post(orders::request_extension))
+        .route(
+            "/orders/{id}/extension/accept",
+            post(orders::accept_extension),
+        )
+        .route(
+            "/orders/{id}/extension/decline",
+            post(orders::decline_extension),
+        )
         .route("/teleprompter/scripts", get(teleprompter::scripts))
         .route(
             "/legacy_user_permissions",

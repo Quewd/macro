@@ -80,6 +80,9 @@ fn order(id: u128) -> Order {
         requirements_skipped_at: None,
         delivered_at: None,
         auto_completed_at: None,
+        extension_requested_at: None,
+        extension_due_at: None,
+        extension_reason: None,
         task_id: None,
         created_at: now(),
     }
@@ -1000,6 +1003,100 @@ async fn auto_completion_and_its_reminder_happen_once_for_the_latest_delivery(po
     assert!(
         store
             .delivered(note.created_at, 10)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn a_request_for_more_time_is_answered_once(pool: PgPool) {
+    use crate::domain::marketplace_orders::ExtensionOutcome;
+    use crate::service::marketplace_orders::Extension;
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    let store = PgOrderStore::new(pool.clone());
+    let id = Uuid::from_u128(80);
+    store.insert(&order(80)).await.unwrap();
+    assert!(store.mark_paid(id, "CAP80", now()).await.unwrap());
+    let due = store.order(id).await.unwrap().unwrap().due_at.unwrap();
+    let request = |n: u128, proposed: DateTime<Utc>| Extension {
+        id: Uuid::from_u128(n),
+        previous_due_at: due,
+        proposed_due_at: proposed,
+        reason: "Reshoot".into(),
+        requested_at: now(),
+        outcome: None,
+        decided_at: None,
+    };
+    let later = due + chrono::Duration::days(2);
+    // Only the seller, only a later date, one at a time.
+    assert!(
+        !store
+            .request_extension(id, BUYER, &request(81, later))
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .request_extension(id, SELLER, &request(81, due))
+            .await
+            .unwrap()
+    );
+    assert!(
+        store
+            .request_extension(id, SELLER, &request(81, later))
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .request_extension(id, SELLER, &request(82, later))
+            .await
+            .unwrap()
+    );
+    // Only the buyer answers; the 48-hour rule waits for its time.
+    assert_eq!(
+        store
+            .end_extension(id, Some(SELLER), ExtensionOutcome::Accepted, now(), now())
+            .await
+            .unwrap(),
+        None
+    );
+    let before = now() - chrono::Duration::hours(1);
+    assert_eq!(
+        store
+            .end_extension(id, None, ExtensionOutcome::AutoAccepted, before, now())
+            .await
+            .unwrap(),
+        None
+    );
+    assert_eq!(
+        store.unanswered_extensions(now(), 10).await.unwrap().len(),
+        1
+    );
+    // The buyer's answer and the 48-hour rule race: one wins.
+    let answer = now() + chrono::Duration::hours(48);
+    let (a, b) = tokio::join!(
+        store.end_extension(id, Some(BUYER), ExtensionOutcome::Declined, answer, answer),
+        store.end_extension(id, None, ExtensionOutcome::AutoAccepted, now(), answer)
+    );
+    let winners = [a.unwrap(), b.unwrap()];
+    assert_eq!(winners.iter().flatten().count(), 1);
+    assert_eq!(winners.iter().flatten().next(), Some(&Uuid::from_u128(81)));
+    let thread = store.thread(id).await.unwrap();
+    assert_eq!(thread.extensions.len(), 1);
+    assert!(thread.extensions[0].outcome.is_some());
+    let after = store.order(id).await.unwrap().unwrap();
+    assert_eq!(after.extension_requested_at, None);
+    let expected = match thread.extensions[0].outcome {
+        Some(ExtensionOutcome::Declined) => due,
+        _ => later,
+    };
+    assert_eq!(after.due_at, Some(expected));
+    assert!(
+        store
+            .unanswered_extensions(answer, 10)
             .await
             .unwrap()
             .is_empty()

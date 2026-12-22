@@ -126,9 +126,11 @@ fn revisions_stop_at_the_package_allowance() {
         step(used_up, Role::Buyer, Action::RequestRevision),
         Err(StepRefused::NoRevisionsLeft)
     );
+    // DecideExtension shows only with a pending request (the service
+    // filters it).
     assert_eq!(
         allowed(used_up, Role::Buyer),
-        vec![Action::Message, Action::Accept]
+        vec![Action::Message, Action::Accept, Action::DecideExtension]
     );
 }
 
@@ -548,5 +550,35 @@ fn the_day_before_reminder_is_due_only_in_the_last_24_hours() {
     assert_eq!(
         auto_completed_note(chrono::Duration::days(3)),
         "Completed automatically 3 days after delivery."
+    );
+}
+
+#[test]
+fn only_the_seller_asks_for_more_time_and_only_the_buyer_answers() {
+    use Action as A;
+    use OrderStatus as S;
+    assert_eq!(
+        step(state(S::InProgress), Role::Seller, A::RequestExtension),
+        Ok(S::InProgress)
+    );
+    assert_eq!(
+        step(state(S::InProgress), Role::Buyer, A::RequestExtension),
+        Err(StepRefused::WrongParty)
+    );
+    assert_eq!(
+        step(state(S::Delivered), Role::Seller, A::RequestExtension),
+        Err(StepRefused::WrongStatus)
+    );
+    assert_eq!(
+        step(state(S::InRevision), Role::Buyer, A::DecideExtension),
+        Ok(S::InRevision)
+    );
+    assert_eq!(
+        step(state(S::InProgress), Role::Seller, A::DecideExtension),
+        Err(StepRefused::WrongParty)
+    );
+    assert_eq!(
+        step(state(S::Complete), Role::Buyer, A::DecideExtension),
+        Err(StepRefused::WrongStatus)
     );
 }

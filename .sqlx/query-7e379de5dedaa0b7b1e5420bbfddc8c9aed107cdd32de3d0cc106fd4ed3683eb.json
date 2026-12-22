@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_order_extension\n                (id, order_id, previous_due_at, proposed_due_at, reason, requested_at)\n            VALUES ($1, $2, $3, $4, $5, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7e379de5dedaa0b7b1e5420bbfddc8c9aed107cdd32de3d0cc106fd4ed3683eb"
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at\n            FROM marketplace_order WHERE paypal_order_id = $1",
+  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, delivered_at, auto_completed_at,\n                extension_requested_at, extension_due_at, extension_reason, task_id, created_at\n            FROM marketplace_order WHERE paypal_order_id = $1",
   "describe": {
     "columns": [
       {
@@ -150,11 +150,26 @@
       },
       {
         "ordinal": 29,
+        "name": "extension_requested_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 30,
+        "name": "extension_due_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 31,
+        "name": "extension_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 32,
         "name": "task_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 30,
+        "ordinal": 33,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
@@ -195,8 +210,11 @@
       true,
       true,
       true,
+      true,
+      true,
+      true,
       false
     ]
   },
-  "hash": "9dce36fc5d2ca033a48de2328fd78e6ac06952395a377f4094f9ae9af834e622"
+  "hash": "40dc6ebf1bb80145154570ff0d5320ef2f7d2fa84280be88debe5e4272e51fa4"
 }

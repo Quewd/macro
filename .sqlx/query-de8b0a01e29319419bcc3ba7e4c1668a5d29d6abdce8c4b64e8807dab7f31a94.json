@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order_extension SET outcome = $2, decided_at = $3\n            WHERE order_id = $1 AND outcome IS NULL\n            RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "de8b0a01e29319419bcc3ba7e4c1668a5d29d6abdce8c4b64e8807dab7f31a94"
+}

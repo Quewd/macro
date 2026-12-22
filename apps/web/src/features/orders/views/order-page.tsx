@@ -23,6 +23,7 @@ import {
   Switch,
 } from 'solid-js';
 import { BriefWaiting } from '../components/brief-waiting';
+import { OrderExtension } from '../components/order-extension';
 import {
   OrderActivityCard,
   OrderCard,
@@ -562,6 +563,7 @@ export function OrderPage(props: {
                   />
                   <Requirements order={detail()} />
                   <Actions order={detail()} part="deliver" />
+                  <OrderExtension order={detail()} />
                   <OrderActivityCard
                     order={detail()}
                     renderDelivery={(entry) => (

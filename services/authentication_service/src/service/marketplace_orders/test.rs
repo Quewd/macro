@@ -586,6 +586,102 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         Ok(true)
     }
 
+    async fn request_extension(
+        &self,
+        id: Uuid,
+        seller: &str,
+        request: &Extension,
+    ) -> Result<bool, FakeError> {
+        let mut orders = self.orders.lock().unwrap();
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order.seller_user_id.as_deref() != Some(seller)
+            || !matches!(
+                order.status,
+                OrderStatus::InProgress | OrderStatus::InRevision
+            )
+            || order
+                .due_at
+                .is_none_or(|due| request.proposed_due_at <= due)
+            || order.extension_requested_at.is_some()
+        {
+            return Ok(false);
+        }
+        order.extension_requested_at = Some(request.requested_at);
+        order.extension_due_at = Some(request.proposed_due_at);
+        order.extension_reason = Some(request.reason.clone());
+        let mut stored = request.clone();
+        stored.previous_due_at = order.due_at.unwrap();
+        self.threads
+            .lock()
+            .unwrap()
+            .entry(id)
+            .or_default()
+            .extensions
+            .push(stored);
+        Ok(true)
+    }
+
+    async fn end_extension(
+        &self,
+        id: Uuid,
+        by_buyer: Option<&str>,
+        outcome: crate::domain::marketplace_orders::ExtensionOutcome,
+        requested_before: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> Result<Option<Uuid>, FakeError> {
+        let mut orders = self.orders.lock().unwrap();
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order
+            .extension_requested_at
+            .is_none_or(|at| at > requested_before)
+            || !matches!(
+                order.status,
+                OrderStatus::InProgress | OrderStatus::InRevision | OrderStatus::Delivered
+            )
+            || by_buyer.is_some_and(|buyer| order.buyer_user_id.as_deref() != Some(buyer))
+        {
+            return Ok(None);
+        }
+        if outcome != crate::domain::marketplace_orders::ExtensionOutcome::Declined
+            && order.extension_due_at > order.due_at
+        {
+            order.due_at = order.extension_due_at;
+        }
+        order.extension_requested_at = None;
+        order.extension_due_at = None;
+        order.extension_reason = None;
+        let mut threads = self.threads.lock().unwrap();
+        let pending = threads
+            .entry(id)
+            .or_default()
+            .extensions
+            .iter_mut()
+            .find(|request| request.outcome.is_none());
+        Ok(pending.map(|request| {
+            request.outcome = Some(outcome);
+            request.decided_at = Some(now);
+            request.id
+        }))
+    }
+
+    async fn unanswered_extensions(
+        &self,
+        before: DateTime<Utc>,
+        limit: i64,
+    ) -> Result<Vec<Order>, FakeError> {
+        let mut found: Vec<Order> = self
+            .orders
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|order| order.extension_requested_at.is_some_and(|at| at <= before))
+            .cloned()
+            .collect();
+        found.sort_by_key(|order| order.extension_requested_at);
+        found.truncate(usize::try_from(limit).unwrap_or(0));
+        Ok(found)
+    }
+
     async fn set_status(
         &self,
         id: Uuid,
@@ -1033,6 +1129,9 @@ fn imported(email: &str) -> Order {
         requirements_skipped_at: None,
         delivered_at: None,
         auto_completed_at: None,
+        extension_requested_at: None,
+        extension_due_at: None,
+        extension_reason: None,
         task_id: None,
         created_at: now(),
     }
@@ -1781,5 +1880,164 @@ async fn the_completion_countdown_shows_only_while_automatic_completion_is_on() 
     assert_eq!(
         on.get(BUYER, id).await.unwrap().view.review_due_at,
         Some(now() + chrono::Duration::days(3))
+    );
+}
+
+/// A paid order with its brief: in progress, due two days after `now()`.
+async fn started_order(orders: &Service, api: &std::sync::Arc<FakeApi>) -> Uuid {
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
+    api.approve("PP1");
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
+    started.order_id
+}
+
+#[tokio::test]
+async fn more_time_is_asked_by_the_seller_and_answered_once_by_the_buyer() {
+    let (orders, api, store) = service();
+    let notifier = std::sync::Arc::new(FakeNotifier::default());
+    let id = started_order(&orders, &api).await;
+    let due = store.orders.lock().unwrap()[&id].due_at.unwrap();
+    let later = due + chrono::Duration::days(2);
+    // The buyer cannot ask; an earlier date is refused.
+    assert!(matches!(
+        orders
+            .request_extension(&notifier, BUYER, id, later, "", now())
+            .await,
+        Err(OrderError::Refused(StepRefused::WrongParty))
+    ));
+    assert!(matches!(
+        orders
+            .request_extension(&notifier, SELLER, id, due, "", now())
+            .await,
+        Err(OrderError::Invalid(_))
+    ));
+    let detail = orders
+        .request_extension(&notifier, SELLER, id, later, "Reshoot needed", now())
+        .await
+        .unwrap();
+    assert!(!detail.view.actions.contains(&Action::RequestExtension));
+    assert_eq!(detail.view.order.extension_due_at, Some(later));
+    // One pending at a time.
+    assert!(
+        orders
+            .request_extension(&notifier, SELLER, id, later, "", now())
+            .await
+            .is_err()
+    );
+    {
+        let sent = notifier.sent.lock().unwrap();
+        assert_eq!(sent.len(), 1);
+        assert_eq!(sent[0].recipient_user_id, BUYER);
+        assert_eq!(sent[0].copy.title, "The seller asked for more time");
+        assert!(sent[0].copy.body.contains("Reason: Reshoot needed"));
+    }
+    // The buyer sees Accept/Decline; the seller cannot answer their own.
+    let buyer = orders.get(BUYER, id).await.unwrap();
+    assert!(buyer.view.actions.contains(&Action::DecideExtension));
+    assert!(matches!(
+        orders
+            .decide_extension(&notifier, SELLER, id, true, now())
+            .await,
+        Err(OrderError::Refused(StepRefused::WrongParty))
+    ));
+    let accepted = orders
+        .decide_extension(&notifier, BUYER, id, true, now())
+        .await
+        .unwrap();
+    assert_eq!(accepted.view.order.due_at, Some(later));
+    assert_eq!(accepted.view.order.extension_requested_at, None);
+    assert_eq!(accepted.extensions.len(), 1);
+    // A second answer finds nothing pending.
+    assert!(matches!(
+        orders
+            .decide_extension(&notifier, BUYER, id, false, now())
+            .await,
+        Err(OrderError::Refused(StepRefused::WrongStatus) | OrderError::Conflict)
+    ));
+    // Accepting sends no notice (legacy).
+    assert_eq!(notifier.sent.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_declined_request_keeps_the_date_and_tells_the_seller() {
+    let (orders, api, store) = service();
+    let notifier = std::sync::Arc::new(FakeNotifier::default());
+    let id = started_order(&orders, &api).await;
+    let due = store.orders.lock().unwrap()[&id].due_at.unwrap();
+    orders
+        .request_extension(
+            &notifier,
+            SELLER,
+            id,
+            due + chrono::Duration::days(1),
+            "",
+            now(),
+        )
+        .await
+        .unwrap();
+    let declined = orders
+        .decide_extension(&notifier, BUYER, id, false, now())
+        .await
+        .unwrap();
+    assert_eq!(declined.view.order.due_at, Some(due));
+    let sent = notifier.sent.lock().unwrap();
+    assert_eq!(sent.last().unwrap().recipient_user_id, SELLER);
+    assert_eq!(
+        sent.last().unwrap().copy.title,
+        "The buyer declined the new delivery date"
+    );
+}
+
+#[tokio::test]
+async fn no_answer_in_48_hours_accepts_once_and_a_dry_run_changes_nothing() {
+    use crate::domain::marketplace_orders::{ExtensionOutcome, SweepMode};
+    let (orders, api, store) = service();
+    let notifier = std::sync::Arc::new(FakeNotifier::default());
+    let id = started_order(&orders, &api).await;
+    let due = store.orders.lock().unwrap()[&id].due_at.unwrap();
+    let later = due + chrono::Duration::days(3);
+    orders
+        .request_extension(&notifier, SELLER, id, later, "", now())
+        .await
+        .unwrap();
+    let early = now() + chrono::Duration::hours(47);
+    assert!(
+        orders
+            .extension_sweep(early, SweepMode::On)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    let lapsed = now() + chrono::Duration::hours(48);
+    assert_eq!(
+        orders
+            .extension_sweep(lapsed, SweepMode::DryRun)
+            .await
+            .unwrap(),
+        vec![id]
+    );
+    assert_eq!(store.orders.lock().unwrap()[&id].due_at, Some(due));
+    assert_eq!(
+        orders.extension_sweep(lapsed, SweepMode::On).await.unwrap(),
+        vec![id]
+    );
+    assert!(
+        orders
+            .extension_sweep(lapsed, SweepMode::On)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(store.orders.lock().unwrap()[&id].due_at, Some(later));
+    let detail = orders.get(BUYER, id).await.unwrap();
+    assert_eq!(
+        detail.extensions[0].outcome,
+        Some(ExtensionOutcome::AutoAccepted)
     );
 }

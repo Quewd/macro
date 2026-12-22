@@ -1095,6 +1095,18 @@ async fn run_server() -> anyhow::Result<()> {
             // Off unless MARKETPLACE_ORDERS_AUTO_COMPLETE is "true"; "dry"
             // logs what it would complete and changes nothing.
             let (review_window, review_mode) = orders.review();
+            // Requests for more time unanswered for 48 hours are accepted
+            // (legacy, whatever the completion switch). Moves no money; on
+            // unless MARKETPLACE_ORDERS_EXTENSION_AUTO_ACCEPT is "false"
+            // ("dry" logs only).
+            let extension_mode = match quewd_env_var::maybe_read_env(
+                "MARKETPLACE_ORDERS_EXTENSION_AUTO_ACCEPT",
+            )
+            .as_deref()
+            {
+                None => crate::domain::marketplace_orders::SweepMode::On,
+                value => crate::domain::marketplace_orders::SweepMode::parse(value),
+            };
             paypal_tasks.spawn({
                 let orders = orders.clone();
                 let notifier = order_notifier.clone();
@@ -1107,7 +1119,10 @@ async fn run_server() -> anyhow::Result<()> {
                             () = stop.cancelled() => break,
                             _ = interval.tick() => {}
                         }
-                        // The span records the round's counts and any failure.
+                        // The spans record each round's counts and any failure.
+                        let _ = orders
+                            .extension_sweep(chrono::Utc::now(), extension_mode)
+                            .await;
                         let _ = orders
                             .review_sweep(
                                 notifier.as_ref(),
