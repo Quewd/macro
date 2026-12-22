@@ -63,5 +63,6 @@ fn ids_sort_by_the_original_time_and_never_lie_ahead() {
     let later = quip_id_at(now - chrono::Duration::hours(1), now);
     assert!(earlier < later);
     let future = quip_id_at(now + chrono::Duration::days(3), now);
-    assert!(future <= Uuid::now_v7());
+    let (secs, nanos) = future.get_timestamp().expect("v7").to_unix();
+    assert!(i64::try_from(secs).expect("secs") * 1000 + i64::from(nanos / 1_000_000) <= now.timestamp_millis());
 }
