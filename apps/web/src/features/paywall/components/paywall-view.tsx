@@ -1,3 +1,4 @@
+import { docsLink } from '@app/constants/docs-links';
 import type { PaywallMessageMetadata } from '@core/constant/PaywallState';
 import { Button } from '@ui';
 import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
@@ -34,7 +35,7 @@ export function PaywallView(props: {
           {props.metadata?.description ??
             (upgrades().length > 0 && 'Get more AI power and room to grow.')}
         </p>
-        <Show when={props.metadata?.learnMoreUrl}>
+        <Show when={docsLink(props.metadata?.learnMoreUrl)}>
           {(url) => (
             <a
               class="inline-flex items-center gap-1 self-start text-xs text-link hover:text-link-hover visited:text-link-visited"

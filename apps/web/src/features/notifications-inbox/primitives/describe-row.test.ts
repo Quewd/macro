@@ -73,7 +73,7 @@ describe('describeInboxRow', () => {
     expect(action({ kind: 'agent', name: 'Builder' })).toBe(
       'Builder assigned you a task'
     );
-    expect(action({ kind: 'macro' })).toBe('Quewd assigned you a task');
+    expect(action({ kind: 'macro' })).toBe('iQ assigned you a task');
   });
 
   it('keeps the sender a notification names itself, such as a GitHub login', () => {
@@ -763,8 +763,9 @@ describe('describeInboxCard', () => {
       ...stack('agent', [settled('2'), settled('1')]),
       actor: { kind: 'agent', name: 'Quewd' },
     };
+    // The first-party agent is iQ whatever name its notification carries.
     expect(describeInboxCard(row, people)).toEqual({
-      who: 'Quewd finished',
+      who: 'iQ finished',
       what: 'Build the tracker',
       body: 'Update 2',
     });

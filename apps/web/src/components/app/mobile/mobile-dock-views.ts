@@ -7,6 +7,7 @@ import {
   enablePasswords,
   enableTasksReviews,
   enableWhatsappLinked,
+  LIST_PULL_REQUESTS,
 } from '@core/constant/featureFlags';
 import BuildingsFillIcon from '@icon/system/fill/buildings-fill.svg';
 import CalendarBlankFillIcon from '@icon/system/fill/calendar-blank-fill.svg';
@@ -211,7 +212,8 @@ export function useMobileDockViews() {
   const customers = useCustomersEntry();
   return createMemo(() =>
     MOBILE_DOCK_VIEWS.filter(
-      (view) => view.id !== 'reviews' || reviews().enabled
+      (view) =>
+        view.id !== 'reviews' || (LIST_PULL_REQUESTS && reviews().enabled)
     )
       .filter((view) => view.id !== 'companies' || customers())
       .filter((view) => view.id !== 'passwords' || passwordsAvailable())

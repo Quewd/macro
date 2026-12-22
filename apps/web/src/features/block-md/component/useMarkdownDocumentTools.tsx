@@ -12,12 +12,9 @@ import {
   enableHistoryComponent,
   isFeatureEnabled,
 } from '@core/constant/featureFlags';
-import { copyBranchNameToClipboard } from '@core/util/branchName';
 import ArrowsInLineHorizontal from '@icon/system/regular/arrows-in-line-horizontal.svg';
 import ArrowsOutLineHorizontal from '@icon/system/regular/arrows-out-line-horizontal.svg';
 import ClockCounterClockwise from '@icon/system/regular/clock-counter-clockwise.svg';
-import GitBranch from '@icon/system/regular/git-branch.svg';
-import TerminalWindowIcon from '@icon/system/regular/terminal-window.svg';
 import { queryReadyGate } from '@queries/gate';
 import { useDocumentMetadataQuery } from '@queries/storage/document-metadata';
 import {
@@ -28,7 +25,6 @@ import {
 import { useMarkdownDocument } from '../context/markdown-document-context';
 import { useHistory } from '../history/HistoryContext';
 import { markdownWideMode, setMarkdownWideMode } from '../wide-mode';
-import { useDispatchAgentSplitFileActions } from './DispatchAgentMenu';
 import { useMarkdownName } from './MarkdownNameProvider';
 import {
   useCopyDocumentAsMarkdown,
@@ -69,8 +65,6 @@ export function useMarkdownDocumentTools() {
   const copyAsMarkdown = useCopyDocumentAsMarkdown();
   const downloadAsMarkdownText = useDownloadDocumentAsMarkdownText();
   const openShare = useMarkdownShareModal();
-  const dispatchAgentActions = useDispatchAgentSplitFileActions();
-  const isTask = kind() === 'task';
   const isDocument = kind() === 'document';
 
   const chatEntity = () => ({
@@ -79,24 +73,11 @@ export function useMarkdownDocumentTools() {
     name: displayName() ?? '',
     fileType: 'md' as const,
   });
-  const copyBranchName = () =>
-    copyBranchNameToClipboard(documentId(), { silent: true });
 
   const fileOperations: FileOperation[] = [
     { op: 'copy' },
     { op: 'rename' },
     { op: 'moveToProject' },
-    ...(isTask
-      ? ([
-          {
-            group: 'sharing' as const,
-            label: 'Copy Branch Name',
-            icon: GitBranch,
-            action: copyBranchName,
-            copy: true,
-          },
-        ] satisfies FileOperation[])
-      : []),
     ...(isDocument
       ? ([
           {
@@ -144,13 +125,6 @@ export function useMarkdownDocumentTools() {
       label: 'Ask iQ',
       icon: ChatWithAgentIcon,
       action: () => openChatWithAgent(chatEntity()),
-    },
-    codeActions: {
-      label: 'Code Actions',
-      icon: TerminalWindowIcon,
-      action: () => {},
-      condition: () => isTask,
-      children: dispatchAgentActions.all,
     },
     share: {
       group: 'sharing',

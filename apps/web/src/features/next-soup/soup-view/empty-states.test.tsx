@@ -255,7 +255,7 @@ describe('Search before anything is typed', () => {
 describe('Quew and Assets empty states', () => {
   it('uses Quewd nouns for an empty Quew', () => {
     render(() => <EmptyState listView="tasks" />);
-    expect(screen.getByText('Your Quew is clear')).toBeTruthy();
+    expect(screen.getByText('All clear')).toBeTruthy();
     expect(screen.queryByText('Nothing to do')).toBeNull();
   });
 

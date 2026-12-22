@@ -59,7 +59,11 @@ export function TeleprompterPage() {
             )}
           </Match>
           <Match when={orders.refused()}>
-            <EmptyStatePanel centered title={t('teleprompter.unavailable')} />
+            <EmptyStatePanel
+              centered
+              title={t('teleprompter.unavailable')}
+              description={t('teleprompter.unavailableReason')}
+            />
           </Match>
           <Match when={!orders.loading()}>
             <EmptyStatePanel

@@ -35,6 +35,7 @@ import {
   useDriveRootFolders,
 } from '../shared/use-drive-category-cards';
 import { useDriveDisplayItems } from '../shared/use-drive-display-items';
+import { useStartNewFolder } from '../shared/use-start-new-folder';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
@@ -51,9 +52,10 @@ import { DriveRedesignTrash } from './drive-redesign-trash';
  */
 export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   const { state, sidebar, actions } = useDriveView();
-  const { preferences, inlineEdit, host } = useDriveRedesign();
+  const { preferences, host } = useDriveRedesign();
   const navigation = useDriveDetailNavigation();
   const display = useDriveDisplayItems();
+  const startNewFolderHere = useStartNewFolder(display.clientsRootId);
   const categoryCards = useDriveCategoryCards();
   const rootFolders = useDriveRootFolders();
 
@@ -106,8 +108,10 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
     }
     // The category cards have no row to hold the name field, so the typed
     // name would fall through to global shortcuts: open the Projects list.
-    if (display.showRootCategories()) state.setRootView('files');
-    inlineEdit.startCreateFolder({
+    // A passing change, so it adds no history step of its own.
+    if (display.showRootCategories())
+      state.setRootView('projects', { replace: true });
+    startNewFolderHere({
       parentId: state.projectId() ?? null,
       surface: preferences.viewMode(),
     });

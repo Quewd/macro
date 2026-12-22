@@ -647,9 +647,12 @@ export function awaitCondition(
   });
 }
 
+// A block that never mounts (a pane the phone layout does not show) is an
+// answer, not a fault: every caller reads the missing block and returns, so
+// the wait is a warning, not a console error (site audit #13).
 const awaitBlockRegistered = (blocks: BlockMap, id: string, timeout?: number) =>
   awaitCondition(() => blocks[id] !== undefined, timeout).catch((e) =>
-    console.error('awaitBlockRegistered', e)
+    console.warn('awaitBlockRegistered', e)
   );
 
 const awaitBlockMethodAvailable = (

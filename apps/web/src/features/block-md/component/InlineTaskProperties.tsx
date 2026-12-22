@@ -48,10 +48,20 @@ import { createPinnedProperties } from '../primitives/create-pinned-properties';
 import { InlinePropertyValue } from './InlinePropertyValue';
 import { useMarkdownName } from './MarkdownNameProvider';
 
+type InlineTaskPropertiesProps = {
+  /** Only these pills, and nothing else (no tags, progress or add button). */
+  only?: readonly string[];
+  /** Leave these pills out: another place on the page shows them. */
+  exclude?: readonly string[];
+  /** Classes for each pill, e.g. the task header's large due date. */
+  pillClass?: string;
+  iconClass?: string;
+};
+
 /**
  * Inline document metadata and the task's status, priority, and assignees.
  */
-export function InlineTaskProperties() {
+export function InlineTaskProperties(props: InlineTaskPropertiesProps = {}) {
   const { documentId, kind, permissions, state } = useMarkdownDocument();
   const canEdit = permissions.canEdit;
   const blockId = documentId();
@@ -140,12 +150,25 @@ export function InlineTaskProperties() {
     const selected = titlePinnedIds();
     const visible = titleProperties().filter(
       (property) =>
-        selected.includes(property.propertyId) &&
+        // The header's own pills show whether or not they are pinned.
+        (props.only?.includes(property.propertyDefinitionId) ||
+          selected.includes(property.propertyId)) &&
         !property.isMetadata &&
         property.propertyDefinitionId !== SYSTEM_PROPERTY_IDS.TIME_LOGGED &&
         !tagDefinitionIds().has(property.propertyDefinitionId)
     );
     if (documentKind !== 'task') return visible;
+    // Start pairs with Due: where the header holds Due, its date picker
+    // edits both, so Details lists neither.
+    const excluded = new Set(props.exclude);
+    if (pairsDates() && excluded.has(SYSTEM_PROPERTY_IDS.DUE_DATE)) {
+      excluded.add(SYSTEM_PROPERTY_IDS.START_DATE);
+    }
+    const shown = visible.filter(
+      (property) =>
+        (!props.only || props.only.includes(property.propertyDefinitionId)) &&
+        !excluded.has(property.propertyDefinitionId)
+    );
     const order: readonly string[] = [
       SYSTEM_PROPERTY_IDS.STATUS,
       ...(pairsDates() ? [SYSTEM_PROPERTY_IDS.START_DATE] : []),
@@ -155,7 +178,7 @@ export function InlineTaskProperties() {
     ];
     // Tasks show no priority (Eric 2026-12-19: "High Medium Low We don't
     // need that").
-    return visible
+    return shown
       .filter(
         (property) =>
           property.propertyDefinitionId !== SYSTEM_PROPERTY_IDS.PRIORITY
@@ -214,7 +237,8 @@ export function InlineTaskProperties() {
   };
   // Start and Due tell the two date pills apart, in place of their names.
   const datePrefix = (property: Property) => {
-    if (!pairsDates()) return undefined;
+    // The header's lone due pill is already labelled by its card.
+    if (!pairsDates() || props.only) return undefined;
     const field = dateFieldOf(property.propertyDefinitionId);
     if (!field) return undefined;
     return field === 'start' ? t('taskDates.start') : t('taskDates.due');
@@ -245,14 +269,16 @@ export function InlineTaskProperties() {
             ...crmRecordRows.hiddenDefinitionIds(),
           ]}
         >
-          <InlineFetchedEntityTagsPill
-            entityId={blockId}
-            entityType={entityType}
-            variant="secondary"
-            size="xs"
-            class={documentKind === 'task' ? 'touch:min-h-9' : undefined}
-            showAddButton={documentKind === 'document' && canEdit()}
-          />
+          <Show when={!props.only}>
+            <InlineFetchedEntityTagsPill
+              entityId={blockId}
+              entityType={entityType}
+              variant="secondary"
+              size="xs"
+              class={documentKind === 'task' ? 'touch:min-h-9' : undefined}
+              showAddButton={documentKind === 'document' && canEdit()}
+            />
+          </Show>
           {/* A placeholder keeps its chip, and a pick in it, when saving assigns its ID. */}
           <Key each={inlineProperties()} by="propertyDefinitionId">
             {(property) => {
@@ -281,6 +307,8 @@ export function InlineTaskProperties() {
                   }
                   editor={editor}
                   prefix={datePrefix(property())}
+                  class={props.pillClass}
+                  iconClass={props.iconClass}
                 />
               );
             }}
@@ -288,14 +316,22 @@ export function InlineTaskProperties() {
           <Show when={documentKind === 'document' && canEdit()}>
             <AddPropertyButton variant="secondary" size="xs" class="gap-1.5" />
           </Show>
-          <Show when={documentKind === 'task' && state.editor.md.progressStats}>
+          <Show
+            when={
+              !props.only &&
+              documentKind === 'task' &&
+              state.editor.md.progressStats
+            }
+          >
             {(progressStats) => (
               <Show when={progressStats().total > 0}>
                 <ProgressChip stats={progressStats()} />
               </Show>
             )}
           </Show>
-          <Modals />
+          <Show when={!props.only}>
+            <Modals />
+          </Show>
         </PropertiesProvider>
       </Show>
     </Suspense>

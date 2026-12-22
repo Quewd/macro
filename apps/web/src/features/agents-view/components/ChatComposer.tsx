@@ -409,12 +409,8 @@ export function ChatComposer(props: {
           editorConnected = true;
           if (props.draft) placeCaretAfterDraft();
         }}
-        placeholder={
-          isTouchDevice()
-            ? // Phones are too narrow for the full mention and skills hint.
-              t('qAssistant.askAnything')
-            : (props.placeholder ?? t('qAssistant.askAnythingMention'))
-        }
+        // The same hint on a phone as on a computer, the page's own first.
+        placeholder={props.placeholder ?? t('qAssistant.askAnythingMention')}
         ariaLabel="Message quewd"
         autofocus={
           !isTouchDevice() &&

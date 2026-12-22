@@ -49,7 +49,13 @@ export function TaskSidebarRow(props: {
         />
       </span>
       <ViewSidebar.Item onClick={(event) => props.onOpen(event)}>
-        <ViewSidebar.Icon />
+        {/* Holds the checkbox's slot: the checkbox sits over the row, so
+            the title starts after it instead of under it. */}
+        <span
+          aria-hidden="true"
+          data-calendar-task-check-slot=""
+          class="size-(--sidebar-icon-slot) shrink-0"
+        />
         <span class="min-w-0 flex-1 truncate">{title()}</span>
         <Show when={props.planned}>
           <span

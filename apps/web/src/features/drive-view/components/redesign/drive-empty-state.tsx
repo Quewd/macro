@@ -65,6 +65,7 @@ export function DriveContentSkeleton(props: {
 
 export type DriveEmptyReason =
   | 'my-drive'
+  | 'clients'
   | 'folder'
   | 'shared'
   | 'recent'
@@ -216,6 +217,15 @@ export function DriveRedesignEmptyState(props: {
                 }
               : undefined
           }
+        />
+      </Match>
+      <Match when={props.reason === 'clients'}>
+        <EmptyStatePanel
+          centered
+          graphic={UsersIcon}
+          graphicClass="size-10 text-ink-muted"
+          title={t('drive.clientsEmpty')}
+          description={t('drive.clientsEmptyDescription')}
         />
       </Match>
       <Match when={props.reason === 'trash'}>

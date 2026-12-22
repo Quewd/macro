@@ -84,8 +84,12 @@ export function SettingsPanelComponentWrapper() {
   // so the layout URL-sync never observes a stale tab on first paint, and the
   // activeTabId read is untracked so a tab click (which sets it, then updates
   // the URL) isn't reverted by this effect firing before the URL catches up.
+  // A link to a page this account or build does not show (a hidden tab, a
+  // restored layout from before it was hidden) opens Account, not a blank.
+  const available = useSettingsTabAvailable();
   createRenderEffect(() => {
-    const tab = settingsSlugToTab(params.tab ?? '') ?? 'Account';
+    const linked = settingsSlugToTab(params.tab ?? '');
+    const tab = linked && available(linked) ? linked : 'Account';
 
     if (untrack(activeTabId) !== tab) setActiveTabId(tab);
   });

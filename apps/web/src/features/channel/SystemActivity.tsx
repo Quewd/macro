@@ -27,7 +27,11 @@ import {
 
 function name(id: string | null | undefined): string {
   if (!id) return 'Someone';
-  return getBotDisplayName(id) || getDisplayName(tryQuewdId(id)) || 'Someone';
+  return (
+    getBotDisplayName(id) ||
+    getDisplayName(tryQuewdId(id), { emailFallback: 'local-part' }) ||
+    'Someone'
+  );
 }
 
 function requesterName(id: string, stored: string | undefined): string {

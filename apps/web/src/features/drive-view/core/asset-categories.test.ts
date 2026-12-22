@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findClientsRoot,
   rootProjectFolders,
+  rootViewItems,
   splitAssetCategories,
 } from './asset-categories';
 import { buildFolderTree } from './folder-tree';
@@ -68,5 +69,36 @@ describe('asset categories', () => {
         'c'
       ).map((f) => f.name)
     ).toEqual(['Ads', 'New one', 'Promo']);
+  });
+});
+
+describe('rootViewItems: Clients and Projects open their own contents', () => {
+  const items = [
+    { id: 'clients-root' },
+    { id: 'acme-project' },
+    { id: 'starter-doc' },
+  ];
+
+  it('Projects lists every top-level item except the Clients folder', () => {
+    expect(
+      rootViewItems(items, 'projects', 'clients-root', false).map((i) => i.id)
+    ).toEqual(['acme-project', 'starter-doc']);
+  });
+
+  it('Clients, before a Clients folder exists, lists nothing of Projects', () => {
+    expect(rootViewItems(items, 'clients', undefined, false)).toEqual([]);
+  });
+
+  it('Clients and Projects never list the same thing', () => {
+    const projects = rootViewItems(items, 'projects', undefined, false);
+    const clients = rootViewItems(items, 'clients', undefined, false);
+    expect(projects).not.toEqual(clients);
+  });
+
+  it('a search or filter shows its results whatever the view', () => {
+    expect(rootViewItems(items, 'clients', 'clients-root', true)).toEqual(
+      items
+    );
+    expect(rootViewItems(items, 'categories', undefined, false)).toEqual(items);
   });
 });

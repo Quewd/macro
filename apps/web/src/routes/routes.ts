@@ -510,7 +510,8 @@ export const driveSplitRoute = defineRoute({
   info: OPEN_TO_AGENTS,
   id: 'drive',
   path: 'drive',
-  aliases: ['drive/owned', 'drive/tab/owned'],
+  // `folders` was a second, empty folder page; it now opens Assets.
+  aliases: ['drive/owned', 'drive/tab/owned', 'folders'],
   search: ['drive'],
   state: driveDetailTrailSchema,
   externalSearch: (entry: Readonly<Entry>) => {
@@ -1222,14 +1223,6 @@ export const crmPipelineRoute = defineRoute({
     id: `pipeline:${pipelineId}`,
   }),
   toReference: ({ pipelineId }) => crmPipelineReference(pipelineId),
-});
-
-export const foldersRoute = defineRoute({
-  info: OPEN_TO_AGENTS,
-  id: 'view-folders',
-  path: 'folders',
-  search: '*' as const,
-  claim: () => ({ namespace: 'component', id: 'folders' }),
 });
 
 export const searchRoute = defineRoute({

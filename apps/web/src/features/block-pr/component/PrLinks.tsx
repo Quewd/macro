@@ -262,7 +262,7 @@ export function PrLinkChips(props: {
     props.links.tasks.map((task) => ({
       key: task.id,
       content: { type: 'md', id: task.id },
-      text: () => task.name || 'Untitled Quew',
+      text: () => task.name || 'Untitled task',
       label: () => (
         <span class="flex min-w-0 items-center gap-1">
           <span
@@ -271,7 +271,7 @@ export function PrLinkChips(props: {
               task.closed && 'text-ink-muted line-through'
             )}
           >
-            {task.name || 'Untitled Quew'}
+            {task.name || 'Untitled task'}
           </span>
         </span>
       ),

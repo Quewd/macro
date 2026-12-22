@@ -157,6 +157,34 @@ export function navSectionOf(pageId: string): NavSectionId | undefined {
   return SECTION_BY_PAGE.get(pageId) ?? NAV_ITEM_PAGES[pageId]?.section;
 }
 
+/**
+ * Views of a section's own page that keep its side-panel row lit: Quew's
+ * project views are filters on Quew, a folder is inside Assets.
+ */
+const SECTION_VIEWS: Partial<Record<NavSectionId, readonly string[]>> = {
+  quew: ['tasks-projects', 'projects'],
+  assets: ['folders'],
+};
+
+/**
+ * Whether a side-panel row is lit for the open page. A row lights for its own
+ * page, a view of it, and an item opened inside it (a task in quewd., a
+ * channel in Chat, a file in Assets). A page with no row of its own
+ * (Calendar, Scheduling, Customers, Pull requests, Orders...) lights none,
+ * even though the phone's dock files it under a section (Eric, 2026-12-21:
+ * one icon means one thing).
+ */
+export function lightsSidebarRow(railId: string, pageId: string): boolean {
+  // An opened item lights the row of the list it came from (an email lights
+  // Mail, a company Companies) and only that one; hidden rows light nothing.
+  const item = NAV_ITEM_PAGES[pageId];
+  if (item) return item.back === railId;
+  const section = navSectionForRailId(railId);
+  if (!section) return false;
+  if (section.pages[0] === pageId) return true;
+  return SECTION_VIEWS[section.id]?.includes(pageId) ?? false;
+}
+
 /** Whether a page is a section's bell, a button of its own under the section. */
 export function isNavBell(pageId: string): boolean {
   return NAV_SECTIONS.some((section) => section.bell === pageId);

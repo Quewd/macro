@@ -27,13 +27,14 @@ import {
 } from 'solid-js';
 import type { DriveLocation, DriveState } from '../core/types';
 import { driveDestination } from '../drive-route-navigation';
+import { linkAssetsPagesToAddress } from './assets-address';
 import {
   type DriveRouteParams,
   driveDocumentFromParams,
   driveLocationFromParams,
 } from './drive-route';
 import { type DriveSearchParams, driveSearch } from './drive-search';
-import { linkImportedFolderToAddress } from './imported-folder-address';
+import { shownSideView } from './side-view-address';
 
 type NavigationOptions = Pick<SplitNavigateOptions, 'replace'>;
 
@@ -51,11 +52,11 @@ export function createDriveRouteState(
     Object.keys(search.facets).length === 0 && Object.keys(seed).length > 0
   );
   const facets = () => (seeding() ? seed : search.facets);
-  linkImportedFolderToAddress({
-    read: () => search.imported,
-    write: (imported) =>
+  linkAssetsPagesToAddress({
+    read: () => ({ imported: search.imported, view: search.view }),
+    write: (patch) =>
       setSearch(
-        { ...untrack(() => ({ ...search })), imported },
+        { ...untrack(() => ({ ...search })), ...patch },
         { mode: 'replace', history: 'push' }
       ),
   });
@@ -126,8 +127,10 @@ const routeSearch = ({
   commentId: '',
   // Read, not followed: the folder's own effect keeps the address in step.
   imported: untrack(shownQuewdFolder),
-  // The Projects card's folder list has its own address, so Back leaves it.
+  // The Projects and Clients lists have their own address, so Back leaves them.
   root: rootView,
+  // Read, not followed, as `imported`: Recordings, Media… have their own address.
+  view: untrack(shownSideView),
 });
 
 /** Restored entry state supplies UI state; the current URL always wins selection. */

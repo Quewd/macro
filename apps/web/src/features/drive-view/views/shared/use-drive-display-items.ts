@@ -8,6 +8,10 @@ import type {
   DriveFolderMetadata,
   DriveSharedSection,
 } from '../../context/drive-source';
+import {
+  resolveClientsRootId,
+  rootViewItems,
+} from '../../core/asset-categories';
 import { driveFolderFilter } from '../../core/drive-filters';
 import {
   countDirectSubfolders,
@@ -26,6 +30,7 @@ import {
   type SharedSectionBucketId,
 } from '../../core/drive-share-provenance';
 import { useDriveFilters } from '../../filters/use-drive-filters';
+import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
 
 export type DriveDisplayRow = {
   id: string;
@@ -86,6 +91,14 @@ export function useDriveDisplayItems() {
   const partitionedFolders = createMemo(() =>
     splitOwnedAndSharedFolders(sidebar.folders(), actions.userId())
   );
+
+  /** The Clients folder, once there is one. */
+  const clientsRootId = () =>
+    resolveClientsRootId(
+      partitionedFolders().owned,
+      actions.userId(),
+      rememberedClientsRoot(actions.userId())
+    );
 
   const isSearching = () => state.value().search.trim().length > 0;
   const hasFilters = () => filters.activeCount() > 0;
@@ -185,8 +198,13 @@ export function useDriveDisplayItems() {
       const topIds = new Set(
         topLevelFolders(sidebar.folders()).map((folder) => folder.id)
       );
-      const topOnly = rawEntities.filter(
-        (entity) => entity.type !== 'project' || topIds.has(entity.id)
+      const topOnly = rootViewItems(
+        rawEntities.filter(
+          (entity) => entity.type !== 'project' || topIds.has(entity.id)
+        ),
+        state.value().rootView,
+        clientsRootId(),
+        searching || filtered
       );
       const orderedTop = orderDriveDisplayItems(topOnly, {
         foldersFirst: preferences.foldersFirst(),
@@ -227,9 +245,14 @@ export function useDriveDisplayItems() {
     }
 
     if (loc.kind === 'tab' && loc.tab === 'owned') {
-      combined = filterRootBrowseItems(
-        combined,
-        preferences.rootMode(),
+      combined = rootViewItems(
+        filterRootBrowseItems(
+          combined,
+          preferences.rootMode(),
+          searching || filtered
+        ),
+        state.value().rootView,
+        clientsRootId(),
         searching || filtered
       );
     }
@@ -408,6 +431,7 @@ export function useDriveDisplayItems() {
     foldersById,
     subfolderCounts,
     partitionedFolders,
+    clientsRootId,
     activeFilterChips,
     isSearching,
     hasFilters,

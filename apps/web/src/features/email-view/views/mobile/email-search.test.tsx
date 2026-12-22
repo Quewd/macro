@@ -241,9 +241,10 @@ it('opens Search tips from the empty field, where typed text gets its X', () => 
   fireEvent.click(screen.getByRole('button', { name: 'Search tips' }));
   expect(screen.getByText('has:attachment')).toBeTruthy();
   expect(screen.getByText('With attachments')).toBeTruthy();
+  // The docs page it led to is not up yet (DOCS_PUBLISHED), so no link.
   expect(
-    screen.getByRole('button', { name: 'All search operators' })
-  ).toBeTruthy();
+    screen.queryByRole('button', { name: 'All search operators' })
+  ).toBeNull();
 
   fireEvent.input(field, { target: { value: 'budget' } });
   expect(screen.queryByRole('button', { name: 'Search tips' })).toBeNull();

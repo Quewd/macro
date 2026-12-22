@@ -181,7 +181,7 @@ export function PrLinkedWorkSection(props: {
                         content={{ type: 'md', id: task.id }}
                         class={cn(task.closed && 'text-ink-muted line-through')}
                       >
-                        {task.name || 'Untitled Quew'}
+                        {task.name || 'Untitled task'}
                       </LinkRow>
                     )}
                   </For>

@@ -26,7 +26,7 @@ it('Favorites, Projects and folders start closed: a restored entry never reopens
     favoritesOpen: true,
     databasesOpen: true,
     rootOpen: true,
-    rootView: 'files',
+    rootView: 'projects',
   };
   const [selection] = createSignal({ location });
   const route = {
@@ -103,9 +103,9 @@ it('the Projects list has its own address: Back returns to the landing, a link o
   ]);
 
   // Opening the Projects card adds one step holding the folder list.
-  state.setValue((current) => ({ ...current, rootView: 'files' }));
-  expect(entries().map((e) => e.rootView)).toEqual(['categories', 'files']);
-  expect(state.value().rootView).toBe('files');
+  state.setValue((current) => ({ ...current, rootView: 'projects' }));
+  expect(entries().map((e) => e.rootView)).toEqual(['categories', 'projects']);
+  expect(state.value().rootView).toBe('projects');
 
   // The browser's Back shows the landing again.
   setIndex(0);
@@ -115,14 +115,14 @@ it('the Projects list has its own address: Back returns to the landing, a link o
   // A reload or pasted link of the Projects address opens the folder list.
   const [linked] = createSignal({
     location: owned,
-    rootView: 'files',
+    rootView: 'projects',
   } as Selection);
   createRoot((dispose) => {
     const opened = createDriveViewState(
       { ...route, selection: linked } as DriveRouteState,
       () => undefined
     );
-    expect(opened.value().rootView).toBe('files');
+    expect(opened.value().rootView).toBe('projects');
     dispose();
   });
 });

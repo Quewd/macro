@@ -112,7 +112,7 @@ export function EmptyState(props: {
               ? `No results for "${soup.searchText()}"`
               : 'No results'
           }
-          description="Search across messages, documents, Quews, and more. Try a different query or broaden your filters."
+          description="Search across messages, documents, tasks, and more. Try a different query or broaden your filters."
           documentationUrl={`${DOCS_BASE}/product/search`}
         />
       </Match>

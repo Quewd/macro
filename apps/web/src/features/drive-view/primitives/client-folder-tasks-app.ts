@@ -15,6 +15,7 @@ import { onFolderPlaced } from '@queries/storage/folder-placed';
 import { loadDriveFolders } from '@queries/storage/graphql-folders';
 import { createSignal, onCleanup } from 'solid-js';
 import { z } from 'zod';
+import { CLIENTS_FOLDER_NAME } from '../core/asset-categories';
 import { folderHasClientTask } from '../queries/client-folder-task-lookup';
 import { createClientFolderTaskRule } from './client-folder-task';
 
@@ -115,4 +116,17 @@ export function useClientFolderTasks() {
       fireAndForget(applyClientFolderRule(folder), 'drive-client-folder-task');
     })
   );
+}
+
+/**
+ * Makes the Clients folder at the top of Assets and remembers it as this
+ * person's Clients root. Returns its id, or undefined when it was not made.
+ */
+export async function makeClientsRoot(
+  createFolder: (name: string, parentId: null) => Promise<string | undefined>,
+  userId: string | undefined
+) {
+  const id = await createFolder(CLIENTS_FOLDER_NAME, null);
+  if (id && userId) rememberClientsRoot(userId, id);
+  return id;
 }

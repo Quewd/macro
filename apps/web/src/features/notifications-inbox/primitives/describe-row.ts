@@ -1,4 +1,5 @@
 import { groupChatName } from '@channel/group-chat-name';
+import { agentDisplayName, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 import {
   type ChannelPlaceContent,
   channelPlace,
@@ -66,11 +67,10 @@ function actorName(
       { kind: 'user' },
       (actor) => names.senderName(latest) ?? names.userName(actor.id)
     )
-    .with(
-      { kind: 'agent' },
-      (actor) => actor.name ?? getNotificationSenderFallbackName(latest)
+    .with({ kind: 'agent' }, (actor) =>
+      agentDisplayName(actor.name ?? getNotificationSenderFallbackName(latest))
     )
-    .with({ kind: 'macro' }, () => 'Quewd')
+    .with({ kind: 'macro' }, () => MACRO_AGENT_NAME)
     .with({ kind: 'other' }, () => undefined)
     .exhaustive();
 }

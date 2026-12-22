@@ -6,9 +6,10 @@ import { TaskPageHeadView } from '@app/features/block-md/component/TaskPageHead'
 import { SoupEntityMenuOpenerProvider } from '@app/features/soup/SoupEntityContextMenu';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
+import { SwipableRowProvider } from '@components/app/mobile/SwipableRow';
 import { EmailLinksContextProvider } from '@core/context/emailLinks';
 import { UserContextProvider } from '@core/context/user';
-import { Entity, type TaskEntityWithProperties } from '@entity';
+import { Entity, MaybeEntityRow, type TaskEntityWithProperties } from '@entity';
 import { soupPropertyToProperty } from '@entity/extractors-property/property-helpers';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { TagSetsProvider } from '@property/tags/tag-sets-context';
@@ -17,7 +18,10 @@ import type { SoupProperty } from '@service-storage/generated/schemas/soupProper
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
-import { QuewCardLayout } from '../components/task-list/QuewCardLayout';
+import {
+  QUEW_CARD_SWIPE_SURFACE,
+  QuewCardLayout,
+} from '../components/task-list/QuewCardLayout';
 import { createMinuteClock } from '../components/task-list/QuewCardParts';
 import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
 import type { TaskCardMediaDeps } from '../components/task-list/use-task-card-media';
@@ -192,6 +196,8 @@ const GROUPS: {
     tasks: [
       task(5, 'How we use tasks at Quewd', S.NOT_STARTED),
       task(6, 'Intro to tasks', S.NOT_STARTED, undefined, 'sam.ortiz', false),
+      // An order still missing its requirements (awaitingRequirements).
+      task(11, 'Logo reveal order', S.NOT_STARTED, undefined, 'lee.park'),
     ],
   },
 ];
@@ -232,7 +238,12 @@ const MEDIA_READS: TaskCardMediaDeps = {
 const PAGES = [
   task(7, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
   task(8, 'How we use tasks at Quewd', S.NOT_STARTED),
+  task(12, 'Logo reveal order', S.NOT_STARTED),
 ];
+
+// Tasks whose order still waits on its requirements: the order sets the
+// card's awaitingRequirements; here the fixture does.
+const AWAITING = new Set(['Logo reveal order']);
 
 function TaskPages() {
   return (
@@ -247,6 +258,7 @@ function TaskPages() {
                   soupPropertyToProperty(sp)
                 )
               }
+              awaitingRequirements={AWAITING.has(entity.name)}
             />
           </div>
         )}
@@ -255,59 +267,75 @@ function TaskPages() {
   );
 }
 
+// On touch the card sits in the phone swipe row, as in the real list;
+// `?swipe=before` draws the row's old opaque panel surface for comparison.
+const SWIPE_BEFORE =
+  new URLSearchParams(location.search).get('swipe') === 'before';
+
 function Fixture() {
   // The list's minute clock, as TaskList runs it.
   const now = createMinuteClock();
+  let list: HTMLElement | undefined;
   if (new URLSearchParams(location.search).has('page')) return <TaskPages />;
   return (
-    <main class="mx-auto max-w-[640px] text-ink">
-      <div class="quew-card-list" role="grid" aria-label="Task cards">
-        <For each={GROUPS}>
-          {(group) => (
-            <section aria-label={group.label}>
-              <TaskGroupHeader
-                row={{
-                  kind: 'group-header',
-                  id: `group-${group.id}`,
-                  groupId: group.id,
-                  label: group.label,
-                  count: group.tasks.length,
-                }}
-                groupBy="due_window"
-                cards
-                expanded
-                focused={false}
-                columnCount={1}
-                onFocus={() => {}}
-                onToggle={() => {}}
-              />
-              <For each={group.tasks}>
-                {(entity) => (
-                  <Entity.Root
-                    role="row"
-                    aria-label={entity.name}
-                    entity={entity}
-                    class="soup-list-entity @container/entity relative group/narrow flex flex-col rounded-xl quew-card-row"
-                  >
-                    <QuewCardLayout
+    <main ref={list} class="mx-auto max-w-[640px] text-ink">
+      <SwipableRowProvider container={() => list}>
+        <div class="quew-card-list" role="grid" aria-label="Task cards">
+          <For each={GROUPS}>
+            {(group) => (
+              <section aria-label={group.label}>
+                <TaskGroupHeader
+                  row={{
+                    kind: 'group-header',
+                    id: `group-${group.id}`,
+                    groupId: group.id,
+                    label: group.label,
+                    count: group.tasks.length,
+                  }}
+                  groupBy="due_window"
+                  cards
+                  expanded
+                  focused={false}
+                  columnCount={1}
+                  onFocus={() => {}}
+                  onToggle={() => {}}
+                />
+                <For each={group.tasks}>
+                  {(entity) => (
+                    <Entity.Root
+                      role="row"
+                      aria-label={entity.name}
                       entity={entity}
-                      calendar={() => calendar}
-                      now={now}
-                      mediaReads={MEDIA_READS}
-                      unread={false}
-                      isShared={false}
-                      hasNotifications={false}
-                      showHitSnippet={false}
-                      setSnippetContainerRef={() => {}}
-                      chars={0}
-                    />
-                  </Entity.Root>
-                )}
-              </For>
-            </section>
-          )}
-        </For>
-      </div>
+                      class="soup-list-entity @container/entity relative group/narrow flex flex-col rounded-xl quew-card-row"
+                    >
+                      <MaybeEntityRow
+                        entityId={entity.id}
+                        rowBgClass={
+                          SWIPE_BEFORE ? undefined : QUEW_CARD_SWIPE_SURFACE
+                        }
+                      >
+                        <QuewCardLayout
+                          entity={entity}
+                          calendar={() => calendar}
+                          now={now}
+                          mediaReads={MEDIA_READS}
+                          unread={false}
+                          isShared={false}
+                          hasNotifications={false}
+                          showHitSnippet={false}
+                          setSnippetContainerRef={() => {}}
+                          chars={0}
+                          awaitingRequirements={AWAITING.has(entity.name)}
+                        />
+                      </MaybeEntityRow>
+                    </Entity.Root>
+                  )}
+                </For>
+              </section>
+            )}
+          </For>
+        </div>
+      </SwipableRowProvider>
     </main>
   );
 }

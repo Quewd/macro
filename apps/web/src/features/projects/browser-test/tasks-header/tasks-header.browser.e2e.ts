@@ -139,7 +139,7 @@ test('the one New task control creates the task in the project', async ({
 }, info) => {
   await open(page);
   await taskAction(page, info.project.name).click();
-  await page.getByText('New Quew', { exact: true }).click();
+  await page.getByText('New task', { exact: true }).click();
   await expect(page.getByTestId('creates')).toHaveText('1');
   await expect(taskAction(page, info.project.name)).toHaveCount(1);
 });
@@ -151,5 +151,5 @@ test('without edit access, nothing creates a task outside the project', async ({
   await expect(
     page.getByRole('button', { name: 'Search in Launch' })
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New Quew' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New task' })).toHaveCount(0);
 });

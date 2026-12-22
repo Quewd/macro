@@ -60,6 +60,8 @@ import { useMobileSectionActions } from './use-mobile-section-actions';
 export function MobileSectionsView(props: {
   sources: ChannelsSources;
   pinned: readonly ChannelEntity[];
+  /** Favorites with no recent message, listed after the recent ones in All. */
+  quietFavorites?: readonly ChannelEntity[];
   localChannels: Accessor<ChannelEntity[]>;
   openPreview?: (channel: ChannelEntity) => boolean;
 }) {
@@ -361,6 +363,7 @@ export function MobileSectionsView(props: {
         scrollKey={selected()}
         preferences={preferences()}
         includePinnedInList={selected() !== 'all'}
+        extraChannels={selected() === 'all' ? props.quietFavorites : undefined}
         onRowsOnScreen={(rows) => setRowsOnScreen({ tab: selected(), rows })}
         onLoadMore={loadMoreMembers()}
       >

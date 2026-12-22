@@ -100,7 +100,7 @@ test('everything starts closed, and what was opened is still open after a reload
   await expect(button(side, 'Expand Assets')).toBeVisible();
   await expect(rows(side)).toHaveCount(1);
   await expand(side);
-  for (const name of ['Clients', 'Favorites', 'Projects'])
+  for (const name of ['Clients', 'Projects', 'Starred'])
     await expect(button(side, `Expand ${name}`)).toBeVisible();
   await expect(side.locator('[data-quewd-folder]')).toHaveCount(0);
   await expand(side, 'Projects', 'Sample Studio');

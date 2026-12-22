@@ -79,6 +79,8 @@ export default {
     'This device is out of space, so script changes are gone when you close Quewd.',
   title: 'Teleprompter',
   unavailable: 'This page isn’t available',
+  unavailableReason:
+    'The teleprompter only opens for the account that films Quewd orders. Sign in with that account to read its scripts.',
   loadFailed: 'Your scripts didn’t load',
   retry: 'Try again',
   scripts: 'Scripts',

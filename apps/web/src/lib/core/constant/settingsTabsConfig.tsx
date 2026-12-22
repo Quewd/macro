@@ -478,8 +478,11 @@ export const useSettingsTabAvailable = () => {
       case 'Email':
         return ENABLE_EMAIL;
       case 'Calendar':
-      case 'Calls':
         return true;
+      // Its one setting is recording, which the server cannot do yet; the
+      // page held only a locked switch (audit #32).
+      case 'Calls':
+        return false;
       case 'API Keys':
       case 'Account Managers':
         return true;

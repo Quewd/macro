@@ -1,5 +1,5 @@
 import { UnifiedModelSelector } from '@app/features/agents-view/model-selector';
-import { reportComposerDraft } from '@app/features/q-assistant/mascot/composer-draft';
+import { reportComposerListening } from '@app/features/q-assistant/iq/composer-activity';
 import {
   catalogModelLabel,
   modelLabel,
@@ -116,10 +116,6 @@ export function AgentComposer(props: {
   const persistedDraft = createSessionComposerDraft(
     sessionId,
     () => initialInput
-  );
-  // iQ watches what is typed in its thread (its mascot reacts to it).
-  createEffect(() =>
-    reportComposerDraft(sessionId(), persistedDraft.draft() ?? '')
   );
   const changes = useOptionalChanges();
   // The built-in assistant is "iQ" in the product; other bots keep their name.
@@ -581,6 +577,10 @@ export function AgentComposer(props: {
         }}
         registerQuoteInsert={registerQuoteInsert}
         registerDropFiles={props.registerDropFiles}
+        // iQ listens while the mic is open in its thread.
+        onListeningChange={(listening) =>
+          reportComposerListening(sessionId(), listening)
+        }
         modelControl={
           <div class="flex min-w-0 items-center gap-1">
             {/* On desktop the side panel's footer shows usage. */}

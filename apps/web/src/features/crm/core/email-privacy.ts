@@ -34,3 +34,16 @@ export type EmailPrivacyChange =
       scope: EmailBlockScope;
       domain: string;
     };
+
+/**
+ * The Customers banner asking to opt email in: only once settings have loaded,
+ * email is not already contributing, and there is a connected mailbox to opt
+ * in. Without one, the banner would ask for something that cannot be done.
+ */
+export function showsEmailOptInBanner(input: {
+  loaded: boolean;
+  enabled: boolean | undefined;
+  hasMailbox: boolean;
+}) {
+  return input.loaded && !input.enabled && input.hasMailbox;
+}

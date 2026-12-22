@@ -8,6 +8,8 @@ interface ImportMetaEnv {
 
   readonly VITE_SEGMENT_WRITE_KEY: string;
   readonly VITE_POSTHOG_API_KEY: string;
+  /** Klipy GIF search key (client-side by Klipy's terms); unset turns GIF search off. */
+  readonly VITE_KLIPY_API_KEY?: string;
   /** Quewd's tracking IDs; each unset keeps its provider off. */
   readonly VITE_GA_ID?: string;
   readonly VITE_GTM_ID?: string;

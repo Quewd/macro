@@ -49,6 +49,7 @@ import {
   createEffect,
   createSignal,
   type JSX,
+  on,
   onCleanup,
   onMount,
   Show,
@@ -136,6 +137,8 @@ export interface AgentInputProps {
   /** Ref-style: how the queue's Down-past-the-end refocuses this input;
    *  `undefined` again on unmount. */
   registerFocus?: (focus: (() => void) | undefined) => void;
+  /** The mic opened (`true`) or closed (`false`): dictation is listening. */
+  onListeningChange?: (listening: boolean) => void;
 }
 
 /**
@@ -182,6 +185,12 @@ export function AgentInput(props: AgentInputProps) {
     allowTouch: true,
     skills: loadSkillNames,
   });
+  createEffect(
+    on(dictation.active, (listening) => props.onListeningChange?.(listening), {
+      defer: true,
+    })
+  );
+  onCleanup(() => props.onListeningChange?.(false));
 
   const attachments = () => props.attachments ?? [];
   const canAttach = () =>

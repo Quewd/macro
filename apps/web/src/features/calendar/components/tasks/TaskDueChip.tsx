@@ -56,25 +56,37 @@ export function TaskDueChip(props: {
   onComplete: () => void;
 }) {
   const title = () => props.task.title || t('calendar.untitledTask');
+  // A narrow day (a phone's week) keeps the title: the flag goes first, then
+  // the checkbox, so the chip never shows only icons.
   return (
-    <span
-      class="flex h-full min-w-0 items-center gap-1 px-1"
-      data-calendar-task-due={props.task.id}
-      data-completed={props.task.completed || undefined}
-      data-overdue={props.overdue || undefined}
-    >
-      <TaskCheck
-        title={title()}
-        statusId={props.task.statusId}
-        completed={props.task.completed}
-        canComplete={props.canComplete}
-        onComplete={props.onComplete}
-        class="size-3.5"
-      />
-      <span class="calendar-event-title min-w-0 flex-1 truncate">
-        {title()}
+    <span class="@container/task-chip block size-full min-w-0">
+      <span
+        class="flex h-full min-w-0 items-center gap-1 px-1"
+        data-calendar-task-due={props.task.id}
+        data-completed={props.task.completed || undefined}
+        data-overdue={props.overdue || undefined}
+      >
+        <TaskCheck
+          title={title()}
+          statusId={props.task.statusId}
+          completed={props.task.completed}
+          canComplete={props.canComplete}
+          onComplete={props.onComplete}
+          class="size-3.5 shrink-0 @max-[5rem]/task-chip:hidden"
+        />
+        <span
+          class={cn(
+            'calendar-event-title min-w-0 flex-1 truncate',
+            props.overdue && '@max-[7rem]/task-chip:text-failure'
+          )}
+        >
+          {title()}
+        </span>
+        <TaskDueFlag
+          overdue={props.overdue}
+          class="size-3 @max-[7rem]/task-chip:hidden"
+        />
       </span>
-      <TaskDueFlag overdue={props.overdue} class="size-3" />
     </span>
   );
 }

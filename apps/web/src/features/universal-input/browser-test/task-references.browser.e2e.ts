@@ -7,7 +7,7 @@ test('resolves off-window assignees through empty continuations and blocks ambig
 }) => {
   await page.goto('/?classification=task&task-references');
   const input = page.getByRole('textbox', { name: 'Your input', exact: true });
-  const submit = page.getByRole('button', { name: 'Create Quew', exact: true });
+  const submit = page.getByRole('button', { name: 'Create task', exact: true });
   await input.fill('Assign task to Off Window');
   await expect(page.getByTestId('task-reference-values')).toContainText(
     'macro|person99999@example.com'
@@ -35,7 +35,7 @@ test('leaves offline evidence unresolved and recovers without changing the task 
 }) => {
   await page.goto('/?classification=task&task-references');
   const input = page.getByRole('textbox', { name: 'Your input', exact: true });
-  const submit = page.getByRole('button', { name: 'Create Quew', exact: true });
+  const submit = page.getByRole('button', { name: 'Create task', exact: true });
   await input.fill('Assign task to Shared');
   await expect(page.getByTestId('task-reference-pages')).toHaveText('2');
   await context.setOffline(true);

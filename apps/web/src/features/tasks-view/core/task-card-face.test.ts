@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   moveLateTasksToOverdue,
+  quewCardClockFace,
   TASK_DUE_WINDOWS,
   TASK_WAITING_ON_REQUIREMENTS,
   taskCanBeLate,
@@ -256,15 +257,69 @@ describe('taskClock (legacy Quew clock)', () => {
       tone: 'done',
     });
     expect(clock('canceled', NOW + DAY).text).toBe('Canceled');
-    // No due date: the clock's place says it waits on order requirements.
-    expect(clock('in_progress', null)).toEqual({
+  });
+});
+
+// Must not break (Eric 2026-12-21): a plain task with no order and no due
+// date never claims it waits on order requirements; only a task whose order
+// is missing its requirements does; a dated task keeps its ticking clock.
+describe('no due date: waiting on order requirements only for an order', () => {
+  it('a plain undated task shows no clock and no waiting words', () => {
+    for (const status of ['not_started', 'in_progress', undefined] as const) {
+      const c = taskClock({ status, deadline: null, now: NOW });
+      expect(c.state).toBe('none');
+      expect(c.text).toBe('');
+    }
+    expect(
+      taskClock({
+        status: 'not_started',
+        deadline: null,
+        now: NOW,
+        awaitingRequirements: false,
+      }).state
+    ).toBe('none');
+  });
+  it('an undated task whose order is missing requirements waits on them', () => {
+    expect(
+      taskClock({
+        status: 'not_started',
+        deadline: null,
+        now: NOW,
+        awaitingRequirements: true,
+      })
+    ).toEqual({
       state: 'waiting',
       text: TASK_WAITING_ON_REQUIREMENTS,
       tone: 'muted',
     });
-    expect(clock('not_started', null).text).toBe(
-      'Waiting on order requirements'
+    expect(TASK_WAITING_ON_REQUIREMENTS).toBe('Waiting on order requirements');
+  });
+  it('a dated task keeps its ticking clock, order or not', () => {
+    for (const awaitingRequirements of [false, true, undefined]) {
+      const c = taskClock({
+        status: 'in_progress',
+        deadline: NOW + DAY,
+        now: NOW,
+        awaitingRequirements,
+      });
+      expect(c.state).toBe('running');
+    }
+  });
+  it('the list card: countdown, closed word, waiting only for an order, else nothing', () => {
+    const face = (over: Partial<Parameters<typeof quewCardClockFace>[0]>) =>
+      quewCardClockFace({
+        closed: false,
+        hasCountdown: false,
+        awaitingRequirements: false,
+        ...over,
+      });
+    expect(face({})).toBe('none');
+    expect(face({ awaitingRequirements: true })).toBe('waiting');
+    expect(face({ hasCountdown: true })).toBe('countdown');
+    expect(face({ hasCountdown: true, awaitingRequirements: true })).toBe(
+      'countdown'
     );
+    expect(face({ closed: true, awaitingRequirements: true })).toBe('closed');
   });
   it('only owed work can be late (legacy isQuewLate)', () => {
     expect(taskCanBeLate('not_started')).toBe(true);

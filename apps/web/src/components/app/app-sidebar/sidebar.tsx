@@ -41,6 +41,7 @@ import {
   ENABLE_CALLS,
   enableTasksReviews,
   enableWhatsappLinked,
+  LIST_PULL_REQUESTS,
 } from '@core/constant/featureFlags';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { type HotkeyToken, TOKENS } from '@core/hotkey/tokens';
@@ -285,7 +286,7 @@ export const GoToHotkeys = () => {
     buildSidebarLinks(
       activityFeedEnabled(),
       recentViewEnabled(),
-      reviews().enabled,
+      LIST_PULL_REQUESTS && reviews().enabled,
       notificationsEnabled(),
       external().enabled,
       customers()

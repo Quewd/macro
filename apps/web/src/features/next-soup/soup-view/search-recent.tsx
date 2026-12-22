@@ -65,9 +65,43 @@ function searchRecentQueryOptions() {
   });
 }
 
-function entityName(entity: EntityData): string {
+/** An unnamed row still says what it is: "Untitled task". */
+export function searchRecentName(entity: EntityData): string {
   const name = 'name' in entity ? entity.name : undefined;
-  return typeof name === 'string' && name.trim() ? name : t('tasks.untitled');
+  if (typeof name === 'string' && name.trim()) return name;
+  return t(untitledKey(entity));
+}
+
+// One key per kind, so each language words "Untitled X" its own way.
+const UNTITLED_KEYS = {
+  agent_session: 'searchResults.untitledAgentSession',
+  calendar_event: 'searchResults.untitledCalendarEvent',
+  call: 'searchResults.untitledCall',
+  channel: 'searchResults.untitledChannel',
+  channel_message: 'searchResults.untitledChannelMessage',
+  channel_thread: 'searchResults.untitledChannelThread',
+  chat: 'searchResults.untitledChat',
+  crm_company: 'searchResults.untitledCrmCompany',
+  crm_contact: 'searchResults.untitledCrmContact',
+  database: 'searchResults.untitledDatabase',
+  document: 'searchResults.untitledDocument',
+  email: 'searchResults.untitledEmail',
+  form: 'searchResults.untitledForm',
+  initiative: 'searchResults.untitledInitiative',
+  project: 'searchResults.untitledProject',
+  routine: 'searchResults.untitledRoutine',
+} as const;
+
+function untitledKey(entity: EntityData) {
+  if (
+    entity.type === 'document' &&
+    'subType' in entity &&
+    entity.subType?.type === 'task'
+  )
+    return 'searchResults.untitledTask';
+  return entity.type in UNTITLED_KEYS
+    ? UNTITLED_KEYS[entity.type as keyof typeof UNTITLED_KEYS]
+    : 'searchResults.untitledItem';
 }
 
 function entityUpdated(entity: EntityData): string | undefined {
@@ -139,9 +173,13 @@ export function SearchRecent(props: {
                     data-search-recent-row=""
                     onClick={(event) => open(entity, event)}
                   >
-                    <EntityIcon entity={entity} class="size-4 shrink-0" />
+                    {/* A person's avatar icon fills its box: the box keeps it
+                        icon-sized so the name keeps its room. */}
+                    <span class="flex size-4 shrink-0 items-center justify-center">
+                      <EntityIcon entity={entity} class="size-4 shrink-0" />
+                    </span>
                     <span class="min-w-0 flex-1 truncate">
-                      {entityName(entity)}
+                      {searchRecentName(entity)}
                     </span>
                     <span class="shrink-0 text-xs text-ink-extra-muted">
                       {entityUpdated(entity)}

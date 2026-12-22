@@ -139,10 +139,6 @@ export const CallsRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'CallsRouteView'
 );
-export const FoldersRouteView = lazyNamed(
-  () => import('@app/features/next-soup/route-views'),
-  'FoldersRouteView'
-);
 export const RecentRouteView = lazyNamed(
   () => import('@app/features/next-soup/route-views'),
   'RecentRouteView'
@@ -258,7 +254,6 @@ export const OTHER_APP_VIEWS = [
   NotificationsRouteView,
   NotificationsCalendarRouteView,
   RecentRouteView,
-  FoldersRouteView,
   CallsRouteView,
   CallsCallDetail,
   CallDetailRouteView,

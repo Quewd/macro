@@ -81,7 +81,7 @@ export default {
   railDismissDraft: 'Dismiss {{name}}',
   connectClaudeTitle: 'Connect {{name}} to your Claude plan',
   connectClaudeBody:
-    '{{name}} uses your Claude Pro or Max plan instead of Quewd credits, starting with its next Quew.',
+    '{{name}} uses your Claude Pro or Max plan instead of Quewd credits, starting with its next task.',
   connectClaudeFootnote:
     "Only {{name}}'s computer keeps this sign-in. Revoke it any time in claude.ai settings.",
   claudeSignedIn: '{{name}} now uses your Claude plan',

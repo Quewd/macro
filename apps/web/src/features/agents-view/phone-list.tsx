@@ -54,8 +54,11 @@ import { PhoneListHeader } from './views/mobile/phone-list-header';
 import { ConversationContextMenu } from './views/shared/conversation-context-menu/conversation-context-menu';
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
 
-/** The phone page title: Q is the assistant, and this is its conversations. */
-const PAGE_TITLE = 'quewd';
+/**
+ * The phone page title: the same name the page has on a computer. "quewd."
+ * names the task list (#7), so this page never borrows it.
+ */
+const pageTitle = () => t('nav.agents');
 /**
  * Waiting on you and Favorites show this many rows, then "Show all", so the
  * conversations below stay in reach (ChatGPT's and Claude's phone lists).
@@ -258,7 +261,7 @@ export function PhoneAgentsList(props: {
           <div class="relative flex min-w-0 flex-col">
             {/* Q is the assistant's name; the page is its conversations. */}
             <MobileWebTitle hidden={Boolean(props.search)}>
-              {props.archived ? t('viewMenus.archived') : PAGE_TITLE}
+              {props.archived ? t('viewMenus.archived') : pageTitle()}
             </MobileWebTitle>
             <PhoneListHeader
               archived={props.archived}

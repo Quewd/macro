@@ -55,6 +55,7 @@ import {
 } from '../await';
 import { $setSelectionToPromptBlock } from '../code/prompt-blocks';
 import { TRY_INSERT_GIF_COMMAND } from '../gif';
+import { hasGifSearch } from '../gif/klipy';
 import { TRY_INSERT_EQUATION_COMMAND } from '../katex';
 import { TRY_INSERT_LINK_COMMAND } from '../links';
 import { TRY_INSERT_MEDIA_UPLOAD_COMMAND } from '../media';
@@ -137,7 +138,7 @@ function openCreationComposer(
   });
 }
 
-export const ACTIONS: Action[] = [
+const ALL_ACTIONS: Action[] = [
   {
     id: 'paragraph',
     name: 'Normal Text',
@@ -435,3 +436,8 @@ export const ACTIONS: Action[] = [
     },
   },
 ];
+
+/** Slash and + actions; GIF only when the build has a Klipy key. */
+export const ACTIONS: Action[] = ALL_ACTIONS.filter(
+  (action) => action.id !== 'gif' || hasGifSearch()
+);

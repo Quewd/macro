@@ -63,6 +63,11 @@ export function ChannelsMobileView(props: {
   preferences?: ChannelSectionPreferences;
   scrollKey?: string;
   includePinnedInList?: boolean;
+  /**
+   * Conversations the list shows after its source's own, such as favorites
+   * with no recent message that Recents leaves out.
+   */
+  extraChannels?: readonly ChannelEntity[];
   /** Controls between the favorites and the list, included in its measured offset. */
   children?: JSX.Element;
   /** Told which rows are on screen whenever they or the scroll change. */
@@ -87,9 +92,18 @@ export function ChannelsMobileView(props: {
   const pinnedIds = createMemo(
     () => new Set(pinned().map((channel) => channel.id))
   );
+  const listChannels = createMemo(() => {
+    const items = props.source.items();
+    if (props.searchQuery.trim() || !props.extraChannels?.length) return items;
+    const listed = new Set(items.map((channel) => channel.id));
+    return [
+      ...items,
+      ...props.extraChannels.filter((channel) => !listed.has(channel.id)),
+    ];
+  });
   const activityChannels = createMemo(() => [
     ...pinned(),
-    ...props.source.items().filter((channel) => !pinnedIds().has(channel.id)),
+    ...listChannels().filter((channel) => !pinnedIds().has(channel.id)),
   ]);
   const channelActivity = useChannelRailActivity(
     activityChannels,
@@ -98,16 +112,14 @@ export function ChannelsMobileView(props: {
   // Pinned conversations leave the list below, as in iMessage, except while
   // a call rings: its Join and Decline actions live on the list row.
   const visibleChannels = createMemo(() => {
-    const channels = props.source
-      .items()
-      .filter(
-        (channel) =>
-          (props.includePinnedInList ||
-            !pinnedIds().has(channel.id) ||
-            channelActivity.incomingCallIds().has(channel.id)) &&
-          (!props.preferences?.unreadOnly ||
-            channelActivity.unreadOrMentionedChannelIds().has(channel.id))
-      );
+    const channels = listChannels().filter(
+      (channel) =>
+        (props.includePinnedInList ||
+          !pinnedIds().has(channel.id) ||
+          channelActivity.incomingCallIds().has(channel.id)) &&
+        (!props.preferences?.unreadOnly ||
+          channelActivity.unreadOrMentionedChannelIds().has(channel.id))
+    );
     const sort = props.preferences?.sort;
     if (!sort || sort === 'manual') return channels;
     if (sort === 'name')

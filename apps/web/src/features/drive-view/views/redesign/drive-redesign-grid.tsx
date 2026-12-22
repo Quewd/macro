@@ -340,7 +340,7 @@ function FolderGridCard(props: {
       >
         <Show when={starred()}>
           <StarFillIcon
-            class="size-3 text-warning"
+            class="size-3 text-accent"
             aria-label={t('drive.starred')}
           />
         </Show>
@@ -495,7 +495,7 @@ function FileGridCard(props: {
               when={starred()}
               fallback={<StarIcon class="size-3.5" aria-hidden="true" />}
             >
-              <StarFillIcon class="size-3.5 text-warning" aria-hidden="true" />
+              <StarFillIcon class="size-3.5 text-accent" aria-hidden="true" />
             </Show>
           </Button>
           <GridCardMenu
@@ -883,6 +883,8 @@ export function DriveRedesignGrid(props: { onStartInlineFolder: () => void }) {
     if (display.shareProvenanceFailed()) return 'error' as const;
     if (display.isSearching()) return 'search' as const;
     if (display.hasFilters()) return 'filters' as const;
+    if (display.isMyDriveRoot() && state.value().rootView === 'clients')
+      return 'clients' as const;
     if (state.projectId()) return 'folder' as const;
     if (display.isSharedTab()) return 'shared' as const;
     if (display.isRecentTab()) return 'recent' as const;

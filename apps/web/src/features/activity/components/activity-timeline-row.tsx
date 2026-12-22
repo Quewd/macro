@@ -207,6 +207,7 @@ export function ActivityTimelineRow(props: {
                   <EntityMention
                     entityId={head().entityId}
                     display={display()}
+                    deletion={action().kind === 'deleted'}
                   />
                 </span>
               </>

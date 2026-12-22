@@ -35,9 +35,10 @@ import {
 import { RemovalConfirmDialog } from '../components/mailbox-removal';
 import { useCrmContext } from '../context/crm-context';
 import type { EmailPolicySource } from '../context/email-policy';
-import type {
-  EmailBlockScope,
-  MailboxDomainConflict,
+import {
+  type EmailBlockScope,
+  type MailboxDomainConflict,
+  showsEmailOptInBanner,
 } from '../core/email-privacy';
 import { createEmailPolicySettings } from '../primitives/email-policy-settings';
 import { createRemovalPrompt } from '../primitives/mailbox-removal';
@@ -863,7 +864,13 @@ export function CrmEmailOptInBanner() {
   const [open, setOpen] = createSignal(false);
   return (
     <>
-      <Show when={source.query.isSuccess && !source.query.data?.enabled}>
+      <Show
+        when={showsEmailOptInBanner({
+          loaded: source.query.isSuccess,
+          enabled: source.query.data?.enabled,
+          hasMailbox: source.hasMailbox(),
+        })}
+      >
         <div class="min-h-5 shrink-0 flex flex-wrap items-center justify-center gap-x-2 bg-accent/10 px-3 py-0.5 text-xs text-ink">
           <span>{t('crm.privacyBanner')}</span>
           <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
