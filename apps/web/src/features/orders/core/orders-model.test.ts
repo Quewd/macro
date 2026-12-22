@@ -1,3 +1,7 @@
+import {
+  TASK_WAITING_ON_REQUIREMENTS,
+  taskClock,
+} from '@app/features/tasks-view/core/task-card-face';
 import { describe, expect, it } from 'vitest';
 import {
   confirmPollMs,
@@ -88,6 +92,35 @@ describe('isOpen', () => {
   });
 });
 
+describe('card clock from the order (merged with the card contract)', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const face = (awaiting: boolean | undefined) =>
+    taskClock({
+      status: 'not_started',
+      deadline: null,
+      now,
+      awaitingRequirements: awaiting,
+    });
+  it('an order missing its brief shows the note; a plain undated task shows nothing', () => {
+    const order = orderTaskClock({
+      status: 'awaiting_requirements',
+      dueAt: null,
+    });
+    expect(face(order.awaitingRequirements)).toEqual({
+      state: 'waiting',
+      text: TASK_WAITING_ON_REQUIREMENTS,
+      tone: 'muted',
+    });
+    expect(face(undefined).state).toBe('none');
+    expect(
+      face(
+        orderTaskClock({ status: 'awaiting_payment', dueAt: null })
+          .awaitingRequirements
+      ).state
+    ).toBe('none');
+  });
+});
+
 describe('order lifecycle on tasks', () => {
   it('waits on requirements with no clock until the buyer sends them', () => {
     // Must not break: a paid order without requirements never shows a clock,
@@ -97,13 +130,23 @@ describe('order lifecycle on tasks', () => {
         status: 'awaiting_requirements',
         dueAt: '2026-12-24T12:00:00Z',
       })
-    ).toEqual({ status: 'not_started', deadline: null });
+    ).toEqual({
+      status: 'not_started',
+      deadline: null,
+      awaitingRequirements: true,
+    });
     expect(
       orderTaskClock({ status: 'in_progress', dueAt: '2026-12-24T12:00:00Z' })
     ).toEqual({
       status: 'in_progress',
       deadline: Date.parse('2026-12-24T12:00:00Z'),
+      awaitingRequirements: false,
     });
+    // An unpaid order is not waiting on a brief.
+    expect(
+      orderTaskClock({ status: 'awaiting_payment', dueAt: null })
+        .awaitingRequirements
+    ).toBe(false);
     expect(
       orderTaskClock({ status: 'delivered', dueAt: '2026-12-24T12:00:00Z' })
         .status

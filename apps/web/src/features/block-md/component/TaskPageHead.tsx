@@ -4,6 +4,7 @@ import {
   useSecondClock,
 } from '@app/features/tasks-view/components/task-list/QuewCardParts';
 import '@app/features/tasks-view/components/task-list/quew-card.css';
+import { useTaskOrder } from '@app/features/orders/queries/orders';
 import {
   type QuewCardStatusKind,
   quewCardProgress,
@@ -72,10 +73,12 @@ export function TaskPageHead(props: {
 }) {
   const { documentId } = useMarkdownDocument();
   const { properties } = useEntityProperties(documentId(), 'TASK', false);
+  const order = useTaskOrder(documentId);
   return (
     <TaskPageHeadView
       title={props.title}
       properties={properties}
+      awaitingRequirements={order()?.status === 'awaiting_requirements'}
       status={props.status}
       due={props.due}
     />

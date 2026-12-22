@@ -184,6 +184,9 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     const carried = order();
     return carried ? orderTaskClock(carried) : undefined;
   });
+  // Told by the caller, else from the task's order (never a null date alone).
+  const awaitingRequirements = () =>
+    props.awaitingRequirements ?? orderClock()?.awaitingRequirements ?? false;
   const statusKind = (): QuewCardStatusKind | undefined => {
     const fromOrder = orderClock();
     if (fromOrder) return fromOrder.status;
@@ -458,7 +461,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                   closed={clockStopped()}
                   closedLabel={clockLabel()}
                   complete={statusKind() === 'completed'}
-                  awaitingRequirements={props.awaitingRequirements === true}
+                  awaitingRequirements={awaitingRequirements()}
                 />
               </div>
             </Entity.Slot>
@@ -504,7 +507,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
           <QuewTimeBar
             progress={progress()}
             hideWaitingMarker
-            awaitingRequirements={props.awaitingRequirements === true}
+            awaitingRequirements={awaitingRequirements()}
           />
         </Entity.Slot>
       </ComposerSurface>

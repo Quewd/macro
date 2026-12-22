@@ -1,3 +1,4 @@
+import { match } from 'ts-pattern';
 /**
  * Marketplace orders as the auth service returns them (`/user/orders`), and
  * the pure helpers the checkout and order pages share. Every function only
@@ -285,26 +286,28 @@ export function orderTaskClock(order: Pick<OrderView, 'status' | 'dueAt'>): {
     | 'in_review'
     | 'completed'
     | 'canceled';
-  /** The clock's deadline (ms); null: "Waiting on order requirements". */
+  /** The clock's deadline (ms); null while the work has no clock. */
   deadline: number | null;
+  /** True only while the order waits on its requirements (not unpaid). */
+  awaitingRequirements: boolean;
 } {
   const due = order.dueAt === null ? null : Date.parse(order.dueAt);
   const deadline = due !== null && Number.isFinite(due) ? due : null;
-  switch (order.status) {
-    case 'awaiting_payment':
-    case 'awaiting_requirements':
-      return { status: 'not_started', deadline: null };
-    case 'in_progress':
-    case 'in_revision':
-      return { status: 'in_progress', deadline };
-    case 'delivered':
-      return { status: 'in_review', deadline };
-    case 'complete':
-      return { status: 'completed', deadline };
-    case 'canceled':
-    case 'refunded':
-      return { status: 'canceled', deadline };
-  }
+  const awaitingRequirements = order.status === 'awaiting_requirements';
+  const clock = (status: ReturnType<typeof orderTaskClock>['status']) => ({
+    status,
+    deadline: status === 'not_started' ? null : deadline,
+    awaitingRequirements,
+  });
+  return match(order.status)
+    .with('awaiting_payment', 'awaiting_requirements', () =>
+      clock('not_started')
+    )
+    .with('in_progress', 'in_revision', () => clock('in_progress'))
+    .with('delivered', () => clock('in_review'))
+    .with('complete', () => clock('completed'))
+    .with('canceled', 'refunded', () => clock('canceled'))
+    .exhaustive();
 }
 
 /** The order each task carries, by task id (seller's view of the list). */
