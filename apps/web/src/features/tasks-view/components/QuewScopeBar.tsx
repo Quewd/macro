@@ -2,6 +2,7 @@ import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import { Dropdown, Tabs } from '@ui';
 import { CheckIcon } from '@ui/icons';
 import { createMemo, For, Show } from 'solid-js';
+import { BUILT_IN_TASK_TABS } from '../constants';
 import {
   type QuewFilter,
   quewFilterOf,
@@ -23,6 +24,18 @@ const FILTERS: { value: QuewFilter; label: string }[] = [
  * Legacy Quew's tabs and heading: Active / Past, then the filter shown and
  * "N open tasks". The filter name opens legacy's status filters.
  */
+/**
+ * Whether the list is legacy Quew's (a built-in tab, no saved view): the
+ * Active / Past bar shows, and V2's extra filters and search sit in the ⋯
+ * menu rather than the title row.
+ */
+export function useShowsQuewScope() {
+  const { state } = useTasksView();
+  return () =>
+    !state.savedViewActive &&
+    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab);
+}
+
 export function QuewScopeBar() {
   const { state, setState, setFacets, source } = useTasksView();
   const scope = () => quewScopeOf(state.facets);

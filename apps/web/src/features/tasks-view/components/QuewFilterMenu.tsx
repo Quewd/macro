@@ -28,7 +28,10 @@ const CLIENT_LIMIT = 8;
  * Quew's filters: whose tasks (me or team), projects, due, client and time.
  * Quewd's task, project and time views, kept as filters on the one task list.
  */
-export function QuewFilterMenu() {
+export function QuewFilterMenu(props: {
+  /** Off when the menu sits in the ⋯ menu; the chip stays in the row. */
+  chip?: boolean;
+}) {
   const { state, setState, setTab } = useTasksView();
   const clientFilter = useQuewClientFilter();
   const { companies } = useQuickAccessCrmCompaniesQuery();
@@ -195,22 +198,32 @@ export function QuewFilterMenu() {
           </Show>
         </Dropdown.Content>
       </Dropdown>
-      <Show when={clientFilter?.client()}>
-        {(client) => (
-          <Button
-            size="sm"
-            variant="ghost"
-            class="max-w-48 gap-1"
-            aria-label={t('viewMenus.quewAllClients')}
-            tooltip={t('viewMenus.quewAllClients')}
-            data-quew-client-chip=""
-            onClick={() => clientFilter?.setClient(undefined)}
-          >
-            <span class="truncate">{client().name}</span>
-            <XIcon class="size-3 shrink-0 text-ink-muted" />
-          </Button>
-        )}
+      <Show when={props.chip !== false}>
+        <QuewClientChip />
       </Show>
     </>
+  );
+}
+
+/** The picked client, as a chip that clears it. */
+export function QuewClientChip() {
+  const clientFilter = useQuewClientFilter();
+  return (
+    <Show when={clientFilter?.client()}>
+      {(client) => (
+        <Button
+          size="sm"
+          variant="ghost"
+          class="max-w-48 gap-1"
+          aria-label={t('viewMenus.quewAllClients')}
+          tooltip={t('viewMenus.quewAllClients')}
+          data-quew-client-chip=""
+          onClick={() => clientFilter?.setClient(undefined)}
+        >
+          <span class="truncate">{client().name}</span>
+          <XIcon class="size-3 shrink-0 text-ink-muted" />
+        </Button>
+      )}
+    </Show>
   );
 }

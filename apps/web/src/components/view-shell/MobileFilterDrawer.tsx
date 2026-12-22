@@ -48,6 +48,8 @@ type MobileFilterDrawerProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onContentPresentChange?: (present: boolean) => void;
+  /** Off when the sheet closes into another control (a search field). */
+  restoreFocus?: boolean;
   /** Overlays the bottom of the scroll content, immediately above the footer. */
   contentOverlay?: () => JSX.Element;
   /** Additional controls beside Clear all, also shown without active filters. */
@@ -72,8 +74,8 @@ function Root(props: MobileFilterDrawerProps) {
       preventScroll={false}
       preventScrollbarShift={false}
       breakPoints={[0.85]}
-      restoreFocus
-      finalFocusEl={trigger()}
+      restoreFocus={props.restoreFocus ?? true}
+      finalFocusEl={props.restoreFocus === false ? undefined : trigger()}
     >
       <MobileDrawer.Trigger
         ref={setTrigger}

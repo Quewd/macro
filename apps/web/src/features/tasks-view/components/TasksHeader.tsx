@@ -33,7 +33,8 @@ import {
   TaskSavedViewMenu,
   TaskSaveViewButton,
 } from '../views/task-saved-views';
-import { QuewFilterMenu } from './QuewFilterMenu';
+import { QuewClientChip, QuewFilterMenu } from './QuewFilterMenu';
+import { useShowsQuewScope } from './QuewScopeBar';
 import { TasksControlsMenu, TasksPanelFilter } from './TasksControls';
 
 export type TasksHeaderProps = {
@@ -157,6 +158,7 @@ export function TasksHeader(props: TasksHeaderProps) {
   const { state, setState } = useTasksView();
   let focusSearch: (() => void) | undefined;
   const hosted = useNavigationPanelHost();
+  const quewScope = useShowsQuewScope();
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
     enabled: () => panel.isPanelActive() && !isTouchDevice(),
@@ -180,11 +182,19 @@ export function TasksHeader(props: TasksHeaderProps) {
         title={
           <div class="flex min-w-0 items-center gap-1">
             <ViewBreadcrumbs.Outlet aria-label="Task location" />
-            <QuewFilterMenu />
+            {/* Legacy Quew's row is its title: whose tasks, time and
+                search move into the ⋯ menu, the picked client stays. */}
+            <Show when={!quewScope()} fallback={<QuewClientChip />}>
+              <QuewFilterMenu />
+            </Show>
             <TaskSavedViewMenu />
           </div>
         }
-        menu={<TasksControlsMenu />}
+        menu={
+          <TasksControlsMenu
+            quew={quewScope() ? { search: () => focusSearch?.() } : undefined}
+          />
+        }
       >
         <TaskSaveViewButton />
         <TaskSavedViewActions />
@@ -193,7 +203,7 @@ export function TasksHeader(props: TasksHeaderProps) {
           <TasksCreateAction presentation="toolbar" />
         </Show>
         <ListHeaderSearch
-          hideTrigger={hosted()}
+          hideTrigger={hosted() || quewScope()}
           label="Search tasks"
           value={state.search}
           onValueChange={(search) => setState('search', search)}

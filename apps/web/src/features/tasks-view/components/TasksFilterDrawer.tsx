@@ -1,5 +1,6 @@
 import type { ListControlOption } from '@app/components/view-shell/ListDropdowns';
 import { MobileFilterDrawer } from '@app/components/view-shell/MobileFilterDrawer';
+import { t } from '@app/lib/i18n';
 import { shownPage } from '@components/app/mobile/close-on-navigation';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -35,7 +36,11 @@ type PendingSavedViewAction = {
   scope: SavedViewScope;
 };
 
-export function TasksFilterDrawer(props: { inline?: boolean }) {
+export function TasksFilterDrawer(props: {
+  inline?: boolean;
+  /** Legacy Quew's list keeps search here rather than in its row. */
+  onSearch?: () => void;
+}) {
   const startDates = useStartDateEnabled();
   const { state, setPrimarySort, setState, savedViews, savedViewScope } =
     useTasksView();
@@ -53,6 +58,7 @@ export function TasksFilterDrawer(props: { inline?: boolean }) {
     if (!value) {
       setAssigneeSearch('');
     }
+    if (value) setSearchAfterClose(undefined);
     setDrawerOpen(value);
   };
   const owner = getOwner();
@@ -73,8 +79,12 @@ export function TasksFilterDrawer(props: { inline?: boolean }) {
     if (disposed || scope !== savedViewScope() || page !== shownPage()) return;
     setOpen(true);
   };
+  // Search opens once the sheet has gone; the sheet then leaves focus there.
+  const [searchAfterClose, setSearchAfterClose] = createSignal<() => void>();
   const afterClose = (present: boolean) => {
     if (present || open()) return;
+    // Kept until the sheet opens again: its focus trap reads it as it lets go.
+    searchAfterClose()?.();
     const action = pending;
     pending = undefined;
     if (!action) return;
@@ -99,6 +109,7 @@ export function TasksFilterDrawer(props: { inline?: boolean }) {
         open={open()}
         onOpenChange={setOpen}
         onContentPresentChange={afterClose}
+        restoreFocus={!searchAfterClose()}
         triggerLabel="Open task filters"
         inline={props.inline}
         label="Task list controls"
@@ -113,6 +124,22 @@ export function TasksFilterDrawer(props: { inline?: boolean }) {
           )
         }
       >
+        <Show when={props.onSearch}>
+          {(search) => (
+            <MobileDrawer.Section>
+              <MobileFilterDrawer.Option
+                selectionMode="single"
+                checked={false}
+                onChange={() => {
+                  setSearchAfterClose(() => search());
+                  setOpen(false);
+                }}
+              >
+                {t('viewMenus.quewSearch')}
+              </MobileFilterDrawer.Option>
+            </MobileDrawer.Section>
+          )}
+        </Show>
         <Show when={!state.search.trim()}>
           <MobileDrawer.Label id="task-sort-label" class="pt-4">
             Sort

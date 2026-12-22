@@ -41,11 +41,11 @@ import {
   untrack,
 } from 'solid-js';
 import { QuewFilterMenu } from './components/QuewFilterMenu';
-import { QuewScopeBar } from './components/QuewScopeBar';
+import { QuewScopeBar, useShowsQuewScope } from './components/QuewScopeBar';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
 import { TasksMobileControls } from './components/TasksMobileControls';
 import { TasksSidebar } from './components/TasksSidebar';
-import { BUILT_IN_TASK_TABS, TASK_TABS } from './constants';
+import { TASK_TABS } from './constants';
 import {
   isProjectTab,
   projectScopeForTab,
@@ -210,9 +210,7 @@ function TasksViewRoot() {
     return picked?.source === 'quewd' ? picked : undefined;
   };
 
-  const showQuewScope = () =>
-    !state.savedViewActive &&
-    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab);
+  const showQuewScope = useShowsQuewScope();
   const taskList = () => (
     <MobileListLayout
       header={
