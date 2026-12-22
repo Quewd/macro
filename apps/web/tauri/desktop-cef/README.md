@@ -52,10 +52,10 @@ git checkout ../desktop-release.json   # `prepare` rewrote it for this build
 fails (`../src-tauri/build_checks/hosted_release.rs`). Native requests to the
 whole site (`../src-tauri/hosted-app-capability.json`) exist only in this build.
 
-`binaries/macrod-<target>` must exist here and in `../src-tauri`, and
+`binaries/quewd-desktop-<target>` (the agent daemon, `cargo build --release -p coding_agent_worker`) must exist here and in `../src-tauri`, and
 `../src-tauri/.macro-tauri-env` must be absent or say `production`. `build.rs` refuses any other address: the origin
 named there gets the app's native commands. The navigation rules are
-`MacroNavigationPlugin::with_hosted_app`; adding the site to `ALLOWED_DOMAINS`
+`QuewdNavigationPlugin::with_hosted_app`; adding the site to `ALLOWED_DOMAINS`
 instead opens an empty window. The Nix release still packs its own copy.
 
 ## Bumping CEF with proprietary codecs

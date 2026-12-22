@@ -7,6 +7,6 @@
   },
   "bundle": {
     "targets": ["app"],
-    "externalBin": ["binaries/macrod"]
+    "externalBin": ["binaries/quewd-desktop"]
   }
 }

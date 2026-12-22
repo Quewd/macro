@@ -101,7 +101,7 @@ describe('desktop releases', () => {
     })).toEqual({
       version: '2026.1006.1',
       build: { beforeBuildCommand: '' },
-      bundle: { externalBin: ['binaries/macrod'] },
+      bundle: { externalBin: ['binaries/quewd-desktop'] },
       plugins: {
         'desktop-update': { enabled: true },
         'quewd-bundle-updater': { nativeBuild: 202610060001 },

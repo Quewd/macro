@@ -109,7 +109,7 @@ export function tauriReleaseConfig(config) {
   return {
     version: config.version,
     build: { beforeBuildCommand: '' },
-    bundle: { externalBin: ['binaries/macrod'] },
+    bundle: { externalBin: ['binaries/quewd-desktop'] },
     plugins: {
       'desktop-update': { enabled: config.enabled },
       'quewd-bundle-updater': { nativeBuild: config.nativeBuild },
