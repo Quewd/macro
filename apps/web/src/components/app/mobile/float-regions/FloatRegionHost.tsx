@@ -160,13 +160,14 @@ export function FloatRegionHost(props: {
               : 'pb-[max(28px,var(--safe-bottom,0px))]'),
           isPlatform('android') &&
             'pb-[calc(var(--safe-bottom,0px)+var(--mobile-chrome-gutter))]',
-          // Phone website (viewport-fit=cover): clear the home indicator, as
-          // ChatGPT's and Claude's phone sites do. Above the keyboard the
-          // indicator is covered, so the plain gutter is enough.
+          // Phone website (viewport-fit=cover): sit just above the home
+          // indicator bar itself (it ends 13px up), not above its whole safe
+          // area, so the composer is at the bottom (Eric 2026-12-21). Above
+          // the keyboard the indicator is covered and the gutter is enough.
           isMobileWeb() &&
             !virtualKeyboardVisible() &&
             keyboardInset() === 0 &&
-            'pb-[max(var(--mobile-chrome-gutter),var(--safe-bottom,0px))]',
+            'pb-[max(var(--mobile-chrome-gutter),calc(var(--safe-bottom,0px)-14px))]',
           virtualKeyboardVisible() && 'pb-(--mobile-chrome-gutter)',
           hiddenByMenu() && 'invisible'
         )}

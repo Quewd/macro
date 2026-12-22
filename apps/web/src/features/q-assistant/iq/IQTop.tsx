@@ -18,8 +18,8 @@ import { createIQLookChoice } from './look-store';
 const [owners, setOwners] = createSignal<symbol[]>([]);
 
 /**
- * iQ at the top center of its thread, floating over the conversation, its
- * name under it and `children` (its word bubble) beside. It listens while the
+ * iQ at the top center of its thread, floating over the conversation, with no
+ * name under it (Eric 2026-12-21) and `children` (its word bubble) beside. It listens while the
  * mic is open, types while a reply is being written, talks while a reply is
  * spoken. A click (or "Customize iQ" in iQ's menu) opens its panel: pick a
  * character, then a style, saved for this person.
@@ -65,12 +65,6 @@ export function IQTop(props: ParentProps) {
             state={activity()}
             class="size-22 touch:size-21"
           />
-          <span
-            data-iq-label
-            class="-mt-4 rounded-full bg-ink/20 px-4 py-1 text-[17px] font-semibold leading-6 text-ink touch:-mt-[15px] touch:flex touch:h-[37px] touch:min-w-[68px] touch:items-center touch:justify-center touch:py-0 shadow-[0_1px_3px_rgb(0_0_0/0.35)] ring-1 ring-ink/10 ring-inset backdrop-blur-md"
-          >
-            iQ
-          </span>
         </button>
         {props.children}
       </div>

@@ -15,7 +15,6 @@ import { setPickerOpen } from '@app/features/q-assistant/iq/composer-activity';
 import { IQTop } from '@app/features/q-assistant/iq/IQTop';
 import {
   qModelToApply,
-  qPoweredByModel,
 } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -41,8 +40,6 @@ import {
 import { useNavigatedFromJK } from '@components/app/useNavigatedFromJK';
 import { useHasPaidAccess } from '@core/auth/license';
 import { useBlockId } from '@core/block';
-import { ProviderIcon } from '@core/component/AI/component/ProviderIcon';
-import { modelLabel } from '@core/component/AI/constant/model-label';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { toast } from '@core/component/Toast/Toast';
@@ -107,12 +104,8 @@ import { Transcript } from './Transcript';
  * the title bar's side panel toggle, so it is not repeated.
  */
 function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
-  const { sessionId, turn, issue, metadata } = useAgentSession();
-  const hasPaidAccess = useHasPaidAccess();
+  const { sessionId, turn, issue } = useAgentSession();
   const sidePanel = useSidePanel();
-  // A model the person chose (or their own Claude or ChatGPT) stays theirs,
-  // named quietly here; iQ's own pick is not shown.
-  const poweredBy = () => qPoweredByModel(metadata()?.model, hasPaidAccess());
   const { openSettings } = useSettingsState();
   const { openWithSplit } = useSplitLayout();
   const running = () => {
@@ -164,15 +157,6 @@ function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
         icon: ClockCounterClockwiseIcon,
         action: () => sidePanel?.toggle(),
         condition: () => isTouchDevice() && !!sidePanel?.hasSections(),
-      },
-      {
-        label: () =>
-          t('qAssistant.poweredBy', { model: modelLabel(poweredBy() ?? '') }),
-        icon: () => (
-          <ProviderIcon model={poweredBy()} class="size-4 shrink-0" />
-        ),
-        action: () => {},
-        condition: () => poweredBy() !== undefined,
       },
     ],
   };
@@ -323,7 +307,7 @@ function AgentBlockContent(props: {
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
   const persistentFloating = () => activityFlag().enabled;
-  // The thread starts below iQ and its name: on a phone iQ sits on the title
+  // The thread starts below iQ: on a phone iQ sits on the title
   // bar's row, so that is the bar plus the part of iQ below it.
   const splitPanel = useSplitPanel();
   const heroClearance = () =>

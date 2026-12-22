@@ -31,17 +31,17 @@ function tumble(element: HTMLElement) {
   });
 }
 
-/** How far down iQ reaches from the top of its thread, name included. */
-export const Q_HERO_CLEARANCE = 112;
+/** How far down iQ reaches from the top of its thread. */
+export const Q_HERO_CLEARANCE = 96;
 
 /**
  * On a phone iQ sits on the title bar's row at ChatGPT's measured size (56px
- * wide, its top level with the header buttons' tops, its 37px name overlapping
- * its foot), and messages rest this far below the bar: 12px under the name.
+ * wide, its top level with the header buttons' tops), and messages rest this
+ * far below the bar, at least 12px under its foot.
  * With no top safe area (a browser tab) iQ stops 4px under the screen's edge
  * and reaches Q_HERO_CLEARANCE down, as on the desktop.
  */
-export const Q_HERO_BELOW_HEADER = 52;
+export const Q_HERO_BELOW_HEADER = 20;
 
 /**
  * Runs the thread behind the title bar, to the very top of its split, for as
@@ -93,12 +93,11 @@ export function QHero(props: { mark?: JSX.Element }) {
     <>
       <div
         ref={follow}
-        // On a phone the page colour runs solid under the header's buttons
-        // and fades out under iQ's name, as ChatGPT's does: the buttons and
-        // iQ sit above it, the messages scroll away beneath it.
+        // On a phone the shared top fade (MobileTopEdgeFade) does this job;
+        // this stays in the layout, unpainted, because iQ is centered by it.
         data-q-wash=""
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-0 z-1 h-40 bg-linear-to-b from-scrim/30 via-scrim/10 to-transparent touch:h-[calc(var(--safe-top,0px)+var(--mobile-header-button-size)+1.5rem)] touch:from-surface touch:from-55% touch:via-surface/70 touch:via-75%"
+        class="pointer-events-none absolute inset-x-0 top-0 z-1 h-40 bg-linear-to-b from-scrim/30 via-scrim/10 to-transparent touch:bg-none"
       />
       {/* Over the title bar, which would otherwise take iQ's clicks. */}
       <Show when={panel?.panelRef()} fallback={<Hero mark={props.mark} />}>

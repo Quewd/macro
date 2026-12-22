@@ -57,18 +57,25 @@ export function viewportOrientation(
  * a field is focused or the keyboard is known to be up, never from a shrink
  * as big as a keyboard, and, once a keyboard has been seen, not until the
  * viewport is back at or under the gap it had: the last frames of a keyboard
- * closing after a blur are not taken for the gap.
+ * closing after a blur are not taken for the gap. A `settled` reading, taken
+ * once nothing has moved for a moment, is the gap whatever came before: a
+ * dialog, the microphone or a voice message can change it while a field has
+ * focus and no keyboard ever closes (Eric's iPhone, 2026-12-21).
  */
 export function learnRestingGap(
   gaps: RestingGaps,
   orientation: ViewportOrientation,
   measured: number,
-  state: { editing: boolean; keyboardVisible: boolean }
+  state: { editing: boolean; keyboardVisible: boolean; settled?: boolean }
 ): RestingGaps {
   if (state.editing || state.keyboardVisible || measured > KEYBOARD_MIN_INSET) {
     return gaps.keyboardSeen ? gaps : { ...gaps, keyboardSeen: true };
   }
-  if (gaps.keyboardSeen && measured > restingGapFor(gaps, orientation)) {
+  if (
+    !state.settled &&
+    gaps.keyboardSeen &&
+    measured > restingGapFor(gaps, orientation)
+  ) {
     return gaps;
   }
   if (gaps[orientation] === measured && !gaps.keyboardSeen) return gaps;

@@ -19,7 +19,7 @@ import {
 import { isEditableInput } from '@core/util/isEditableInput';
 import { isPlatform } from '@core/util/platform';
 import { isIOS } from '@solid-primitives/platform';
-import { onCleanup, onMount } from 'solid-js';
+import { createEffect, onCleanup, onMount } from 'solid-js';
 
 const ACTIVE_ELEMENT_POLL_INTERVAL_MS = 1000;
 
@@ -177,6 +177,9 @@ export function useAppSquishHandlers() {
   }
 }
 
+/** Longer than a keyboard's closing animation. */
+const RESTING_GAP_SETTLE_MS = 600;
+
 /**
  * The phone website, any OS (iOS Safari, Android Chrome): the browser overlays
  * the keyboard on the layout, and only `visualViewport` shrinks. Publish the
@@ -197,7 +200,7 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
   // rest for each orientation and shared, it is added back so the keyboard
   // alone moves the frame and the floating composer.
   let restingGaps: RestingGaps = {};
-  const noteRestingGap = () => {
+  const noteRestingGap = (settled = false) => {
     const orientation = viewportOrientation(
       window.innerWidth,
       window.innerHeight
@@ -209,9 +212,32 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
       {
         editing: isEditableInput(document.activeElement) === true,
         keyboardVisible: virtualKeyboardVisible(),
+        settled,
       }
     );
     setRestingKeyboardGap(restingGapFor(restingGaps, orientation));
+  };
+  // After a keyboard closes, an installed iOS app keeps reporting `dvh` a
+  // status bar short, so the app frame ended early and left a bare block under
+  // the composer (Eric's iPhone, 2026-12-21). While that gap is known, size
+  // the frame to the page itself.
+  const syncRestingHeight = () => {
+    const gap = restingKeyboardGap();
+    if (!options.squishDvh || virtualKeyboardVisible()) return;
+    document.documentElement.style.setProperty(
+      '--dvh',
+      gap > 0 ? `${(window.innerHeight * 0.01).toFixed(4)}px` : '1dvh'
+    );
+  };
+  createEffect(syncRestingHeight);
+  // Read again once the viewport and focus have been still for a moment.
+  let settleTimeoutId: number | undefined;
+  const noteWhenSettled = () => {
+    window.clearTimeout(settleTimeoutId);
+    settleTimeoutId = window.setTimeout(
+      () => noteRestingGap(true),
+      RESTING_GAP_SETTLE_MS
+    );
   };
   const restingGap = () => restingKeyboardGap();
 
@@ -262,6 +288,7 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
 
   const handleViewportChange = () => {
     noteRestingGap();
+    noteWhenSettled();
     const inset = layoutKeyboardInset();
     const editable = isEditableInput(document.activeElement);
 
@@ -278,7 +305,10 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
       return;
     }
 
-    if (!editable) return;
+    if (!editable) {
+      syncRestingHeight();
+      return;
+    }
 
     const shrankSinceFocus =
       options.squishDvh &&
@@ -308,6 +338,7 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
   };
 
   const handleFocusOut = (e: FocusEvent) => {
+    noteWhenSettled();
     if (!(e.target instanceof Element) || !isEditableInput(e.target)) return;
 
     if (!e.relatedTarget) {
@@ -334,8 +365,11 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
     window.visualViewport?.addEventListener('scroll', handleViewportChange);
     document.addEventListener('focusin', handleFocusIn, { capture: true });
     document.addEventListener('focusout', handleFocusOut, { capture: true });
+    document.addEventListener('visibilitychange', noteWhenSettled);
 
     onCleanup(() => {
+      window.clearTimeout(settleTimeoutId);
+      document.removeEventListener('visibilitychange', noteWhenSettled);
       clearDeferredReset();
       activeElementPolling.stop();
       window.visualViewport?.removeEventListener(
