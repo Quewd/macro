@@ -29,7 +29,10 @@ import { MacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMc
 import { AiUsageLimitDialog } from '@app/features/paywall/AiUsageLimitDialog';
 import { observeAiUsageLimitMutations } from '@app/features/paywall/ai-usage-limit-handling';
 import { observeRoutineLimitMutations } from '@app/features/paywall/routine-limit-handling';
-import { MobileSettingsProvider } from '@app/features/settings/context/mobile-settings';
+import {
+  MobileSettingsProvider,
+  useMobileSettings,
+} from '@app/features/settings/context/mobile-settings';
 import { NativeShareSheet } from '@app/features/sharing/native-share-sheet/NativeShareSheet';
 import { StatusBanner } from '@app/features/system-status/components/StatusBanner';
 import { useBannerStatus } from '@app/features/system-status/primitives/use-banner-status';
@@ -80,6 +83,7 @@ import {
   Show,
   Suspense,
 } from 'solid-js';
+import { MobileSettingsSheet } from '../../routes/lazy-route-views';
 import { BundleUpdateProgressBar } from './BundleUpdateProgressBar';
 import { ConnectionBanner } from './ConnectionBanner';
 import { DesktopTitleBar } from './DesktopTitleBar';
@@ -126,10 +130,6 @@ const PropertyEditorModal = lazyNamed(
 const MobileWebMenu = lazyNamed(
   () => import('./mobile/MobileWebMenu'),
   'MobileWebMenu'
-);
-const MobileSettings = lazyNamed(
-  () => import('@app/features/settings/MobileSettings'),
-  'MobileSettings'
 );
 // The CRM create dialogs pull in the database views and table model.
 const CreateCompanyModal = lazyNamed(
@@ -282,6 +282,10 @@ export function AppChrome(props: ParentProps) {
     () => contactCreation.target() !== undefined
   );
   const mergeDialogUsed = hasOpened(recordMerge.open);
+  // The phone settings sheet's code (every settings page, about 400 KB) loads
+  // on first open, not with the first screen; the app warms it once idle.
+  const mobileSettings = useMobileSettings();
+  const mobileSettingsUsed = hasOpened(mobileSettings.open);
 
   return (
     <SidebarVisibilityContext.Provider value={sidebarVisible}>
@@ -400,9 +404,9 @@ export function AppChrome(props: ParentProps) {
         <Suspense>
           <UserCardDrawer />
         </Suspense>
-        <Show when={isMobile()}>
+        <Show when={isMobile() && mobileSettingsUsed()}>
           <Suspense>
-            <MobileSettings />
+            <MobileSettingsSheet />
           </Suspense>
         </Show>
         {/* Search owns its filters at the top; suppress background composers. */}
