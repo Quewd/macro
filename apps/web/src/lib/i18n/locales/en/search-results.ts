@@ -1,4 +1,23 @@
 export default {
+  // A recent item with no name, by what it is: "Untitled document".
+  untitledAgentSession: 'Untitled session',
+  untitledCalendarEvent: 'Untitled event',
+  untitledCall: 'Untitled Qonnect',
+  untitledChannel: 'Untitled conversation',
+  untitledChannelMessage: 'Untitled message',
+  untitledChannelThread: 'Untitled thread',
+  untitledChat: 'Untitled chat',
+  untitledCrmCompany: 'Unnamed company',
+  untitledCrmContact: 'Unnamed contact',
+  untitledDatabase: 'Untitled database',
+  untitledDocument: 'Untitled document',
+  untitledTask: 'Untitled task',
+  untitledEmail: 'No subject',
+  untitledForm: 'Untitled form',
+  untitledInitiative: 'Untitled project',
+  untitledProject: 'Untitled project',
+  untitledRoutine: 'Untitled routine',
+  untitledItem: 'Untitled item',
   // Section headings in a list's search results.
   featuredResults: 'Featured Results',
   bestMatches: 'Best Matches',
@@ -21,7 +40,7 @@ export default {
   noResultsFor: 'No results for “{{query}}”',
   documentation: 'Documentation',
   noResultsHint:
-    'Search across messages, documents, Quews, and more. Try a different query or broaden your filters.',
+    'Search across messages, documents, tasks, and more. Try a different query or broaden your filters.',
   waitsLeftOut: 'Words after a minus are left out. Add a word to search for.',
   waitsSender: 'A search by sender needs a word to search for.',
   waitsUnfinished: 'Finish the filter, or add a word to search for.',

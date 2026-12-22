@@ -541,7 +541,7 @@ export function TaskList(props: TaskListProps) {
                       when={props.errorContent !== undefined}
                       fallback={
                         <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
-                          <span>Quews couldn’t be loaded.</span>
+                          <span>Tasks couldn’t be loaded.</span>
                           <Button
                             variant="secondary"
                             size="sm"

@@ -9,7 +9,9 @@ export function MobileCreateButton(props: {
   onClick: () => void;
 }) {
   return (
-    <MobileDockIsland class="shrink-0">
+    // One shape: the island takes the button's rounded rectangle, so its rim
+    // never draws a pill around (or inside) the button.
+    <MobileDockIsland class="shrink-0 rounded-control">
       <button
         type="button"
         aria-label={props.ariaLabel ?? props.label}

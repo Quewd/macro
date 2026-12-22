@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
 import {
+  lightsSidebarRow,
   NAV_DOCK_IDS,
   NAV_RAIL_IDS,
   NAV_SECTIONS,
@@ -79,5 +80,51 @@ describe('nav map items', () => {
       section: 'quew',
       back: 'tasks',
     });
+  });
+});
+
+describe('lightsSidebarRow', () => {
+  it('lights a row for its own page, its views and items opened in it', () => {
+    expect(lightsSidebarRow('home', 'home')).toBe(true);
+    expect(lightsSidebarRow('tasks', 'tasks')).toBe(true);
+    expect(lightsSidebarRow('tasks', 'projects')).toBe(true);
+    expect(lightsSidebarRow('tasks', 'task')).toBe(true);
+    expect(lightsSidebarRow('channels', 'channel')).toBe(true);
+    expect(lightsSidebarRow('documents', 'folders')).toBe(true);
+    expect(lightsSidebarRow('documents', 'document')).toBe(true);
+  });
+
+  it('lights the row an opened item came from, and no other', () => {
+    expect(lightsSidebarRow('mail', 'email')).toBe(true);
+    expect(lightsSidebarRow('channels', 'email')).toBe(false);
+    expect(lightsSidebarRow('companies', 'company')).toBe(true);
+    expect(lightsSidebarRow('documents', 'company')).toBe(false);
+  });
+
+  it('lights no row for a page that has none (audit #5)', () => {
+    for (const page of [
+      'calendar',
+      'booking-links',
+      'activity',
+      'recent',
+      'for-you',
+    ]) {
+      expect(lightsSidebarRow('home', page)).toBe(false);
+    }
+    expect(lightsSidebarRow('documents', 'companies')).toBe(false);
+    expect(lightsSidebarRow('documents', 'company')).toBe(false);
+    expect(lightsSidebarRow('tasks', 'reviews')).toBe(false);
+    expect(lightsSidebarRow('channels', 'mail')).toBe(false);
+    const rails = [
+      'home',
+      'tasks',
+      'explore',
+      'quips',
+      'channels',
+      'documents',
+    ];
+    for (const page of ['orders', 'routines', 'search']) {
+      expect(rails.some((rail) => lightsSidebarRow(rail, page))).toBe(false);
+    }
   });
 });

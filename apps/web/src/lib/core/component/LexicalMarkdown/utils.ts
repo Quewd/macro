@@ -1392,6 +1392,57 @@ const $singleLineNode = (node: ElementNode): ElementNode | null => {
   return p;
 };
 
+const CUT_LINE_TAIL = /[\s,;:\u2013\u2014-]+$/;
+
+/**
+ * A line cut short of the message ends on a word and an ellipsis, never on
+ * the comma or colon that led into the rest: "Hey @name…", not "Hey @name,".
+ */
+export function $endCutLine(line: ElementNode) {
+  // A list's line is its one item; text appended to the list itself would
+  // become a new bullet holding only the ellipsis.
+  const lastItem = $isListNode(line) ? line.getLastChild() : null;
+  const target = $isElementNode(lastItem) ? lastItem : line;
+  let last = target.getLastDescendant();
+  while ($isTextNode(last)) {
+    const trimmed = last.getTextContent().replace(CUT_LINE_TAIL, '');
+    if (trimmed) {
+      last.setTextContent(trimmed);
+      break;
+    }
+    const previous = $previousLeaf(last, target);
+    $removeWithEmptyParents(last, target);
+    last = previous;
+  }
+  target.append($createTextNode('\u2026'));
+}
+
+/** The leaf before `node` inside `root`, stepping out of links and marks. */
+function $previousLeaf(node: LexicalNode, root: ElementNode) {
+  let current: LexicalNode | null = node;
+  while (current && !current.is(root)) {
+    const sibling: LexicalNode | null = current.getPreviousSibling();
+    if (sibling) {
+      return $isElementNode(sibling)
+        ? (sibling.getLastDescendant() ?? sibling)
+        : sibling;
+    }
+    current = current.getParent();
+  }
+  return null;
+}
+
+/** Removes `node`, then any element it leaves empty, up to `root`. */
+function $removeWithEmptyParents(node: LexicalNode, root: ElementNode) {
+  let parent = node.getParent();
+  node.remove();
+  while (parent && !parent.is(root) && parent.getChildrenSize() === 0) {
+    const next = parent.getParent();
+    parent.remove();
+    parent = next;
+  }
+}
+
 /** A one-line preview has no room for a card with its own controls. */
 function $replaceAccountManagerCardsWithText(parent: ElementNode) {
   for (const child of parent.getChildren()) {
@@ -1408,6 +1459,7 @@ export function forceSingleLine(editor: LexicalEditor) {
     () => {
       const root = $getRoot();
       const rootChildren = root.getChildren();
+      const fullText = root.getTextContent().trim();
 
       let firstChild: ElementNode | null = null;
 
@@ -1424,6 +1476,9 @@ export function forceSingleLine(editor: LexicalEditor) {
       if (firstChild) {
         root.append(firstChild);
         $replaceAccountManagerCardsWithText(firstChild);
+        if (firstChild.getTextContent().trim().length < fullText.length) {
+          $endCutLine(firstChild);
+        }
       } else {
         root.append($createParagraphNode().append($createTextNode('')));
       }

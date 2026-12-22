@@ -8,6 +8,8 @@ export function LoginCard(props: {
   compact: boolean;
   /** The agent signup page names what it creates. */
   agentSignup?: boolean;
+  /** Sign-in offers sign-up to a visitor without an account. */
+  onSignUp?: () => void;
   children: JSX.Element;
 }) {
   return (
@@ -32,6 +34,21 @@ export function LoginCard(props: {
         >
           {props.children}
         </div>
+        <Show when={props.onSignUp}>
+          {(signUp) => (
+            <p class="mt-6 text-sm leading-6 text-ink-muted">
+              New to Quewd?{' '}
+              <button
+                type="button"
+                data-login-sign-up=""
+                class="rounded-sm text-ink underline underline-offset-2 transition-colors hover:text-ink-muted focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink-muted"
+                onClick={() => signUp()()}
+              >
+                Create an account
+              </button>
+            </p>
+          )}
+        </Show>
         <p class="mt-8 text-xs leading-5 text-ink-extra-muted [text-wrap:balance]">
           By continuing, you agree to our{' '}
           <a

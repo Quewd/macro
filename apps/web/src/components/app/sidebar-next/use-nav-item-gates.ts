@@ -8,6 +8,7 @@ import {
   enablePasswords,
   enableTasksReviews,
   enableWhatsappLinked,
+  LIST_PULL_REQUESTS,
 } from '@core/constant/featureFlags';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { type Accessor, createMemo } from 'solid-js';
@@ -35,7 +36,7 @@ export function useNavItemGates(): Accessor<NavItemGates> {
     showForYou: suggestions(),
     showCustomers: customers(),
     showCalls: ENABLE_CALLS,
-    showReviews: reviews().enabled,
+    showReviews: LIST_PULL_REQUESTS && reviews().enabled,
     showActivity: activity(),
     // Passwords is a team vault: no team, no entry at all.
     showPasswords:

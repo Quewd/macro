@@ -29,7 +29,7 @@ export const actionLabels: Record<Intent, string> = {
   search: 'Search Quewd',
   email: 'Send email',
   note: 'Create note',
-  task: 'Create Quew',
+  task: 'Create task',
   calendar: 'Create event',
   message: 'Send message',
 };

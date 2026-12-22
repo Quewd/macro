@@ -9,7 +9,7 @@ export default {
   email: 'Email',
   chat: 'Chat',
   channels: 'Channels',
-  tasks: 'quewd',
+  tasks: 'quewd.',
   explore: 'Explore',
   quips: 'Quips',
   calendar: 'Calendar',
@@ -104,6 +104,7 @@ export default {
   // App update
   updateAvailable: 'Update available',
   updateNewVersionTitle: 'New version available',
+  updateNewVersionShort: 'New version ready',
   updateWebDescription:
     'A new version of Quewd is ready. Reload the page to use it.',
   updateWebFailedLoadDescription:

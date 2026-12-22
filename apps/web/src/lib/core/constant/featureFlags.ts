@@ -495,6 +495,12 @@ export const ENABLE_GRAPHQL_BACKFILL = defineFlag({
 
 export const ENABLE_CALLS = true;
 
+/**
+ * Pull requests (/app/reviews) is a developer tool: no sidebar row, dock pill
+ * or apps-list entry offers it. Its address still opens it for those who use it.
+ */
+export const LIST_PULL_REQUESTS = false;
+
 // Emergency stop for CRM contact results in @ mentions and Command K/mobile
 // name searches. Companies and Quewd users remain searchable. Off until
 // PostHog enables it; override with VITE_DISABLE_CRM_CONTACT_SEARCH.

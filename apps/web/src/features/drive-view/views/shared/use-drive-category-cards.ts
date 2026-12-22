@@ -139,9 +139,11 @@ export function useDriveCategoryCards() {
         label: t('drive.sidebarClients'),
         count: clientCount(),
         onOpen: () => {
+          // The Clients folder when there is one (its own address and
+          // title), else the empty Clients list.
           if (imported.openClients()) return;
           setAssetsSideView(undefined);
-          state.openRootFiles();
+          state.openClientsList();
         },
       },
       {
@@ -150,7 +152,7 @@ export function useDriveCategoryCards() {
         count: projectCount(),
         onOpen: () => {
           setAssetsSideView(undefined);
-          state.openRootFiles();
+          state.openProjects();
         },
       },
       {

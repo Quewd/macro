@@ -36,7 +36,7 @@ import {
   ViewSidebarCloseButton,
   ViewSidebarToggle,
 } from './ViewNavigationControls';
-import { useViewFilterOpener } from './view-filter-opener';
+import { useMenuHasFilter, useViewFilterOpener } from './view-filter-opener';
 import { useInNavigationPanel, ViewShellContext } from './view-shell-context';
 
 const SidebarViewContext = createContext<{ view: () => string | undefined }>();
@@ -107,6 +107,7 @@ function Header(
   const [open, setOpen] = createSignal(false);
   const searchOpen = () => local.searchOpen ?? open();
   const pageFilter = useViewFilterOpener();
+  const menuHasFilter = useMenuHasFilter();
   let searchArea: HTMLDivElement | undefined;
   let searchButton: HTMLButtonElement | undefined;
   const closeSearch = () => {
@@ -146,7 +147,14 @@ function Header(
   const ListControls = () => (
     <>
       {local.actions}
-      <Show when={!isTouchDevice() && !('actions' in props) && pageFilter?.()}>
+      <Show
+        when={
+          !isTouchDevice() &&
+          !('actions' in props) &&
+          !menuHasFilter() &&
+          pageFilter?.()
+        }
+      >
         {(open) => (
           <Control
             aria-label={t('viewMenus.filterList')}

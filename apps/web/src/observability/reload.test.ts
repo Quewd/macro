@@ -24,12 +24,14 @@ it('persists intent before native IPC and reloads only after acknowledgement', a
       })
   );
   const app = await import('./reload');
-  app.reloadApp('user_recovery');
-  app.reloadApp('logout');
+  app.reloadApp('failed_load_recovery');
+  app.reloadApp('cache_replaced_automatic');
   expect(reload).not.toHaveBeenCalled();
   expect(sendNativeDiagnostic).toHaveBeenCalledOnce();
   const intent = app.consumeReloadIntent();
-  expect(intent).toMatchObject({ requested_reload_reason: 'user_recovery' });
+  expect(intent).toMatchObject({
+    requested_reload_reason: 'failed_load_recovery',
+  });
   expect(intent?.requested_reload_id).toHaveLength(36);
   expect(app.consumeReloadIntent()).toBeUndefined();
   acknowledge?.();
@@ -74,4 +76,26 @@ it('does not delay an automatic reload beyond the synchronous idle decision', as
   expect(app.consumeReloadIntent()?.requested_reload_reason).toBe(
     'cache_replaced_automatic'
   );
+});
+
+it('a Reload pressed after a reload the browser dropped still reloads', async () => {
+  const app = await import('./reload');
+  app.reloadApp('cache_replaced_automatic', 1_000);
+  await Promise.resolve();
+  expect(reload).toHaveBeenCalledOnce();
+  // The page was frozen in the background and never unloaded: the person
+  // presses Reload a minute later.
+  app.reloadApp('update_accepted', 61_000);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(reload).toHaveBeenCalledTimes(2);
+  // A person's press goes through even right after an automatic reload.
+  app.reloadApp('cache_replaced_automatic', 70_000);
+  app.reloadApp('user_recovery', 70_100);
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+  expect(reload).toHaveBeenCalledTimes(4);
+  // Automatic reloads asked again within a moment are one.
+  app.reloadApp('failed_load_recovery', 70_200);
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+  expect(reload).toHaveBeenCalledTimes(4);
 });

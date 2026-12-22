@@ -353,6 +353,7 @@ export function AppChrome(props: ParentProps) {
           <StatusBanner {...status()} onDismiss={dismissSystemStatus} />
         )}
       </Show>
+      <div class="ios-edge-strip" data-ios-edge-strip="" aria-hidden="true" />
       {/* The banner already sits below the status bar on touch devices. */}
       <div
         class="min-h-0 flex-1 flex"

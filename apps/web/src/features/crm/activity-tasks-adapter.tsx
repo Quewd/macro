@@ -101,7 +101,7 @@ function ActivityTasksBody(props: {
         }
       >
         <ViewCreateButton
-          aria-label="New Quew"
+          aria-label="New task"
           onClick={() => props.onCreateTask()}
         />
       </Show>
@@ -130,7 +130,7 @@ function ActivityTasksBody(props: {
           menu={<TasksControlsMenu />}
         >
           <ViewCreateButton
-            aria-label="New Quew"
+            aria-label="New task"
             onClick={() => props.onCreateTask()}
           />
           <ListHeaderSearch
@@ -144,10 +144,10 @@ function ActivityTasksBody(props: {
       </Show>
       <div class="min-h-0 flex-1">
         <TasksContent
-          loadingContent={<CrmListSkeleton label="Loading Quews" />}
+          loadingContent={<CrmListSkeleton label="Loading tasks" />}
           errorContent={
             <CrmListError
-              title="Quews couldn’t be loaded."
+              title="Tasks couldn’t be loaded."
               onRetry={() => source.refresh()}
             />
           }
@@ -164,7 +164,7 @@ function ActivityTasksBody(props: {
                 title="No tasks linked yet"
                 graphic={EmptyStateTasksGraphic}
                 description="Create a task and choose a company or person to keep your follow-ups here."
-                action={{ label: 'New Quew', onClick: props.onCreateTask }}
+                action={{ label: 'New task', onClick: props.onCreateTask }}
               />
             )
           }

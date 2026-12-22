@@ -1,3 +1,4 @@
+import { agentDisplayName, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 import { match } from 'ts-pattern';
 import type { UnifiedNotification } from './types';
 
@@ -40,7 +41,7 @@ export function getNotificationSenderFallbackName(
 
   return match(notification.notification_metadata.tag)
     .with('new_email', () => content?.sender ?? undefined)
-    .with('ai_response', () => 'Quewd agent')
+    .with('ai_response', () => MACRO_AGENT_NAME)
     .with('routine_run_finished', () => content?.routineName)
     .with('agent_sign_in_expiry', () => content?.computerName)
     .with('computer_setup', () => content?.agent?.name ?? content?.computerName)
@@ -48,14 +49,13 @@ export function getNotificationSenderFallbackName(
       'ping',
       () => content?.agent?.name ?? notification.sender_id ?? undefined
     )
-    .with(
-      'agent_session_settled',
-      'agent_session_waiting_for_input',
-      () => content?.botName
+    .with('agent_session_settled', 'agent_session_waiting_for_input', () =>
+      agentDisplayName(content?.botName ?? undefined)
     )
     .with(
       'agent_session_mentioned',
-      () => content?.mentionedBy ?? content?.botName
+      () =>
+        content?.mentionedBy ?? agentDisplayName(content?.botName ?? undefined)
     )
     .with(
       'channel_message_send',

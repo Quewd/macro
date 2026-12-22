@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   pass: (props: { children?: JSX.Element }) => props.children,
   selectedId: (): string | undefined => undefined,
   rows: (): ChannelEntity[] => [],
+  poolRows: (): ChannelEntity[] => [],
   mobileLayout: (): boolean => false,
   touch: (): boolean => false,
   selectChannel: vi.fn<
@@ -79,7 +80,7 @@ vi.mock('./primitives/teammate-dms', () => ({
   chatListSources: (sources: unknown) => sources,
 }));
 vi.mock('./queries/channel-list-search-pool', () => ({
-  useChannelListSearchPool: () => () => [],
+  useChannelListSearchPool: () => () => mocks.poolRows(),
 }));
 vi.mock('./components/rail/next/channel-discovery-source', () => ({
   createSectionSearchSource: (options: { recent: () => ChannelsDataSource }) =>
@@ -211,6 +212,7 @@ vi.mock('./components/ChannelsMobileView', () => ({
   ChannelsMobileView: (props: {
     source: ChannelsDataSource;
     pinned: readonly ChannelEntity[];
+    extraChannels?: readonly ChannelEntity[];
     searchQuery: string;
     openPreview?: (channel: ChannelEntity) => boolean;
   }) => (
@@ -218,6 +220,7 @@ vi.mock('./components/ChannelsMobileView', () => ({
       data-testid="mobile-channels"
       data-query={props.searchQuery}
       data-pinned={props.pinned.map((channel) => channel.id).join(',')}
+      data-extra={(props.extraChannels ?? []).map((c) => c.id).join(',')}
     >
       <For each={props.source.items()}>
         {(channel) => (
@@ -233,6 +236,7 @@ vi.mock('./components/rail/next/mobile/MobileSectionsView', () => ({
   MobileSectionsView: (props: {
     sources: { recents: ChannelsDataSource };
     pinned: readonly ChannelEntity[];
+    quietFavorites?: readonly ChannelEntity[];
     openPreview?: (channel: ChannelEntity) => boolean;
   }) => (
     <div
@@ -240,6 +244,7 @@ vi.mock('./components/rail/next/mobile/MobileSectionsView', () => ({
       data-sections="true"
       data-query=""
       data-pinned={props.pinned.map((channel) => channel.id).join(',')}
+      data-extra={(props.quietFavorites ?? []).map((c) => c.id).join(',')}
     >
       <For each={props.sources.recents.items()}>
         {(channel) => (
@@ -629,27 +634,33 @@ describe('mobile dock search wiring', () => {
     expect(screen.getByTestId('mobile-channels').dataset.query).toBe('');
   });
 
-  it.each([
-    { sectionsEnabled: true, expected: 'g,f,e,d,c,b,a' },
-    { sectionsEnabled: false, expected: 'g,f,e,d,c,b' },
-  ])(
-    'preserves favorite order with sections enabled: $sectionsEnabled',
-    ({ sectionsEnabled, expected }) => {
+  // Audit #30: the phone lists every conversation in one list, as the
+  // desktop does, with no favorite tiles above it.
+  it.each([true, false])(
+    'shows no favorite tiles above the phone list with sections enabled: %s',
+    (sectionsEnabled) => {
       mocks.mobileLayout = () => true;
       mocks.sectionsEnabled = () => sectionsEnabled;
-      setRows(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => row(id)));
-      mocks.favoriteIds = () => ['g', 'missing', 'f', 'e', 'd', 'c', 'b', 'a'];
+      setRows(['a', 'b', 'c'].map((id) => row(id)));
+      mocks.favoriteIds = () => ['c', 'b'];
       render(() => <ChannelsView />);
-      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe(
-        expected
-      );
+      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe('');
+    }
+  );
 
-      setRows(
-        ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'missing'].map((id) => row(id))
-      );
-      expect(screen.getByTestId('mobile-channels').dataset.pinned).toBe(
-        sectionsEnabled ? 'g,missing,f,e,d,c,b,a' : 'g,missing,f,e,d,c'
-      );
+  // Review of #30: a favorite with no recent message is not in Recents; the
+  // phone list still shows it, as the desktop list does.
+  it.each([true, false])(
+    'keeps favorites with no recent messages in the phone list with sections enabled: %s',
+    (sectionsEnabled) => {
+      mocks.mobileLayout = () => true;
+      mocks.sectionsEnabled = () => sectionsEnabled;
+      setRows(['a', 'b'].map((id) => row(id)));
+      mocks.poolRows = () => ['a', 'b', 'quiet'].map((id) => row(id));
+      mocks.favoriteIds = () => ['quiet', 'b'];
+      render(() => <ChannelsView />);
+      expect(screen.getByTestId('mobile-channels').dataset.extra).toBe('quiet');
+      mocks.poolRows = () => [];
     }
   );
 });

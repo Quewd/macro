@@ -284,7 +284,7 @@ export function DriveRedesignMobileItemSheet(props: {
                                 }
                               >
                                 <StarFillIcon
-                                  class="size-5 shrink-0 text-warning"
+                                  class="size-5 shrink-0 text-accent"
                                   aria-hidden="true"
                                 />
                               </Show>

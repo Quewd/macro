@@ -33,7 +33,7 @@ function TaskChipButton(props: {
     <button
       type="button"
       data-agent-task={props.taskId}
-      title={props.title ?? 'Open Quew'}
+      title={props.title ?? 'Open task'}
       {...navHandlers}
     >
       <ChipShell>

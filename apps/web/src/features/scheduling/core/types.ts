@@ -120,6 +120,8 @@ export type SchedulingScope = {
   canEdit: boolean;
   /** May cancel, reschedule, and record attendance for any host's bookings. */
   canManageBookings: boolean;
+  /** A group with no one but the viewer: kept, but the owner picker hides. */
+  solo?: boolean;
 };
 export type SchedulingMember = { id: string; name: string; email: string };
 export type BookingAttendance =

@@ -46,7 +46,6 @@ export function DriveCategoryCards(props: {
                 <ImportedCategoryRow
                   testId={`drive-category-${card.id}`}
                   name={card.label}
-                  count={card.count}
                   created={card.createdAt}
                   onOpen={card.onOpen}
                 />

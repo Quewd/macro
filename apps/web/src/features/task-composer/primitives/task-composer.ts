@@ -656,12 +656,12 @@ export function createTaskComposer(
     ed && initializeEditorEmpty(ed);
   };
 
-  onMount(() => host.setDisplayName('New Quew'));
+  onMount(() => host.setDisplayName('New task'));
 
   registerHotkey({
     hotkey: 'cmd+enter',
     scopeId: composeHotkeyScope,
-    description: 'Create Quew',
+    description: 'Create task',
     keyDownHandler: () => {
       fireAndForget(createTask(), 'compose-task');
       return true;

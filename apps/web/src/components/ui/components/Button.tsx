@@ -33,8 +33,10 @@ const buttonFrames = {
   ),
   outline:
     'bg-transparent text-ink-muted border-border-secondary bg-none shadow-none',
+  // In the phone header's floating islands, enabled icons draw at full
+  // strength; disabled ones keep their muted colour.
   ghost:
-    'bg-button-tertiary-bg text-ink-muted border-transparent bg-none shadow-none',
+    'bg-button-tertiary-bg text-ink-muted in-data-header-island:not-disabled:not-data-disabled:text-ink border-transparent bg-none shadow-none',
   row: 'bg-button-tertiary-bg text-ink border-transparent bg-none shadow-none',
   danger: 'bg-button-danger-bg text-failure border-transparent shadow-button',
   'danger-ghost':
@@ -214,6 +216,13 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
     isBare && 'border-transparent bg-transparent shadow-none',
     !isBare && buttonFinishClasses(variant, finish),
     !isBare && finish === 'island' && islandFinishClasses(options.size),
+    // A ghost icon in a floating chrome island (the phone header's buttons)
+    // draws at full strength; disabled ones stay muted, and other variants
+    // keep their own ink.
+    !isBare &&
+      finish === 'island' &&
+      variant === 'ghost' &&
+      'not-disabled:not-data-disabled:text-ink',
     !isBare && options.keySize && `quewd-key-${options.keySize}`,
     options.fullWidth && 'w-full',
     controlCorners(options.class)

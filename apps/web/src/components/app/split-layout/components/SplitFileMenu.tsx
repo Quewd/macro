@@ -1014,7 +1014,8 @@ export function SplitFileMenu(props: SplitFileMenuProps) {
           ]
         : []),
       copyLinkOp(),
-      copyEntityIdOp(),
+      // A task's ID is for developers; its menu leaves it out (audit #21).
+      props.entityKind === 'task' ? undefined : copyEntityIdOp(),
       ...mapped,
     ].filter((op) => !!op);
   });

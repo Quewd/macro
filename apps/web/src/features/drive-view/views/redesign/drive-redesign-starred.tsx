@@ -70,7 +70,7 @@ function StarredRow(props: ResolvedFavorite) {
           );
         }}
       >
-        <StarFillIcon class="size-3.5 text-warning" aria-hidden="true" />
+        <StarFillIcon class="size-3.5 text-accent" aria-hidden="true" />
       </Button>
     </div>
   );
@@ -113,7 +113,7 @@ function StarredGridCard(props: ResolvedFavorite) {
             );
           }}
         >
-          <StarFillIcon class="size-3.5 text-warning" aria-hidden="true" />
+          <StarFillIcon class="size-3.5 text-accent" aria-hidden="true" />
         </Button>
       </div>
       <div class="flex flex-col gap-1 p-3">

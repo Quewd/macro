@@ -1,3 +1,4 @@
+import { t } from '@app/lib/i18n';
 import type { DirectoryChannel } from '@queries/channel/directory-core';
 import { directoryChannel } from '@queries/channel/tests/directory-channel';
 import {
@@ -7,8 +8,18 @@ import {
   screen,
   waitFor,
 } from '@solidjs/testing-library';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { TUTORIALS } from './catalog';
+import type { TutorialId } from './core/tutorial-id';
 import {
   TutorialPill,
   TutorialRow,
@@ -74,6 +85,53 @@ function useDevice(device_: {
   });
   window.dispatchEvent(new Event('resize'));
 }
+
+// The shipped catalog is empty (no Macro video anywhere, 2026-12-21). These
+// stand-in entries keep the entries, dialog and shelf covered for when Quewd
+// records its own videos.
+const SHIPPED = Object.keys(TUTORIALS);
+const FIXTURE_IDS: TutorialId[] = [
+  'mail',
+  'crm',
+  'github',
+  'docs',
+  'spreadsheets',
+  'databases',
+  'canvas',
+  'tasks',
+  'chat',
+  'calls',
+  'scheduling',
+  'calendar',
+  'home',
+  'whatsapp',
+  'agents',
+  'drive',
+];
+beforeAll(() => {
+  for (const id of FIXTURE_IDS) {
+    const key = (part: string) =>
+      `tutorials.${id}${part}` as Parameters<typeof t>[0];
+    TUTORIALS[id] = {
+      id,
+      title: t(key('Title')),
+      block: t(key('Block')),
+      snippet: t(key('Snippet')),
+      length: t(key('Length')),
+      videoUrl: `https://videos.example/${id}.mp4`,
+      posterUrl: `https://videos.example/${id}.jpg`,
+    };
+  }
+});
+afterAll(() => {
+  for (const id of FIXTURE_IDS) delete TUTORIALS[id];
+});
+
+describe('the shipped catalog', () => {
+  it('has no tutorial, so no "Watch tutorial" entry shows anywhere', () => {
+    expect(SHIPPED).toEqual([]);
+  });
+});
 
 const DESKTOP = { coarse: false, width: 1280, height: 800 };
 

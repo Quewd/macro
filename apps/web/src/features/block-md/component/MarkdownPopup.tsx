@@ -473,7 +473,7 @@ export function MarkdownPopup(props: {
   };
 
   // Opens the task composer on the highlighted snippet, as a channel
-  // message's "Create Quew" does, and can link the task after the snippet.
+  // message's "Create task" does, and can link the task after the snippet.
   const handleCreateTask = () => {
     if (convertsCheckboxes()) {
       handleConvertToTasks();

@@ -152,6 +152,7 @@ it('sends public GIF requests directly through the browser transport', async () 
   const browserFetch = globalThis.fetch;
   initializePlatformFetch(browser);
   vi.stubGlobal('fetch', native);
+  vi.stubEnv('VITE_KLIPY_API_KEY', 'test-key');
   try {
     await fetchTrendingGifs();
     await searchGifs('example');
@@ -159,6 +160,7 @@ it('sends public GIF requests directly through the browser transport', async () 
     expect(native).not.toHaveBeenCalled();
   } finally {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     initializePlatformFetch(browserFetch);
   }
 });

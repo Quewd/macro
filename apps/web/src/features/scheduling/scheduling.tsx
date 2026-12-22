@@ -19,6 +19,7 @@ import { copyBookingLink, schedulingLink } from './booking-link';
 import { bookingLinksSearch } from './booking-links-search';
 import { SchedulingProvider } from './context/scheduling-context';
 import { bookingLinkAgentSeed } from './core/booking-agent';
+import { schedulingScopes } from './core/scheduling-scopes';
 import type { SchedulingScope } from './core/types';
 import { useBookingAccounts } from './queries/booking-accounts';
 import {
@@ -58,28 +59,11 @@ export function SchedulingHost(props: ParentProps) {
     }
     return result;
   };
-  const scopes = (): SchedulingScope[] => {
-    const result: SchedulingScope[] = [
-      {
-        id: user.userId() ?? 'me',
-        name: 'Personal',
-        canEdit: true,
-        canManageBookings: true,
-      },
-    ];
-    const data = currentTeam();
-    if (data) {
-      const role = data.members.find((m) => m.user_id === user.userId())?.role;
-      result.push({
-        id: data.team.id,
-        name: data.team.name,
-        teamId: data.team.id,
-        canEdit: role !== undefined,
-        canManageBookings: role === 'admin' || role === 'owner',
-      });
-    }
-    return result;
-  };
+  const scopes = (): SchedulingScope[] =>
+    schedulingScopes({
+      userId: user.userId(),
+      team: currentTeam() ?? undefined,
+    });
   return (
     <SchedulingProvider
       value={{

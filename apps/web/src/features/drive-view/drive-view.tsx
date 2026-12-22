@@ -44,6 +44,7 @@ import {
 } from 'solid-js';
 import { DriveProvider } from './context/drive-context';
 import { DriveRedesignProvider } from './context/drive-redesign-context';
+import { resolveClientsRootId } from './core/asset-categories';
 import { driveFolderFilter, isDriveCreatorPreset } from './core/drive-filters';
 import {
   splitOwnedAndSharedFolders,
@@ -58,6 +59,8 @@ import {
 import { createDriveHostActions } from './drive-host-actions';
 import { DriveRedesignEntry } from './drive-redesign-entry';
 import { createDriveRedesignHost } from './drive-redesign-host';
+import { rememberedClientsRoot } from './primitives/client-folder-tasks-app';
+import { clientsListRedirect } from './primitives/clients-list';
 import { createDriveActiveSelection } from './primitives/drive-browse-state';
 import { createDriveInlineEdit } from './primitives/drive-inline-edit';
 import {
@@ -72,6 +75,7 @@ import {
 } from './primitives/drive-route-state';
 import { createDriveState } from './primitives/drive-state';
 import { createDriveViewPreferences } from './primitives/drive-view-preferences';
+import { createTrashMenuRegistry } from './primitives/trash-menu';
 import { useDriveAgents } from './primitives/use-drive-agents';
 import { createDriveDataSource } from './queries/drive-data-source';
 import { createDriveFolderContentsSource } from './queries/drive-folder-contents';
@@ -277,12 +281,37 @@ function DriveComposition(props: { route: DriveRouteState }) {
   const state = createDriveState({
     state: viewState,
     setState: view.setValue,
+    replaceState: (next) => view.update(next, { replace: true }),
     folders: sidebar.folders,
     list,
     showList: () => {
       navigation.clear();
     },
   });
+
+  // The Clients list stands in for the Clients folder until it exists; once it
+  // does (made from the list, the sidebar or elsewhere), open it in place.
+  createEffect(
+    on(
+      () => {
+        if (!isRedesignEnabled()) return undefined;
+        const current = view.value();
+        const location = current.location;
+        return clientsListRedirect({
+          rootView: current.rootView,
+          atOwnedRoot: location.kind === 'tab' && location.tab === 'owned',
+          clientsRootId: resolveClientsRootId(
+            splitOwnedAndSharedFolders(sidebar.folders(), userId()).owned,
+            userId(),
+            rememberedClientsRoot(userId())
+          ),
+        });
+      },
+      (clientsRootId) => {
+        if (clientsRootId) state.replaceWithFolder(clientsRootId);
+      }
+    )
+  );
 
   createOpenTracker('project', () => {
     const location = view.value().location;
@@ -386,6 +415,7 @@ function DriveComposition(props: { route: DriveRouteState }) {
     });
     const activeSelection = createDriveActiveSelection();
     let focusSearchHandler: (() => void) | undefined;
+    const trashMenuRegistry = createTrashMenuRegistry();
 
     const createFolderContents = (folderId: Accessor<string | null>) =>
       createDriveFolderContentsSource({
@@ -411,6 +441,7 @@ function DriveComposition(props: { route: DriveRouteState }) {
           today,
           createFolderContents,
           ...activeSelection,
+          ...trashMenuRegistry,
           focusSearch: () => focusSearchHandler?.(),
           registerFocusSearch: (handler) => {
             focusSearchHandler = handler;

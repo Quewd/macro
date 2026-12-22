@@ -94,6 +94,8 @@ export type CrmContext = {
     ): CrmQuery<ExcludedThreads>;
     query: CrmQuery<EmailPrivacy>;
     update: CrmMutation<EmailPrivacyChange, EmailPrivacy>;
+    /** Whether the person has connected an email account. */
+    hasMailbox: Accessor<boolean>;
   };
   createPipelines(teamId: Accessor<string | undefined>): PipelinesSource;
   createLastPipeline(): LastPipeline;

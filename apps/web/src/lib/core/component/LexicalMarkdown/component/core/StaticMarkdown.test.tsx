@@ -195,6 +195,55 @@ describe('static agent session previews', () => {
 });
 
 describe('display-only markdown previews', () => {
+  // Audit #27: a one-line preview of a longer message ends on a word and an
+  // ellipsis, never on the comma that led into the rest of it.
+  it('cuts a longer message at a word, without its trailing comma', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown
+          markdown={'Hey there,\n\nHere is the plan for Monday.'}
+          singleLine
+        />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.textContent).toBe('Hey there\u2026');
+    rendered.unmount();
+  });
+
+  it('ends a cut list on its one bullet, not a new one', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown markdown={'- a,\n- b'} singleLine />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.querySelectorAll('li')).toHaveLength(1);
+    expect(rendered.container.textContent).toBe('a\u2026');
+    rendered.unmount();
+  });
+
+  it('trims back past a link that held only punctuation', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown
+          markdown={'Hey, [\u2014](https://example.com)\n\nMore below.'}
+          singleLine
+        />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.textContent).toBe('Hey\u2026');
+    rendered.unmount();
+  });
+
+  it('leaves a one-line message whole', () => {
+    const rendered = render(() => (
+      <StaticMarkdownContext>
+        <StaticMarkdown markdown="Thanks," singleLine />
+      </StaticMarkdownContext>
+    ));
+    expect(rendered.container.textContent).toBe('Thanks,');
+    rendered.unmount();
+  });
+
   it('keeps formatted message text and mention names outside the inert subtree', () => {
     const [markdown, setMarkdown] = createSignal(
       'Review **the plan** with <m-document-mention>{"documentId":"plan-1","documentName":"Launch plan","blockName":"md","blockParams":{}}</m-document-mention>'

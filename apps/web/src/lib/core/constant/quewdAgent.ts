@@ -15,6 +15,19 @@ export const QUEWD_AGENT_PRINCIPAL_ID = `bot|${MACRO_AGENT_BOT_ID}`;
 /** Display name for Quewd. */
 export const MACRO_AGENT_NAME = 'iQ';
 
+/** Names the server may still store for the first-party agent. */
+const LEGACY_AGENT_NAMES = new Set(['Quewd', 'Quewd agent', 'Macro']);
+
+/**
+ * The agent's name as the app shows it: the first-party agent is "iQ"
+ * everywhere, whatever name a notification or bot row carries for it.
+ */
+export function agentDisplayName<T extends string | undefined>(name: T): T {
+  return (
+    name !== undefined && LEGACY_AGENT_NAMES.has(name) ? MACRO_AGENT_NAME : name
+  ) as T;
+}
+
 /**
  * User-facing name for Quewd's built-in harness (`in-memory` / `macro-inmem`).
  * Wire slugs stay as they are; this is only what the UI prints.

@@ -144,8 +144,11 @@ pub static CATALOG: LazyLock<Vec<CatalogRoutine>> = LazyLock::new(|| {
             instructions: "Set this task\u{2019}s priority to Urgent, High, Medium or Low from what it says.",
             affects_others: false,
             safe_default: true,
-            template: true,
-            suggest: true,
+            // Tasks show no priority (Eric 2026-12-19), so this is no longer
+            // offered as a template or a suggestion. It stays in the catalog
+            // so routines already made from it keep their template.
+            template: false,
+            suggest: false,
             example: true,
         },
         CatalogRoutine {

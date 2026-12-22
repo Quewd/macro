@@ -189,7 +189,7 @@ test('Tasks keeps its New task button; Notifications and Explore show no New', a
 }) => {
   const create = page.locator('[data-page-create]');
   await page.locator('[data-show-page="tasks"]').click();
-  await expect(create.getByRole('button', { name: 'New Quew' })).toBeVisible();
+  await expect(create.getByRole('button', { name: 'New task' })).toBeVisible();
   await shot(page, `page-create-tasks-${test.info().project.name}`);
 
   for (const view of ['notifications', 'explore'] as const) {
