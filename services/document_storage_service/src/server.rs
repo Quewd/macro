@@ -215,6 +215,9 @@ fn soup_consumer_restart_delay(consecutive_failures: u32) -> Duration {
 maybe_env_vars! {
     struct AppleBundleId;
     struct SnsApnsVoipPlatformArn;
+    /// `true` turns Quips source feeds on: labelled posts of well-known
+    /// accounts from YouTube, Bluesky and RSS. Off when unset.
+    struct EnableQuipsSourceFeeds;
 }
 
 /// Build the service from the environment and serve until shutdown.
@@ -1180,6 +1183,23 @@ async fn run_server() -> anyhow::Result<()> {
         db.clone(),
         consumer_cancellation_token.clone(),
     ));
+    let quips_source_feeds = EnableQuipsSourceFeeds::new().is_some_and(|v| v.trim() == "true");
+    if quips_source_feeds {
+        match quips::outbound::http_source_client::HttpSourceClient::new() {
+            Ok(client) => {
+                consumer_tracker.spawn(crate::quips_source_feeds::run(
+                    quips::domain::sources::SourceFeeder::new(
+                        quips::outbound::pg_source_store::PgSourceStore::new(db.clone()),
+                        client,
+                    ),
+                    consumer_cancellation_token.clone(),
+                ));
+            }
+            Err(error) => {
+                tracing::error!(error = ?error, "quips source feeds: no HTTP client, not reading feeds");
+            }
+        }
+    }
     let call_service_builder = call_service_builder.with_channel_threads(Arc::new(
         call::outbound::channel_threads::MessageChannelThreads::new(call_root_poster.clone()),
     ));
@@ -3023,7 +3043,7 @@ async fn run_server() -> anyhow::Result<()> {
         .with_favorites_reader(Arc::new(
             service::soup_favorites_reader::DssSoupFavoritesReader(favorites_service.clone()),
         )),
-        quips_state: quips::inbound::axum_router::QuipsRouterState::new(
+        quips_state: quips::inbound::axum_router::QuipsRouterState::with_source_feeds(
             quips::outbound::pg_quips_repo::PgQuipsRepo::new(db.clone()),
             crate::quips_dm::QuipsDirectMessages(
                 channels_service.clone(),
@@ -3035,6 +3055,7 @@ async fn run_server() -> anyhow::Result<()> {
                 ses_client::SesClient::from_env(aws_sdk_sesv2::Client::new(&aws_config)),
             ),
             authorization_state.clone(),
+            quips_source_feeds,
         ),
         favorites_state: FavoritesRouterState::new(
             favorites_service.clone(),

@@ -1178,3 +1178,319 @@ async fn a_name_or_bio_with_an_at_sign_is_refused(pool: PgPool) {
     };
     quips.update_profile(ANA, ok, &files()).await.unwrap();
 }
+
+// ---- Source feeds -------------------------------------------------------
+
+use crate::domain::{
+    service::SOURCE_SHARE,
+    sources::{
+        DueSource, FetchError, FetchedPost, Presence, SourceClient, SourceFeeder, SourceStore,
+        StoredPost,
+    },
+};
+use crate::outbound::pg_source_store::PgSourceStore;
+
+/// A source feed's profile, with no account behind it.
+async fn source(pool: &PgPool, slug: &str, name: &str, platform: &str, topic: &str) -> Uuid {
+    let id = Uuid::now_v7();
+    sqlx::query("INSERT INTO quip_profile (id, user_id, handle, kind) VALUES ($1, NULL, $2, 'source')")
+        .bind(id)
+        .bind(format!("feed_{slug}"))
+        .execute(pool)
+        .await
+        .expect("source profile");
+    sqlx::query(
+        "INSERT INTO quip_source (profile_id, person_name, platform, topic, home_url, feed_ref)
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(id)
+    .bind(name)
+    .bind(platform)
+    .bind(topic)
+    .bind(format!("https://example.com/{slug}"))
+    .bind(format!("ref-{slug}"))
+    .execute(pool)
+    .await
+    .expect("source");
+    id
+}
+
+fn fetched(id: &str, minutes_ago: i64) -> FetchedPost {
+    FetchedPost {
+        external_id: id.to_string(),
+        url: format!("https://example.com/post/{id}"),
+        text: None,
+        title: Some(format!("Video {id}")),
+        preview_image_url: None,
+        published_at: chrono::Utc::now() - chrono::Duration::minutes(minutes_ago),
+        likes: Some(1000),
+        replies: None,
+        views: Some(50_000),
+    }
+}
+
+async fn add_post(pool: &PgPool, source: Uuid, id: &str, minutes_ago: i64) -> bool {
+    let post = fetched(id, minutes_ago);
+    let quip = crate::domain::sources::quip_id_at(post.published_at, chrono::Utc::now());
+    PgSourceStore::new(pool.clone())
+        .insert_post(source, quip, &crate::domain::sources::body_for(&post), &post)
+        .await
+        .unwrap()
+}
+
+fn on(pool: &PgPool) -> QuipsService<PgQuipsRepo> {
+    QuipsService::with_source_feeds(PgQuipsRepo::new(pool.clone()), true)
+}
+
+/// Must-not-break: a feed never shows without its label, nobody can message
+/// it, people's quips lead the page, and feeds fill at most a third of it.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn source_feeds_are_labelled_unmessageable_and_capped(pool: PgPool) {
+    setup(&pool).await;
+    let quips = on(&pool);
+    let casey = source(&pool, "caseyneistat", "Casey Neistat", "youtube", "creators").await;
+    for i in 0..15 {
+        assert!(add_post(&pool, casey, &format!("v{i}"), i).await);
+    }
+    quips.post_text(BEN, "a person first", None).await.unwrap();
+
+    let page = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert_eq!(page.quips[0].body, "a person first");
+    let from_feeds: Vec<_> = page.quips.iter().filter(|q| q.author.source.is_some()).collect();
+    assert_eq!(from_feeds.len() as i64, SOURCE_SHARE);
+    assert!(page.next_source_cursor.is_some());
+    for quip in &from_feeds {
+        let label = quip.author.source.as_ref().unwrap();
+        assert_eq!(label.label, "From YouTube · not run by Casey Neistat");
+        assert_eq!(quip.author.name, "Casey Neistat · YouTube feed");
+        assert!(quip.author.handle.starts_with("feed_"));
+        assert!(!quip.author.official);
+        let origin = quip.origin.as_ref().expect("link to the original");
+        assert!(origin.url.starts_with("https://example.com/post/"));
+        assert_eq!(origin.views, Some(50_000));
+        assert_eq!(quip.like_count, 0, "Quewd likes start at zero, apart from the site's");
+    }
+    // Every source quip in the JSON carries its label.
+    let json = serde_json::to_value(&page).unwrap();
+    for quip in json["quips"].as_array().unwrap() {
+        if quip["author"]["handle"].as_str().unwrap().starts_with("feed_") {
+            assert!(quip["author"]["source"]["label"].is_string());
+            assert!(quip["origin"]["url"].is_string());
+        }
+    }
+
+    // The next page carries the rest, and nothing twice.
+    let next = quips
+        .feed_at(
+            ANA,
+            FeedTab::Latest,
+            crate::domain::service::FeedPosition {
+                before: page.next_cursor,
+                source_before: page.next_source_cursor,
+                people_done: page.next_cursor.is_none(),
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(next.quips.len(), 5);
+    let first: Vec<Uuid> = page.quips.iter().map(|q| q.id).collect();
+    assert!(next.quips.iter().all(|q| !first.contains(&q.id)));
+
+    // Nobody can message a feed, and its profile says what it is.
+    let profile = quips.profile(ANA, "feed_caseyneistat").await.unwrap();
+    assert!(profile.source.is_some());
+    assert!(profile.user_id.is_none());
+    assert!(matches!(
+        quips.message(ANA, "feed_caseyneistat", &Opened::default()).await,
+        Err(QuipsError::Invalid(_))
+    ));
+    // Comments are Quewd people's own; the feed is never told or made to answer.
+    let reply = quips
+        .post_text(ANA, "nice video", Some(from_feeds[0].id))
+        .await
+        .unwrap();
+    assert!(reply.author.source.is_none());
+    let told: i64 = sqlx::query_scalar("SELECT count(*) FROM quip_notification WHERE recipient_id = $1")
+        .bind(casey)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(told, 0);
+    // People's feed handles and the account rule hold in the database too.
+    assert!(matches!(
+        quips
+            .update_profile(
+                BEN,
+                ProfileUpdate {
+                    handle: Some("feed_ben".into()),
+                    ..ProfileUpdate::default()
+                },
+                &Opened::default(),
+            )
+            .await,
+        Err(QuipsError::HandleTaken)
+    ));
+    let with_account = sqlx::query(
+        "INSERT INTO quip_profile (id, user_id, handle, kind) VALUES ($1, $2, 'feed_fake', 'source')",
+    )
+    .bind(Uuid::now_v7())
+    .bind(ANA)
+    .execute(&pool)
+    .await;
+    assert!(with_account.is_err(), "a source feed can never have an account");
+}
+
+/// Must-not-break: unfollow, block and the Feeds list hold, and starter
+/// follows are given once only.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn unfollow_block_and_topics_hold(pool: PgPool) {
+    setup(&pool).await;
+    let quips = on(&pool);
+    let casey = source(&pool, "caseyneistat", "Casey Neistat", "youtube", "creators").await;
+    let news = source(&pool, "apnews", "Associated Press", "youtube", "news").await;
+    let politics = source(&pool, "whitehouse", "The White House", "youtube", "politics").await;
+    for (s, id) in [(casey, "c1"), (news, "n1"), (politics, "p1")] {
+        add_post(&pool, s, id, 5).await;
+    }
+    let authors = |page: &crate::domain::models::QuipPage| -> Vec<String> {
+        page.quips.iter().map(|q| q.author.handle.clone()).collect()
+    };
+
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert!(authors(&feed).contains(&"feed_caseyneistat".to_string()));
+    assert!(authors(&feed).contains(&"feed_apnews".to_string()));
+    assert!(
+        !authors(&feed).contains(&"feed_whitehouse".to_string()),
+        "politics is off by default"
+    );
+
+    quips.follow(ANA, "feed_caseyneistat", false).await.unwrap();
+    for _ in 0..2 {
+        let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+        assert!(!authors(&feed).contains(&"feed_caseyneistat".to_string()));
+    }
+
+    quips.block(ANA, "feed_apnews", true).await.unwrap();
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert!(!authors(&feed).contains(&"feed_apnews".to_string()));
+    // Turning news back on does not undo the block.
+    quips.set_source_topic(ANA, "news", true).await.unwrap();
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert!(!authors(&feed).contains(&"feed_apnews".to_string()));
+
+    // Ben turns politics on and creators off.
+    let topics = quips.set_source_topic(BEN, "politics", true).await.unwrap();
+    assert!(topics.iter().any(|t| t.topic.as_str() == "politics" && t.enabled));
+    quips.set_source_topic(BEN, "creators", false).await.unwrap();
+    let feed = quips.feed(BEN, FeedTab::Following, None).await.unwrap();
+    assert!(authors(&feed).contains(&"feed_whitehouse".to_string()));
+    assert!(!authors(&feed).contains(&"feed_caseyneistat".to_string()));
+
+    // A feed switched off leaves every list, threads included.
+    sqlx::query("UPDATE quip_source SET enabled = false WHERE profile_id = $1")
+        .bind(politics)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let feed = quips.feed(BEN, FeedTab::Latest, None).await.unwrap();
+    assert!(!authors(&feed).contains(&"feed_whitehouse".to_string()));
+
+    // Starter follows do not count against the follow limit.
+    quips.follow(BEN, &quips.profile(ANA, "me").await.unwrap().handle, true).await.unwrap();
+}
+
+struct FakeSite(std::sync::Mutex<Vec<FetchedPost>>, Presence);
+
+impl SourceClient for FakeSite {
+    async fn fetch(&self, source: &DueSource) -> Result<Vec<FetchedPost>, FetchError> {
+        if source.platform == "x" {
+            return Err(FetchError::NotConfigured("the paid X API"));
+        }
+        if source.feed_ref == "ref-broken" {
+            return Err(FetchError::Failed("answered 500".into()));
+        }
+        Ok(self.0.lock().unwrap().clone())
+    }
+    async fn presence(&self, _post: &StoredPost) -> Presence {
+        self.1
+    }
+}
+
+/// Must-not-break: nothing doubles, one broken source never stops the rest,
+/// and a deleted original disappears.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn feeder_never_doubles_and_takes_down_deleted_posts(pool: PgPool) {
+    setup(&pool).await;
+    let quips = on(&pool);
+    let casey = source(&pool, "caseyneistat", "Casey Neistat", "youtube", "creators").await;
+    source(&pool, "broken", "Broken Site", "rss", "news").await;
+    source(&pool, "elonmusk", "Elon Musk", "x", "tech_ai").await;
+    let site = FakeSite(
+        std::sync::Mutex::new(vec![fetched("a", 10), fetched("b", 20), fetched("a", 10)]),
+        Presence::Gone,
+    );
+    let feeder = SourceFeeder::new(PgSourceStore::new(pool.clone()), site);
+    let first = feeder.round().await.unwrap();
+    assert_eq!(first.read, 1);
+    assert_eq!(first.failed, 2);
+    assert_eq!(first.added, 2);
+
+    // Read again: due now, same posts, nothing new.
+    sqlx::query("UPDATE quip_source SET next_fetch_at = now()")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let again = feeder.round().await.unwrap();
+    assert_eq!(again.added, 0);
+    assert!(!add_post(&pool, casey, "a", 10).await, "a second copy is refused");
+    let stored: i64 = sqlx::query_scalar("SELECT count(*) FROM quip WHERE author_id = $1")
+        .bind(casey)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(stored, 2);
+
+    // The failure is recorded and waits longer next time; X waits a day.
+    let (fails, error): (i32, Option<String>) = sqlx::query_as(
+        "SELECT fail_count, last_error FROM quip_source s JOIN quip_profile p ON p.id = s.profile_id WHERE p.handle = 'feed_broken'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(fails, 2);
+    assert!(error.unwrap().contains("500"));
+
+    // The originals are deleted: once checked, they leave Quips.
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    let ids: Vec<Uuid> = feed.quips.iter().map(|q| q.id).collect();
+    assert_eq!(ids.len(), 2);
+    sqlx::query("UPDATE quip_source_item SET checked_at = now() - interval '7 hours'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let checked = feeder.round().await.unwrap();
+    assert_eq!(checked.removed, 2);
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert!(feed.quips.iter().all(|q| q.author.source.is_none()));
+    assert!(matches!(
+        quips.thread(ANA, ids[0], None).await,
+        Err(QuipsError::NotFound)
+    ));
+}
+
+/// With the switch off, source feeds do not show anywhere.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn switched_off_shows_no_source_feeds(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let casey = source(&pool, "caseyneistat", "Casey Neistat", "youtube", "creators").await;
+    add_post(&pool, casey, "a", 1).await;
+    let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert!(feed.quips.iter().all(|q| q.author.source.is_none()));
+    assert!(matches!(
+        quips.profile(ANA, "feed_caseyneistat").await,
+        Err(QuipsError::NotFound)
+    ));
+    assert!(quips.source_topics(ANA).await.unwrap().is_empty());
+    let found = quips.search(ANA, "Video", None).await.unwrap();
+    assert!(found.quips.quips.is_empty());
+}

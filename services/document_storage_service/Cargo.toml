@@ -161,6 +161,7 @@ quips = { path = "../../crates/quips", features = [
   "inbound",
   "postgres",
   "report-mail",
+  "source-fetch",
 ] }
 favorites = { path = "../../crates/favorites", features = [
   "inbound",

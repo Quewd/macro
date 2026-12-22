@@ -11,6 +11,7 @@ pub mod model;
 mod outbound;
 mod passwords_cleanup;
 mod quips_dm;
+mod quips_source_feeds;
 mod released_attachments;
 mod server;
 mod service;
