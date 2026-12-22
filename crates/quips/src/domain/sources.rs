@@ -78,7 +78,7 @@ pub enum Presence {
 /// Why a source could not be read.
 #[derive(Debug, thiserror::Error)]
 pub enum FetchError {
-    /// This platform is not set up (the paid X API).
+    /// The platform has no reader.
     #[error("{0} is not set up")]
     NotConfigured(&'static str),
     /// The site answered with an error or something unreadable.

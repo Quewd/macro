@@ -22,7 +22,7 @@ CREATE TABLE quip_source (
     -- The person or outlet, as they call themselves.
     person_name TEXT NOT NULL CHECK (char_length(person_name) BETWEEN 1 AND 60),
     -- Where the posts come from.
-    platform TEXT NOT NULL CHECK (platform IN ('x', 'youtube', 'bluesky', 'rss')),
+    platform TEXT NOT NULL CHECK (platform IN ('youtube', 'bluesky', 'rss')),
     topic TEXT NOT NULL CHECK (topic IN ('tech_ai', 'news', 'creators', 'music', 'politics')),
     -- The official account or site, shown on the profile.
     home_url TEXT NOT NULL CHECK (home_url ~ '^https://'),

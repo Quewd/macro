@@ -162,9 +162,9 @@ const AUTHOR_FROM: &str = r#"
 const SOURCE_COLUMNS: &str = "s.platform AS source_platform, s.person_name AS source_person,
     s.home_url AS source_home, s.topic AS source_topic";
 /// The shown name of a source feed.
-const SOURCE_NAME: &str = "s.person_name || ' · ' || CASE s.platform WHEN 'x' THEN 'X' WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed'";
+const SOURCE_NAME: &str = "s.person_name || ' · ' || CASE s.platform WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed'";
 const AUTHOR_COLUMNS: &str = r#"p.id, p.handle,
-    COALESCE(CASE WHEN s.profile_id IS NOT NULL THEN s.person_name || ' · ' || CASE s.platform WHEN 'x' THEN 'X' WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed' END,
+    COALESCE(CASE WHEN s.profile_id IS NOT NULL THEN s.person_name || ' · ' || CASE s.platform WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed' END,
     NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), NULLIF(btrim(CASE WHEN u.name LIKE '%@%' THEN '' ELSE u.name END), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', u."firstName", u."lastName") LIKE '%@%' THEN '' ELSE concat_ws(' ', u."firstName", u."lastName") END), ''), 'Quewd member') AS name,
     i.profile_picture AS avatar_url, e.avatar_file_id, COALESCE(e.official, false) AS official,
     s.platform AS source_platform, s.person_name AS source_person,

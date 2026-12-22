@@ -1,7 +1,6 @@
 -- Source feeds for Quips: labelled public posts of well-known accounts, read from
 -- free, official feeds (YouTube channel feeds, Bluesky's public API, RSS).
 -- Generated from 08_DOCS/proof/quips-feeds/sources.tsv (each feed checked live).
--- X accounts are listed but off: reading X needs its paid API and Eric's yes.
 -- Run by hand after the migration; safe to run again (nothing is duplicated):
 --   psql "$DATABASE_URL" -f crates/quips/seed-sources.sql
 \set ON_ERROR_STOP on
@@ -13,7 +12,6 @@ CREATE TEMP TABLE seed_source (
 ) ON COMMIT DROP;
 
 INSERT INTO seed_source VALUES
-  ('feed_elonmusk', 'Elon Musk', 'x', 'tech_ai', 'https://x.com/elonmusk', 'elonmusk', 'Public posts by Elon Musk from X. Not run by Elon Musk.', false),
   ('feed_sama', 'Sam Altman', 'rss', 'tech_ai', 'https://blog.samaltman.com', 'https://blog.samaltman.com/posts.atom', 'Public posts by Sam Altman from their site. Not run by Sam Altman.', true),
   ('feed_mkbhd', 'Marques Brownlee', 'youtube', 'tech_ai', 'https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ', 'UCBJycsmduvYEL83R_U4JriQ', 'Public posts by Marques Brownlee from YouTube. Not run by Marques Brownlee.', true),
   ('feed_lexfridman', 'Lex Fridman', 'youtube', 'tech_ai', 'https://www.youtube.com/channel/UCSHZKyawb77ixDdsGog4iWA', 'UCSHZKyawb77ixDdsGog4iWA', 'Public posts by Lex Fridman from YouTube. Not run by Lex Fridman.', true),
@@ -60,7 +58,6 @@ INSERT INTO seed_source VALUES
   ('feed_mrbeast', 'MrBeast', 'youtube', 'creators', 'https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA', 'UCX6OQ3DkcsbYNE6H8uQQuVA', 'Public posts by MrBeast from YouTube. Not run by MrBeast.', true),
   ('feed_caseyneistat', 'Casey Neistat', 'youtube', 'creators', 'https://www.youtube.com/channel/UCtinbF-Q-fVthA0qrFQTgXQ', 'UCtinbF-Q-fVthA0qrFQTgXQ', 'Public posts by Casey Neistat from YouTube. Not run by Casey Neistat.', true),
   ('feed_daviddobrik', 'David Dobrik', 'youtube', 'creators', 'https://www.youtube.com/channel/UCmh5gdwCx6lN7gEC20leNVA', 'UCmh5gdwCx6lN7gEC20leNVA', 'Public posts by David Dobrik from YouTube. Not run by David Dobrik.', true),
-  ('feed_emmachamberlain', 'Emma Chamberlain', 'x', 'creators', 'https://x.com/emmachamberlain', 'emmachamberlain', 'Public posts by Emma Chamberlain from X. Not run by Emma Chamberlain.', false),
   ('feed_ludwig', 'Ludwig Ahgren', 'youtube', 'creators', 'https://www.youtube.com/channel/UCrPseYLGpNygVi34QpGNqpA', 'UCrPseYLGpNygVi34QpGNqpA', 'Public posts by Ludwig Ahgren from YouTube. Not run by Ludwig Ahgren.', true),
   ('feed_pewdiepie', 'PewDiePie', 'youtube', 'creators', 'https://www.youtube.com/channel/UC-lHJZR3Gqxm24_Vd_AJ5Yw', 'UC-lHJZR3Gqxm24_Vd_AJ5Yw', 'Public posts by PewDiePie from YouTube. Not run by PewDiePie.', true),
   ('feed_loganpaul', 'Logan Paul', 'youtube', 'creators', 'https://www.youtube.com/channel/UCG8rbF3g2AMX70yOd8vqIZg', 'UCG8rbF3g2AMX70yOd8vqIZg', 'Public posts by Logan Paul from YouTube. Not run by Logan Paul.', true),
@@ -80,7 +77,6 @@ INSERT INTO seed_source VALUES
   ('feed_ninja', 'Ninja', 'youtube', 'creators', 'https://www.youtube.com/channel/UCAW-NpUFkMyCNrvRSSGIvDQ', 'UCAW-NpUFkMyCNrvRSSGIvDQ', 'Public posts by Ninja from YouTube. Not run by Ninja.', true),
   ('feed_pokimane', 'Pokimane', 'youtube', 'creators', 'https://www.youtube.com/channel/UChXKjLEzAB1K7EZQey7Fm1Q', 'UChXKjLEzAB1K7EZQey7Fm1Q', 'Public posts by Pokimane from YouTube. Not run by Pokimane.', true),
   ('feed_airrack', 'Airrack', 'youtube', 'creators', 'https://www.youtube.com/channel/UCyps-v4WNjWDnYRKmZ4BUGw', 'UCyps-v4WNjWDnYRKmZ4BUGw', 'Public posts by Airrack from YouTube. Not run by Airrack.', true),
-  ('feed_taylorswift', 'Taylor Swift', 'x', 'music', 'https://x.com/taylorswift13', 'taylorswift13', 'Public posts by Taylor Swift from X. Not run by Taylor Swift.', false),
   ('feed_billieeilish', 'Billie Eilish', 'youtube', 'music', 'https://www.youtube.com/channel/UCiGm_E4ZwYSHV3bcW1pnSeQ', 'UCiGm_E4ZwYSHV3bcW1pnSeQ', 'Public posts by Billie Eilish from YouTube. Not run by Billie Eilish.', true),
   ('feed_drake', 'Drake', 'youtube', 'music', 'https://www.youtube.com/channel/UCByOQJjav0CUDwxCk-jVNRQ', 'UCByOQJjav0CUDwxCk-jVNRQ', 'Public posts by Drake from YouTube. Not run by Drake.', true),
   ('feed_madisonbeer', 'Madison Beer', 'youtube', 'music', 'https://www.youtube.com/channel/UC7zjjW_bvcVsPcBiqUPJf1w', 'UC7zjjW_bvcVsPcBiqUPJf1w', 'Public posts by Madison Beer from YouTube. Not run by Madison Beer.', true),
@@ -94,19 +90,14 @@ INSERT INTO seed_source VALUES
   ('feed_sabrina', 'Sabrina Carpenter', 'youtube', 'music', 'https://www.youtube.com/channel/UCPKWE1H6xhxwPlqUlKgHb_w', 'UCPKWE1H6xhxwPlqUlKgHb_w', 'Public posts by Sabrina Carpenter from YouTube. Not run by Sabrina Carpenter.', true),
   ('feed_postmalone', 'Post Malone', 'youtube', 'music', 'https://www.youtube.com/channel/UCeLHszkByNZtPKcaVXOCOQQ', 'UCeLHszkByNZtPKcaVXOCOQQ', 'Public posts by Post Malone from YouTube. Not run by Post Malone.', true),
   ('feed_ladygaga', 'Lady Gaga', 'youtube', 'music', 'https://www.youtube.com/channel/UCNL1ZadSjHpjm4q9j2sVtOA', 'UCNL1ZadSjHpjm4q9j2sVtOA', 'Public posts by Lady Gaga from YouTube. Not run by Lady Gaga.', true),
-  ('feed_rihanna', 'Rihanna', 'x', 'music', 'https://x.com/rihanna', 'rihanna', 'Public posts by Rihanna from X. Not run by Rihanna.', false),
-  ('feed_kendricklamar', 'Kendrick Lamar', 'x', 'music', 'https://x.com/kendricklamar', 'kendricklamar', 'Public posts by Kendrick Lamar from X. Not run by Kendrick Lamar.', false),
   ('feed_dojacat', 'Doja Cat', 'youtube', 'music', 'https://www.youtube.com/channel/UCzpl23pGTHVYqvKsgY0A-_w', 'UCzpl23pGTHVYqvKsgY0A-_w', 'Public posts by Doja Cat from YouTube. Not run by Doja Cat.', true),
-  ('feed_realdonaldtrump', 'Donald Trump', 'x', 'politics', 'https://x.com/realDonaldTrump', 'realDonaldTrump', 'Public posts by Donald Trump from X. Not run by Donald Trump.', false),
   ('feed_barackobama', 'Barack Obama', 'bluesky', 'politics', 'https://bsky.app/profile/barackobama.bsky.social', 'barackobama.bsky.social', 'Public posts by Barack Obama from Bluesky. Not run by Barack Obama.', true),
   ('feed_aoc', 'Alexandria Ocasio-Cortez', 'youtube', 'politics', 'https://www.youtube.com/channel/UCElqfal0wzzpLsHlRuqZjaA', 'UCElqfal0wzzpLsHlRuqZjaA', 'Public posts by Alexandria Ocasio-Cortez from YouTube. Not run by Alexandria Ocasio-Cortez.', true),
   ('feed_berniesanders', 'Bernie Sanders', 'youtube', 'politics', 'https://www.youtube.com/channel/UCH1dpzjCEiGAt8CXkryhkZg', 'UCH1dpzjCEiGAt8CXkryhkZg', 'Public posts by Bernie Sanders from YouTube. Not run by Bernie Sanders.', true),
   ('feed_whitehouse', 'The White House', 'youtube', 'politics', 'https://www.youtube.com/channel/UCYxRlFDqcWM4y7FfpiAN3KQ', 'UCYxRlFDqcWM4y7FfpiAN3KQ', 'Public posts by The White House from YouTube. Not run by The White House.', true),
-  ('feed_jdvance', 'JD Vance', 'x', 'politics', 'https://x.com/JDVance', 'JDVance', 'Public posts by JD Vance from X. Not run by JD Vance.', false),
   ('feed_narendramodi', 'Narendra Modi', 'youtube', 'politics', 'https://www.youtube.com/channel/UC1NF71EwP41VdjAU1iXdLkw', 'UC1NF71EwP41VdjAU1iXdLkw', 'Public posts by Narendra Modi from YouTube. Not run by Narendra Modi.', true),
   ('feed_macron', 'Emmanuel Macron', 'youtube', 'politics', 'https://www.youtube.com/channel/UCFqGa9uitcB-fWyNZK2xImw', 'UCFqGa9uitcB-fWyNZK2xImw', 'Public posts by Emmanuel Macron from YouTube. Not run by Emmanuel Macron.', true),
   ('feed_keirstarmer', 'Keir Starmer', 'youtube', 'politics', 'https://www.youtube.com/channel/UCclw_dv8UAQs86ZsRJ3H5jg', 'UCclw_dv8UAQs86ZsRJ3H5jg', 'Public posts by Keir Starmer from YouTube. Not run by Keir Starmer.', true),
-  ('feed_gavinnewsom', 'Gavin Newsom', 'x', 'politics', 'https://x.com/GavinNewsom', 'GavinNewsom', 'Public posts by Gavin Newsom from X. Not run by Gavin Newsom.', false),
   ('feed_kamalaharris', 'Kamala Harris', 'bluesky', 'politics', 'https://bsky.app/profile/kamalaharris.com', 'kamalaharris.com', 'Public posts by Kamala Harris from Bluesky. Not run by Kamala Harris.', true),
   ('feed_joebiden', 'Joe Biden', 'youtube', 'politics', 'https://www.youtube.com/channel/UCWNpXitY8eJ-ku6M-v25MKw', 'UCWNpXitY8eJ-ku6M-v25MKw', 'Public posts by Joe Biden from YouTube. Not run by Joe Biden.', true),
   ('feed_petebuttigieg', 'Pete Buttigieg', 'bluesky', 'politics', 'https://bsky.app/profile/petebuttigieg.bsky.social', 'petebuttigieg.bsky.social', 'Public posts by Pete Buttigieg from Bluesky. Not run by Pete Buttigieg.', true),

@@ -1403,9 +1403,6 @@ struct FakeSite(std::sync::Mutex<Vec<FetchedPost>>, Presence);
 
 impl SourceClient for FakeSite {
     async fn fetch(&self, source: &DueSource) -> Result<Vec<FetchedPost>, FetchError> {
-        if source.platform == "x" {
-            return Err(FetchError::NotConfigured("the paid X API"));
-        }
         if source.feed_ref == "ref-broken" {
             return Err(FetchError::Failed("answered 500".into()));
         }
@@ -1424,7 +1421,6 @@ async fn feeder_never_doubles_and_takes_down_deleted_posts(pool: PgPool) {
     let quips = on(&pool);
     let casey = source(&pool, "caseyneistat", "Casey Neistat", "youtube", "creators").await;
     source(&pool, "broken", "Broken Site", "rss", "news").await;
-    source(&pool, "elonmusk", "Elon Musk", "x", "tech_ai").await;
     let site = FakeSite(
         std::sync::Mutex::new(vec![fetched("a", 10), fetched("b", 20), fetched("a", 10)]),
         Presence::Gone,
@@ -1432,7 +1428,7 @@ async fn feeder_never_doubles_and_takes_down_deleted_posts(pool: PgPool) {
     let feeder = SourceFeeder::new(PgSourceStore::new(pool.clone()), site);
     let first = feeder.round().await.unwrap();
     assert_eq!(first.read, 1);
-    assert_eq!(first.failed, 2);
+    assert_eq!(first.failed, 1);
     assert_eq!(first.added, 2);
 
     // Read again: due now, same posts, nothing new.
@@ -1450,7 +1446,7 @@ async fn feeder_never_doubles_and_takes_down_deleted_posts(pool: PgPool) {
         .unwrap();
     assert_eq!(stored, 2);
 
-    // The failure is recorded and waits longer next time; X waits a day.
+    // The failure is recorded and waits longer next time.
     let (fails, error): (i32, Option<String>) = sqlx::query_as(
         "SELECT fail_count, last_error FROM quip_source s JOIN quip_profile p ON p.id = s.profile_id WHERE p.handle = 'feed_broken'",
     )

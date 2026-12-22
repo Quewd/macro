@@ -98,7 +98,6 @@ impl SourceTopic {
 /// The site's name for a platform.
 pub fn platform_name(platform: &str) -> &'static str {
     match platform {
-        "x" => "X",
         "youtube" => "YouTube",
         "bluesky" => "Bluesky",
         _ => "the web",

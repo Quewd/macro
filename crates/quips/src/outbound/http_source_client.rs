@@ -1,7 +1,6 @@
 //! Reads source feeds from their sites over public, free, official routes:
 //! YouTube channel feeds, Bluesky's public API, and RSS or Atom feeds. Never
-//! a scraped page and never a signed-in session. X needs its paid API, which
-//! is not set up, so X sources answer "not set up".
+//! a scraped page and never a signed-in session.
 
 #[cfg(test)]
 mod test;
@@ -105,7 +104,6 @@ impl SourceClient for HttpSourceClient {
                 let body = self.get_ok(&url).await?;
                 parse_bluesky(&body, &source.feed_ref)
             }
-            "x" => Err(FetchError::NotConfigured("the paid X API")),
             _ => Err(FetchError::NotConfigured("this platform")),
         }
     }
