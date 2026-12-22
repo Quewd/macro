@@ -5,6 +5,7 @@ import { nativeNetworkStatus } from '@core/mobile/native-network-status';
 import { fireAndForget } from '@core/util/fireAndForget';
 import Spinner from '@icon/system/bold/spinner-bold.svg';
 import { cn } from '@ui';
+import { pullCanStart } from './pull-refresh-start';
 import {
   type Accessor,
   createEffect,
@@ -63,6 +64,9 @@ export function PullToRefresh(props: {
    * from rest. */
   scrollContainer: Accessor<HTMLElement | undefined>;
   onRefresh: () => Promise<unknown>;
+  /** Where the spinner rests, when the page's chrome reaches lower than the
+   * shared header inset (e.g. iQ floating over its thread). */
+  spinnerTop?: string;
 }) {
   const [phase, setPhase] = createSignal<PullPhase>('idle');
   const [pull, setPull] = createSignal(0);
@@ -139,7 +143,8 @@ export function PullToRefresh(props: {
     if (e.touches.length !== 1) return;
 
     const container = props.scrollContainer();
-    if (!container || container.scrollTop > 0) return;
+    // Only from the very top: also of any list scrolling inside the target.
+    if (!container || !pullCanStart(e.target, container)) return;
 
     const touch = e.touches[0];
     gesture = { startX: touch.clientX, startY: touch.clientY, pulling: null };
@@ -258,7 +263,9 @@ export function PullToRefresh(props: {
       <div
         class="pointer-events-none absolute inset-x-0 flex justify-center"
         style={{
-          top: 'calc(var(--mobile-content-inset-top, 0px) + var(--mobile-chrome-gutter, 12px) + 4px)',
+          top:
+            props.spinnerTop ??
+            'calc(var(--mobile-content-inset-top, 0px) + var(--mobile-chrome-gutter, 12px) + 4px)',
         }}
         aria-hidden
       >

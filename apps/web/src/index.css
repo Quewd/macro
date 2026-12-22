@@ -1002,6 +1002,9 @@ html:lang(th) {
 /* Restore native tap feedback suppressed by Tailwind's reset. */
 html[data-touch-device='true'] {
   --sidebar-control-size: 2.25rem;
+  /* The app's own pull-to-refresh is the only one: the browser's (Chrome on
+     Android, Safari on iOS) must never fire too. body is overscroll-none. */
+  overscroll-behavior-y: none;
   -webkit-tap-highlight-color: initial;
 }
 
