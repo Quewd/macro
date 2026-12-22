@@ -18,7 +18,8 @@ vi.mock('@queries/auth/github-link', () => ({
 vi.mock('@core/auth/authorize-github', () => ({
   linkGithubAccount: mocks.link,
 }));
-vi.mock('@core/util/platform', () => ({
+vi.mock('@core/util/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@core/util/platform')>()),
   isDesktopPlatform: () => mocks.desktop,
   getNativeMobilePlatform: () => undefined,
 }));
