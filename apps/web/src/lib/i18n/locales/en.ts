@@ -10,6 +10,7 @@ import agentRequests from './en/agent-requests';
 import agentScreen from './en/agent-screen';
 import agentSetup from './en/agent-setup';
 import agentWork from './en/agent-work';
+import aiConsent from './en/ai-consent';
 import aiUsage from './en/ai-usage';
 import appearance from './en/appearance';
 import bookingPage from './en/booking-page';
@@ -100,6 +101,7 @@ export default {
   bookingPage,
   browserTab,
   agentControls,
+  aiConsent,
   aiUsage,
   agentMerge,
   agentNavigation,

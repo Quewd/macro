@@ -14,6 +14,7 @@ export default {
   yapped: 'Yapped {{before}} → {{after}} words',
   assisted: 'Structured for iQ',
   yapKeptRaw: 'Kept your exact words',
+  showOriginal: 'Show original',
   pastePermission:
     'Allow Quewd under System Settings > Privacy & Security > Accessibility to dictate into other apps.',
   pasteClipboard:

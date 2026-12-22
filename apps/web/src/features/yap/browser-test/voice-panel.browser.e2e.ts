@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 
 const shots = process.env.YAP_SCREENSHOT_DIR;
+// The dev server compiles the whole composer on first load; a busy machine
+// needs minutes, not the default two.
+test.setTimeout(360_000);
 async function shot(page: Page, name: string, project: string) {
   if (!shots) return;
   await mkdir(shots, { recursive: true });
@@ -14,12 +17,13 @@ async function shot(page: Page, name: string, project: string) {
  * the wave has a voice to follow. Agreement is stored for the fixture's
  * signed-out composer (no account id), so the mic records at once.
  */
-async function fakeVoice(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'quewd:ai-consent:',
-      JSON.stringify({ version: 1, acceptedAt: new Date().toISOString() })
-    );
+async function fakeVoice(page: Page, options = { agreed: true }) {
+  await page.addInitScript((agreed) => {
+    if (agreed)
+      localStorage.setItem(
+        'quewd:ai-consent:',
+        JSON.stringify({ version: 1, acceptedAt: new Date().toISOString() })
+      );
     navigator.mediaDevices.getUserMedia = async () => {
       const context = new AudioContext();
       const tone = context.createOscillator();
@@ -45,7 +49,7 @@ async function fakeVoice(page: Page) {
       await context.resume();
       return out.stream;
     };
-  });
+  }, options.agreed);
 }
 
 for (const theme of ['dark', 'light'] as const) {
@@ -54,7 +58,7 @@ for (const theme of ['dark', 'light'] as const) {
   }, info) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await fakeVoice(page);
-    await page.goto(`/composer.html?theme=${theme}`);
+    await page.goto(`/composer.html?theme=${theme}`, { timeout: 300_000 });
     const project = info.project.name;
     // Note every box around the composer's buttons, to see that none moves.
     await page.evaluate(() => {
@@ -123,9 +127,35 @@ test('reduced motion: the wave holds still between levels', async ({
   page,
 }, info) => {
   await fakeVoice(page);
-  await page.goto('/composer.html?theme=dark');
+  await page.goto('/composer.html?theme=dark', { timeout: 300_000 });
   await page.getByRole('button', { name: 'Start dictation' }).click();
   await expect(page.locator('[data-voice-wave]')).toBeVisible();
   await page.waitForTimeout(1500);
   await shot(page, 'dark-3-reduced-motion', info.project.name);
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`AI notice (${theme}): short, details on tap, Agree starts the recording`, async ({
+    page,
+  }, info) => {
+    await fakeVoice(page, { agreed: false });
+    await page.goto(`/composer.html?theme=${theme}`, { timeout: 300_000 });
+    const project = info.project.name;
+    await page.getByRole('button', { name: 'Start dictation' }).click();
+    const notice = page.locator('[data-ai-consent]');
+    await expect(notice).toBeVisible();
+    // Nothing records before agreeing.
+    await expect(page.getByRole('group', { name: 'Dictation' })).toHaveCount(0);
+    await shot(page, `${theme}-4-ai-notice`, project);
+    await page.getByRole('button', { name: 'Details' }).click();
+    await expect(page.locator('[data-ai-consent-details]')).toContainText(
+      'Anthropic'
+    );
+    await page.waitForTimeout(300);
+    await shot(page, `${theme}-5-ai-notice-details`, project);
+    await page.getByRole('button', { name: 'Agree', exact: true }).click();
+    await expect(notice).toHaveCount(0);
+    await expect(page.locator('[data-voice-wave="live"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel dictation' }).click();
+  });
+}
