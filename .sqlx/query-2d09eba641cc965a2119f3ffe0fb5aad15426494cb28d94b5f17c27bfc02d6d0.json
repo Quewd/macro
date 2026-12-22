@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET status = 'complete', auto_completed_at = $3, updated_at = $3\n            WHERE id = $1 AND status = 'delivered' AND delivered_at = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d09eba641cc965a2119f3ffe0fb5aad15426494cb28d94b5f17c27bfc02d6d0"
+}

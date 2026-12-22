@@ -73,6 +73,8 @@ struct OrderRow {
     requirements_submitted_at: Option<DateTime<Utc>>,
     requirements_reminded_at: Option<DateTime<Utc>>,
     requirements_skipped_at: Option<DateTime<Utc>>,
+    delivered_at: Option<DateTime<Utc>>,
+    auto_completed_at: Option<DateTime<Utc>>,
     task_id: Option<String>,
     created_at: DateTime<Utc>,
 }
@@ -109,6 +111,8 @@ impl TryFrom<OrderRow> for Order {
             requirements_submitted_at: row.requirements_submitted_at,
             requirements_reminded_at: row.requirements_reminded_at,
             requirements_skipped_at: row.requirements_skipped_at,
+            delivered_at: row.delivered_at,
+            auto_completed_at: row.auto_completed_at,
             task_id: row.task_id,
             created_at: row.created_at,
         })
@@ -288,7 +292,7 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
             FROM marketplace_order WHERE id = $1"#,
             id,
         )
@@ -309,7 +313,7 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
             FROM marketplace_order WHERE paypal_order_id = $1"#,
             paypal_order_id,
         )
@@ -327,7 +331,7 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
             FROM marketplace_order WHERE paypal_capture_id = $1"#,
             capture_id,
         )
@@ -387,7 +391,7 @@ impl OrderStore for PgOrderStore {
                 revisions_allowed AS "revisions_allowed!", revisions_used AS "revisions_used!",
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, task_id, created_at AS "created_at!"
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at AS "created_at!"
             FROM (
                 (SELECT * FROM marketplace_order WHERE buyer_user_id = $1
                     ORDER BY created_at DESC LIMIT $2)
@@ -790,6 +794,83 @@ impl OrderStore for PgOrderStore {
         Ok(recorded.rows_affected() == 1)
     }
 
+    async fn delivered(
+        &self,
+        delivered_to: DateTime<Utc>,
+        limit: i64,
+    ) -> Result<Vec<Order>, OrderStoreError> {
+        sqlx::query_as!(
+            OrderRow,
+            r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
+                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
+                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
+            FROM marketplace_order
+            WHERE status = 'delivered' AND delivered_at <= $1
+            ORDER BY delivered_at, id
+            LIMIT $2"#,
+            delivered_to,
+            limit,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(Order::try_from)
+        .collect()
+    }
+
+    async fn record_review_notice(
+        &self,
+        id: Uuid,
+        key: &str,
+        recipient_user_id: &str,
+        delivered_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> Result<bool, OrderStoreError> {
+        let recorded = sqlx::query!(
+            r#"INSERT INTO marketplace_order_notice (order_id, key, recipient_user_id, created_at)
+            SELECT id, $2, $3, $5 FROM marketplace_order
+            WHERE id = $1 AND status = 'delivered' AND delivered_at = $4
+                AND $3 IN (buyer_user_id, seller_user_id)
+            ON CONFLICT (order_id, key) DO NOTHING"#,
+            id,
+            key,
+            recipient_user_id,
+            delivered_at,
+            now,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(recorded.rows_affected() == 1)
+    }
+
+    async fn auto_complete(
+        &self,
+        id: Uuid,
+        delivered_at: DateTime<Utc>,
+        note: &Message,
+    ) -> Result<bool, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        let moved = sqlx::query!(
+            r#"UPDATE marketplace_order
+            SET status = 'complete', auto_completed_at = $3, updated_at = $3
+            WHERE id = $1 AND status = 'delivered' AND delivered_at = $2"#,
+            id,
+            delivered_at,
+            note.created_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        if moved.rows_affected() != 1 {
+            return Ok(false);
+        }
+        insert_message(&mut tx, id, None, note).await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
     async fn awaiting_requirements(
         &self,
         paid_from: DateTime<Utc>,
@@ -803,7 +884,7 @@ impl OrderStore for PgOrderStore {
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
                 requirements_submitted_at, requirements_reminded_at,
-                requirements_skipped_at, task_id, created_at
+                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at
             FROM marketplace_order
             WHERE status = 'awaiting_requirements' AND paid_at >= $1 AND paid_at <= $2
             ORDER BY paid_at, id

@@ -105,6 +105,9 @@ function orders(): Record<string, Order> {
       role: 'buyer',
       revisionsUsed: 2,
       actions: ['accept', 'message'],
+      deliveredAt: iso(NOW - 1 * DAY),
+      // Automatic completion on: two days of the window are left.
+      reviewDueAt: iso(NOW + 2 * DAY),
       deliveries: [delivery(1, 5), delivery(2, 3), delivery(3, 1)],
       revisions: [
         {
@@ -441,6 +444,11 @@ for (const [device, viewport] of [
       await expect(
         order.getByRole('button', { name: /Request (a )?revision/i })
       ).toHaveCount(0);
+      // Legacy: the buyer sees the delivery complete on its own.
+      await expect(order.getByTestId('order-date-label')).toHaveText(
+        'Automatic completion in'
+      );
+      await expect(order.getByTestId('order-countdown')).toContainText('1d');
       await shot(page, `order-buyer-at-cap-${device}`);
     });
 

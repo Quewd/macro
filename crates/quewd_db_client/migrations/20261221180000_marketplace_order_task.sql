@@ -56,3 +56,11 @@ CREATE INDEX marketplace_order_awaiting_requirements ON marketplace_order (paid_
 ALTER TABLE marketplace_order DROP CONSTRAINT marketplace_order_revisions_allowed_check;
 ALTER TABLE marketplace_order
     ADD CONSTRAINT marketplace_order_revisions_allowed_check CHECK (revisions_allowed >= -1);
+
+-- Automatic completion (legacy Quew review window): a delivery left alone
+-- for the window (3 days by default) completes on its own. Set when the
+-- site completed it, so both sides read "Completed automatically".
+ALTER TABLE marketplace_order ADD COLUMN auto_completed_at TIMESTAMPTZ;
+-- The review sweep reads only delivered orders, oldest delivery first.
+CREATE INDEX marketplace_order_delivered ON marketplace_order (delivered_at)
+    WHERE status = 'delivered';

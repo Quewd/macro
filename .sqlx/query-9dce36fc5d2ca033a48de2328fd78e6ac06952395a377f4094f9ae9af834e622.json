@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, task_id, created_at\n            FROM marketplace_order WHERE paypal_capture_id = $1",
+  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at\n            FROM marketplace_order WHERE paypal_order_id = $1",
   "describe": {
     "columns": [
       {
@@ -140,11 +140,21 @@
       },
       {
         "ordinal": 27,
+        "name": "delivered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 28,
+        "name": "auto_completed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 29,
         "name": "task_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 28,
+        "ordinal": 30,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
@@ -183,8 +193,10 @@
       true,
       true,
       true,
+      true,
+      true,
       false
     ]
   },
-  "hash": "e3fac964531da323f50e48b1f0444141fc27962283d149c86d55c11e8644fed3"
+  "hash": "9dce36fc5d2ca033a48de2328fd78e6ac06952395a377f4094f9ae9af834e622"
 }

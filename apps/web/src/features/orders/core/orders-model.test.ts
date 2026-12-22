@@ -4,6 +4,7 @@ import {
 } from '@app/features/tasks-view/core/task-card-face';
 import { describe, expect, it } from 'vitest';
 import {
+  autoCompleteCaption,
   confirmPollMs,
   countWords,
   deliveryVersions,
@@ -225,5 +226,29 @@ describe('order lifecycle on tasks', () => {
     ]);
     expect(byTask.get('task-1')?.id).toBe('a');
     expect(byTask.size).toBe(1);
+  });
+});
+
+describe('autoCompleteCaption (legacy card caption)', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const at = (seconds: number) => ({
+    status: 'delivered' as const,
+    reviewDueAt: new Date(now + seconds * 1000).toISOString(),
+  });
+  it('shows the two largest units with a minus, then 0s', () => {
+    expect(autoCompleteCaption(at(86_400 + 4 * 3600 + 59), now)).toBe('-1d 4h');
+    expect(autoCompleteCaption(at(3 * 3600 + 12 * 60), now)).toBe('-3h 12m');
+    expect(autoCompleteCaption(at(12 * 60), now)).toBe('-12m');
+    expect(autoCompleteCaption(at(45), now)).toBe('-45s');
+    expect(autoCompleteCaption(at(-10), now)).toBe('0s');
+    expect(
+      autoCompleteCaption({ status: 'delivered', reviewDueAt: null }, now)
+    ).toBeNull();
+    expect(
+      autoCompleteCaption(
+        { status: 'complete', reviewDueAt: at(60).reviewDueAt },
+        now
+      )
+    ).toBeNull();
   });
 });

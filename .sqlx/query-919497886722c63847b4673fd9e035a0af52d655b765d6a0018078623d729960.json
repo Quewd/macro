@@ -1,0 +1,204 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, delivered_at, auto_completed_at, task_id, created_at\n            FROM marketplace_order\n            WHERE status = 'awaiting_requirements' AND paid_at >= $1 AND paid_at <= $2\n            ORDER BY paid_at, id\n            LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "store_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "listing_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "package_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "package_title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "words",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "amount_cents",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "currency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "buyer_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "buyer_email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "buyer_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "seller_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "seller_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "brief",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "delivery_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 17,
+        "name": "revisions_allowed",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 18,
+        "name": "revisions_used",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 19,
+        "name": "paypal_order_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "paypal_approve_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "paypal_capture_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "due_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 23,
+        "name": "paid_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 24,
+        "name": "requirements_submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 25,
+        "name": "requirements_reminded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 26,
+        "name": "requirements_skipped_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 27,
+        "name": "delivered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 28,
+        "name": "auto_completed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 29,
+        "name": "task_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 30,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "919497886722c63847b4673fd9e035a0af52d655b765d6a0018078623d729960"
+}

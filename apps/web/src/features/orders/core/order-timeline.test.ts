@@ -231,3 +231,34 @@ describe('entryActor (who took each step)', () => {
     ).toBe('buyer');
   });
 });
+
+describe('review window (automatic completion)', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  it('counts down to completion while delivered, then reads pending', () => {
+    const review = '2026-12-22T12:00:00Z';
+    expect(
+      headerDate({ status: 'delivered', dueAt: null, reviewDueAt: review }, now)
+    ).toEqual({ label: 'autoComplete', date: review, late: false });
+    expect(
+      headerDate(
+        { status: 'delivered', dueAt: null, reviewDueAt: review },
+        Date.parse(review)
+      ).label
+    ).toBe('completionPending');
+    expect(headerDate({ status: 'delivered', dueAt: null }, now).label).toBe(
+      'delivered'
+    );
+  });
+  it("an automatic completion is the site's step", () => {
+    const at = '2026-12-21T00:00:00Z';
+    const entry = { kind: 'completed' as const, id: 'completed', at };
+    expect(entryActor(entry, { paidAt: at, autoCompletedAt: at })).toBe(
+      'system'
+    );
+    expect(entryActor(entry, { paidAt: at })).toBe('buyer');
+    expect(
+      headerDate({ status: 'complete', dueAt: null, autoCompletedAt: at }, now)
+        .label
+    ).toBe('autoCompleted');
+  });
+});

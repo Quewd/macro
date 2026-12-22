@@ -108,10 +108,13 @@ export function OrderHeaderCard(props: {
 }) {
   const now = clock();
   const date = () => headerDate(props.order, now());
+  // The delivery clock while work is owed; the completion clock (legacy
+  // "Automatic completion in") while a delivery is under review.
   const running = () =>
-    (props.order.status === 'in_progress' ||
+    ((props.order.status === 'in_progress' ||
       props.order.status === 'in_revision') &&
-    props.order.dueAt;
+      props.order.dueAt) ||
+    (date().label === 'autoComplete' && date().date);
   return (
     <section
       class="relative flex flex-col rounded-[28px] border border-edge-muted bg-panel shadow-control"
@@ -255,7 +258,11 @@ function entryAction(entry: TimelineEntry, order: OrderDetail): string {
     .with({ kind: 'reminder' }, () => t('orders.event_reminder'))
     .with({ kind: 'brief' }, () => t('orders.event_brief'))
     .with({ kind: 'skipped' }, () => t('orders.event_skipped'))
-    .with({ kind: 'completed' }, () => t('orders.event_completed'))
+    .with({ kind: 'completed' }, () =>
+      order.autoCompletedAt
+        ? t('orders.event_autoCompleted')
+        : t('orders.event_completed')
+    )
     .with({ kind: 'canceled' }, () => t('orders.event_canceled'))
     .exhaustive();
 }

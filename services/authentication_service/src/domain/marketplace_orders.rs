@@ -740,3 +740,94 @@ fn thousands(n: i32) -> String {
     }
     if n < 0 { format!("-{out}") } else { out }
 }
+
+/// How a timed sweep that changes orders runs (one env switch per sweep):
+/// unset or anything else is off; `dry` reports what it would do and writes
+/// nothing; `true` acts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SweepMode {
+    /// Does nothing.
+    Off,
+    /// Reads and reports; writes and sends nothing.
+    DryRun,
+    /// Acts.
+    On,
+}
+
+impl SweepMode {
+    /// Read a switch value: `true` on, `dry` dry run, anything else off.
+    pub fn parse(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
+            Some("true") => Self::On,
+            Some("dry") => Self::DryRun,
+            _ => Self::Off,
+        }
+    }
+}
+
+/// Legacy `DEFAULT_AUTO_COMPLETE_AFTER_DAYS`: a delivery left alone this many
+/// days completes on its own.
+pub const DEFAULT_AUTO_COMPLETE_AFTER_DAYS: i64 = 3;
+
+/// Review window length from `AUTO_COMPLETE_AFTER_DAYS`: an integer 1-30,
+/// otherwise the default 3 days (legacy `quew-review-policy.ts`).
+pub fn review_window(days: Option<&str>) -> chrono::Duration {
+    let days = days
+        .and_then(|value| value.trim().parse::<i64>().ok())
+        .filter(|days| (1..=30).contains(days))
+        .unwrap_or(DEFAULT_AUTO_COMPLETE_AFTER_DAYS);
+    chrono::Duration::days(days)
+}
+
+/// When the latest delivery completes on its own.
+pub fn review_due(
+    delivered_at: chrono::DateTime<chrono::Utc>,
+    window: chrono::Duration,
+) -> chrono::DateTime<chrono::Utc> {
+    delivered_at + window
+}
+
+/// The day-before reminder goes out once the window has 24 hours or less
+/// left, and only while it is still open.
+pub fn auto_complete_reminder_due(
+    review_due: chrono::DateTime<chrono::Utc>,
+    now: chrono::DateTime<chrono::Utc>,
+) -> bool {
+    now < review_due && review_due - now <= chrono::Duration::hours(24)
+}
+
+/// A window that ended more than this long before the sweep completes
+/// quietly: no notices (legacy `AUTO_COMPLETION_NOTIFY_WITHIN_MS`).
+pub const AUTO_COMPLETE_NOTIFY_WITHIN: chrono::Duration = chrono::Duration::hours(24);
+
+/// Notice key of the day-before reminder for one delivery.
+pub fn auto_complete_reminder_key(delivered_at: chrono::DateTime<chrono::Utc>) -> String {
+    format!("auto-complete-tomorrow:{}", delivered_at.timestamp())
+}
+
+/// The buyer's reminder the day before (legacy copy).
+pub fn auto_complete_reminder_copy(listing: &str) -> NoticeCopy {
+    NoticeCopy {
+        title: "Completes automatically tomorrow".to_owned(),
+        body: format!(
+            "{listing} completes automatically tomorrow. Review it or request a revision."
+        ),
+    }
+}
+
+/// Both sides, once the window ended (legacy copy).
+pub fn auto_completed_copy(listing: &str) -> NoticeCopy {
+    NoticeCopy {
+        title: "Delivery completed automatically".to_owned(),
+        body: format!("{listing} was completed automatically."),
+    }
+}
+
+/// The thread line an automatic completion leaves (legacy event reason).
+pub fn auto_completed_note(window: chrono::Duration) -> String {
+    let days = window.num_days();
+    format!(
+        "Completed automatically {days} day{} after delivery.",
+        if days == 1 { "" } else { "s" }
+    )
+}

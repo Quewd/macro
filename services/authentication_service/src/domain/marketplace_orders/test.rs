@@ -508,3 +508,45 @@ fn the_seller_may_deliver_again_while_a_delivery_is_under_review() {
     );
     assert!(allowed(state(OrderStatus::Delivered), Role::Seller).contains(&Action::Deliver));
 }
+
+#[test]
+fn sweep_switches_are_off_unless_set() {
+    assert_eq!(SweepMode::parse(None), SweepMode::Off);
+    assert_eq!(SweepMode::parse(Some("false")), SweepMode::Off);
+    assert_eq!(SweepMode::parse(Some("dry")), SweepMode::DryRun);
+    assert_eq!(SweepMode::parse(Some("true")), SweepMode::On);
+}
+
+#[test]
+fn the_review_window_is_three_days_unless_set_between_1_and_30() {
+    assert_eq!(review_window(None), chrono::Duration::days(3));
+    assert_eq!(review_window(Some("5")), chrono::Duration::days(5));
+    assert_eq!(review_window(Some("0")), chrono::Duration::days(3));
+    assert_eq!(review_window(Some("31")), chrono::Duration::days(3));
+    assert_eq!(review_window(Some("x")), chrono::Duration::days(3));
+}
+
+#[test]
+fn the_day_before_reminder_is_due_only_in_the_last_24_hours() {
+    use chrono::TimeZone;
+    let due = chrono::Utc
+        .with_ymd_and_hms(2026, 12, 24, 12, 0, 0)
+        .unwrap();
+    assert!(!auto_complete_reminder_due(
+        due,
+        due - chrono::Duration::hours(25)
+    ));
+    assert!(auto_complete_reminder_due(
+        due,
+        due - chrono::Duration::hours(24)
+    ));
+    assert!(auto_complete_reminder_due(
+        due,
+        due - chrono::Duration::minutes(1)
+    ));
+    assert!(!auto_complete_reminder_due(due, due));
+    assert_eq!(
+        auto_completed_note(chrono::Duration::days(3)),
+        "Completed automatically 3 days after delivery."
+    );
+}

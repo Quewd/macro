@@ -1069,10 +1069,20 @@ async fn run_server() -> anyhow::Result<()> {
                     }
                 }
             });
-            let orders = Arc::new(crate::service::marketplace_orders::MarketplaceOrders::new(
-                paypal_orders_api,
-                crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
-            ));
+            let orders = Arc::new(
+                crate::service::marketplace_orders::MarketplaceOrders::new(
+                    paypal_orders_api,
+                    crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
+                )
+                .with_review(
+                    crate::domain::marketplace_orders::review_window(
+                        quewd_env_var::maybe_read_env("AUTO_COMPLETE_AFTER_DAYS").as_deref(),
+                    ),
+                    crate::domain::marketplace_orders::SweepMode::parse(
+                        quewd_env_var::maybe_read_env("MARKETPLACE_ORDERS_AUTO_COMPLETE").as_deref(),
+                    ),
+                ),
+            );
             // Brief reminders (legacy brief-reminders.ts): every 15 minutes,
             // each step sent once per order whichever replica runs it. The
             // 14-day cancel of an order without a brief ends a paid order, so
@@ -1080,6 +1090,35 @@ async fn run_server() -> anyhow::Result<()> {
             let cancel_without_brief =
                 quewd_env_var::maybe_read_env("MARKETPLACE_ORDERS_CANCEL_WITHOUT_BRIEF")
                     .is_some_and(|value| value == "true");
+            // Automatic completion (legacy auto-complete / quew-expiry):
+            // checked every minute so an ended window completes promptly.
+            // Off unless MARKETPLACE_ORDERS_AUTO_COMPLETE is "true"; "dry"
+            // logs what it would complete and changes nothing.
+            let (review_window, review_mode) = orders.review();
+            paypal_tasks.spawn({
+                let orders = orders.clone();
+                let notifier = order_notifier.clone();
+                let stop = paypal_stop.clone();
+                async move {
+                    let mut interval = tokio::time::interval(REVIEW_SWEEP_INTERVAL);
+                    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                    loop {
+                        tokio::select! {
+                            () = stop.cancelled() => break,
+                            _ = interval.tick() => {}
+                        }
+                        // The span records the round's counts and any failure.
+                        let _ = orders
+                            .review_sweep(
+                                notifier.as_ref(),
+                                chrono::Utc::now(),
+                                review_window,
+                                review_mode,
+                            )
+                            .await;
+                    }
+                }
+            });
             paypal_tasks.spawn({
                 let orders = orders.clone();
                 let notifier = order_notifier.clone();
@@ -1398,6 +1437,7 @@ const STRIPE_AUDIT_READS_PER_SECOND: u32 = 5;
 const PAYPAL_ACCESS_END_INTERVAL: Duration = Duration::from_secs(10 * 60);
 /// How often paid orders waiting on a brief are checked for a due reminder.
 const BRIEF_REMINDER_INTERVAL: Duration = Duration::from_secs(15 * 60);
+const REVIEW_SWEEP_INTERVAL: Duration = Duration::from_secs(60);
 const MICROSOFT_GRANT_CLEANUP_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const IDENTITY_LINK_RELEASE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 /// PostHog's US ingestion origin, used when `POSTHOG_HOST` is unset.

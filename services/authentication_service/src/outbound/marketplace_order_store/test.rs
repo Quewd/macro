@@ -78,6 +78,8 @@ fn order(id: u128) -> Order {
         requirements_submitted_at: None,
         requirements_reminded_at: None,
         requirements_skipped_at: None,
+        delivered_at: None,
+        auto_completed_at: None,
         task_id: None,
         created_at: now(),
     }
@@ -911,4 +913,95 @@ async fn redelivery_under_review_and_unlimited_revisions(pool: PgPool) {
             Delivered::Done
         );
     }
+}
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn auto_completion_and_its_reminder_happen_once_for_the_latest_delivery(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    document(&pool, DOC, SELLER).await;
+    let store = PgOrderStore::new(pool);
+    let id = Uuid::from_u128(70);
+    store.insert(&order(70)).await.unwrap();
+    store
+        .set_paypal_order(id, "PP70", "https://pay.example/PP70")
+        .await
+        .unwrap();
+    store.mark_paid(id, "CAP70", now()).await.unwrap();
+    let delivered = now();
+    let delivery = Delivery {
+        id: Uuid::from_u128(71),
+        sequence: 1,
+        message: "cut".into(),
+        files: vec![DeliveryFile {
+            kind: FileKind::Document,
+            ref_id: DOC.into(),
+            name: "cut.mp4".into(),
+            linked: false,
+        }],
+        created_at: delivered,
+    };
+    store
+        .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery)
+        .await
+        .unwrap();
+    let found = store.delivered(delivered, 10).await.unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].delivered_at, Some(delivered));
+
+    // The reminder: once, only to the order's own people, only for this delivery.
+    let key = "auto-complete-tomorrow:1";
+    assert!(
+        !store
+            .record_review_notice(id, key, "stranger", delivered, now())
+            .await
+            .unwrap()
+    );
+    let older = delivered - chrono::Duration::hours(1);
+    assert!(
+        !store
+            .record_review_notice(id, key, BUYER, older, now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        store
+            .record_review_notice(id, key, BUYER, delivered, now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .record_review_notice(id, key, BUYER, delivered, now())
+            .await
+            .unwrap()
+    );
+
+    let note = Message {
+        id: Uuid::from_u128(72),
+        author_role: Author::System,
+        author_name: "Quewd".into(),
+        body: "Completed automatically 3 days after delivery.".into(),
+        created_at: delivered + chrono::Duration::days(3),
+    };
+    // A stale delivery time writes nothing; then exactly one of two
+    // concurrent completions wins.
+    assert!(!store.auto_complete(id, older, &note).await.unwrap());
+    let mut second = note.clone();
+    second.id = Uuid::from_u128(73);
+    let (a, b) = tokio::join!(
+        store.auto_complete(id, delivered, &note),
+        store.auto_complete(id, delivered, &second)
+    );
+    assert_eq!(u8::from(a.unwrap()) + u8::from(b.unwrap()), 1);
+    let order = store.order(id).await.unwrap().unwrap();
+    assert_eq!(order.status, OrderStatus::Complete);
+    assert_eq!(order.auto_completed_at, Some(note.created_at));
+    assert!(
+        store
+            .delivered(note.created_at, 10)
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }

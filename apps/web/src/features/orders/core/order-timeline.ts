@@ -128,7 +128,11 @@ export function orderTimeline(order: OrderDetail): TimelineEntry[] {
     })
     .map(({ entry }) => entry);
   if (order.status === 'complete')
-    ordered.push({ kind: 'completed', id: 'completed', at: null });
+    ordered.push({
+      kind: 'completed',
+      id: 'completed',
+      at: order.autoCompletedAt ?? null,
+    });
   if (order.status === 'canceled' || order.status === 'refunded')
     ordered.push({ kind: 'canceled', id: 'canceled', at: null });
   return ordered;
@@ -160,7 +164,10 @@ export type HeaderDateLabel =
   | 'notStarted'
   | 'awaitingPayment'
   | 'delivered'
+  | 'autoComplete'
+  | 'completionPending'
   | 'complete'
+  | 'autoCompleted'
   | 'canceled';
 
 /**
@@ -169,7 +176,10 @@ export type HeaderDateLabel =
  * then reads "Late").
  */
 export function headerDate(
-  order: Pick<OrderDetail, 'status' | 'dueAt'>,
+  order: Pick<
+    OrderDetail,
+    'status' | 'dueAt' | 'reviewDueAt' | 'autoCompletedAt'
+  >,
   now: number
 ): { label: HeaderDateLabel; date: string | null; late: boolean } {
   const due = time(order.dueAt);
@@ -177,8 +187,22 @@ export function headerDate(
   return match(order.status)
     .with('awaiting_payment', () => none('awaitingPayment'))
     .with('awaiting_requirements', () => none('waitingForBrief'))
-    .with('delivered', () => none('delivered'))
-    .with('complete', () => none('complete'))
+    .with('delivered', () => {
+      const review = time(order.reviewDueAt ?? null);
+      if (review === null) return none('delivered');
+      // Legacy: "Automatic completion in", then "Completion pending" until
+      // the server completes it.
+      return now >= review
+        ? none('completionPending')
+        : {
+            label: 'autoComplete' as const,
+            date: order.reviewDueAt ?? null,
+            late: false,
+          };
+    })
+    .with('complete', () =>
+      order.autoCompletedAt ? none('autoCompleted') : none('complete')
+    )
     .with('canceled', 'refunded', () => none('canceled'))
     .with('in_revision', () =>
       due === null
@@ -221,31 +245,37 @@ export type TimelineActor = 'buyer' | 'seller' | 'system';
  */
 export function entryActor(
   entry: TimelineEntry,
-  order: Pick<OrderDetail, 'paidAt'>
+  order: Pick<OrderDetail, 'paidAt' | 'autoCompletedAt'>
 ): TimelineActor {
-  return match(entry)
-    .with(
-      { kind: 'message' },
-      { kind: 'notice' },
-      ({ message }) => message.authorRole
-    )
-    .with(
-      { kind: 'created' },
-      { kind: 'paid' },
-      { kind: 'brief' },
-      { kind: 'revision' },
-      { kind: 'completed' },
-      (): TimelineActor => 'buyer'
-    )
-    .with(
-      { kind: 'reminder' },
-      { kind: 'skipped' },
-      { kind: 'delivered' },
-      (): TimelineActor => 'seller'
-    )
-    .with(
-      { kind: 'canceled' },
-      (): TimelineActor => (order.paidAt ? 'system' : 'buyer')
-    )
-    .exhaustive();
+  return (
+    match(entry)
+      .with(
+        { kind: 'message' },
+        { kind: 'notice' },
+        ({ message }) => message.authorRole
+      )
+      .with(
+        { kind: 'created' },
+        { kind: 'paid' },
+        { kind: 'brief' },
+        { kind: 'revision' },
+        (): TimelineActor => 'buyer'
+      )
+      // Completed at the end of the review window: the site did it.
+      .with(
+        { kind: 'completed' },
+        (): TimelineActor => (order.autoCompletedAt ? 'system' : 'buyer')
+      )
+      .with(
+        { kind: 'reminder' },
+        { kind: 'skipped' },
+        { kind: 'delivered' },
+        (): TimelineActor => 'seller'
+      )
+      .with(
+        { kind: 'canceled' },
+        (): TimelineActor => (order.paidAt ? 'system' : 'buyer')
+      )
+      .exhaustive()
+  );
 }

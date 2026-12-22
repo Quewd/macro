@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_order_notice (order_id, key, recipient_user_id, created_at)\n            SELECT id, $2, $3, $5 FROM marketplace_order\n            WHERE id = $1 AND status = 'delivered' AND delivered_at = $4\n                AND $3 IN (buyer_user_id, seller_user_id)\n            ON CONFLICT (order_id, key) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bf123c3f702e7558be158103a3973b3b9bdee5ea632824aa75c04108c75777c6"
+}

@@ -316,6 +316,7 @@ impl OrderStore for std::sync::Arc<FakeStore> {
             return Ok(Delivered::NotSellersFiles);
         }
         order.status = OrderStatus::Delivered;
+        order.delivered_at = Some(delivery.created_at);
         self.threads
             .lock()
             .unwrap()
@@ -334,7 +335,8 @@ impl OrderStore for std::sync::Arc<FakeStore> {
     ) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if order.status != OrderStatus::Delivered || !marketplace_orders::revisions_left(order.state())
+        if order.status != OrderStatus::Delivered
+            || !marketplace_orders::revisions_left(order.state())
         {
             return Ok(false);
         }
@@ -512,6 +514,68 @@ impl OrderStore for std::sync::Arc<FakeStore> {
             return Ok(false);
         }
         order.status = OrderStatus::Canceled;
+        self.threads
+            .lock()
+            .unwrap()
+            .entry(id)
+            .or_default()
+            .messages
+            .push(note.clone());
+        Ok(true)
+    }
+
+    async fn delivered(&self, to: DateTime<Utc>, limit: i64) -> Result<Vec<Order>, FakeError> {
+        let mut found: Vec<Order> = self
+            .orders
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|order| {
+                order.status == OrderStatus::Delivered
+                    && order.delivered_at.is_some_and(|at| at <= to)
+            })
+            .cloned()
+            .collect();
+        found.sort_by_key(|order| order.delivered_at);
+        found.truncate(usize::try_from(limit).unwrap_or(0));
+        Ok(found)
+    }
+
+    async fn record_review_notice(
+        &self,
+        id: Uuid,
+        key: &str,
+        recipient: &str,
+        delivered_at: DateTime<Utc>,
+        _: DateTime<Utc>,
+    ) -> Result<bool, FakeError> {
+        let orders = self.orders.lock().unwrap();
+        let Some(order) = orders.get(&id) else {
+            return Ok(false);
+        };
+        if order.status != OrderStatus::Delivered
+            || order.delivered_at != Some(delivered_at)
+            || (order.buyer_user_id.as_deref() != Some(recipient)
+                && order.seller_user_id.as_deref() != Some(recipient))
+        {
+            return Ok(false);
+        }
+        Ok(self.notices.lock().unwrap().insert((id, key.to_owned())))
+    }
+
+    async fn auto_complete(
+        &self,
+        id: Uuid,
+        delivered_at: DateTime<Utc>,
+        note: &Message,
+    ) -> Result<bool, FakeError> {
+        let mut orders = self.orders.lock().unwrap();
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order.status != OrderStatus::Delivered || order.delivered_at != Some(delivered_at) {
+            return Ok(false);
+        }
+        order.status = OrderStatus::Complete;
+        order.auto_completed_at = Some(note.created_at);
         self.threads
             .lock()
             .unwrap()
@@ -967,6 +1031,8 @@ fn imported(email: &str) -> Order {
         requirements_submitted_at: None,
         requirements_reminded_at: None,
         requirements_skipped_at: None,
+        delivered_at: None,
+        auto_completed_at: None,
         task_id: None,
         created_at: now(),
     }
@@ -1545,5 +1611,175 @@ async fn the_fourteen_day_cancel_runs_only_when_switched_on() {
     assert_eq!(
         orders.get(BUYER, id).await.unwrap().view.order.status,
         OrderStatus::Canceled
+    );
+}
+
+/// A paid order with its brief, delivered at `delivered`.
+async fn delivered_order(
+    orders: &Service,
+    api: &std::sync::Arc<FakeApi>,
+    delivered: DateTime<Utc>,
+) -> Uuid {
+    let started = orders
+        .checkout(BUYER, &request(0), ORIGIN, now())
+        .await
+        .unwrap();
+    api.approve("PP1");
+    orders
+        .returned(BUYER, started.order_id, now())
+        .await
+        .unwrap();
+    let file = DeliveryFile {
+        kind: FileKind::Document,
+        ref_id: "doc-1".into(),
+        name: "cut.mp4".into(),
+        linked: false,
+    };
+    orders
+        .deliver(SELLER, started.order_id, "First cut", vec![file], delivered)
+        .await
+        .unwrap();
+    started.order_id
+}
+
+#[tokio::test]
+async fn a_delivery_left_alone_completes_after_the_window_once_with_one_reminder() {
+    use crate::domain::marketplace_orders::SweepMode;
+    let (orders, api, store) = service();
+    let notifier = std::sync::Arc::new(FakeNotifier::default());
+    let delivered = now();
+    let id = delivered_order(&orders, &api, delivered).await;
+    let window = chrono::Duration::days(3);
+    let at = |hours: i64| delivered + chrono::Duration::hours(hours);
+
+    // Off: nothing at all, even long after the window.
+    let off = orders
+        .review_sweep(&notifier, at(100), window, SweepMode::Off)
+        .await
+        .unwrap();
+    assert_eq!(off, ReviewSweepReport::default());
+    // Dry run: reports, writes and sends nothing.
+    let dry = orders
+        .review_sweep(&notifier, at(73), window, SweepMode::DryRun)
+        .await
+        .unwrap();
+    assert_eq!(dry.completed, vec![id]);
+    assert!(notifier.sent.lock().unwrap().is_empty());
+    assert_eq!(
+        store.orders.lock().unwrap()[&id].status,
+        OrderStatus::Delivered
+    );
+
+    // 47 hours in: no reminder yet. 49 hours in: one, however often it runs.
+    orders
+        .review_sweep(&notifier, at(47), window, SweepMode::On)
+        .await
+        .unwrap();
+    assert!(notifier.sent.lock().unwrap().is_empty());
+    for _ in 0..3 {
+        orders
+            .review_sweep(&notifier, at(49), window, SweepMode::On)
+            .await
+            .unwrap();
+    }
+    {
+        let sent = notifier.sent.lock().unwrap();
+        assert_eq!(sent.len(), 1);
+        assert_eq!(sent[0].recipient_user_id, BUYER);
+        assert_eq!(sent[0].copy.title, "Completes automatically tomorrow");
+    }
+
+    // The window ends: completed once, both sides told once.
+    for _ in 0..3 {
+        orders
+            .review_sweep(&notifier, at(73), window, SweepMode::On)
+            .await
+            .unwrap();
+    }
+    let order = store.orders.lock().unwrap()[&id].clone();
+    assert_eq!(order.status, OrderStatus::Complete);
+    assert_eq!(order.auto_completed_at, Some(at(73)));
+    let sent = notifier.sent.lock().unwrap().clone();
+    let completed: Vec<&str> = sent[1..]
+        .iter()
+        .map(|notice| notice.recipient_user_id.as_str())
+        .collect();
+    assert_eq!(completed, vec![BUYER, SELLER]);
+    assert!(
+        sent[1..]
+            .iter()
+            .all(|notice| notice.copy.title == "Delivery completed automatically")
+    );
+}
+
+#[tokio::test]
+async fn a_new_delivery_or_revision_restarts_the_window_and_old_ones_complete_quietly() {
+    use crate::domain::marketplace_orders::SweepMode;
+    let (orders, api, store) = service();
+    let notifier = std::sync::Arc::new(FakeNotifier::default());
+    let window = chrono::Duration::days(3);
+    let id = delivered_order(&orders, &api, now()).await;
+    // The buyer asks for a revision: nothing completes.
+    orders
+        .request_revision(BUYER, id, "Shorter", now() + chrono::Duration::hours(1))
+        .await
+        .unwrap();
+    orders
+        .review_sweep(
+            &notifier,
+            now() + chrono::Duration::days(10),
+            window,
+            SweepMode::On,
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        store.orders.lock().unwrap()[&id].status,
+        OrderStatus::InRevision
+    );
+    // Redelivered on day 10; a sweep on day 15 finds a window that ended a
+    // day and more before: completed without notices.
+    let file = DeliveryFile {
+        kind: FileKind::Document,
+        ref_id: "doc-1".into(),
+        name: "cut.mp4".into(),
+        linked: false,
+    };
+    let redelivered = now() + chrono::Duration::days(10);
+    orders
+        .deliver(SELLER, id, "Second cut", vec![file], redelivered)
+        .await
+        .unwrap();
+    let report = orders
+        .review_sweep(
+            &notifier,
+            redelivered + chrono::Duration::days(5),
+            window,
+            SweepMode::On,
+        )
+        .await
+        .unwrap();
+    assert_eq!(report.completed_quietly, vec![id]);
+    assert!(notifier.sent.lock().unwrap().is_empty());
+    assert_eq!(
+        store.orders.lock().unwrap()[&id].status,
+        OrderStatus::Complete
+    );
+}
+
+#[tokio::test]
+async fn the_completion_countdown_shows_only_while_automatic_completion_is_on() {
+    use crate::domain::marketplace_orders::SweepMode;
+    let (orders, api, store) = service();
+    let id = delivered_order(&orders, &api, now()).await;
+    assert_eq!(
+        orders.get(BUYER, id).await.unwrap().view.review_due_at,
+        None
+    );
+    let on = MarketplaceOrders::new(api.clone(), store.clone())
+        .with_review(chrono::Duration::days(3), SweepMode::On);
+    assert_eq!(
+        on.get(BUYER, id).await.unwrap().view.review_due_at,
+        Some(now() + chrono::Duration::days(3))
     );
 }

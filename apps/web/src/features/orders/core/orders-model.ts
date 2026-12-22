@@ -57,6 +57,12 @@ export interface OrderView {
   requirementsRemindedAt?: string | null;
   /** When the seller started without the brief ("Skip brief"). */
   requirementsSkippedAt?: string | null;
+  /** When the latest delivery came in (the review window starts then). */
+  deliveredAt?: string | null;
+  /** When the site completed it at the end of the review window. */
+  autoCompletedAt?: string | null;
+  /** When the delivery under review completes on its own (only while on). */
+  reviewDueAt?: string | null;
   /** The seller's task carrying the order (the buyer never gets it). */
   taskId: string | null;
   createdAt: string;
@@ -340,4 +346,31 @@ export function ordersByTask<T extends Pick<OrderView, 'taskId'>>(
   const byTask = new Map<string, T>();
   for (const order of orders) if (order.taskId) byTask.set(order.taskId, order);
   return byTask;
+}
+
+/**
+ * The card's auto-complete caption (legacy quew-card-status.ts): the two
+ * largest units with a leading minus, "-1d 4h", "-3h 12m", "-12m", "-45s",
+ * then "0s" once the window has ended. Null when nothing completes on its own.
+ */
+export function autoCompleteCaption(
+  order: Pick<OrderView, 'status' | 'reviewDueAt'>,
+  now: number
+): string | null {
+  if (order.status !== 'delivered' || !order.reviewDueAt) return null;
+  const due = Date.parse(order.reviewDueAt);
+  if (!Number.isFinite(due)) return null;
+  const left = Math.max(0, Math.floor((due - now) / 1000));
+  if (left === 0) return '0s';
+  const units: [number, string][] = [
+    [Math.floor(left / 86_400), 'd'],
+    [Math.floor((left % 86_400) / 3600), 'h'],
+    [Math.floor((left % 3600) / 60), 'm'],
+    [left % 60, 's'],
+  ];
+  const first = units.findIndex(([value]) => value > 0);
+  const shown = units
+    .slice(first, first + 2)
+    .filter(([value], index) => index === 0 || value > 0);
+  return `-${shown.map(([value, unit]) => `${value}${unit}`).join(' ')}`;
 }

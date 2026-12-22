@@ -171,6 +171,10 @@ pub struct Order {
     pub requirements_reminded_at: Option<DateTime<Utc>>,
     /// When the seller started without the requirements ("Skip brief").
     pub requirements_skipped_at: Option<DateTime<Utc>>,
+    /// When the latest delivery came in (the review window starts then).
+    pub delivered_at: Option<DateTime<Utc>>,
+    /// When the site completed it at the end of the review window.
+    pub auto_completed_at: Option<DateTime<Utc>>,
     /// The seller's task carrying the order. Shown to the seller only.
     pub task_id: Option<String>,
     /// Created.
@@ -438,6 +442,35 @@ pub trait OrderStore: Send + Sync + 'static {
         paid_before: DateTime<Utc>,
         note: &Message,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Delivered orders whose latest delivery came in at or before
+    /// `delivered_to`, oldest delivery first, at most `limit`.
+    fn delivered(
+        &self,
+        delivered_to: DateTime<Utc>,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<Order>, Self::Error>> + Send;
+    /// Record notice `key` for the delivery made at `delivered_at`, once:
+    /// `true` only for the call that recorded it, only while that delivery
+    /// is still the one under review and `recipient_user_id` is the order's
+    /// buyer or seller.
+    fn record_review_notice(
+        &self,
+        id: Uuid,
+        key: &str,
+        recipient_user_id: &str,
+        delivered_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Complete the order automatically, adding `note` to its thread, only
+    /// while the delivery made at `delivered_at` is still the one under
+    /// review: `false` (nothing written) when the buyer acted, the seller
+    /// delivered again or another sweep completed it first.
+    fn auto_complete(
+        &self,
+        id: Uuid,
+        delivered_at: DateTime<Utc>,
+        note: &Message,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
     /// Move `from` -> `to`; `false` when the order is no longer in `from`.
     fn set_status(
         &self,
@@ -485,6 +518,19 @@ pub struct SweepReport {
     pub seller_alerts: Vec<Uuid>,
     /// Orders canceled for a brief that never came (only when switched on).
     pub canceled: Vec<Uuid>,
+}
+
+/// What one review-window sweep did, or (dry run) would do.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ReviewSweepReport {
+    /// Delivered orders looked at.
+    pub scanned: usize,
+    /// Buyers reminded that their order completes tomorrow.
+    pub reminded: Vec<Uuid>,
+    /// Orders completed with notices to both sides.
+    pub completed: Vec<Uuid>,
+    /// Orders completed quietly: their window ended more than a day before.
+    pub completed_quietly: Vec<Uuid>,
 }
 
 /// Most orders one sweep handles (legacy cap).
@@ -644,6 +690,9 @@ pub struct OrderView {
     pub role: Role,
     /// Steps the caller may take now.
     pub actions: Vec<Action>,
+    /// When the delivery under review completes on its own; `None` unless
+    /// delivered and automatic completion is on.
+    pub review_due_at: Option<DateTime<Utc>>,
 }
 
 /// An order with its thread.
@@ -742,12 +791,38 @@ fn bounded(text: &str, what: &'static str) -> Result<String, OrderError> {
 pub struct MarketplaceOrders<A, S> {
     api: A,
     store: S,
+    /// Review window length and whether automatic completion runs.
+    review: (chrono::Duration, marketplace_orders::SweepMode),
 }
 
 impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
-    /// The service.
+    /// The service; automatic completion off, 3-day window.
     pub fn new(api: A, store: S) -> Self {
-        Self { api, store }
+        Self {
+            api,
+            store,
+            review: (
+                marketplace_orders::review_window(None),
+                marketplace_orders::SweepMode::Off,
+            ),
+        }
+    }
+
+    /// The review window and whether automatic completion runs: orders show
+    /// a completion countdown only while it is on.
+    #[must_use]
+    pub fn with_review(
+        mut self,
+        window: chrono::Duration,
+        mode: marketplace_orders::SweepMode,
+    ) -> Self {
+        self.review = (window, mode);
+        self
+    }
+
+    /// The configured review window and switch, for the sweep.
+    pub fn review(&self) -> (chrono::Duration, marketplace_orders::SweepMode) {
+        self.review
     }
 
     /// The listing, package, words and price a request buys.
@@ -844,6 +919,8 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             requirements_submitted_at: None,
             requirements_reminded_at: None,
             requirements_skipped_at: None,
+            delivered_at: None,
+            auto_completed_at: None,
             task_id: None,
             created_at: now,
         };
@@ -1120,8 +1197,14 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         Err(OrderError::NotFound)
     }
 
-    fn view(mut order: Order, role: Role) -> OrderView {
+    fn view(&self, mut order: Order, role: Role) -> OrderView {
         let actions = marketplace_orders::allowed(order.state(), role);
+        let (window, mode) = self.review;
+        let review_due_at = (order.status == OrderStatus::Delivered
+            && mode == marketplace_orders::SweepMode::On)
+            .then_some(order.delivered_at)
+            .flatten()
+            .map(|delivered| marketplace_orders::review_due(delivered, window));
         // The task is the seller's own; the buyer never learns its id.
         if role == Role::Buyer {
             order.task_id = None;
@@ -1130,6 +1213,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             order,
             role,
             actions,
+            review_due_at,
         }
     }
 
@@ -1142,7 +1226,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             .into_iter()
             .filter_map(|order| {
                 let role = order.role(caller)?;
-                Some(Self::view(order, role))
+                Some(self.view(order, role))
             })
             .collect();
         tracing::Span::current().record("count", views.len());
@@ -1155,7 +1239,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         let (order, role) = self.mine(caller, id).await?;
         let thread = self.store.thread(id).await.map_err(internal)?;
         Ok(OrderDetail {
-            view: Self::view(order, role),
+            view: self.view(order, role),
             messages: thread.messages,
             deliveries: thread.deliveries,
             revisions: thread.revisions,
@@ -1551,6 +1635,139 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             "brief reminder sweep"
         );
         Ok(report)
+    }
+
+    /// The review-window sweep (legacy `runAutoCompletion`): a delivery
+    /// left alone for `window` completes on its own, as if the buyer
+    /// accepted it, and both sides are told; the day before, the buyer is
+    /// reminded once. A window that ended more than a day before the run
+    /// completes quietly. Only the latest delivery counts: a new delivery
+    /// or a revision request restarts or clears the window. No money moves.
+    /// `DryRun` returns what it would do and writes and sends nothing.
+    #[tracing::instrument(name = "orders.review_sweep", skip_all, err)]
+    pub async fn review_sweep(
+        &self,
+        notifier: &impl OrderNotifier,
+        now: DateTime<Utc>,
+        window: chrono::Duration,
+        mode: marketplace_orders::SweepMode,
+    ) -> Result<ReviewSweepReport, OrderError> {
+        use marketplace_orders::SweepMode;
+        let mut report = ReviewSweepReport::default();
+        if mode == SweepMode::Off {
+            return Ok(report);
+        }
+        let dry = mode == SweepMode::DryRun;
+        // Reminders reach 24 hours before the end of the window.
+        let orders = self
+            .store
+            .delivered(now - window + chrono::Duration::hours(24), SWEEP_CAP)
+            .await
+            .map_err(internal)?;
+        report.scanned = orders.len();
+        for order in &orders {
+            let Some(delivered_at) = order.delivered_at else {
+                continue;
+            };
+            let due = marketplace_orders::review_due(delivered_at, window);
+            if now >= due {
+                let quiet = now - due > marketplace_orders::AUTO_COMPLETE_NOTIFY_WITHIN;
+                if !dry {
+                    let note = Message {
+                        id: Uuid::now_v7(),
+                        author_role: Author::System,
+                        author_name: "Quewd".to_owned(),
+                        body: marketplace_orders::auto_completed_note(window),
+                        created_at: now,
+                    };
+                    if !self
+                        .store
+                        .auto_complete(order.id, delivered_at, &note)
+                        .await
+                        .map_err(internal)?
+                    {
+                        continue;
+                    }
+                    if !quiet {
+                        let copy = marketplace_orders::auto_completed_copy(&order.title);
+                        for recipient in [&order.buyer_user_id, &order.seller_user_id]
+                            .into_iter()
+                            .flatten()
+                        {
+                            self.deliver_notice(
+                                notifier,
+                                order.id,
+                                "auto-completed",
+                                recipient,
+                                copy.clone(),
+                            )
+                            .await;
+                        }
+                    }
+                }
+                if quiet {
+                    report.completed_quietly.push(order.id);
+                } else {
+                    report.completed.push(order.id);
+                }
+            } else if marketplace_orders::auto_complete_reminder_due(due, now)
+                && let Some(buyer) = order.buyer_user_id.as_deref()
+            {
+                let key = marketplace_orders::auto_complete_reminder_key(delivered_at);
+                if dry {
+                    report.reminded.push(order.id);
+                    continue;
+                }
+                if self
+                    .store
+                    .record_review_notice(order.id, &key, buyer, delivered_at, now)
+                    .await
+                    .map_err(internal)?
+                {
+                    self.deliver_notice(
+                        notifier,
+                        order.id,
+                        &key,
+                        buyer,
+                        marketplace_orders::auto_complete_reminder_copy(&order.title),
+                    )
+                    .await;
+                    report.reminded.push(order.id);
+                }
+            }
+        }
+        tracing::info!(
+            dry_run = dry,
+            scanned = report.scanned,
+            reminded = ?report.reminded,
+            completed = ?report.completed,
+            completed_quietly = ?report.completed_quietly,
+            "review sweep"
+        );
+        Ok(report)
+    }
+
+    /// Send one notice already recorded (or, for the completion notice,
+    /// already decided by the conditional write); a failed send is logged.
+    async fn deliver_notice(
+        &self,
+        notifier: &impl OrderNotifier,
+        order_id: Uuid,
+        key: &str,
+        recipient: &str,
+        copy: NoticeCopy,
+    ) {
+        let notice = OrderNotice {
+            order_id,
+            key: key.to_owned(),
+            recipient_user_id: recipient.to_owned(),
+            sender_user_id: None,
+            copy,
+            path: order_path(order_id),
+        };
+        if let Err(error) = notifier.notify(notice).await {
+            tracing::error!(%order_id, key, ?error, "order notice not delivered");
+        }
     }
 
     /// Record notice `key` for `recipient` and send it, once. A notice whose
