@@ -181,3 +181,14 @@ it('does not bring back a file closed while its address was on its way', async (
   await opening;
   expect(quewdViewer()).toBeUndefined();
 });
+
+it('starts a video at the given second once, not again after it played', async () => {
+  mocks.answer.mockResolvedValue(ok('https://files.test/a'));
+  await openQuewdFile(file('a.mp4'), [file('a.mp4'), file('b.mp4')], {
+    startAt: 12,
+  });
+  expect(shown()).toMatchObject({ startAt: 12 });
+  expect(quewdViewer()?.files[1]?.startAt).toBeUndefined();
+  quewdFilePlayed('a.mp4');
+  expect(shown()?.startAt).toBeUndefined();
+});
