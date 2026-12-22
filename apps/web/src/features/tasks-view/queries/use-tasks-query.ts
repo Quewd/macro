@@ -33,6 +33,7 @@ import { type SoupEntityFilter, useSoupItemsQuery } from '@queries/soup/items';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { sortTasks } from '../constants';
+import { keepLateTasks, quewTaskIsLate } from '../core/quew-late';
 import { withQuewScope } from '../core/quew-scope';
 import {
   moveLateTasksToOverdue,
@@ -427,6 +428,20 @@ export function useTasksDataSource(
     const due = Date.parse(getTaskDueDate(task) ?? '');
     return Number.isFinite(due) && due <= minute();
   };
+  // The Late filter: timed work late from its due time, whole-day work once
+  // its day is over (`quewTaskIsLate`).
+  const isLateTask = (task: TaskEntityWithProperties) => {
+    if (isTaskClosed(task)) return false;
+    if (getTaskStatusOptionId(task) === PROPERTY_OPTION_IDS.STATUS.IN_REVIEW)
+      return false;
+    return quewTaskIsLate({
+      due: getTaskDueDate(task),
+      hasTime: taskDueHasTime(task),
+      now: minute(),
+      timeZone: calendar().timeZone,
+      today: calendar().today,
+    });
+  };
   const withLateTasksOverdue = (
     groups: SoupGroup<TaskEntityWithProperties>[]
   ) =>
@@ -461,7 +476,11 @@ export function useTasksDataSource(
       const groups = search.isSearching() ? undefined : query.data?.groups;
       const currentTasks = tasks();
       if (!groups || state.groupBy === 'none') {
-        return buildFlatSoupRows(currentTasks);
+        return buildFlatSoupRows(
+          state.dueDate?.type === 'late'
+            ? currentTasks.filter(isLateTask)
+            : currentTasks
+        );
       }
 
       const tasksById = new Map(currentTasks.map((task) => [task.id, task]));
@@ -503,10 +522,14 @@ export function useTasksDataSource(
         taskGroups.push(taskGroup);
       }
 
-      return buildGroupedSoupRows(
+      const grouped =
         state.groupBy === 'due_window'
           ? withLateTasksOverdue(taskGroups)
-          : taskGroups
+          : taskGroups;
+      return buildGroupedSoupRows(
+        state.dueDate?.type === 'late'
+          ? keepLateTasks(grouped, isLateTask)
+          : grouped
       );
     },
     []

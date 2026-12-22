@@ -277,7 +277,7 @@ describe("legacy Quew's tabs", () => {
       const late = await screen.findByRole('menuitemradio', { name: 'Late' });
       late.focus();
       fireEvent.keyDown(late, { key: 'Enter' });
-      expect(page.view().state.dueDate).toEqual({ type: 'overdue' });
+      expect(page.view().state.dueDate).toEqual({ type: 'late' });
       expect([...(page.view().state.facets.status ?? [])].sort()).toEqual([
         'in-progress',
         'not-started',
