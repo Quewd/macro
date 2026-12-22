@@ -80,3 +80,34 @@ fn reads_a_bluesky_authors_own_posts_only() {
 fn query_values_are_encoded() {
     assert_eq!(urlencode("a b/c?d"), "a%20b%2Fc%3Fd");
 }
+
+/// Reads real feeds over the network: `cargo test -p quips --all-features -- --ignored live_`.
+#[tokio::test]
+#[ignore = "reads the real sites"]
+async fn live_feeds_read() {
+    use crate::domain::sources::{DueSource, SourceClient};
+    let client = HttpSourceClient::new().expect("client");
+    for (platform, feed_ref) in [
+        ("youtube", "UCtinbF-Q-fVthA0qrFQTgXQ"),
+        ("rss", "https://openai.com/news/rss.xml"),
+        ("rss", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+        ("bluesky", "barackobama.bsky.social"),
+    ] {
+        let source = DueSource {
+            profile_id: uuid::Uuid::now_v7(),
+            platform: platform.into(),
+            feed_ref: feed_ref.into(),
+            fail_count: 0,
+        };
+        let posts = client.fetch(&source).await.expect(feed_ref);
+        assert!(!posts.is_empty(), "{feed_ref} has posts");
+        for post in posts.iter().take(2) {
+            println!(
+                "{platform} {} | {} | {}",
+                post.published_at,
+                post.title.as_deref().or(post.text.as_deref()).unwrap_or(""),
+                post.url
+            );
+        }
+    }
+}
