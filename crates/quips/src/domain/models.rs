@@ -22,6 +22,146 @@ pub struct QuipAuthor {
     pub avatar_file_id: Option<String>,
     /// The official Quewd account.
     pub official: bool,
+    /// Set when this is a source feed: another site's public posts, not a
+    /// person on Quewd. Every client shows its label.
+    pub source: Option<SourceLabel>,
+}
+
+/// Where a source feed's posts come from, and the label shown with each.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SourceLabel {
+    /// `x`, `youtube`, `bluesky` or `rss`.
+    pub platform: String,
+    /// The site's name, as people know it ("YouTube").
+    pub platform_name: String,
+    /// The person or outlet whose posts these are.
+    pub person_name: String,
+    /// "From YouTube · not run by Casey Neistat".
+    pub label: String,
+    /// The official account or site.
+    pub home_url: String,
+    /// The topic it belongs to in the Feeds list.
+    pub topic: SourceTopic,
+}
+
+/// A topic in the Feeds list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum SourceTopic {
+    /// Tech and AI.
+    TechAi,
+    /// News.
+    News,
+    /// Creators.
+    Creators,
+    /// Music.
+    Music,
+    /// Politics; off unless a person turns it on.
+    Politics,
+}
+
+impl SourceTopic {
+    /// Every topic, in the order the Feeds list shows them.
+    pub const ALL: [Self; 5] = [
+        Self::TechAi,
+        Self::News,
+        Self::Creators,
+        Self::Music,
+        Self::Politics,
+    ];
+
+    /// The stored name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::TechAi => "tech_ai",
+            Self::News => "news",
+            Self::Creators => "creators",
+            Self::Music => "music",
+            Self::Politics => "politics",
+        }
+    }
+
+    /// The topic a stored name names.
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|t| t.as_str() == name)
+    }
+
+    /// Whether a person who never touched the Feeds list gets it.
+    pub fn on_by_default(self) -> bool {
+        !matches!(self, Self::Politics)
+    }
+}
+
+/// The site's name for a platform.
+pub fn platform_name(platform: &str) -> &'static str {
+    match platform {
+        "x" => "X",
+        "youtube" => "YouTube",
+        "bluesky" => "Bluesky",
+        _ => "the web",
+    }
+}
+
+/// The label every source post and profile carries.
+pub fn source_label_text(platform: &str, person_name: &str) -> String {
+    format!(
+        "From {} · not run by {person_name}",
+        platform_name(platform)
+    )
+}
+
+/// The original post a source quip carries: its link and the original
+/// site's own numbers, kept apart from Quewd's likes and replies.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct Origin {
+    /// The original post ("View on YouTube").
+    pub url: String,
+    /// Its title, for videos and articles.
+    pub title: Option<String>,
+    /// A preview picture on the original site.
+    pub preview_image_url: Option<String>,
+    /// When it was posted there.
+    pub published_at: DateTime<Utc>,
+    /// Likes on the original site, when it says.
+    pub likes: Option<i64>,
+    /// Replies on the original site, when it says.
+    pub replies: Option<i64>,
+    /// Views on the original site, when it says.
+    pub views: Option<i64>,
+}
+
+/// One topic of the Feeds list, as a person sees it.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct FeedTopicState {
+    /// The topic.
+    pub topic: SourceTopic,
+    /// Whether its feeds show for this person.
+    pub enabled: bool,
+    /// Source feeds in it.
+    pub sources: i64,
+    /// How many of them this person follows.
+    pub following: i64,
+}
+
+/// A request from the real person to claim or remove their source feed.
+#[derive(Debug, Clone, Deserialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SourceRequest {
+    /// `claim` or `remove`.
+    pub kind: String,
+    /// How to reach them: an email address or an official account link.
+    pub contact: String,
+    /// Anything else they want to say.
+    #[serde(default)]
+    pub note: String,
 }
 
 /// A picture or a video on a quip: a file in the static file service.
@@ -108,6 +248,8 @@ pub struct Quip {
     pub reposted_by: Option<QuipAuthor>,
     /// Pinned to the top of the feed.
     pub pinned: bool,
+    /// For a source quip: the original post, its link and its own numbers.
+    pub origin: Option<Origin>,
     /// Position in a list: the id, or the repost's id for a repost. Pass the
     /// last one as `before`.
     pub cursor: Uuid,
@@ -122,6 +264,10 @@ pub struct QuipPage {
     pub quips: Vec<Quip>,
     /// Pass as `before` for the next page; absent on the last.
     pub next_cursor: Option<Uuid>,
+    /// The feed only: pass as `sourceBefore` for the next source-feed quips;
+    /// absent when there are no more.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_source_cursor: Option<Uuid>,
 }
 
 /// A quip with the conversation around it.
@@ -156,9 +302,9 @@ pub struct Profile {
     /// Profile id.
     pub id: Uuid,
     /// The account. It holds an email address, so it is never part of a
-    /// profile read.
+    /// profile read. A source feed has none.
     #[serde(skip)]
-    pub user_id: String,
+    pub user_id: Option<String>,
     /// Unique handle, without the `@`.
     pub handle: String,
     /// The account's name, or the handle when it has none.
@@ -192,6 +338,8 @@ pub struct Profile {
     /// Whether they blocked the viewer; such a profile reads as not found.
     #[serde(skip)]
     pub blocked_me: bool,
+    /// Set when this is a source feed, not a person.
+    pub source: Option<SourceLabel>,
 }
 
 /// A person in a list: search results, who to follow.
@@ -373,6 +521,8 @@ pub enum QuipFilter {
     Tag(String),
     /// Quips whose text contains the words.
     Search(String),
+    /// Top-level quips of the source feeds the viewer follows.
+    Sources,
     /// The replies to a quip, oldest first.
     Replies(Uuid),
     /// One quip.
@@ -437,6 +587,8 @@ pub enum RateKind {
     Follow,
     /// Reporting a quip.
     Report,
+    /// Asking to claim or remove a source feed.
+    SourceRequest,
 }
 
 /// One report, for the official account to read.

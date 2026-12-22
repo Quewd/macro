@@ -17,11 +17,12 @@ use uuid::Uuid;
 
 use crate::domain::{
     models::{
-        Conversation, Discover, FeedTab, NewQuip, NotificationPage, Profile, ProfileTab,
-        ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError, ReportEntry, SearchResults,
+        Conversation, Discover, FeedTab, FeedTopicState, NewQuip, NotificationPage, Profile,
+        ProfileTab, ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError, ReportEntry,
+        SearchResults, SourceRequest,
     },
     ports::{DirectMessages, QuipsRepo},
-    service::QuipsService,
+    service::{FeedPosition, QuipsService},
 };
 
 /// Router state.
@@ -42,10 +43,20 @@ impl<R, Auth, D> Clone for QuipsRouterState<R, Auth, D> {
 }
 
 impl<R: QuipsRepo, Auth, D: DirectMessages> QuipsRouterState<R, Auth, D> {
-    /// Build the state.
+    /// Build the state, with source feeds off.
     pub fn new(repo: R, messages: D, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
+        Self::with_source_feeds(repo, messages, authorization_state, false)
+    }
+
+    /// Build the state with source feeds on or off (the switch).
+    pub fn with_source_feeds(
+        repo: R,
+        messages: D,
+        authorization_state: QuewdAuthorizationState<Auth>,
+        sources_on: bool,
+    ) -> Self {
         Self {
-            service: Arc::new(QuipsService::new(repo)),
+            service: Arc::new(QuipsService::with_source_feeds(repo, sources_on)),
             messages: Arc::new(messages),
             authorization_state,
         }
@@ -100,6 +111,12 @@ pub struct FeedQuery {
     #[serde(default)]
     tab: FeedTab,
     before: Option<Uuid>,
+    /// Source-feed quips older than this.
+    #[serde(rename = "sourceBefore")]
+    source_before: Option<Uuid>,
+    /// No people's quips are left.
+    #[serde(default, rename = "peopleDone")]
+    people_done: bool,
 }
 
 /// Which page.
@@ -154,6 +171,15 @@ where
         .route("/search", get(search::<R, Auth, D>))
         .route("/reports", get(reports::<R, Auth, D>))
         .route("/discover", get(discover::<R, Auth, D>))
+        .route("/feeds", get(source_topics::<R, Auth, D>))
+        .route(
+            "/feeds/{topic}",
+            put(topic_on::<R, Auth, D>).delete(topic_off::<R, Auth, D>),
+        )
+        .route(
+            "/profiles/{who}/source-request",
+            axum::routing::post(source_request::<R, Auth, D>),
+        )
         .route("/tags/{tag}", get(tag::<R, Auth, D>))
         .route(
             "/notifications",
@@ -207,9 +233,63 @@ async fn feed<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     Ok(Json(
         state
             .service
-            .feed(me!(user), query.tab, query.before)
+            .feed_at(
+                me!(user),
+                query.tab,
+                FeedPosition {
+                    before: query.before,
+                    source_before: query.source_before,
+                    people_done: query.people_done,
+                },
+            )
             .await?,
     ))
+}
+
+async fn source_topics<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
+    State(state): Ctx<R, Auth, D>,
+    user: User<Auth>,
+) -> Result<Json<Vec<FeedTopicState>>, QuipsError> {
+    Ok(Json(state.service.source_topics(me!(user)).await?))
+}
+
+async fn topic_on<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
+    State(state): Ctx<R, Auth, D>,
+    user: User<Auth>,
+    Path(topic): Path<String>,
+) -> Result<Json<Vec<FeedTopicState>>, QuipsError> {
+    Ok(Json(
+        state
+            .service
+            .set_source_topic(me!(user), &topic, true)
+            .await?,
+    ))
+}
+
+async fn topic_off<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
+    State(state): Ctx<R, Auth, D>,
+    user: User<Auth>,
+    Path(topic): Path<String>,
+) -> Result<Json<Vec<FeedTopicState>>, QuipsError> {
+    Ok(Json(
+        state
+            .service
+            .set_source_topic(me!(user), &topic, false)
+            .await?,
+    ))
+}
+
+async fn source_request<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
+    State(state): Ctx<R, Auth, D>,
+    user: User<Auth>,
+    Path(who): Path<String>,
+    Json(request): Json<SourceRequest>,
+) -> Result<StatusCode, QuipsError> {
+    state
+        .service
+        .source_request(me!(user), &who, request)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn post<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(

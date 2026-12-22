@@ -16,9 +16,10 @@ use uuid::Uuid;
 
 use crate::domain::{
     models::{
-        Discover, FeedTab, Media, MediaKind, Notification, NotificationKind, NotificationQuip,
-        PersonCard, Profile, ProfileTab, ProfileUpdate, Quip, QuipAuthor, QuipFilter, QuipsError,
-        QuotedQuip, RateKind, ReportEntry, TrendingTag,
+        Discover, FeedTab, FeedTopicState, Media, MediaKind, Notification, NotificationKind,
+        NotificationQuip, Origin, PersonCard, Profile, ProfileTab, ProfileUpdate, Quip,
+        QuipAuthor, QuipFilter, QuipsError, QuotedQuip, RateKind, ReportEntry, SourceLabel,
+        SourceRequest, SourceTopic, TrendingTag, platform_name, source_label_text,
     },
     ports::{QuipsRepo, StoredQuip},
 };
@@ -64,6 +65,32 @@ struct AuthorRow {
     avatar_url: Option<String>,
     avatar_file_id: Option<String>,
     official: bool,
+    #[sqlx(flatten)]
+    source: SourceCols,
+}
+
+/// A source feed's columns; all null for a person.
+#[derive(FromRow)]
+struct SourceCols {
+    source_platform: Option<String>,
+    source_person: Option<String>,
+    source_home: Option<String>,
+    source_topic: Option<String>,
+}
+
+impl SourceCols {
+    fn label(self) -> Option<SourceLabel> {
+        let platform = self.source_platform?;
+        let person_name = self.source_person?;
+        Some(SourceLabel {
+            platform_name: platform_name(&platform).to_string(),
+            label: source_label_text(&platform, &person_name),
+            platform,
+            person_name,
+            home_url: self.source_home?,
+            topic: SourceTopic::parse(&self.source_topic?)?,
+        })
+    }
 }
 
 impl From<AuthorRow> for QuipAuthor {
@@ -75,6 +102,7 @@ impl From<AuthorRow> for QuipAuthor {
             avatar_url: r.avatar_url,
             avatar_file_id: r.avatar_file_id,
             official: r.official,
+            source: r.source.label(),
         }
     }
 }
@@ -122,21 +150,39 @@ struct QuoteRow {
 /// Quips profile, else the account's name (either store). An account with no
 /// name at all is "Quewd member": never its handle, never any part of its
 /// email.
+/// A source feed has no account: its name is the person's with the site
+/// and "feed" after it, so even an app that shows no label says what it is.
 const AUTHOR_FROM: &str = r#"
     FROM quip_profile p
-    JOIN "User" u ON u.id = p.user_id
+    LEFT JOIN "User" u ON u.id = p.user_id
     LEFT JOIN macro_user_info i ON i.macro_user_id = u.macro_user_id
-    LEFT JOIN quip_profile_ext e ON e.profile_id = p.id"#;
+    LEFT JOIN quip_profile_ext e ON e.profile_id = p.id
+    LEFT JOIN quip_source s ON s.profile_id = p.id"#;
+/// The source feed columns of [`SourceCols`].
+const SOURCE_COLUMNS: &str = "s.platform AS source_platform, s.person_name AS source_person,
+    s.home_url AS source_home, s.topic AS source_topic";
+/// The shown name of a source feed.
+const SOURCE_NAME: &str = "s.person_name || ' · ' || CASE s.platform WHEN 'x' THEN 'X' WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed'";
 const AUTHOR_COLUMNS: &str = r#"p.id, p.handle,
-    COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), NULLIF(btrim(CASE WHEN u.name LIKE '%@%' THEN '' ELSE u.name END), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', u."firstName", u."lastName") LIKE '%@%' THEN '' ELSE concat_ws(' ', u."firstName", u."lastName") END), ''), 'Quewd member') AS name,
-    i.profile_picture AS avatar_url, e.avatar_file_id, COALESCE(e.official, false) AS official"#;
+    COALESCE(CASE WHEN s.profile_id IS NOT NULL THEN s.person_name || ' · ' || CASE s.platform WHEN 'x' THEN 'X' WHEN 'youtube' THEN 'YouTube' WHEN 'bluesky' THEN 'Bluesky' ELSE 'Web' END || ' feed' END,
+    NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), NULLIF(btrim(CASE WHEN u.name LIKE '%@%' THEN '' ELSE u.name END), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', u."firstName", u."lastName") LIKE '%@%' THEN '' ELSE concat_ws(' ', u."firstName", u."lastName") END), ''), 'Quewd member') AS name,
+    i.profile_picture AS avatar_url, e.avatar_file_id, COALESCE(e.official, false) AS official,
+    s.platform AS source_platform, s.person_name AS source_person,
+    s.home_url AS source_home, s.topic AS source_topic"#;
 
-/// Nothing from someone the viewer ($1) blocked or who blocked the viewer.
+/// Nothing from someone the viewer ($1) blocked or who blocked the viewer,
+/// nor from a source feed that was switched off.
 fn not_blocked(author: &str) -> String {
     format!(
         "NOT EXISTS (SELECT 1 FROM quip_block b WHERE (b.profile_id = $1 AND b.blocked_id = {author}) \
-         OR (b.profile_id = {author} AND b.blocked_id = $1))"
+         OR (b.profile_id = {author} AND b.blocked_id = $1)) \
+         AND NOT EXISTS (SELECT 1 FROM quip_source so WHERE so.profile_id = {author} AND NOT so.enabled)"
     )
+}
+
+/// The author is a person, not a source feed.
+fn person(author: &str) -> String {
+    format!("NOT EXISTS (SELECT 1 FROM quip_source sp WHERE sp.profile_id = {author})")
 }
 
 /// Nothing from someone the viewer ($1) muted.
@@ -177,12 +223,18 @@ fn items_sql(filter: &QuipFilter) -> String {
         )
     };
     match filter {
+        // Source feeds come separately (`Sources`), so they never crowd out people.
         QuipFilter::Feed(FeedTab::Latest) => mixed(
-            seen("q.author_id"),
+            format!("{} AND {}", person("q.author_id"), seen("q.author_id")),
             format!("{} AND {}", seen("q.author_id"), seen("r.profile_id")),
         ),
         QuipFilter::Feed(FeedTab::Following) => mixed(
-            format!("{} AND {}", followed("q.author_id"), seen("q.author_id")),
+            format!(
+                "{} AND {} AND {}",
+                person("q.author_id"),
+                followed("q.author_id"),
+                seen("q.author_id")
+            ),
             format!(
                 "{} AND {} AND {}",
                 followed("r.profile_id"),
@@ -221,6 +273,14 @@ fn items_sql(filter: &QuipFilter) -> String {
         QuipFilter::Search(_) => format!(
             "SELECT q.id AS cursor, q.id AS quip_id, NULL::uuid AS reposter_id FROM quip q
              WHERE q.deleted_at IS NULL AND q.body ILIKE '%' || $5 || '%' AND {before_q} AND {}
+             ORDER BY q.id DESC LIMIT $3",
+            seen("q.author_id")
+        ),
+        QuipFilter::Sources => format!(
+            "SELECT q.id AS cursor, q.id AS quip_id, NULL::uuid AS reposter_id FROM quip q
+             JOIN quip_source s ON s.profile_id = q.author_id AND s.enabled
+             JOIN quip_follow f ON f.follower_id = $1 AND f.followed_id = q.author_id
+             WHERE q.parent_id IS NULL AND q.deleted_at IS NULL AND {before_q} AND {}
              ORDER BY q.id DESC LIMIT $3",
             seen("q.author_id")
         ),
@@ -353,7 +413,7 @@ impl QuipsRepo for PgQuipsRepo {
         #[derive(FromRow)]
         struct Row {
             id: Uuid,
-            user_id: String,
+            user_id: Option<String>,
             handle: String,
             bio: String,
             created_at: DateTime<Utc>,
@@ -369,10 +429,12 @@ impl QuipsRepo for PgQuipsRepo {
             muted_by_me: bool,
             blocked_by_me: bool,
             blocked_me: bool,
+            #[sqlx(flatten)]
+            source: SourceCols,
         }
         let row = sqlx::query_as::<_, Row>(&format!(
-            r#"SELECT p.id, p.user_id, p.handle, p.bio, p.created_at,
-                   COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), NULLIF(btrim(CASE WHEN u.name LIKE '%@%' THEN '' ELSE u.name END), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', u."firstName", u."lastName") LIKE '%@%' THEN '' ELSE concat_ws(' ', u."firstName", u."lastName") END), ''), 'Quewd member') AS name,
+            r#"SELECT p.id, p.user_id, p.handle, p.bio, p.created_at, {SOURCE_COLUMNS},
+                   COALESCE({SOURCE_NAME}, NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), NULLIF(btrim(CASE WHEN u.name LIKE '%@%' THEN '' ELSE u.name END), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', u."firstName", u."lastName") LIKE '%@%' THEN '' ELSE concat_ws(' ', u."firstName", u."lastName") END), ''), 'Quewd member') AS name,
                    i.profile_picture AS avatar_url, e.avatar_file_id, e.display_name,
                    COALESCE(e.official, false) AS official,
                    (SELECT count(*) FROM quip_follow f WHERE f.followed_id = p.id) AS follower_count,
@@ -409,6 +471,7 @@ impl QuipsRepo for PgQuipsRepo {
             muted_by_me: r.muted_by_me,
             blocked_by_me: r.blocked_by_me,
             blocked_me: r.blocked_me,
+            source: r.source.label(),
         }))
     }
 
@@ -524,6 +587,43 @@ impl QuipsRepo for PgQuipsRepo {
             });
         }
 
+        #[derive(FromRow)]
+        struct OriginRow {
+            quip_id: Uuid,
+            original_url: String,
+            title: Option<String>,
+            preview_image_url: Option<String>,
+            published_at: DateTime<Utc>,
+            origin_likes: Option<i64>,
+            origin_replies: Option<i64>,
+            origin_views: Option<i64>,
+        }
+        let origins: HashMap<Uuid, Origin> = sqlx::query_as::<_, OriginRow>(
+            "SELECT quip_id, original_url, title, preview_image_url, published_at,
+                    origin_likes, origin_replies, origin_views
+             FROM quip_source_item WHERE quip_id = ANY($1)",
+        )
+        .bind(&quip_ids)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(internal)?
+        .into_iter()
+        .map(|o| {
+            (
+                o.quip_id,
+                Origin {
+                    url: o.original_url,
+                    title: o.title,
+                    preview_image_url: o.preview_image_url,
+                    published_at: o.published_at,
+                    likes: o.origin_likes,
+                    replies: o.origin_replies,
+                    views: o.origin_views,
+                },
+            )
+        })
+        .collect();
+
         let mut people: Vec<Uuid> = rows.values().map(|r| r.author_id).collect();
         people.extend(items.iter().filter_map(|i| i.reposter_id));
         people.extend(quotes.iter().map(|q| q.author_id));
@@ -570,6 +670,7 @@ impl QuipsRepo for PgQuipsRepo {
                 quote: quoted.get(&r.id).cloned(),
                 reposted_by: item.reposter_id.and_then(author),
                 pinned: r.pinned,
+                origin: origins.get(&r.id).cloned(),
                 cursor: item.cursor,
             });
         }
@@ -790,11 +891,16 @@ impl QuipsRepo for PgQuipsRepo {
             RateKind::Post => {
                 "SELECT count(*) FROM quip WHERE author_id = $1 AND created_at > now() - make_interval(secs => $2)"
             }
+            // The starter follows of source feeds are not the person's doing.
             RateKind::Follow => {
-                "SELECT count(*) FROM quip_follow WHERE follower_id = $1 AND created_at > now() - make_interval(secs => $2)"
+                "SELECT count(*) FROM quip_follow f WHERE f.follower_id = $1 AND f.created_at > now() - make_interval(secs => $2)
+                   AND NOT EXISTS (SELECT 1 FROM quip_source s WHERE s.profile_id = f.followed_id)"
             }
             RateKind::Report => {
                 "SELECT count(*) FROM quip_report WHERE reporter_id = $1 AND created_at > now() - make_interval(secs => $2)"
+            }
+            RateKind::SourceRequest => {
+                "SELECT count(*) FROM quip_source_request WHERE requester_id = $1 AND created_at > now() - make_interval(secs => $2)"
             }
         };
         sqlx::query_scalar(sql)
@@ -982,7 +1088,7 @@ impl QuipsRepo for PgQuipsRepo {
     ) -> Result<Vec<PersonCard>, QuipsError> {
         self.cards(
             "AND (p.handle ILIKE $2 || '%' OR
-                 COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), p.handle) ILIKE '%' || $2 || '%')
+                 COALESCE(s.person_name, NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), p.handle) ILIKE '%' || $2 || '%')
              ORDER BY (p.handle = lower($3)) DESC, p.handle",
             viewer,
             Some(like_escape(query)),
@@ -1012,7 +1118,7 @@ impl QuipsRepo for PgQuipsRepo {
         .map_err(internal)?;
         let who_to_follow = self
             .cards(
-                "AND p.id <> $1
+                "AND p.id <> $1 AND p.kind = 'person'
                  AND NOT EXISTS (SELECT 1 FROM quip_follow f WHERE f.follower_id = $1 AND f.followed_id = p.id)
                  AND NOT EXISTS (SELECT 1 FROM quip_mute m WHERE m.profile_id = $1 AND m.muted_id = p.id)
                  AND EXISTS (SELECT 1 FROM quip q WHERE q.author_id = p.id AND q.deleted_at IS NULL)
@@ -1032,7 +1138,133 @@ impl QuipsRepo for PgQuipsRepo {
             who_to_follow,
         })
     }
+
+    async fn onboard_sources(&self, viewer: Uuid) -> Result<(), QuipsError> {
+        let mut tx = self.pool.begin().await.map_err(internal)?;
+        let fresh: Option<Uuid> = sqlx::query_scalar(
+            "INSERT INTO quip_source_onboarded (profile_id) VALUES ($1)
+             ON CONFLICT DO NOTHING RETURNING profile_id",
+        )
+        .bind(viewer)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(internal)?;
+        if fresh.is_some() {
+            sqlx::query(&format!(
+                "INSERT INTO quip_follow (follower_id, followed_id)
+                 SELECT $1, s.profile_id FROM quip_source s
+                 WHERE s.enabled AND {TOPIC_ON} AND {}
+                 ON CONFLICT DO NOTHING",
+                not_blocked("s.profile_id")
+            ))
+            .bind(viewer)
+            .execute(&mut *tx)
+            .await
+            .map_err(internal)?;
+        }
+        tx.commit().await.map_err(internal)
+    }
+
+    async fn source_topics(&self, viewer: Uuid) -> Result<Vec<FeedTopicState>, QuipsError> {
+        let topics: Vec<&str> = SourceTopic::ALL.iter().map(|t| t.as_str()).collect();
+        let rows: Vec<(String, bool, i64, i64)> = sqlx::query_as(
+            "SELECT t.topic, COALESCE(pref.enabled, t.topic <> 'politics') AS enabled,
+                    (SELECT count(*) FROM quip_source s WHERE s.topic = t.topic AND s.enabled) AS sources,
+                    (SELECT count(*) FROM quip_source s
+                       JOIN quip_follow f ON f.follower_id = $1 AND f.followed_id = s.profile_id
+                       WHERE s.topic = t.topic AND s.enabled) AS following
+             FROM unnest($2::text[]) WITH ORDINALITY AS t (topic, n)
+             LEFT JOIN quip_source_topic_pref pref ON pref.profile_id = $1 AND pref.topic = t.topic
+             ORDER BY t.n",
+        )
+        .bind(viewer)
+        .bind(&topics)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(internal)?;
+        Ok(rows
+            .into_iter()
+            .filter_map(|(topic, enabled, sources, following)| {
+                Some(FeedTopicState {
+                    topic: SourceTopic::parse(&topic)?,
+                    enabled,
+                    sources,
+                    following,
+                })
+            })
+            .collect())
+    }
+
+    async fn set_source_topic(
+        &self,
+        viewer: Uuid,
+        topic: SourceTopic,
+        enabled: bool,
+    ) -> Result<(), QuipsError> {
+        let mut tx = self.pool.begin().await.map_err(internal)?;
+        sqlx::query(
+            "INSERT INTO quip_source_topic_pref (profile_id, topic, enabled) VALUES ($1, $2, $3)
+             ON CONFLICT (profile_id, topic) DO UPDATE SET enabled = EXCLUDED.enabled",
+        )
+        .bind(viewer)
+        .bind(topic.as_str())
+        .bind(enabled)
+        .execute(&mut *tx)
+        .await
+        .map_err(internal)?;
+        if enabled {
+            sqlx::query(&format!(
+                "INSERT INTO quip_follow (follower_id, followed_id)
+                 SELECT $1, s.profile_id FROM quip_source s
+                 WHERE s.topic = $2 AND s.enabled AND {}
+                 ON CONFLICT DO NOTHING",
+                not_blocked("s.profile_id")
+            ))
+            .bind(viewer)
+            .bind(topic.as_str())
+            .execute(&mut *tx)
+            .await
+            .map_err(internal)?;
+        } else {
+            sqlx::query(
+                "DELETE FROM quip_follow f USING quip_source s
+                 WHERE f.follower_id = $1 AND f.followed_id = s.profile_id AND s.topic = $2",
+            )
+            .bind(viewer)
+            .bind(topic.as_str())
+            .execute(&mut *tx)
+            .await
+            .map_err(internal)?;
+        }
+        tx.commit().await.map_err(internal)
+    }
+
+    async fn source_request(
+        &self,
+        viewer: Uuid,
+        source: Uuid,
+        request: &SourceRequest,
+    ) -> Result<(), QuipsError> {
+        sqlx::query(
+            "INSERT INTO quip_source_request (id, source_id, requester_id, kind, contact, note)
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::now_v7())
+        .bind(source)
+        .bind(viewer)
+        .bind(&request.kind)
+        .bind(&request.contact)
+        .bind(&request.note)
+        .execute(&self.pool)
+        .await
+        .map_err(internal)?;
+        Ok(())
+    }
 }
+
+/// The source feed `s` is in a topic the viewer ($1) has on.
+const TOPIC_ON: &str = "COALESCE((SELECT t.enabled FROM quip_source_topic_pref t
+    WHERE t.profile_id = $1 AND t.topic = s.topic), s.topic <> 'politics')";
 
 impl PgQuipsRepo {
     /// People by their ids, shown as authors.

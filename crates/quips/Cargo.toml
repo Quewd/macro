@@ -13,6 +13,8 @@ inbound = [
   "dep:utoipa",
 ]
 postgres = ["dep:sqlx"]
+# Reads source feeds (YouTube, Bluesky, RSS) over HTTP.
+source-fetch = ["dep:reqwest", "dep:quick-xml", "dep:serde_json"]
 # Emails each report to support.
 report-mail = ["dep:ses_client", "dep:html-escape"]
 
@@ -20,9 +22,11 @@ report-mail = ["dep:ses_client", "dep:html-escape"]
 axum = { workspace = true, optional = true }
 chrono = { workspace = true, features = ["serde"] }
 html-escape = { workspace = true, optional = true }
+quick-xml = { workspace = true, optional = true }
 quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
 serde = { workspace = true }
 serde_json = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
 ses_client = { path = "../ses_client", optional = true }
 sqlx = { workspace = true, optional = true }
 thiserror = { workspace = true }

@@ -5,8 +5,9 @@ use std::future::Future;
 use uuid::Uuid;
 
 use super::models::{
-    Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip, QuipFilter,
-    QuipsError, RateKind, ReportEntry, ReportNotice, StoredFile,
+    Discover, FeedTopicState, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate,
+    Quip, QuipFilter, QuipsError, RateKind, ReportEntry, ReportNotice, SourceRequest, SourceTopic,
+    StoredFile,
 };
 
 /// A quip ready to store: text already cleaned, tags and mentions already read.
@@ -197,6 +198,33 @@ pub trait QuipsRepo: Send + Sync + 'static {
 
     /// Tags in use lately and people worth following.
     fn discover(&self, viewer: Uuid) -> impl Future<Output = Result<Discover, QuipsError>> + Send;
+
+    /// The first time only: follow the source feeds of every topic the
+    /// viewer has on. Never again, so an unfollow holds.
+    fn onboard_sources(&self, viewer: Uuid)
+    -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// The Feeds list as the viewer has it.
+    fn source_topics(
+        &self,
+        viewer: Uuid,
+    ) -> impl Future<Output = Result<Vec<FeedTopicState>, QuipsError>> + Send;
+
+    /// Turn a topic on (follow its source feeds) or off (unfollow them).
+    fn set_source_topic(
+        &self,
+        viewer: Uuid,
+        topic: SourceTopic,
+        enabled: bool,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// Store a request to claim or remove a source feed.
+    fn source_request(
+        &self,
+        viewer: Uuid,
+        source: Uuid,
+        request: &SourceRequest,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
 }
 
 /// The app's direct messages and file store.

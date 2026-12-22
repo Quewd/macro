@@ -4,9 +4,10 @@ use uuid::Uuid;
 
 use super::{
     models::{
-        Discover, FeedTab, MediaKind, NewQuip, NotificationKind, NotificationPage, Profile,
-        ProfileTab, ProfileUpdate, Quip, QuipFilter, QuipPage, QuipThread, QuipsError, RateKind,
-        ReportEntry, ReportNotice, SearchResults,
+        Discover, FeedTab, FeedTopicState, MediaKind, NewQuip, NotificationKind,
+        NotificationPage, Profile, ProfileTab, ProfileUpdate, Quip, QuipAuthor, QuipFilter,
+        QuipPage, QuipThread, QuipsError, RateKind, ReportEntry, ReportNotice, SearchResults,
+        SourceRequest, SourceTopic,
     },
     ports::{DirectMessages, QuipsRepo, StoredQuip},
 };
@@ -28,6 +29,12 @@ const RATE_WINDOW: i64 = 60;
 const MAX_POSTS: i64 = 10;
 const MAX_FOLLOWS: i64 = 30;
 const MAX_REPORTS: i64 = 10;
+const MAX_SOURCE_REQUESTS: i64 = 5;
+/// Most source-feed quips on one page of the feed: a third of it, so real
+/// people's quips always lead and fill most of the page.
+pub const SOURCE_SHARE: i64 = 10;
+/// Handles that start with this belong to source feeds; no person may take one.
+pub const SOURCE_HANDLE_PREFIX: &str = "feed_";
 const RESERVED_NAMES: [&str; 5] = ["quewd", "support", "admin", "official", "quips"];
 const RESERVED_HANDLES: [&str; 6] = ["me", "admin", "quewd", "quips", "support", "official"];
 
@@ -110,12 +117,50 @@ pub fn tags_and_mentions(body: &str) -> (Vec<String>, Vec<String>) {
 /// Quips for one repository.
 pub struct QuipsService<R> {
     repo: R,
+    /// Whether source feeds show at all (the switch).
+    sources_on: bool,
+}
+
+/// Where the feed reader is in the feed.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct FeedPosition {
+    /// People's quips older than this.
+    pub before: Option<Uuid>,
+    /// Source-feed quips older than this.
+    pub source_before: Option<Uuid>,
+    /// No people's quips are left; only source-feed quips follow.
+    pub people_done: bool,
 }
 
 impl<R: QuipsRepo> QuipsService<R> {
-    /// Build the service.
+    /// Build the service, with source feeds off.
     pub fn new(repo: R) -> Self {
-        Self { repo }
+        Self {
+            repo,
+            sources_on: false,
+        }
+    }
+
+    /// Build the service with source feeds on or off.
+    pub fn with_source_feeds(repo: R, sources_on: bool) -> Self {
+        Self { repo, sources_on }
+    }
+
+    /// Tell `recipient` something, unless it is a source feed: nobody reads
+    /// a source feed's notifications.
+    async fn tell(
+        &self,
+        recipient: &QuipAuthor,
+        actor: Uuid,
+        kind: NotificationKind,
+        quip: Option<Uuid>,
+    ) -> Result<(), QuipsError> {
+        if recipient.source.is_some() {
+            return Ok(());
+        }
+        self.repo
+            .notify(recipient.profile_id, actor, kind, quip)
+            .await
     }
 
     async fn page(
@@ -128,7 +173,11 @@ impl<R: QuipsRepo> QuipsService<R> {
         let more = quips.len() as i64 > PAGE;
         quips.truncate(PAGE as usize);
         let next_cursor = quips.last().filter(|_| more).map(|q| q.cursor);
-        Ok(QuipPage { quips, next_cursor })
+        Ok(QuipPage {
+            quips,
+            next_cursor,
+            next_source_cursor: None,
+        })
     }
 
     async fn visible(&self, viewer: Uuid, id: Uuid) -> Result<Quip, QuipsError> {
@@ -139,14 +188,65 @@ impl<R: QuipsRepo> QuipsService<R> {
             .ok_or(QuipsError::NotFound)
     }
 
-    /// The community feed.
+    /// The community feed: people's quips first, then at most
+    /// [`SOURCE_SHARE`] quips of the source feeds the viewer follows.
     pub async fn feed(
         &self,
         user_id: &str,
         tab: FeedTab,
         before: Option<Uuid>,
     ) -> Result<QuipPage, QuipsError> {
+        self.feed_at(
+            user_id,
+            tab,
+            FeedPosition {
+                before,
+                ..FeedPosition::default()
+            },
+        )
+        .await
+    }
+
+    /// The feed from a position; see [`Self::feed`].
+    pub async fn feed_at(
+        &self,
+        user_id: &str,
+        tab: FeedTab,
+        at: FeedPosition,
+    ) -> Result<QuipPage, QuipsError> {
         let viewer = self.repo.ensure_profile(user_id).await?;
+        let first = at.before.is_none() && !at.people_done;
+        let mut page = if at.people_done {
+            QuipPage {
+                quips: Vec::new(),
+                next_cursor: None,
+                next_source_cursor: None,
+            }
+        } else {
+            self.people_page(viewer, tab, at.before).await?
+        };
+        if self.sources_on && (first || at.source_before.is_some()) {
+            if first {
+                self.repo.onboard_sources(viewer).await?;
+            }
+            let mut sources = self
+                .repo
+                .quips(viewer, QuipFilter::Sources, at.source_before, SOURCE_SHARE + 1)
+                .await?;
+            let more = sources.len() as i64 > SOURCE_SHARE;
+            sources.truncate(SOURCE_SHARE as usize);
+            page.next_source_cursor = sources.last().filter(|_| more).map(|q| q.cursor);
+            page.quips.extend(sources);
+        }
+        Ok(page)
+    }
+
+    async fn people_page(
+        &self,
+        viewer: Uuid,
+        tab: FeedTab,
+        before: Option<Uuid>,
+    ) -> Result<QuipPage, QuipsError> {
         let mut page = self.page(viewer, QuipFilter::Feed(tab), before).await?;
         if matches!(tab, FeedTab::Latest) {
             // The official welcome post stays on top of the first page, and shows once.
@@ -298,23 +398,11 @@ impl<R: QuipsRepo> QuipsService<R> {
             })
             .await?;
         if let Some(parent) = &parent {
-            self.repo
-                .notify(
-                    parent.author.profile_id,
-                    viewer,
-                    NotificationKind::Reply,
-                    Some(id),
-                )
+            self.tell(&parent.author, viewer, NotificationKind::Reply, Some(id))
                 .await?;
         }
         if let Some(quoted) = &quoted {
-            self.repo
-                .notify(
-                    quoted.author.profile_id,
-                    viewer,
-                    NotificationKind::Quote,
-                    Some(id),
-                )
+            self.tell(&quoted.author, viewer, NotificationKind::Quote, Some(id))
                 .await?;
         }
         for person in mentioned {
@@ -384,13 +472,7 @@ impl<R: QuipsRepo> QuipsService<R> {
         let quip = self.visible(viewer, id).await?;
         self.repo.set_like(viewer, id, liked).await?;
         if liked {
-            self.repo
-                .notify(
-                    quip.author.profile_id,
-                    viewer,
-                    NotificationKind::Like,
-                    Some(id),
-                )
+            self.tell(&quip.author, viewer, NotificationKind::Like, Some(id))
                 .await?;
         }
         self.visible(viewer, id).await
@@ -412,13 +494,7 @@ impl<R: QuipsRepo> QuipsService<R> {
         }
         self.repo.set_repost(viewer, id, reposted).await?;
         if reposted {
-            self.repo
-                .notify(
-                    quip.author.profile_id,
-                    viewer,
-                    NotificationKind::Repost,
-                    Some(id),
-                )
+            self.tell(&quip.author, viewer, NotificationKind::Repost, Some(id))
                 .await?;
         }
         self.visible(viewer, id).await
@@ -502,14 +578,92 @@ impl<R: QuipsRepo> QuipsService<R> {
         } else {
             Vec::new()
         };
-        let quips = self.page(viewer, QuipFilter::Search(query), before).await?;
+        let mut quips = self.page(viewer, QuipFilter::Search(query), before).await?;
+        let mut people = people;
+        if !self.sources_on {
+            people.retain(|p| p.author.source.is_none());
+            quips.quips.retain(|q| q.author.source.is_none());
+        }
         Ok(SearchResults { people, quips })
     }
 
     /// The right-hand column: trending tags and people to follow.
     pub async fn discover(&self, user_id: &str) -> Result<Discover, QuipsError> {
         let viewer = self.repo.ensure_profile(user_id).await?;
-        self.repo.discover(viewer).await
+        let mut discover = self.repo.discover(viewer).await?;
+        // Who to follow lists people; source feeds have their own Feeds list.
+        discover.who_to_follow.retain(|p| p.author.source.is_none());
+        Ok(discover)
+    }
+
+    /// The Feeds list: each topic, whether it shows, and how many feeds it has.
+    /// Empty while source feeds are switched off.
+    pub async fn source_topics(&self, user_id: &str) -> Result<Vec<FeedTopicState>, QuipsError> {
+        if !self.sources_on {
+            return Ok(Vec::new());
+        }
+        let viewer = self.repo.ensure_profile(user_id).await?;
+        self.repo.source_topics(viewer).await
+    }
+
+    /// Turn a topic of the Feeds list on or off: follows or unfollows every
+    /// source feed in it.
+    pub async fn set_source_topic(
+        &self,
+        user_id: &str,
+        topic: &str,
+        enabled: bool,
+    ) -> Result<Vec<FeedTopicState>, QuipsError> {
+        if !self.sources_on {
+            return Err(QuipsError::NotFound);
+        }
+        let topic = SourceTopic::parse(topic).ok_or(QuipsError::NotFound)?;
+        let viewer = self.repo.ensure_profile(user_id).await?;
+        // The starter follows come first, so they never undo this choice later.
+        self.repo.onboard_sources(viewer).await?;
+        self.repo.set_source_topic(viewer, topic, enabled).await?;
+        self.repo.source_topics(viewer).await
+    }
+
+    /// The real person, or their team, asks to claim or remove a source feed.
+    pub async fn source_request(
+        &self,
+        user_id: &str,
+        who: &str,
+        request: SourceRequest,
+    ) -> Result<(), QuipsError> {
+        let profile = self.profile(user_id, who).await?;
+        if profile.source.is_none() {
+            return Err(QuipsError::NotFound);
+        }
+        if !matches!(request.kind.as_str(), "claim" | "remove") {
+            return Err(QuipsError::Invalid("ask to claim or to remove the feed"));
+        }
+        let contact = clean_text(&request.contact).replace('\n', " ");
+        if !(3..=200).contains(&contact.chars().count()) {
+            return Err(QuipsError::Invalid(
+                "add an email address or an official link to reach you",
+            ));
+        }
+        let note = clean_text(&request.note);
+        if note.chars().count() > 500 {
+            return Err(QuipsError::Invalid("a note is at most 500 characters"));
+        }
+        let viewer = self.repo.ensure_profile(user_id).await?;
+        self.limit(viewer, RateKind::SourceRequest, MAX_SOURCE_REQUESTS)
+            .await?;
+        tracing::warn!(source = %profile.id, kind = %request.kind, "source feed request");
+        self.repo
+            .source_request(
+                viewer,
+                profile.id,
+                &SourceRequest {
+                    kind: request.kind,
+                    contact,
+                    note,
+                },
+            )
+            .await
     }
 
     /// What happened to the caller.
@@ -604,7 +758,7 @@ impl<R: QuipsRepo> QuipsService<R> {
         self.repo
             .profile(viewer, id)
             .await?
-            .filter(|p| !p.blocked_me)
+            .filter(|p| !p.blocked_me && (self.sources_on || p.source.is_none()))
             .ok_or(QuipsError::NotFound)
     }
 
@@ -628,11 +782,16 @@ impl<R: QuipsRepo> QuipsService<R> {
                 "there is no conversation with yourself",
             ));
         }
+        // A source feed has no account behind it, so nobody can message it.
+        let Some(account) = profile.user_id.as_deref().filter(|_| profile.source.is_none())
+        else {
+            return Err(QuipsError::Invalid("a source feed cannot get messages"));
+        };
         let viewer = self.repo.ensure_profile(user_id).await?;
         if self.repo.blocked_between(viewer, profile.id).await? {
             return Err(QuipsError::Forbidden);
         }
-        messages.open(user_id, &profile.user_id).await
+        messages.open(user_id, account).await
     }
 
     /// What a person wrote.
@@ -662,7 +821,7 @@ impl<R: QuipsRepo> QuipsService<R> {
             return Err(QuipsError::Invalid("you cannot follow yourself"));
         }
         // Someone who blocked you looks the same as someone who does not exist.
-        self.read_profile(viewer, id).await?;
+        let target = self.read_profile(viewer, id).await?;
         if following && self.repo.blocked_between(viewer, id).await? {
             return Err(QuipsError::Forbidden);
         }
@@ -670,7 +829,7 @@ impl<R: QuipsRepo> QuipsService<R> {
             self.limit(viewer, RateKind::Follow, MAX_FOLLOWS).await?;
         }
         self.repo.set_follow(viewer, id, following).await?;
-        if following {
+        if following && target.source.is_none() {
             self.repo
                 .notify(id, viewer, NotificationKind::Follow, None)
                 .await?;
@@ -735,7 +894,10 @@ impl<R: QuipsRepo> QuipsService<R> {
         // Keeping your own reserved handle is fine; taking one is not.
         if let Some(handle) = &handle {
             let current = self.read_profile(viewer, viewer).await?.handle;
-            if *handle != current && RESERVED_HANDLES.contains(&handle.as_str()) {
+            if *handle != current
+                && (RESERVED_HANDLES.contains(&handle.as_str())
+                    || handle.starts_with(SOURCE_HANDLE_PREFIX))
+            {
                 return Err(QuipsError::HandleTaken);
             }
         }
