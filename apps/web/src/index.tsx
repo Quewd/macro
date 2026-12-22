@@ -12,6 +12,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { installEarlyIdentity } from '@core/util/early-identity';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { markHighlightInheritance } from '@core/util/highlightInheritance';
+import { noteFailedLoad } from '@core/util/loadReport';
 import { getPlatform } from '@core/util/platform';
 import { installPlatformFetch } from '@core/util/platformFetch';
 import { installPressFeedback } from '@core/util/pressFeedback';
@@ -131,7 +132,8 @@ async function main() {
     // fails, for example when you're using the app and a new version is
     // deployed. Reloads once, or offers the reload on the rail's update button
     // (a toast on touch layouts).
-    window.addEventListener('vite:preloadError', () => {
+    window.addEventListener('vite:preloadError', (event) => {
+      noteFailedLoad((event as Event & { payload?: unknown }).payload);
       fireAndForget(recoverFromFailedLoad(), 'failed-load-recovery');
     });
   }

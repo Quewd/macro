@@ -335,7 +335,7 @@ describe('promptReloadForFailedLoad', () => {
     expect(pendingWebUpdate()?.failedLoads).toBe(2);
     expect(pendingWebUpdate()?.build).toBe('next');
     pendingWebUpdate()?.reload();
-    expect(page.reload).toHaveBeenCalledWith('failed_load_recovery');
+    expect(page.reload).toHaveBeenCalledWith('update_accepted');
   });
 });
 
@@ -440,6 +440,14 @@ describe('recoverFromFailedLoad', () => {
       'failed_load_recovery'
     );
 
+    // The move to the newer build has its own allowance, used once.
+    resetReloadForNewerBuildForTests();
+    const toNewer = fakePage({ hidden: true, offline: false, newer: 'next' });
+    await recoverFromFailedLoad(toNewer.page, once, 'build-a');
+    expect(toNewer.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'cache_replaced_automatic'
+    );
+
     resetReloadForNewerBuildForTests();
     const again = fakePage({ hidden: true, offline: false, newer: 'next' });
     await recoverFromFailedLoad(again.page, once, 'build-a');
@@ -458,7 +466,7 @@ describe('recoverFromFailedLoad', () => {
     expect(offline.page.reload).toHaveBeenCalledExactlyOnceWith(
       'cache_replaced_automatic'
     );
-    expect(once.claimed).toEqual(new Set(['build-a']));
+    expect(once.claimed).toEqual(new Set(['build-a#to-newer']));
   });
 
   it('remembers the reload in session storage and never reloads without it', async () => {
@@ -538,6 +546,52 @@ describe('recoverFromFailedLoad after a repair', () => {
     });
     await recoverFromFailedLoad(writing.page, once, 'build-a');
     expect(writing.page.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('review fixes', () => {
+  beforeEach(() => {
+    resetReloadForNewerBuildForTests();
+    sessionStorage.clear();
+  });
+
+  it('offers a later build after an earlier one was offered in the same page', () => {
+    const page = fakePage({ hidden: false, offline: false });
+    reloadForNewerBuild(page.page, 'next');
+    reloadForNewerBuild(page.page, 'after-next');
+    expect(page.prompts).toHaveLength(2);
+  });
+
+  it('a damaged stored value does not turn recovery off', async () => {
+    sessionStorage.setItem('macro:failed-load-reload', '{not json');
+    sessionStorage.setItem('quewd:update-offered', '"x"');
+    const tab = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(tab.page, undefined, 'build-a');
+    expect(tab.page.reload).toHaveBeenCalledOnce();
+  });
+
+  it('a weak-signal reload does not use up the move to a newer build', async () => {
+    const once = (() => {
+      const claimed = new Set<string>();
+      return {
+        claim: (build: string) => !claimed.has(build) && !!claimed.add(build),
+      };
+    })();
+    const weak = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(weak.page, once, 'build-a');
+    expect(weak.page.reload).toHaveBeenCalledOnce();
+
+    resetReloadForNewerBuildForTests();
+    const later = fakePage({ hidden: true, offline: false, newer: 'next' });
+    await reloadForSupersededCache(later.page, once, 'build-a');
+    expect(later.page.reload).toHaveBeenCalledWith('cache_replaced_automatic');
+  });
+
+  it('still reloads when the repair throws', async () => {
+    const tab = fakePage({ hidden: false, offline: false });
+    tab.page.repairFiles.mockRejectedValueOnce(new TypeError('Load failed'));
+    await recoverFromFailedLoad(tab.page, undefined, 'build-z');
+    expect(tab.page.reload).toHaveBeenCalledWith('failed_load_recovery');
   });
 });
 

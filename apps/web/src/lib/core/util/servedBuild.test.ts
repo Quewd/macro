@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   appShellFingerprint,
   newerBuildServed,
+  REPAIR_LIMIT_MS,
+  repairBeforeReload,
   repairBrokenAppFiles,
   servedShellFingerprint,
 } from './servedBuild';
@@ -121,5 +123,38 @@ describe('repairBrokenAppFiles', () => {
       respond('<!doctype html>', 'text/html; charset=utf-8')
     ) as unknown as typeof fetch;
     expect(await repairBrokenAppFiles([missing], fetchImpl)).toBe(0);
+  });
+});
+
+describe('repairBeforeReload', () => {
+  it('gives up after the limit when the network stalls, so the reload goes ahead', async () => {
+    vi.useFakeTimers();
+    const stalled = () => new Promise<number>(() => {});
+    const done = vi.fn();
+    const pending = repairBeforeReload(stalled).then(done);
+    await vi.advanceTimersByTimeAsync(REPAIR_LIMIT_MS - 1);
+    expect(done).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(done).toHaveBeenCalledWith(0);
+    vi.useRealTimers();
+  });
+
+  it('reports 0 when the repair fails, never a rejection', async () => {
+    await expect(
+      repairBeforeReload(async () => {
+        throw new TypeError('Load failed');
+      })
+    ).resolves.toBe(0);
+  });
+
+  it('repairs a kept style sheet too', async () => {
+    const css = 'https://quewd.com/app/assets/agents-view-Q8wLm2Zx.css';
+    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.cache === 'only-if-cached'
+        ? respond('<!doctype html>', 'text/html')
+        : respond('a{}', 'text/css; charset=utf-8')
+    ) as unknown as typeof fetch;
+    expect(await repairBrokenAppFiles([css], fetchImpl)).toBe(1);
   });
 });

@@ -11,19 +11,27 @@ const REASONS = [
   'user_recovery',
   'logout',
 ] satisfies ReloadReason[];
-/** When the last reload was asked for; repeats within a moment are one reload. */
-let requestedAt: number | undefined;
+/** When the last automatic reload was asked for. */
+let automaticAt: number | undefined;
 const REPEAT_WINDOW_MS = 3000;
+const AUTOMATIC: readonly ReloadReason[] = [
+  'cache_replaced_automatic',
+  'failed_load_recovery',
+];
 
 /**
  * Record intent before unloading; native acknowledgement is capped at 250ms.
- * A reload the browser dropped (a page frozen in the background, or kept in
- * the back-forward cache) must not make every later Reload press do nothing,
- * so only a repeat within a moment of the last is ignored.
+ * A person's press always goes through: a reload the browser dropped (a page
+ * frozen in the background, or kept in the back-forward cache) must never make
+ * Reload do nothing. Automatic reloads asked again within a moment are one.
  */
 export function reloadApp(reason: ReloadReason, now = Date.now()): void {
-  if (requestedAt !== undefined && now - requestedAt < REPEAT_WINDOW_MS) return;
-  requestedAt = now;
+  if (AUTOMATIC.includes(reason)) {
+    if (automaticAt !== undefined && now - automaticAt < REPEAT_WINDOW_MS) {
+      return;
+    }
+    automaticAt = now;
+  }
   const reloadId = crypto.randomUUID();
   try {
     sessionStorage.setItem(

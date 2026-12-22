@@ -2,7 +2,7 @@ import type { ReloadReason } from '@app/observability/generated/native-diagnosti
 import { reloadApp } from '@app/observability/reload';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { invoke } from '@tauri-apps/api/core';
-import { Result } from 'neverthrow';
+import { Result, ResultAsync } from 'neverthrow';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { deviceLooksOffline } from './connectivity';
 import { fireAndForget } from './fireAndForget';
@@ -92,22 +92,40 @@ const browserPage: ReloadPage = {
 
 const UPDATE_OFFERED_KEY = 'quewd:update-offered';
 
-/** True the first time a tab offers `build`; false after, or without storage. */
+/** Builds offered in this page when session storage can't be used. */
+const offeredInMemory = new Set<string>();
+
+/** True the first time a tab offers `build`; false after. Without session
+ * storage it remembers for this page only: an offer is never a loop. */
 function offerOnce(build: string): boolean {
   const offered = sessionList(UPDATE_OFFERED_KEY);
-  if (!offered || offered.includes(build)) return false;
-  return saveSessionList(UPDATE_OFFERED_KEY, [...offered, build]);
+  if (!offered) {
+    if (offeredInMemory.has(build)) return false;
+    offeredInMemory.add(build);
+    return true;
+  }
+  if (offered.includes(build)) return false;
+  saveSessionList(UPDATE_OFFERED_KEY, [...offered, build]);
+  return true;
 }
 
+/**
+ * A list kept in session storage; undefined only when storage can't be used.
+ * A value that isn't a list (damaged, or written by another version) reads
+ * as empty, so the next save replaces it instead of turning recovery off.
+ */
 function sessionList(key: string): string[] | undefined {
-  const read = Result.fromThrowable(
-    () => JSON.parse(sessionStorage.getItem(key) ?? '[]') as unknown,
+  const raw = Result.fromThrowable(
+    () => sessionStorage.getItem(key),
     () => ({ kind: 'storage-unavailable' as const })
   )();
-  if (read.isErr()) return;
-  return Array.isArray(read.value)
-    ? read.value.filter((v): v is string => typeof v === 'string')
-    : [];
+  if (raw.isErr()) return;
+  const parsed = Result.fromThrowable(
+    () => JSON.parse(raw.value ?? '[]') as unknown,
+    () => ({ kind: 'damaged' as const })
+  )();
+  if (parsed.isErr() || !Array.isArray(parsed.value)) return [];
+  return parsed.value.filter((v): v is string => typeof v === 'string');
 }
 
 function saveSessionList(key: string, list: string[]): boolean {
@@ -119,7 +137,8 @@ function saveSessionList(key: string, list: string[]): boolean {
 
 const holds = new Set<symbol>();
 const releaseListeners = new Set<() => void>();
-let scheduled = false;
+/** Newer builds this page already offered or scheduled a reload for. */
+const scheduled = new Set<string>();
 let nativeHoldSyncing = false;
 
 /**
@@ -213,8 +232,9 @@ export function reloadForNewerBuild(
   page: ReloadPage = browserPage,
   build?: string
 ): void {
-  if (scheduled) return;
-  scheduled = true;
+  const key = build ?? 'unknown';
+  if (scheduled.has(key)) return;
+  scheduled.add(key);
   const reloadIfIdle = () => {
     if (
       page.isHidden() &&
@@ -241,7 +261,7 @@ export function promptReloadForFailedLoad(
   reloadForNewerBuild(page, build);
   const current = pendingWebUpdate();
   setPendingWebUpdate({
-    reload: () => page.reload('failed_load_recovery'),
+    reload: () => page.reload('update_accepted'),
     build: build ?? current?.build,
     failedLoads: (current?.failedLoads ?? 0) + 1,
   });
@@ -290,7 +310,7 @@ export async function recoverFromFailedLoad(
   const canReload = () =>
     !page.isOffline() && holds.size === 0 && !page.isEditingText();
   if (canReload() && reloadOnce.claim(build)) {
-    await page.repairFiles();
+    await repairSafely(page);
     page.reload('failed_load_recovery');
     return;
   }
@@ -298,13 +318,21 @@ export async function recoverFromFailedLoad(
   if (newer === undefined) {
     // Reloading this same build only helps once a broken file is replaced;
     // each such reload fixes at least one file, and a few per build is the cap.
-    const repaired = await page.repairFiles();
+    const repaired = await repairSafely(page);
     if (repaired > 0 && canReload() && claimRepairReload(reloadOnce, build)) {
       page.reload('failed_load_recovery');
     }
     return;
   }
   promptReloadForFailedLoad(reloadingOnce(page, reloadOnce, build), newer);
+}
+
+/** The page's repair, as a count that is 0 when the repair failed. */
+async function repairSafely(page: ReloadPage): Promise<number> {
+  const repaired = await ResultAsync.fromPromise(page.repairFiles(), () => ({
+    kind: 'repair-failed' as const,
+  }));
+  return repaired.unwrapOr(0);
 }
 
 const REPAIR_RELOADS = 3;
@@ -317,7 +345,11 @@ function claimRepairReload(reloadOnce: ReloadOnce, build: string): boolean {
   return false;
 }
 
-/** `page`, which reloads by itself once per `build`. */
+/**
+ * `page`, which reloads by itself into a newer build once per `build`. Its
+ * own key: a failed-load reload on a weak signal must not use up the move to
+ * a newer build.
+ */
 const reloadingOnce = (
   page: ReloadPage,
   reloadOnce: ReloadOnce,
@@ -325,7 +357,10 @@ const reloadingOnce = (
 ): ReloadPage => ({
   ...page,
   reload(reason) {
-    if (reason !== 'cache_replaced_automatic' || reloadOnce.claim(build)) {
+    if (
+      reason !== 'cache_replaced_automatic' ||
+      reloadOnce.claim(`${build}#to-newer`)
+    ) {
       page.reload(reason);
     }
   },
@@ -351,7 +386,8 @@ export async function reloadForSupersededCache(
 
 /** Test seam: forget the scheduled reload and every hold. */
 export function resetReloadForNewerBuildForTests(): void {
-  scheduled = false;
+  scheduled.clear();
+  offeredInMemory.clear();
   setUpdateNotice(undefined);
   setPendingWebUpdate(undefined);
   nativeHoldSyncing = false;

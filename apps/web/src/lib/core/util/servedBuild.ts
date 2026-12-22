@@ -10,7 +10,8 @@ import { ResultAsync } from 'neverthrow';
  * as screens load, which the served index.html never has.
  */
 
-const APP_ASSET = /\/app\/[^?#]*-[A-Za-z0-9_-]{8}\.m?js$/;
+const ENTRY_SCRIPT = /\/app\/[^?#]*-[A-Za-z0-9_-]{8}\.m?js$/;
+const APP_FILE = /\/app\/[^?#]*-[A-Za-z0-9_-]{8}\.(?:m?js|css)$/;
 
 /** The hashed entry scripts an index.html loads, sorted; one string per build. */
 export function appShellFingerprint(doc: ParentNode): string {
@@ -19,7 +20,7 @@ export function appShellFingerprint(doc: ParentNode): string {
     const url = element.getAttribute('src');
     if (!url) continue;
     const path = url.replace(/^https?:\/\/[^/]+/, '');
-    if (APP_ASSET.test(path)) urls.add(path);
+    if (ENTRY_SCRIPT.test(path)) urls.add(path);
   }
   return [...urls].sort().join(' ');
 }
@@ -115,7 +116,7 @@ function loadedAppFileUrls(): string[] {
   const urls = new Set<string>();
   for (const entry of performance.getEntriesByType('resource')) {
     const { pathname, origin } = new URL(entry.name, location.href);
-    if (origin === location.origin && APP_ASSET.test(pathname)) {
+    if (origin === location.origin && APP_FILE.test(pathname)) {
       urls.add(entry.name);
     }
   }
@@ -151,11 +152,31 @@ async function deleteLegacyCaches(): Promise<void> {
   );
 }
 
+/** The longest a reload waits for repairs; a weak signal must not hang it. */
+export const REPAIR_LIMIT_MS = 3000;
+
 /**
  * Everything a page can repair before it reloads to load the app again;
- * returns how many broken app files it replaced.
+ * returns how many broken app files it replaced. Never rejects, and gives up
+ * after `limitMs` (reporting 0) so the reload always goes ahead.
  */
-export async function repairBeforeReload(): Promise<number> {
+export async function repairBeforeReload(
+  repair: () => Promise<number> = repairAll,
+  limitMs: number = REPAIR_LIMIT_MS
+): Promise<number> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeUp = new Promise<number>((resolve) => {
+    timer = setTimeout(() => resolve(0), limitMs);
+  });
+  const repaired = await ResultAsync.fromPromise(
+    Promise.race([repair(), timeUp]),
+    () => ({ kind: 'repair-failed' as const })
+  );
+  clearTimeout(timer);
+  return repaired.unwrapOr(0);
+}
+
+async function repairAll(): Promise<number> {
   const [repaired] = await Promise.all([
     repairBrokenAppFiles(),
     retireLegacyServiceWorker(),
