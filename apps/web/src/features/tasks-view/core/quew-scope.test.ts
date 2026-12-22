@@ -76,3 +76,19 @@ describe('Quew header and empty text', () => {
     ).toBe('No tasks match \u201clogo\u201d.');
   });
 });
+
+describe('must not break: Active never shows finished work', () => {
+  it('Active and its filters leave out completed and canceled', () => {
+    const states = [
+      withQuewScope({}, 'active'),
+      ...(['all', 'late', 'incomplete', 'delivered'] as const).map(
+        (filter) => quewFilterState({}, filter).facets
+      ),
+    ];
+    for (const facets of states) {
+      expect(facets.status).not.toContain('completed');
+      expect(facets.status).not.toContain('canceled');
+    }
+    expect(withQuewScope({}, 'past').status).toEqual(['canceled', 'completed']);
+  });
+});
