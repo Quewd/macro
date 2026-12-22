@@ -1,3 +1,4 @@
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { buildChatEditor } from '@core/component/AI/component/input/buildChatEditor';
 import type { ChatSendInput } from '@core/component/AI/component/input/buildRequest';
@@ -25,7 +26,9 @@ function EditableChatMessageInner(props: {
     input.attachments,
     getAttachmentFromMention
   );
+  // Editing a message to Quewd's own agent offers its tools again.
   const editor = buildChatEditor()
+    .withComposerTools(DEFAULT_COMPOSER_TOOLS)
     .withAppLinkResolver(useQuewdMentionLinkResolver())
     .withMentions({
       ...attachmentMentionCallbacks,

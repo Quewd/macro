@@ -19,6 +19,7 @@ import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
  */
 
 import { isQuewdHarness } from '@app/features/agents-view/core/agent-kind';
+import { composerRuntimeOf } from '@app/features/agents-view/core/local-agent-kinds';
 import { useOptionalChanges } from '@app/features/changes/context/changes-controller';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import {
@@ -252,10 +253,25 @@ export function AgentComposer(props: {
     return model && shownSessionModel(model, session()?.harness);
   };
 
-  // Quewd's own agent has every Quewd tool; a paired coding agent only the
-  // web tools of its own, so its `/` and `@` menus list fewer.
+  // Quewd's own agent has every Quewd tool; Claude Code only the web tools of
+  // its own; another agent, or one still loading, none. A turn runs with the
+  // session owner's connections, so only the owner can tag their apps.
   const composerTools: ComposerToolsConfig = {
-    runtime: () => (isQuewdHarness(session()?.harness) ? 'quewd' : 'external'),
+    runtime: () => {
+      const current = session();
+      return current
+        ? composerRuntimeOf({
+            id: current.botId,
+            botId: current.botId,
+            name: bot()?.name,
+            harness: current.harness,
+          })
+        : 'other';
+    },
+    appsAvailable: () => {
+      const owner = session()?.ownerId;
+      return !!owner && owner === userId();
+    },
   };
 
   const runtimeModels = createMemo(() =>

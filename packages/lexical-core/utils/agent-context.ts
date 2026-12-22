@@ -10,6 +10,7 @@ import { NodeReplacements, SupportedNodeTypes } from '../node-list';
 import { $createAgentContextNode } from '../nodes/AgentContextNode';
 import {
   $isToolMentionNode,
+  isToolMentionId,
   type ToolMentionInfo,
 } from '../nodes/ToolMentionNode';
 import { ALL_TRANSFORMERS } from '../transformers';
@@ -1750,6 +1751,8 @@ function $taggedTools(): ToolMentionInfo[] {
   for (const { node } of $dfsIterator()) {
     if (!$isToolMentionNode(node)) continue;
     const info = node.getInfo();
+    // A damaged chip has no id: it names no tool.
+    if (!isToolMentionId(info.id)) continue;
     const key = `${info.kind}:${info.id}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -1757,6 +1760,18 @@ function $taggedTools(): ToolMentionInfo[] {
   }
   return tools;
 }
+
+/**
+ * Quewd's agent runs these built-in tools from code (`ExecuteCode`), not as
+ * direct tools: the call each one is there. A paired agent uses its own tool
+ * by the name instead.
+ */
+const BUILTIN_CODE_CALLS: Readonly<Record<string, string>> = {
+  WebSearch: 'macro.web.search()',
+  WebFetch: 'macro.web.fetch()',
+  CreateDocument: 'macro.documents.create()',
+  GenerateImage: 'macro.images.generate()',
+};
 
 /**
  * The instruction a tagged tool becomes: use exactly this tool, and say so
@@ -1769,11 +1784,17 @@ export function renderTaggedTools(
   return buildXml([
     el('tagged_tools', [
       note(
-        'The person picked these tools for this message. Do the request with each of them: a builtin tool by its exact name in your toolset, an app or server through that connection’s own tools.'
+        'The person picked these tools for this message. Do the request with each of them: a builtin tool by its exact name in your toolset, or, when your toolset runs it from code, through ExecuteCode with the code call given for it; an app or server through that connection’s own tools.'
       ),
-      ...tools.map((tool) =>
-        el('tool', [text(tool.name)], { name: tool.id, kind: tool.kind })
-      ),
+      ...tools.map((tool) => {
+        const code =
+          tool.kind === 'builtin' ? BUILTIN_CODE_CALLS[tool.id] : undefined;
+        return el('tool', [text(tool.name)], {
+          name: tool.id,
+          kind: tool.kind,
+          ...(code ? { code } : {}),
+        });
+      }),
       note(
         'If a tagged tool is not available to you here, is not connected, or fails, say so plainly in your reply and name it. Never quietly use a different tool in its place.'
       ),

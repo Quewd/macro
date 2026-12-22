@@ -1,5 +1,4 @@
 import { ToolRow } from '@app/features/composer-tools/components/ToolRow';
-import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import {
   useComposerTools,
   useToolPicker,
@@ -142,9 +141,10 @@ function SkillsMenuInner(props: SkillsMenuProps) {
     ...searchQuickAccessEntities(systemSkillItems(), activeSearchTerm()),
   ];
 
-  // Tools come first: the built-in ones, then the person's own apps.
-  const toolsConfig = (): ComposerToolsConfig =>
-    props.composerTools ?? DEFAULT_COMPOSER_TOOLS;
+  // Tools come first: the built-in ones, then the person's own apps. A box
+  // without a tools config (one that talks to people) lists none.
+  const toolsConfig = (): ComposerToolsConfig | undefined =>
+    props.composerTools;
   const {
     tools,
     loading: toolsLoading,
@@ -399,35 +399,37 @@ function SkillsMenuInner(props: SkillsMenuProps) {
               class="overflow-y-auto scrollbar-hidden"
               style={{ 'max-height': `${contentMaxHeight()}px` }}
             >
-              <ItemBin
-                label={t('composerTools.group')}
-                binType="tools"
-                isSelected={selectedIndex() < skillOffset()}
-              >
-                <Show
-                  when={tools().length > 0}
-                  fallback={
-                    <div class="px-3.5 pb-2 text-xs text-ink-extra-muted">
-                      {toolsError()
-                        ? t('composerTools.appsUnavailable')
-                        : toolsLoading()
-                          ? t('composerTools.loadingApps')
-                          : t('composerTools.noMatch')}
-                    </div>
-                  }
+              <Show when={props.composerTools}>
+                <ItemBin
+                  label={t('composerTools.group')}
+                  binType="tools"
+                  isSelected={selectedIndex() < skillOffset()}
                 >
-                  <For each={tools()}>
-                    {(tool, index) => (
-                      <ToolRow
-                        tool={tool}
-                        selected={selectedIndex() === index()}
-                        onHover={() => setSelectedIndexFromMouse(index())}
-                        onSelect={() => insertTool(index())}
-                      />
-                    )}
-                  </For>
-                </Show>
-              </ItemBin>
+                  <Show
+                    when={tools().length > 0}
+                    fallback={
+                      <div class="px-3.5 pb-2 text-xs text-ink-extra-muted">
+                        {toolsError()
+                          ? t('composerTools.appsUnavailable')
+                          : toolsLoading()
+                            ? t('composerTools.loadingApps')
+                            : t('composerTools.noMatch')}
+                      </div>
+                    }
+                  >
+                    <For each={tools()}>
+                      {(tool, index) => (
+                        <ToolRow
+                          tool={tool}
+                          selected={selectedIndex() === index()}
+                          onHover={() => setSelectedIndexFromMouse(index())}
+                          onSelect={() => insertTool(index())}
+                        />
+                      )}
+                    </For>
+                  </Show>
+                </ItemBin>
+              </Show>
               <div class="mt-2 border-t border-edge pt-2">
                 <ItemBin
                   label="Skills"

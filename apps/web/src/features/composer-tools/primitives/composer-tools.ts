@@ -29,8 +29,9 @@ export function useComposerTools(
   term: Accessor<string>,
   enabled: Accessor<boolean>
 ) {
+  const apps = () => config()?.appsAvailable?.() ?? true;
   const connectors = useConnectors({
-    enabled: () => !!config() && enabled(),
+    enabled: () => !!config() && apps() && enabled(),
   });
   const all = createMemo((): ComposerTool[] => {
     const current = config();
@@ -42,13 +43,13 @@ export function useComposerTools(
         imageAvailable: current.imageAvailable?.() ?? false,
         designAvailable: !!current.onDesign,
       }),
-      ...appTools(connectors.list()),
+      ...(apps() ? appTools(connectors.list()) : []),
     ];
   });
   const tools = createMemo(() => filterTools(all(), term(), translateToolName));
   return {
     tools,
-    loading: () => !connectors.ready() && !connectors.error(),
+    loading: () => apps() && !connectors.ready() && !connectors.error(),
     error: connectors.error,
   };
 }

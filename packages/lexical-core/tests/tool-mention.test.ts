@@ -57,12 +57,18 @@ describe('tagged tools reach the agent as that exact tool', () => {
     const context = contextOf(prompt);
     const tools = [
       ...context.matchAll(
-        /<tool name="([^"]+)" kind="([^"]+)">([^<]+)<\/tool>/g
+        /<tool name="([^"]+)" kind="([^"]+)"(?: code="([^"]+)")?>([^<]+)<\/tool>/g
       ),
-    ].map((m) => ({ id: m[1], kind: m[2], name: m[3] }));
+    ].map((m) => ({ id: m[1], kind: m[2], code: m[3], name: m[4] }));
     expect(tools).toEqual([
-      { id: 'WebSearch', kind: 'builtin', name: 'Web search' },
-      { id: 'app/gmail', kind: 'app', name: 'Gmail' },
+      // Quewd's agent runs web search from code: the chip names that call.
+      {
+        id: 'WebSearch',
+        kind: 'builtin',
+        code: 'macro.web.search()',
+        name: 'Web search',
+      },
+      { id: 'app/gmail', kind: 'app', code: undefined, name: 'Gmail' },
     ]);
     expect(context).toContain('<tagged_tools>');
     expect(context).toContain('Never quietly use a different tool');
@@ -76,6 +82,20 @@ describe('tagged tools reach the agent as that exact tool', () => {
     });
     expect(prompt).not.toContain('tagged_tools');
     expect(prompt).not.toContain('m-agent-context');
+  });
+
+  it('names no tool for a damaged saved chip', () => {
+    const state = markdownToSerializedEditorStateWithIds(
+      `Search ${WEB_SEARCH}`
+    );
+    const damaged = JSON.parse(
+      JSON.stringify(state).replace('"WebSearch"', '"<bad>"')
+    ) as typeof state;
+    const prompt = composeAgentContextPrompt({
+      promptMarkdown: serializedEditorStateToMarkdown(damaged),
+    });
+    expect(prompt).not.toContain('tagged_tools');
+    expect(prompt).not.toContain('unknown');
   });
 
   it('cannot be forged from plain text', () => {

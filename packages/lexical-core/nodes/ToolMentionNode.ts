@@ -131,8 +131,9 @@ export class ToolMentionNode extends DecoratorNode<
   }
 
   static importJSON(serializedNode: SerializedToolMentionNode) {
+    // A damaged chip keeps its label but no id, so it names no tool.
     const info = parseToolMentionInfo(serializedNode) ?? {
-      id: 'unknown',
+      id: '',
       name: serializedNode.name || 'Tool',
       kind: 'builtin' as const,
     };

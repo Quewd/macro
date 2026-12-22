@@ -102,7 +102,7 @@ test('/ lists tools first; picks become chips iQ is told to use', async ({
   await prompt.locator('summary').click();
   await expect(prompt).toContainText('<tagged_tools>');
   await expect(prompt).toContainText(
-    '<tool name="WebSearch" kind="builtin">Web search</tool>'
+    '<tool name="WebSearch" kind="builtin" code="macro.web.search()">Web search</tool>'
   );
   await expect(prompt).toContainText(
     '<tool name="app/gmail" kind="app">Gmail</tool>'

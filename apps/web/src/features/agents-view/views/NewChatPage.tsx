@@ -50,12 +50,8 @@ import {
 import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
 import { ComposerModeSwitch } from '../components/ComposerModeSwitch';
-import {
-  type AgentKind,
-  isQuewdHarness,
-  kindForMode,
-  modeForKind,
-} from '../core/agent-kind';
+import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
+import { composerRuntimeOf } from '../core/local-agent-kinds';
 import { withLockedModels } from '../core/locked-models';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
@@ -372,9 +368,7 @@ export function NewChatPage(props: {
   // only its own web tools.
   const composerTools: ComposerToolsConfig = {
     runtime: () =>
-      auto() || !selected() || isQuewdHarness(selected()?.harness)
-        ? 'quewd'
-        : 'external',
+      auto() || !selected() ? 'quewd' : composerRuntimeOf(selected()),
     onDesign: props.onDesign && (() => props.onDesign?.()),
   };
   // Auto holds the send while the backend picks Chat or Code.

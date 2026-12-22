@@ -2,11 +2,11 @@ import type { ToolMentionInfo } from '@quewd/lexical-core';
 
 /**
  * Which runtime answers the message box. `quewd` is Quewd's own agent (the
- * built-in model or an own-key model): it has every Quewd tool. `external` is
- * a paired coding agent (Claude Code, Codex, ...): it has the web tools of its
- * own, and the connections it reaches over Quewd's MCP.
+ * built-in model or an own-key model): it has every Quewd tool. `claude-code`
+ * is a paired Claude Code, whose own web tools have the same names. `other` is
+ * any other paired agent, or one not known yet: no built-in tool is promised.
  */
-export type ComposerRuntime = 'quewd' | 'external';
+export type ComposerRuntime = 'quewd' | 'claude-code' | 'other';
 
 /** What a composer can offer beyond the always-on tools. */
 export type ComposerToolsOptions = {
@@ -113,11 +113,13 @@ const RUN_CODE: Builtin = {
 };
 
 /**
- * The built-in tools this box can really use, most asked for first. A paired
- * coding agent gets only the web tools, which it has under the same names.
+ * The built-in tools this box can really use, most asked for first. Claude
+ * Code gets only the web tools, which it has under the same names; any other
+ * paired agent gets none.
  */
 export function builtinTools(options: ComposerToolsOptions): Builtin[] {
-  if (options.runtime === 'external') return [WEB_SEARCH, WEB_FETCH];
+  if (options.runtime === 'other') return [];
+  if (options.runtime === 'claude-code') return [WEB_SEARCH, WEB_FETCH];
   return [
     ...(options.imageAvailable ? [CREATE_IMAGE] : []),
     ...(options.designAvailable ? [DESIGN] : []),

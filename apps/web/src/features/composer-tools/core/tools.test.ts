@@ -47,14 +47,24 @@ describe('built-in tools', () => {
     expect(ids(true, true).slice(0, 2)).toEqual(['GenerateImage', 'design']);
   });
 
-  it('offers a paired coding agent only the web tools it has itself', () => {
+  it('offers Claude Code only the web tools it has itself', () => {
     expect(
       builtinTools({
-        runtime: 'external',
+        runtime: 'claude-code',
         imageAvailable: true,
         designAvailable: true,
       }).map((tool) => tool.id)
     ).toEqual(['WebSearch', 'WebFetch']);
+  });
+
+  it('promises no built-in tool to another or unknown agent', () => {
+    expect(
+      builtinTools({
+        runtime: 'other',
+        imageAvailable: true,
+        designAvailable: true,
+      })
+    ).toEqual([]);
   });
 });
 

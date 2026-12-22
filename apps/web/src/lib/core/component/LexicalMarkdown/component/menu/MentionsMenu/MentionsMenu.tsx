@@ -500,12 +500,15 @@ function MentionsMenuInner(props: MentionsMenuProps) {
         () => props.composerTools
       )
     : undefined;
+  // A picker narrowed to other sources (e.g. Add from library) lists none.
   const toolItems = createMemo((): MentionItem[] =>
-    (composerTools?.tools() ?? []).map((tool) => ({
-      kind: 'tool' as const,
-      id: `tool:${tool.kind}:${tool.id}`,
-      data: { name: toolName(tool, translateToolName), tool },
-    }))
+    (sourceEnabled('tools') ? (composerTools?.tools() ?? []) : []).map(
+      (tool) => ({
+        kind: 'tool' as const,
+        id: `tool:${tool.kind}:${tool.id}`,
+        data: { name: toolName(tool, translateToolName), tool },
+      })
+    )
   );
 
   const mobileAllItems = createLazyMemo((): MentionItem[] => {
@@ -702,9 +705,7 @@ function MentionsMenuInner(props: MentionsMenuProps) {
 
     const sourcesFilter = props.sources;
     const filtered = sourcesFilter
-      ? buckets.filter(
-          (bucket) => bucket.id === 'tools' || sourcesFilter.includes(bucket.id)
-        )
+      ? buckets.filter((bucket) => sourcesFilter.includes(bucket.id))
       : buckets;
 
     return filtered.filter(

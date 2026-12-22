@@ -171,6 +171,7 @@ function setup(agent = true) {
       editor={editor}
       menu={menu}
       agentCommands={agent ? commands : undefined}
+      composerTools={{ runtime: () => 'quewd' }}
     />
   ));
   menu.openMenu();
