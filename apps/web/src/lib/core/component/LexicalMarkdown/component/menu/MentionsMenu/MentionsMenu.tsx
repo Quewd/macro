@@ -1,3 +1,9 @@
+import { toolName } from '@app/features/composer-tools/core/tools';
+import {
+  translateToolName,
+  useComposerTools,
+  useToolPicker,
+} from '@app/features/composer-tools/primitives/composer-tools';
 import { useCrmContactMentionSource } from '@app/features/crm/record-adapter';
 import { externalChatApi } from '@app/features/external-chat/queries/production-api';
 import { useRoutineMentionSource } from '@app/features/routines/routine-mentions';
@@ -54,9 +60,13 @@ import {
   Suspense,
   untrack,
 } from 'solid-js';
+import type { ComposerToolsConfig } from '../../../builder/types';
 import { floatWithElement } from '../../../directive/floatWithElement';
 import { floatWithSelection } from '../../../directive/floatWithSelection';
-import { CLOSE_INLINE_SEARCH_COMMAND } from '../../../plugins';
+import {
+  CLOSE_INLINE_SEARCH_COMMAND,
+  REMOVE_INLINE_SEARCH_COMMAND,
+} from '../../../plugins';
 import type { MenuOperations } from '../../../shared/inlineMenu';
 import type {
   AgentSessionMentionItem,
@@ -137,6 +147,11 @@ type MentionsMenuProps = {
   includeContacts?: boolean;
   /** Repeated cell editing opens immediately instead of animating each picker. */
   animate?: boolean;
+  /**
+   * The AI's tools, listed after people and files. Set only in AI message
+   * boxes, so person-to-person chats list none.
+   */
+  composerTools?: ComposerToolsConfig;
 } & (
   | { editor: LexicalEditor; onPick?: never }
   | { editor?: never; anchor: HTMLElement; onPick: (item: MentionItem) => void }
@@ -468,6 +483,31 @@ function MentionsMenuInner(props: MentionsMenuProps) {
     );
   const peopleHolding = () =>
     userMention.holdsRows() || (waitingForPeople() && listsOtherSources());
+  // The AI's tools, in boxes that talk to an AI. Listed after everything
+  // else so a person or file whose name matches stays first. A box's tools
+  // config is fixed when its editor is built, so this is read once.
+  const toolsSource = props.composerTools && props.editor;
+  const composerTools = toolsSource
+    ? useComposerTools(
+        () => props.composerTools,
+        activeSearchTerm,
+        () => props.menu.isOpen()
+      )
+    : undefined;
+  const pickTool = toolsSource
+    ? useToolPicker(
+        () => props.editor as LexicalEditor,
+        () => props.composerTools
+      )
+    : undefined;
+  const toolItems = createMemo((): MentionItem[] =>
+    (composerTools?.tools() ?? []).map((tool) => ({
+      kind: 'tool' as const,
+      id: `tool:${tool.kind}:${tool.id}`,
+      data: { name: toolName(tool, translateToolName), tool },
+    }))
+  );
+
   const mobileAllItems = createLazyMemo((): MentionItem[] => {
     const users = sourceEnabled('users') ? mentionUsers() : [];
     // Phones pin people above every other row and rank the rest around them,
@@ -486,7 +526,10 @@ function MentionsMenuInner(props: MentionsMenuProps) {
       ...(sourceEnabled('calendarEvents') ? calendarEvents() : []),
       ...(sourceEnabled('dates') ? (dates() ?? []) : []),
     ];
-    return sortMobileMentions(combined, searchTerm(), users, true);
+    return [
+      ...sortMobileMentions(combined, searchTerm(), users, true),
+      ...toolItems(),
+    ];
   });
 
   const bucketConfigs = createLazyMemo((): BucketConfig[] => {
@@ -517,7 +560,8 @@ function MentionsMenuInner(props: MentionsMenuProps) {
             (sourceEnabled('crm') ? crmMention.totalCount() : 0) +
             (sourceEnabled('emails') ? totalEmailCount() : 0) +
             (sourceEnabled('calendarEvents') ? calendarEvents().length : 0) +
-            (sourceEnabled('dates') ? (dates()?.length ?? 0) : 0),
+            (sourceEnabled('dates') ? (dates()?.length ?? 0) : 0) +
+            toolItems().length,
           // Its hidden rows are not paged in while it waits.
           hasMore: () =>
             !waitingForPeople() &&
@@ -638,6 +682,12 @@ function MentionsMenuInner(props: MentionsMenuProps) {
         getData: () => dates() ?? [],
         getFullCount: () => dates()?.length ?? 0,
       },
+      {
+        id: 'tools',
+        label: t('composerTools.group'),
+        getData: toolItems,
+        getFullCount: () => toolItems().length,
+      },
     ];
 
     if (props.showOpenTabs) {
@@ -651,7 +701,9 @@ function MentionsMenuInner(props: MentionsMenuProps) {
 
     const sourcesFilter = props.sources;
     const filtered = sourcesFilter
-      ? buckets.filter((bucket) => sourcesFilter.includes(bucket.id))
+      ? buckets.filter(
+          (bucket) => bucket.id === 'tools' || sourcesFilter.includes(bucket.id)
+        )
       : buckets;
 
     return filtered.filter(
@@ -737,6 +789,13 @@ function MentionsMenuInner(props: MentionsMenuProps) {
   const itemAction = async (item: MentionItem) => {
     if (isOffline(item)) return;
     analytics.track('mentions_menu_use', { itemType: item.kind });
+    if (item.kind === 'tool' && props.editor && pickTool) {
+      const editor = props.editor;
+      pickTool(item.data.tool, () =>
+        editor.dispatchCommand(REMOVE_INLINE_SEARCH_COMMAND, undefined)
+      );
+      return;
+    }
     if (props.onPick) props.onPick(item);
     else await itemActionHandler?.(item);
   };

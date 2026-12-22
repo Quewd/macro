@@ -1,3 +1,4 @@
+import { ToolChip } from '@app/features/composer-tools/components/ToolChip';
 import { lazyNamed } from '@core/util/lazyNamed';
 import {
   AccountManagerRequestNode,
@@ -26,6 +27,7 @@ import {
   SnapshotNode,
   TagMentionNode,
   ThemeMentionNode,
+  ToolMentionNode,
   UnknownMentionNode,
   UserMentionNode,
   VideoNode,
@@ -109,6 +111,7 @@ export function initializeLexical() {
   setDecorator(HtmlRenderNode, HtmlRender);
   setDecorator(ThemeMentionNode, ThemeMention);
   setDecorator(ConnectAppNode, ConnectApp);
+  setDecorator(ToolMentionNode, ToolChip);
   setDecorator(AccountManagerRequestNode, AccountManagerRequest);
   setDecorator(TagMentionNode, TagMention);
   setDecorator(UnknownMentionNode, UnknownMention);

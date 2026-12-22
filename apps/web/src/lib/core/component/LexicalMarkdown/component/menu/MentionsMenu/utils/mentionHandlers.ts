@@ -303,6 +303,9 @@ export function createItemHandler(dependencies: HandlerDependencies) {
         return await handleExternalChatMention(item.data, dependencies);
       case 'routine':
         return await handleRoutineMention(item.data, dependencies);
+      case 'tool':
+        // The menu picks tools itself (a chip, Design or Connect).
+        return;
     }
   };
 }

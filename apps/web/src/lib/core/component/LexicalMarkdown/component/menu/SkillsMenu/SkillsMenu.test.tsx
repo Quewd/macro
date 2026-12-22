@@ -16,6 +16,7 @@ import {
 import {
   INSERT_DOCUMENT_MENTION_COMMAND,
   INSERT_PR_MENTION_COMMAND,
+  INSERT_TOOL_MENTION_COMMAND,
 } from '../../../plugins/mentions';
 import { createMenuOperations } from '../../../shared/inlineMenu';
 import { SkillsMenu } from './SkillsMenu';
@@ -24,6 +25,8 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   delete: vi.fn(),
   create: vi.fn(),
+  openAgentsPage: vi.fn(),
+  requestConnect: vi.fn(),
 }));
 const skill = (id: string, name: string, ownerId: string): EntityItem => ({
   kind: 'entity',
@@ -76,15 +79,44 @@ vi.mock('@queries/soup/slash-menu-pull-requests', () => ({
     ],
   }),
 }));
-vi.mock('@queries/slash-menu-mcps', () => ({
-  useSlashMenuMcps: () => ({
-    loading: () => false,
+// The signed-in person's own connections: the only list the menu reads.
+vi.mock('@queries/connectors', () => ({
+  useConnectors: () => ({
+    ready: () => true,
     error: () => false,
-    mcps: () => [
-      { id: 'app/linear', name: 'Linear', appSlug: 'linear' },
-      { id: 'server/eC5kZXY', name: 'Sentry MCP', appSlug: null },
+    list: () => [
+      {
+        key: 'app/linear',
+        name: 'Linear',
+        status: 'connected',
+        mcp: true,
+        connectable: true,
+        target: { type: 'app', slug: 'linear' },
+      },
+      {
+        key: 'server/eC5kZXY',
+        name: 'Sentry MCP',
+        status: 'connected',
+        mcp: true,
+        connectable: false,
+        target: { type: 'server' },
+      },
+      {
+        key: 'app/higgsfield',
+        name: 'Higgsfield',
+        status: 'notConnected',
+        mcp: true,
+        connectable: true,
+        target: { type: 'app', slug: 'higgsfield' },
+      },
     ],
   }),
+}));
+vi.mock('@app/features/agents-view/primitives/open-page', () => ({
+  openAgentsPage: mocks.openAgentsPage,
+}));
+vi.mock('@core/connectors/pendingConnect', () => ({
+  requestConnectApp: mocks.requestConnect,
 }));
 vi.mock('@core/connectors/ConnectorIcon', () => ({
   ConnectorIcon: () => null,
@@ -114,6 +146,7 @@ vi.mock('@core/constant/allBlocks', () => ({
 vi.mock('../../../plugins/mentions', () => ({
   INSERT_DOCUMENT_MENTION_COMMAND: { type: 'insert-document' },
   INSERT_PR_MENTION_COMMAND: { type: 'insert-pr' },
+  INSERT_TOOL_MENTION_COMMAND: { type: 'insert-tool' },
 }));
 vi.mock('@ui', () => ({
   Surface: (props: ParentProps) => <div>{props.children}</div>,
@@ -200,7 +233,7 @@ describe('skill slash menu', () => {
 
   it('navigates across sections and inserts a PR chip then a command', () => {
     const { dispatch, menu } = setup();
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < 10; i++)
       fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Enter' });
     expect(dispatch).toHaveBeenCalledWith(INSERT_PR_MENTION_COMMAND, {
@@ -208,7 +241,7 @@ describe('skill slash menu', () => {
       label: 'macro/app#42',
     });
     menu.openMenu();
-    for (let i = 0; i < 6; i++)
+    for (let i = 0; i < 11; i++)
       fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Enter' });
     expect(dispatch).toHaveBeenCalledWith(INSERT_AGENT_COMMAND_COMMAND, {
@@ -231,29 +264,63 @@ describe('skill slash menu', () => {
     );
   });
 
-  it('lists connected MCPs and inserts the chosen one by name', () => {
-    const { editor, dispatch, menu } = setup();
-    const update = vi.spyOn(editor, 'update');
-    expect(screen.getByText('Connections')).toBeTruthy();
-    expect(screen.getByText('Sentry MCP')).toBeTruthy();
+  it('lists built-in tools first, then the person’s apps, then Connect', () => {
+    setup();
+    const rows = [...document.querySelectorAll('[data-composer-tool]')].map(
+      (row) => row.getAttribute('data-composer-tool')
+    );
+    expect(rows).toEqual([
+      'WebSearch',
+      'WebFetch',
+      'CreateDocument',
+      'ExecuteCode',
+      'app/linear',
+      'server/eC5kZXY',
+      'app/higgsfield',
+    ]);
+  });
+
+  it('inserts a chip naming the picked app, never plain text', () => {
+    const { dispatch, menu } = setup();
     fireEvent.click(screen.getByText('Linear'));
     expect(dispatch).toHaveBeenCalledWith(
       REMOVE_AGENT_COMMAND_SEARCH_COMMAND,
       undefined
     );
-    expect(update).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
+      id: 'app/linear',
+      name: 'Linear',
+      kind: 'app',
+      appSlug: 'linear',
+    });
     expect(menu.isOpen()).toBe(false);
   });
 
-  it('selects MCPs from the keyboard between skills and PRs', () => {
-    const { editor, dispatch } = setup();
-    const update = vi.spyOn(editor, 'update');
-    for (let i = 0; i < 3; i++)
-      fireEvent.keyDown(document, { key: 'ArrowDown' });
+  it('picks the first built-in tool with Enter and filters as you type', async () => {
+    const { dispatch, menu } = setup();
     fireEvent.keyDown(document, { key: 'Enter' });
-    expect(update).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
+      id: 'WebSearch',
+      name: 'Web search',
+      kind: 'builtin',
+    });
+    menu.openMenu();
+    menu.setSearchTerm('run');
+    await waitFor(() => expect(screen.queryByText('Web search')).toBeNull());
+    fireEvent.keyDown(document, { key: 'Enter' });
+    expect(dispatch).toHaveBeenCalledWith(INSERT_TOOL_MENTION_COMMAND, {
+      id: 'ExecuteCode',
+      name: 'Run code',
+      kind: 'builtin',
+    });
+  });
+
+  it('starts connecting an app that is not connected instead of tagging it', () => {
+    const { dispatch } = setup();
+    fireEvent.click(screen.getByText('Connect Higgsfield'));
+    expect(mocks.requestConnect).toHaveBeenCalledWith('higgsfield');
     expect(dispatch).not.toHaveBeenCalledWith(
-      INSERT_PR_MENTION_COMMAND,
+      INSERT_TOOL_MENTION_COMMAND,
       expect.anything()
     );
   });

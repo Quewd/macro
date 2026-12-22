@@ -108,6 +108,7 @@ vi.mock(
         },
         withSkills: () => builder,
         withAgentCommands: () => builder,
+        withComposerTools: () => builder,
         withFilePaste: (options: {
           onPasteFilesAndDirs: typeof editor.paste;
         }) => {

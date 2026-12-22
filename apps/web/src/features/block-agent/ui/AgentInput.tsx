@@ -1,6 +1,8 @@
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import { loadSkillNames } from '@app/features/yap/skills';
 import { t } from '@app/lib/i18n';
 import { getAttachmentKindFromFile } from '@channel/Input/utils/file-helpers';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { toast } from '@core/component/Toast/Toast';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { IMAGE_INPUT_WARNING } from '../state/image-input';
@@ -90,6 +92,8 @@ export interface AgentInputProps {
    * shown alongside skills and pull requests in the `/` menu.
    */
   commands?: () => AgentCommandItem[];
+  /** The AI's tools the `/`, `@` and `+` menus offer. */
+  tools?: ComposerToolsConfig;
   /**
    * Receives the composed markdown, including any `<m-document-mention>`
    * tags, and the attachments as they stood when Send was pressed. Either
@@ -269,6 +273,7 @@ export function AgentInput(props: AgentInputProps) {
     .withCode()
     .withRestoreFocus()
     .withAgentCommands({ commands: () => props.commands?.() ?? [] })
+    .withComposerTools(props.tools ?? DEFAULT_COMPOSER_TOOLS)
     // Pasted files (and, on iOS, recovered clipboard images) become
     // attachments through the same door as a drop.
     .withFilePaste({
@@ -499,6 +504,8 @@ export function AgentInput(props: AgentInputProps) {
                             )
                           }
                           getEditor={() => editor.lexical.getRootElement()}
+                          lexical={() => editor.lexical}
+                          tools={props.tools ?? DEFAULT_COMPOSER_TOOLS}
                           session
                           disabled={props.disabled || props.readOnly}
                         />

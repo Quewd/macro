@@ -1,6 +1,7 @@
 import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
 import { createAiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
 import type { AgentInputProps } from '@app/features/block-agent/ui';
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import {
   DictationButton,
   DictationFeedback,
@@ -20,6 +21,7 @@ import { preloadAgentFold } from '@core/agent-fold/client';
 import { createComposerItemDrop } from '@core/component/AI/primitives/create-composer-item-drop';
 import { buildConfig } from '@core/component/LexicalMarkdown/builder/MarkdownConfigBuilder';
 import { MarkdownShell } from '@core/component/LexicalMarkdown/builder/MarkdownShell';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import {
   TYPE_AGENT_COMMAND_SYMBOL_COMMAND,
   TYPE_AT_SYMBOL_COMMAND,
@@ -85,6 +87,8 @@ export function ChatComposer(props: {
   /** A person or agent picked from the @ menu, by principal id. */
   onMentionUser?: (userId: string) => void;
   session?: AgentInputProps;
+  /** The AI's tools for a new conversation; a session brings its own. */
+  tools?: ComposerToolsConfig;
   attachments?: InputAttachmentData[];
   onAttachFiles?: (files: File[]) => void;
   onRemoveAttachment?: (attachment: InputAttachmentData) => void;
@@ -214,6 +218,9 @@ export function ChatComposer(props: {
   } else {
     editor.withSkills();
   }
+  editor.withComposerTools(
+    props.session?.tools ?? props.tools ?? DEFAULT_COMPOSER_TOOLS
+  );
 
   // Text, files and recorded speech reach an AI provider only after the
   // account has agreed once (privacy policy, "AI providers").
@@ -464,6 +471,8 @@ export function ChatComposer(props: {
           openLibrary={() => openTypeahead('library')}
           openSkills={() => openTypeahead('skills')}
           getEditor={() => editor.lexical.getRootElement()}
+          lexical={() => editor.lexical}
+          tools={props.session?.tools ?? props.tools ?? DEFAULT_COMPOSER_TOOLS}
           session={!!props.session}
           disabled={disabled()}
           onFocusScopeChange={setAddControlsActive}

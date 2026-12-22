@@ -75,6 +75,19 @@ export interface AgentCommandsOptions {
   commands: () => AgentCommandItem[];
 }
 
+/**
+ * The tools an AI message box offers in its `/`, `@` and `+` menus. Absent
+ * in boxes that talk to people, which therefore list no AI tools.
+ */
+export interface ComposerToolsConfig {
+  /** Which runtime answers: Quewd's own agent, or a paired coding agent. */
+  runtime: () => 'quewd' | 'external';
+  /** The server can make images for the picked model. */
+  imageAvailable?: () => boolean;
+  /** Switch the box into AI Design; set only where a design can start. */
+  onDesign?: () => void;
+}
+
 /** Intentional extension point — no options yet. */
 export type EmojisOptions = Record<string, never>;
 
@@ -181,6 +194,8 @@ export interface EditorConfig {
    * are disabled.
    */
   agentCommands?: AgentCommandsOptions;
+  /** Tools for the AI; set only in AI message boxes. */
+  composerTools?: ComposerToolsConfig;
   emojis?: EmojisOptions;
   links?: LinksOptions;
   resolveAppLink?: MentionLinkResolver;

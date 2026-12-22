@@ -16,7 +16,8 @@ export type MentionBucketId =
   | 'dates'
   | 'openTabs'
   | 'bookingLinks'
-  | 'calendarEvents';
+  | 'calendarEvents'
+  | 'tools';
 
 export interface BucketConfig<T extends MentionItem = MentionItem> {
   id: MentionBucketId;

@@ -54,7 +54,11 @@ function getMentionName(item: MentionItem): string {
   if (item.kind === 'group') return item.data.groupAlias;
   if (item.kind === 'bookingLink' || item.kind === 'calendarEvent')
     return item.data.title;
-  if (item.kind === 'externalChat' || item.kind === 'routine')
+  if (
+    item.kind === 'externalChat' ||
+    item.kind === 'routine' ||
+    item.kind === 'tool'
+  )
     return item.data.name;
   return item.searchText;
 }

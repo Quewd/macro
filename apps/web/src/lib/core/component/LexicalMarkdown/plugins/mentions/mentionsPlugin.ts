@@ -15,6 +15,7 @@ import {
   $createPullRequestMentionNode,
   $createSnapshotNode,
   $createThemeMentionNode,
+  $createToolMentionNode,
   $createUserMentionNode,
   $handleInlineSearchNodeMutation,
   $handleInlineSearchNodeTransform,
@@ -46,6 +47,7 @@ import {
   PullRequestMentionNode,
   type SnapshotNodeInfo,
   type ThemeMentionInfo,
+  type ToolMentionInfo,
   type UserMentionInfo,
   UserMentionNode,
   validTriggerPosition,
@@ -130,6 +132,10 @@ export const INSERT_AGENT_SESSION_MENTION_COMMAND: LexicalCommand<AgentSessionMe
 
 export const INSERT_PR_MENTION_COMMAND: LexicalCommand<PullRequestMentionInfo> =
   createCommand('INSERT_PR_MENTION_COMMAND');
+
+/** Insert a tool chip (the tool the person picked for the AI) at the cursor. */
+export const INSERT_TOOL_MENTION_COMMAND: LexicalCommand<ToolMentionInfo> =
+  createCommand('INSERT_TOOL_MENTION_COMMAND');
 
 export const INSERT_THEME_MENTION_COMMAND: LexicalCommand<ThemeMentionInfo> =
   createCommand('INSERT_THEME_MENTION_COMMAND');
@@ -716,6 +722,23 @@ function registerMentionsPlugin(
             $wrapNodeInElement(mentionNode, $createParagraphNode);
           }
           mentionNode.selectEnd();
+        });
+        return true;
+      },
+      COMMAND_PRIORITY_NORMAL
+    ),
+
+    editor.registerCommand(
+      INSERT_TOOL_MENTION_COMMAND,
+      (payload) => {
+        editor.update(() => {
+          const chip = $createToolMentionNode(payload);
+          const space = $createTextNode(' ');
+          $insertNodes([chip, space]);
+          if ($isRootOrShadowRoot(chip.getParentOrThrow())) {
+            $wrapNodeInElement(chip, $createParagraphNode);
+          }
+          space.selectEnd();
         });
         return true;
       },

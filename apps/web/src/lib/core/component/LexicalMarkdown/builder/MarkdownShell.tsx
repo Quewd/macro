@@ -308,6 +308,7 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
                 builderConfig.mentions?.disableMentionTracking
               }
               sources={builderConfig.mentions?.sources}
+              composerTools={builderConfig.composerTools}
             />
           )}
         </Show>
@@ -384,6 +385,7 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
             <SkillsMenu
               editor={editor}
               menu={menu()}
+              composerTools={builderConfig.composerTools}
               useBlockBoundary={false}
               portalScope={props.portalScope}
             />
@@ -399,6 +401,7 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
               agentCommands={
                 builderConfig.agentCommands?.commands ?? (() => [])
               }
+              composerTools={builderConfig.composerTools}
               useBlockBoundary={false}
               portalScope={props.portalScope}
             />

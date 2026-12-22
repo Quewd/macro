@@ -1,3 +1,4 @@
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import { buildConfig } from '@core/component/LexicalMarkdown/builder/MarkdownConfigBuilder';
 import {
   DefaultShortcuts,
@@ -14,6 +15,7 @@ export function buildChatEditor() {
   return buildConfig('chat')
     .namespace('chat-markdown-area')
     .withSkills()
+    .withComposerTools(DEFAULT_COMPOSER_TOOLS)
     .withEmojis()
     .withLinks({ floatingMenu: true, autoLinkMatchMode: 'common-tlds' })
     .withHistory({ timeGap: 400 })

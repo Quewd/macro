@@ -26,6 +26,7 @@ import {
   uploadInputAttachments,
 } from '@channel/Input';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -249,6 +250,12 @@ export function AgentComposer(props: {
   const sessionModel = (): string | undefined => {
     const model = metadata()?.model ?? undefined;
     return model && shownSessionModel(model, session()?.harness);
+  };
+
+  // Quewd's own agent has every Quewd tool; a paired coding agent only the
+  // web tools of its own, so its `/` and `@` menus list fewer.
+  const composerTools: ComposerToolsConfig = {
+    runtime: () => (isQuewdHarness(session()?.harness) ? 'quewd' : 'external'),
   };
 
   const runtimeModels = createMemo(() =>
@@ -534,6 +541,7 @@ export function AgentComposer(props: {
         )}
       </For>
       <Input
+        tools={composerTools}
         initialInput={initialInput}
         draft={persistedDraft.draft()}
         onDraftChange={persistedDraft.setDraft}

@@ -10,6 +10,7 @@ import type {
   ActionsOptions,
   AgentCommandsOptions,
   CodeOptions,
+  ComposerToolsConfig,
   EditorBuilder,
   EditorCallbacks,
   EditorConfig,
@@ -203,6 +204,15 @@ export class EditorConfigBuilder implements EditorBuilder {
    */
   withAgentCommands(config: AgentCommandsOptions): this {
     this.state.agentCommands = config;
+    return this;
+  }
+
+  /**
+   * List the AI's tools in the `/`, `@` and `+` menus. Picking one inserts a
+   * tool chip the agent is told to use. Only for AI message boxes.
+   */
+  withComposerTools(config: ComposerToolsConfig): this {
+    this.state.composerTools = config;
     return this;
   }
 

@@ -1,5 +1,12 @@
+import { ToolRow } from '@app/features/composer-tools/components/ToolRow';
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
+import {
+  useComposerTools,
+  useToolPicker,
+} from '@app/features/composer-tools/primitives/composer-tools';
 import { makeDeleteAction } from '@app/features/next-soup/actions/make-delete-action';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
+import { t } from '@app/lib/i18n';
 import type {
   ComposeSkillProps,
   ComposeSkillSuccess,
@@ -14,13 +21,12 @@ import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useIsKeyPressActive } from '@core/util/useIsKeyPressActive';
 import type { GithubPullRequestEntity } from '@entity';
-import { type SlashMenuMcp, useSlashMenuMcps } from '@queries/slash-menu-mcps';
 import { useSlashMenuPullRequests } from '@queries/soup/slash-menu-pull-requests';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
 import type { SystemSkillSummary } from '@service-storage/generated/schemas/systemSkillSummary';
 import { cn, Surface } from '@ui';
 import { NewIcon as PlusIcon } from '@ui/icons';
-import { $createTextNode, $insertNodes, type LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import {
   createEffect,
   createMemo,
@@ -32,6 +38,7 @@ import {
   Suspense,
   untrack,
 } from 'solid-js';
+import type { ComposerToolsConfig } from '../../../builder/types';
 import { floatWithSelection } from '../../../directive/floatWithSelection';
 import {
   type AgentCommandItem,
@@ -54,7 +61,6 @@ import { ItemBin } from '../MentionsMenu/components/ItemBin';
 import { MentionsMenuItem } from '../MentionsMenu/components/MentionsMenuItem';
 import { useEntityMention } from '../MentionsMenu/hooks/useEntityMention';
 import { useMenuKeyboardNavigation } from '../useMenuKeyboardNavigation';
-import { McpRow } from './McpRow';
 import { PullRequestRow } from './PullRequestRow';
 import { SkillActions } from './SkillActions';
 
@@ -96,6 +102,8 @@ type SkillsMenuProps = {
   portalScope?: PortalScope;
   /** Enables the combined agent menu, even before any commands arrive. */
   agentCommands?: () => AgentCommandItem[];
+  /** The AI's tools this box offers; Quewd's own agent's when absent. */
+  composerTools?: ComposerToolsConfig;
 };
 
 /**
@@ -134,16 +142,17 @@ function SkillsMenuInner(props: SkillsMenuProps) {
     ...searchQuickAccessEntities(systemSkillItems(), activeSearchTerm()),
   ];
 
+  // Tools come first: the built-in ones, then the person's own apps.
+  const toolsConfig = (): ComposerToolsConfig =>
+    props.composerTools ?? DEFAULT_COMPOSER_TOOLS;
   const {
-    mcps: allMcps,
-    loading: mcpsLoading,
-    error: mcpsError,
-  } = useSlashMenuMcps(props.menu.isOpen);
-  const mcps = createMemo(() => {
-    const term = activeSearchTerm().trim().toLowerCase();
-    return allMcps().filter((item) => item.name.toLowerCase().includes(term));
-  });
-  const pullRequestOffset = () => skills().length + mcps().length;
+    tools,
+    loading: toolsLoading,
+    error: toolsError,
+  } = useComposerTools(toolsConfig, activeSearchTerm, props.menu.isOpen);
+  const pickTool = useToolPicker(() => props.editor, toolsConfig);
+  const skillOffset = () => tools().length;
+  const pullRequestOffset = () => skillOffset() + skills().length;
 
   const commands = createMemo(() =>
     filterCommands(props.agentCommands?.() ?? [], activeSearchTerm())
@@ -236,18 +245,9 @@ function SkillsMenuInner(props: SkillsMenuProps) {
     insertSkill(item);
   };
 
-  /**
-   * MCP tools are already in the AI's toolset; naming the connection in the
-   * prompt steers it toward that server's tools.
-   */
-  const insertMcp = (item: SlashMenuMcp) => {
-    removeSearch();
-    const text = /\bmcp\b/i.test(item.name) ? item.name : `${item.name} MCP`;
-    props.editor.update(() => {
-      const textNode = $createTextNode(`${text} `);
-      $insertNodes([textNode]);
-      textNode.selectEnd();
-    });
+  const insertTool = (index: number) => {
+    const tool = tools()[index];
+    if (tool) pickTool(tool, removeSearch);
   };
 
   const insertPullRequest = (item: GithubPullRequestEntity) => {
@@ -312,15 +312,16 @@ function SkillsMenuInner(props: SkillsMenuProps) {
       // block horizontal arrows
     },
     onSelect: () => {
-      const selectedItem = skills()[selectedIndex()];
-      const selectedMcp = mcps()[selectedIndex() - skills().length];
+      const index = selectedIndex();
+      const selectedTool = index < skillOffset() ? tools()[index] : undefined;
+      const selectedItem = skills()[index - skillOffset()];
       const selectedPullRequest =
         pullRequests()[selectedIndex() - pullRequestOffset()];
       const selectedCommand = commands()[selectedIndex() - commandOffset()];
-      if (selectedItem) {
+      if (selectedTool) {
+        insertTool(index);
+      } else if (selectedItem) {
         itemAction(selectedItem);
-      } else if (selectedMcp) {
-        insertMcp(selectedMcp);
       } else if (selectedPullRequest) {
         insertPullRequest(selectedPullRequest);
       } else if (selectedCommand) {
@@ -399,45 +400,29 @@ function SkillsMenuInner(props: SkillsMenuProps) {
               style={{ 'max-height': `${contentMaxHeight()}px` }}
             >
               <ItemBin
-                label="Skills"
-                binType="skills"
-                isSelected={selectedIndex() < skills().length}
+                label={t('composerTools.group')}
+                binType="tools"
+                isSelected={selectedIndex() < skillOffset()}
               >
                 <Show
-                  when={skills().length > 0}
+                  when={tools().length > 0}
                   fallback={
                     <div class="px-3.5 pb-2 text-xs text-ink-extra-muted">
-                      {searchTerm() ? 'No matching skills' : 'No skills yet'}
+                      {toolsError()
+                        ? t('composerTools.appsUnavailable')
+                        : toolsLoading()
+                          ? t('composerTools.loadingApps')
+                          : t('composerTools.noMatch')}
                     </div>
                   }
                 >
-                  <For each={skills()}>
-                    {(item, index) => (
-                      <MentionsMenuItem
-                        item={item}
-                        index={index()}
-                        selected={index() === selectedIndex()}
-                        itemAction={() => itemAction(item)}
-                        setIndex={setSelectedIndexFromMouse}
-                        setOpen={setMenuOpen}
-                        actions={
-                          <Show
-                            when={
-                              item.data.ownerId !== '' &&
-                              !systemSkills.isSystemSkillId(item.id)
-                            }
-                          >
-                            <SkillActions
-                              item={item}
-                              onEdit={() => editSkill(item)}
-                              onDelete={
-                                deleteAction.canExecute(item.data)
-                                  ? () => deleteSkill(item)
-                                  : undefined
-                              }
-                            />
-                          </Show>
-                        }
+                  <For each={tools()}>
+                    {(tool, index) => (
+                      <ToolRow
+                        tool={tool}
+                        selected={selectedIndex() === index()}
+                        onHover={() => setSelectedIndexFromMouse(index())}
+                        onSelect={() => insertTool(index())}
                       />
                     )}
                   </For>
@@ -445,38 +430,48 @@ function SkillsMenuInner(props: SkillsMenuProps) {
               </ItemBin>
               <div class="mt-2 border-t border-edge pt-2">
                 <ItemBin
-                  label="Connections"
-                  binType="connections"
+                  label="Skills"
+                  binType="skills"
                   isSelected={
-                    selectedIndex() >= skills().length &&
+                    selectedIndex() >= skillOffset() &&
                     selectedIndex() < pullRequestOffset()
                   }
                 >
                   <Show
-                    when={mcps().length > 0}
+                    when={skills().length > 0}
                     fallback={
                       <div class="px-3.5 pb-2 text-xs text-ink-extra-muted">
-                        {mcpsError()
-                          ? 'Could not load connections'
-                          : mcpsLoading()
-                            ? 'Loading connections…'
-                            : searchTerm()
-                              ? 'No matching connections'
-                              : 'No connections yet'}
+                        {searchTerm() ? 'No matching skills' : 'No skills yet'}
                       </div>
                     }
                   >
-                    <For each={mcps()}>
+                    <For each={skills()}>
                       {(item, index) => (
-                        <McpRow
+                        <MentionsMenuItem
                           item={item}
-                          selected={
-                            selectedIndex() === skills().length + index()
+                          index={skillOffset() + index()}
+                          selected={skillOffset() + index() === selectedIndex()}
+                          itemAction={() => itemAction(item)}
+                          setIndex={setSelectedIndexFromMouse}
+                          setOpen={setMenuOpen}
+                          actions={
+                            <Show
+                              when={
+                                item.data.ownerId !== '' &&
+                                !systemSkills.isSystemSkillId(item.id)
+                              }
+                            >
+                              <SkillActions
+                                item={item}
+                                onEdit={() => editSkill(item)}
+                                onDelete={
+                                  deleteAction.canExecute(item.data)
+                                    ? () => deleteSkill(item)
+                                    : undefined
+                                }
+                              />
+                            </Show>
                           }
-                          onHover={() =>
-                            setSelectedIndexFromMouse(skills().length + index())
-                          }
-                          onSelect={() => insertMcp(item)}
                         />
                       )}
                     </For>
