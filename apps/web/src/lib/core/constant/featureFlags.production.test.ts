@@ -15,14 +15,10 @@ afterEach(() => {
  * reason its definition gives.
  */
 const DEV_ONLY = new Set([
-  // A mock over invented people; "never on outside dev builds".
-  'ENABLE_TEAMMATE_PEOPLE',
   // "On in dev only until a real send has passed on dev."
   'enableCalendarInvitationForward',
   // "On in dev only until a real Google import has passed on dev."
   'enableCalendarAddSharedEvent',
-  // A debug readout of the time to first token.
-  'ENABLE_TTFT',
 ]);
 
 const MODE_CONSTANTS = new Set(['LOCAL_ONLY', 'DEV_MODE_ENV', 'PROD_MODE_ENV']);
@@ -30,6 +26,7 @@ const MODE_CONSTANTS = new Set(['LOCAL_ONLY', 'DEV_MODE_ENV', 'PROD_MODE_ENV']);
 /** The flags a build of `mode` turns on by default, against the Quewd stack. */
 async function flagsOn(mode: 'development' | 'production') {
   vi.stubEnv('MODE', mode);
+  vi.stubEnv('VITE_MODEL_BUILT_BUNDLE', 'true');
   vi.stubEnv('VITE_LOCAL_SERVERS', 'ALL');
   vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
   vi.stubEnv('VITE_LOCAL_STACK', 'true');
