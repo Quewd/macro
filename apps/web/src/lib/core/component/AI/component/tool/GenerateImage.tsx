@@ -1,9 +1,36 @@
-import { createSaveChatImage } from '@app/features/studio/primitives/save-chat-image';
+import {
+  type ChatImageSave,
+  createChatImageAssets,
+} from '@app/features/studio/primitives/save-chat-image';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { constrainImageDimensions } from '@quewd/lexical-core/utils/media';
+import { Button } from '@ui';
 import { LoadingIcon as LoadingSpinner } from '@ui/icons';
 import { createEffect, createSignal, on, Show, untrack } from 'solid-js';
 import { createToolRenderer, useToolError } from './ToolRenderer';
+
+/** Says when the server's copy into Assets failed, and offers it again. */
+function NotSavedToAssets(props: {
+  state: ChatImageSave;
+  onRetry: () => void;
+}) {
+  return (
+    <Show when={props.state !== 'saved'}>
+      <div class="flex items-center gap-2 text-sm text-ink-muted" role="status">
+        <span>
+          {props.state === 'saving'
+            ? 'Saving to Assets…'
+            : 'Not saved to Assets. It is in Studio History.'}
+        </span>
+        <Show when={props.state === 'failed'}>
+          <Button size="sm" variant="secondary" onClick={() => props.onRetry()}>
+            Try again
+          </Button>
+        </Show>
+      </div>
+    </Show>
+  );
+}
 
 function GeneratedImage(props: {
   url: string;
@@ -61,19 +88,31 @@ export const generateImageHandler = createToolRenderer({
   name: 'GenerateImage',
   render: (ctx) => {
     const error = () => useToolError();
-    // Copy into the person's Studio folder in Assets only an image this card
-    // watched arrive, so reopening an old thread never copies it again.
-    const watchedArrive = untrack(() => !ctx.response?.data);
-    const saveChatImage = createSaveChatImage();
+    // The server files the image into Assets and Studio History itself. A
+    // card that saw the call running refreshes Studio's History (a read only
+    // where a Studio page is open); a reopened thread does nothing.
+    const sawRunning = untrack(() => !ctx.response?.data);
+    const assets = createChatImageAssets();
     createEffect(
       on(
         () => ctx.response?.data?.studioGenerationId,
         (generationId) => {
-          if (!watchedArrive || !generationId) return;
-          fireAndForget(saveChatImage(generationId), 'studio');
+          if (!sawRunning || !generationId) return;
+          fireAndForget(assets.refresh(), 'studio');
         }
       )
     );
+    const saveState = (): ChatImageSave => {
+      const data = ctx.response?.data;
+      if (!data?.studioGenerationId || data.savedToAssets !== false) {
+        return 'saved';
+      }
+      return assets.state(data.studioGenerationId) ?? 'failed';
+    };
+    const retry = () => {
+      const generationId = ctx.response?.data?.studioGenerationId;
+      if (generationId) fireAndForget(assets.retry(generationId), 'studio');
+    };
     return (
       <Show
         when={ctx.response?.data}
@@ -97,11 +136,14 @@ export const generateImageHandler = createToolRenderer({
         }
       >
         {(result) => (
-          <GeneratedImage
-            url={result().url}
-            width={result().width}
-            height={result().height}
-          />
+          <>
+            <GeneratedImage
+              url={result().url}
+              width={result().width}
+              height={result().height}
+            />
+            <NotSavedToAssets state={saveState()} onRetry={retry} />
+          </>
         )}
       </Show>
     );

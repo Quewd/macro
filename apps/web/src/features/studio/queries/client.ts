@@ -87,6 +87,16 @@ export const studioClient = {
     return result.map((body) => STUDIO_GENERATION_SCHEMA.parse(body));
   },
 
+  /** Copy a row into the Studio folder in Assets (server-side, once). */
+  async saveToAssets(id: string) {
+    const result = await fetchWithToken<ObjectLike>(
+      `${host()}/studio/generations/${encodeURIComponent(id)}/assets`,
+      // Safe to repeat: a row already in Assets is answered as it is.
+      { method: 'POST' }
+    );
+    return result.map((body) => STUDIO_GENERATION_SCHEMA.parse(body));
+  },
+
   async remove(id: string) {
     return await fetchWithToken<ObjectLike>(
       `${host()}/studio/generations/${encodeURIComponent(id)}`,

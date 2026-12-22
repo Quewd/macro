@@ -1,4 +1,6 @@
-import { createEffect, on, Suspense } from 'solid-js';
+import { refreshStudioHistory } from '@app/features/studio/queries/history';
+import { queryClient } from '@queries/client';
+import { createEffect, on, Suspense, untrack } from 'solid-js';
 import { CodeExecutionToolCall } from '../component/parts/CodeExecutionToolCall';
 import type {
   ToolCallCommon,
@@ -56,6 +58,20 @@ export function CodeExecutionPart(props: {
   }
 
   const status = () => record()?.status ?? receipt()?.status;
+
+  // A program can make images (macro.images.generate); the server files them
+  // into Studio History. A run this view saw in flight refreshes History when
+  // it ends, a read only where a Studio page is open.
+  const sawRunning = untrack(() => props.context.inFlight);
+  createEffect(
+    on(
+      () => props.context.inFlight,
+      (inFlight, wasInFlight) => {
+        if (sawRunning && wasInFlight && !inFlight)
+          refreshStudioHistory(queryClient);
+      }
+    )
+  );
   const common = (): ToolCallCommon => {
     const outcome = status();
     if (!outcome || outcome === 'succeeded' || outcome === 'running')

@@ -110,3 +110,8 @@ export function rememberDocument(
     rows.map((row) => (row.id === generation.id ? generation : row))
   );
 }
+
+/** Studio History may have new rows (an image made in chat or iQ). */
+export function refreshStudioHistory(client: QueryClient) {
+  return client.invalidateQueries({ queryKey: studioKeys.history._def });
+}
