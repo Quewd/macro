@@ -403,8 +403,11 @@ export function AgentInput(props: AgentInputProps) {
       >
         {/* h-auto beats Surface's size-full so the in-flow controls are not
             clipped over the editor (that was Auto sitting on the placeholder). */}
+        {/* On a phone the thread's box is the same message box as Home's and
+            Agents' (graphite box, the blue 56x44 send, 12px insets). */}
         <ComposerSurface
           data-composer-box
+          data-agent-composer={isTouchDevice() ? 'chat' : undefined}
           ref={itemDrop.ref}
           classList={{ 'outline-2 outline-accent': itemDrop.isDraggedOver() }}
           class="relative h-auto transition-[height] duration-150 ease-out motion-reduce:transition-none"
@@ -473,7 +476,7 @@ export function AgentInput(props: AgentInputProps) {
                 </div>
 
                 {/* In-flow — never absolute over the text. */}
-                <div class="flex shrink-0 items-center gap-[3.75px] touch:h-8 touch:gap-2 touch:p-2 touch:mb-2">
+                <div class="flex shrink-0 items-center gap-[3.75px] touch:h-11 touch:gap-2 touch:px-3 touch:pb-3 touch:box-content">
                   <Show when={props.onAttachFiles}>
                     {/* The picker accepts whatever the drop zone does: an
                         agent's reason to attach a file is usually a source
@@ -507,7 +510,7 @@ export function AgentInput(props: AgentInputProps) {
                   </Show>
                   {/* Shrinkable, so a long model name truncates inside the
                       composer; dictation and Send or Stop never shrink. */}
-                  <div class="ml-auto flex min-w-0 items-center gap-[3.75px]">
+                  <div class="ml-auto flex min-w-0 items-center gap-[3.75px] touch:gap-2">
                     <Show when={props.modelControl}>
                       <div class="min-w-0">{props.modelControl}</div>
                     </Show>

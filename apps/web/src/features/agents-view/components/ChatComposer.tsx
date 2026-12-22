@@ -763,7 +763,7 @@ export function ChatComposer(props: {
             <MobileComposerControls>
               {/* File pickers and portaled menus must survive focus leaving the editor. */}
               <Show when={props.onAttachFiles}>{attachControl()}</Show>
-              <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
+              <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
                 <div class="min-w-0">{props.selector}</div>
                 {/* At rest these live on the pill instead; one copy at a time. */}
                 <Show when={!collapsed()}>{voiceAndSend()}</Show>
