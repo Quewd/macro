@@ -26,6 +26,8 @@ vi.mock('@app/features/quewd-data/imported-media', () => ({
 vi.mock('@app/features/quewd-data/api', () => ({
   quewdFileUrl: vi.fn(),
 }));
+const openQuewdFile = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('@app/features/quewd-data/open-file', () => ({ openQuewdFile }));
 
 import { MediaSearchStrip } from './media-search-strip';
 import { useMediaSearchFiles } from './use-media-search-files';
@@ -90,6 +92,42 @@ describe('the media strip', () => {
     expect(await screen.findByText('dog-walk.mp4')).toBeTruthy();
     expect(screen.getByText('0:12')).toBeTruthy();
     expect(state.asked).toEqual([{ query: 'a dog', limit: 8 }]);
+  });
+
+  it('opens a match in the app viewer at its time, not in a new tab', async () => {
+    const opened = vi.spyOn(window, 'open');
+    state.answer = () =>
+      Promise.resolve(
+        ok([
+          {
+            fileId: 'cm1',
+            name: 'dog-walk.mp4',
+            mime: 'video/mp4',
+            size: 9,
+            score: 0.3,
+            segments: [{ startMs: 12000, endMs: 16000, similarity: 0.3 }],
+          },
+          {
+            fileId: 'cm2',
+            name: 'dog.jpg',
+            mime: 'image/jpeg',
+            size: 3,
+            score: 0.2,
+            segments: [],
+          },
+        ])
+      );
+    mount(() => 'a dog');
+    (await screen.findByText('dog-walk.mp4')).click();
+    expect(openQuewdFile).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'cm1', name: 'dog-walk.mp4' }),
+      [
+        expect.objectContaining({ id: 'cm1' }),
+        expect.objectContaining({ id: 'cm2' }),
+      ],
+      { startAt: 12 }
+    );
+    expect(opened).not.toHaveBeenCalled();
   });
 
   it('shows nothing, and no error, when the feature is off or failing', async () => {

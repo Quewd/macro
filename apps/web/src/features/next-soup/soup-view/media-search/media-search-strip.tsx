@@ -1,9 +1,8 @@
 import { DriveThumbnail } from '@app/features/drive-view/thumbnails/drive-thumbnail';
-import { quewdFileUrl } from '@app/features/quewd-data/api';
 import { quewdFileAsEntity } from '@app/features/quewd-data/imported-media';
+import { openQuewdFile } from '@app/features/quewd-data/open-file';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { openExternalUrl } from '@core/util/url';
 import { EntityRowIcon } from '@entity';
 import type { MediaSearchQuewdFile } from '@service-search/client';
 import { cn } from '@ui';
@@ -12,14 +11,19 @@ import {
   clockLabel,
   matchedQuewdFile,
   matchSeconds,
-  urlAtSeconds,
 } from './media-search-files';
 
-/** Opens a matched file from a fresh signed URL, a video at its matching time. */
-async function openMatch(match: MediaSearchQuewdFile) {
-  const result = await quewdFileUrl(match.fileId);
-  if (result.isOk())
-    openExternalUrl(urlAtSeconds(result.value.url, matchSeconds(match)));
+/**
+ * Opens a matched file in the app's media viewer, a video at its matching
+ * time, with the strip's other matches a step away.
+ */
+function openMatch(
+  match: MediaSearchQuewdFile,
+  matches: readonly MediaSearchQuewdFile[]
+) {
+  return openQuewdFile(matchedQuewdFile(match), matches.map(matchedQuewdFile), {
+    startAt: matchSeconds(match),
+  });
 }
 
 /**
@@ -50,7 +54,10 @@ export function MediaSearchStrip(props: {
                   type="button"
                   data-media-search-file={match.fileId}
                   onClick={() =>
-                    fireAndForget(openMatch(match), 'media-search')
+                    fireAndForget(
+                      openMatch(match, props.files()),
+                      'media-search'
+                    )
                   }
                   class={cn(
                     'group/tile flex w-32 shrink-0 flex-col overflow-hidden rounded-xl text-left',

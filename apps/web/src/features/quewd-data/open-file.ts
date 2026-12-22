@@ -113,11 +113,13 @@ export function retryQuewdFile(id: string) {
 /**
  * Opens an imported file. Pictures, videos and sound show in the app, with
  * the others of `siblings` a step away; any other file opens in the browser,
- * and in the viewer when the browser does not allow that.
+ * and in the viewer when the browser does not allow that. A video or sound
+ * starts at `startAt` seconds when given.
  */
 export async function openQuewdFile(
   file: QuewdFile,
-  siblings: readonly QuewdFile[] = [file]
+  siblings: readonly QuewdFile[] = [file],
+  options: { startAt?: number } = {}
 ) {
   const view = quewdFileView(file);
   // A browser allows a new tab only during the click, so before the address is known.
@@ -154,6 +156,8 @@ export async function openQuewdFile(
     files: (files.length ? files : [file]).map((entry) => ({
       file: entry,
       view: quewdFileView(entry),
+      startAt:
+        entry.id === file.id && view === 'video' ? options.startAt : undefined,
     })),
     index: files.length ? index : 0,
   });

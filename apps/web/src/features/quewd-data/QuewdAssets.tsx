@@ -1,16 +1,11 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createSignal, For, Show } from 'solid-js';
-import { quewdFileUrl, syncQuewd } from './api';
+import { syncQuewd } from './api';
 import { buildFolderTree, type QuewdFolderNode } from './model';
+import { openQuewdFile } from './open-file';
 import { useQuewdItems } from './queries';
 
 const MB = 1024 * 1024;
-
-async function openFile(id: string) {
-  // Fresh signed URL on every open; the app never stores one.
-  const result = await quewdFileUrl(id);
-  result.map((r) => window.open(r.url, '_blank', 'noopener'));
-}
 
 function Folder(props: { node: QuewdFolderNode }) {
   const [open, setOpen] = createSignal(false);
@@ -31,7 +26,12 @@ function Folder(props: { node: QuewdFolderNode }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => fireAndForget(openFile(f.id), 'QuewdAssets')}
+                  onClick={() =>
+                    fireAndForget(
+                      openQuewdFile(f, props.node.files),
+                      'QuewdAssets'
+                    )
+                  }
                   data-quewd-file=""
                 >
                   {f.name}
