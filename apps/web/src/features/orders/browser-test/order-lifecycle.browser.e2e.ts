@@ -365,9 +365,17 @@ for (const [device, viewport] of [
       await expect(order.getByTestId('order-brief-waiting-text')).toHaveText(
         'A reminder was sent to provide the brief.'
       );
+      const reminderRow = order.locator(
+        '[data-testid="order-event"][data-kind="reminder"]'
+      );
+      await expect(reminderRow).toHaveCount(1);
+      // Legacy rows: the actor, then what they did; the viewer reads "You".
+      await expect(reminderRow).toContainText('You sent a brief reminder');
       await expect(
-        order.locator('[data-testid="order-event"][data-kind="reminder"]')
-      ).toHaveCount(1);
+        order
+          .locator('[data-testid="order-event"][data-kind="created"]')
+          .getByTestId('order-event-actor')
+      ).not.toHaveText('You');
       expect(remindCalls).toEqual(['o-remind-seller']);
       await shot(page, `order-seller-reminder-sent-${device}`);
 
@@ -397,7 +405,7 @@ for (const [device, viewport] of [
         order
           .locator('[data-testid="order-event"][data-kind="delivered"]')
           .last()
-      ).toContainText('Version 2');
+      ).toContainText('delivered version 2');
       await expect(
         versions.last().getByTestId('order-latest-version')
       ).toBeVisible();
@@ -457,7 +465,7 @@ for (const [device, viewport] of [
       await expect(panel.getByTestId('order-countdown')).toBeVisible();
       await expect(
         panel.locator('[data-testid="order-event"][data-kind="delivered"]')
-      ).toContainText('Version 1');
+      ).toContainText('delivered version 1');
       await expect(
         panel.locator('[data-testid="order-event"][data-tone="revision"]')
       ).not.toHaveCount(0);

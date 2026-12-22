@@ -210,3 +210,42 @@ export function countdownParts(
     seconds: left % 60,
   };
 }
+
+/** Who took a step: one side of the order, or the site itself. */
+export type TimelineActor = 'buyer' | 'seller' | 'system';
+
+/**
+ * Who took each step, as legacy's activity rows name them ("Alex placed the
+ * order"). A canceled paid order was closed by the site (no brief in 14
+ * days); only an unpaid order is canceled by its buyer.
+ */
+export function entryActor(
+  entry: TimelineEntry,
+  order: Pick<OrderDetail, 'paidAt'>
+): TimelineActor {
+  return match(entry)
+    .with(
+      { kind: 'message' },
+      { kind: 'notice' },
+      ({ message }) => message.authorRole
+    )
+    .with(
+      { kind: 'created' },
+      { kind: 'paid' },
+      { kind: 'brief' },
+      { kind: 'revision' },
+      { kind: 'completed' },
+      (): TimelineActor => 'buyer'
+    )
+    .with(
+      { kind: 'reminder' },
+      { kind: 'skipped' },
+      { kind: 'delivered' },
+      (): TimelineActor => 'seller'
+    )
+    .with(
+      { kind: 'canceled' },
+      (): TimelineActor => (order.paidAt ? 'system' : 'buyer')
+    )
+    .exhaustive();
+}

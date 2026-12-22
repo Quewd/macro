@@ -13,6 +13,7 @@ import {
 import { match } from 'ts-pattern';
 import {
   countdownParts,
+  entryActor,
   headerDate,
   orderTimeline,
   railTones,
@@ -222,7 +223,20 @@ function OrderDetailsBox(props: { order: OrderView }) {
   );
 }
 
-function entryTitle(entry: TimelineEntry, order: OrderDetail): string {
+/** The step's actor as the viewer reads it: "You", a name, or "Quewd". */
+function actorName(entry: TimelineEntry, order: OrderDetail): string {
+  const actor = entryActor(entry, order);
+  if (actor === order.role) return t('orders.you');
+  if (entry.kind === 'message') return entry.message.authorName;
+  return match(actor)
+    .with('buyer', () => order.buyerName)
+    .with('seller', () => order.sellerName)
+    .with('system', () => t('orders.systemActor'))
+    .exhaustive();
+}
+
+/** What the actor did, after their name; empty for a message or notice. */
+function entryAction(entry: TimelineEntry, order: OrderDetail): string {
   return match(entry)
     .with({ kind: 'revision' }, (revision) =>
       order.revisionsAllowed > 0
@@ -235,10 +249,7 @@ function entryTitle(entry: TimelineEntry, order: OrderDetail): string {
     .with({ kind: 'delivered' }, (delivered) =>
       t('orders.event_deliveredVersion', { number: delivered.version })
     )
-    .with({ kind: 'message' }, ({ message }) =>
-      message.authorRole === order.role ? t('orders.you') : message.authorName
-    )
-    .with({ kind: 'notice' }, ({ message }) => message.body)
+    .with({ kind: 'message' }, { kind: 'notice' }, () => '')
     .with({ kind: 'created' }, () => t('orders.event_created'))
     .with({ kind: 'paid' }, () => t('orders.event_paid'))
     .with({ kind: 'reminder' }, () => t('orders.event_reminder'))
@@ -315,7 +326,25 @@ export function OrderActivityCard(props: {
                         entry.kind === 'revision' && 'text-warning'
                       )}
                     >
-                      {entryTitle(entry, props.order)}
+                      <Show
+                        when={entry.kind !== 'notice'}
+                        fallback={entry.kind === 'notice' && entry.message.body}
+                      >
+                        <span
+                          class="font-semibold"
+                          data-testid="order-event-actor"
+                        >
+                          {actorName(entry, props.order)}
+                        </span>
+                        <Show when={entryAction(entry, props.order)}>
+                          {(action) => (
+                            <span class="font-normal text-ink-muted">
+                              {' '}
+                              {action()}
+                            </span>
+                          )}
+                        </Show>
+                      </Show>
                     </span>
                     <Show when={entry.at}>
                       {(at) => (

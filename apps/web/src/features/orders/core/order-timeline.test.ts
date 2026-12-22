@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countdownParts,
+  entryActor,
   headerDate,
   orderTimeline,
   railTones,
@@ -211,5 +212,22 @@ describe('countdownParts', () => {
       minutes: 0,
       seconds: 0,
     });
+  });
+});
+
+describe('entryActor (who took each step)', () => {
+  const at = '2026-12-01T00:00:00Z';
+  const order = { paidAt: at };
+  it('names the buyer, the seller or the site for every step', () => {
+    expect(entryActor({ kind: 'created', id: 'c', at }, order)).toBe('buyer');
+    expect(entryActor({ kind: 'brief', id: 'b', at }, order)).toBe('buyer');
+    expect(entryActor({ kind: 'reminder', id: 'r', at }, order)).toBe('seller');
+    expect(entryActor({ kind: 'skipped', id: 's', at }, order)).toBe('seller');
+    expect(entryActor({ kind: 'canceled', id: 'x', at: null }, order)).toBe(
+      'system'
+    );
+    expect(
+      entryActor({ kind: 'canceled', id: 'x', at: null }, { paidAt: null })
+    ).toBe('buyer');
   });
 });
