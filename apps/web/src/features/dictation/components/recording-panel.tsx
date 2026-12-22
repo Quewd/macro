@@ -1,7 +1,7 @@
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import ExclamationMarkIcon from '@icon/system/regular/exclamation-mark.svg?component-solid';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg?component-solid';
-import { Button } from '@ui';
+import { Button, cn } from '@ui';
 import { CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, type JSX, on, Show } from 'solid-js';
 
@@ -34,6 +34,8 @@ export function RecordingPanel(props: {
   /** The primary action is busy or not ready; Enter and Space wait too. */
   primaryInert?: boolean;
   'data-voice-memo-panel'?: string;
+  /** Corner override when the host's radius differs from the surface it covers. */
+  class?: string;
 }) {
   let row!: HTMLDivElement;
   const focusRow = () =>
@@ -60,7 +62,10 @@ export function RecordingPanel(props: {
     <div
       ref={row}
       tabIndex={-1}
-      class="absolute inset-0 z-10 flex items-center gap-2 rounded-[inherit] bg-composer px-[9.375px] text-composer-ink outline-hidden"
+      class={cn(
+        'absolute inset-0 z-10 flex items-center gap-2 rounded-[inherit] bg-composer px-[9.375px] text-composer-ink outline-hidden',
+        props.class
+      )}
       role="group"
       aria-label={props.label}
       aria-keyshortcuts="Enter Escape"
@@ -88,6 +93,7 @@ export function RecordingPanel(props: {
         variant="ghost"
         size="icon-md"
         class="text-composer-ink aria-disabled:opacity-45"
+        data-voice-cancel=""
         aria-disabled={props.cancelDisabled}
         onClick={() => {
           if (!props.cancelDisabled) props.onCancel();
@@ -97,13 +103,17 @@ export function RecordingPanel(props: {
       </Button>
       <span
         aria-hidden="true"
-        class="flex size-5 shrink-0 items-center justify-center"
+        class="flex h-5 min-w-5 shrink-0 items-center justify-center"
       >
         {props.mark}
       </span>
       <div class="flex min-w-0 flex-1 items-center">{props.children}</div>
       <Show when={props.time}>
-        <span class="shrink-0 text-xs tabular-nums text-ink-muted">
+        {/* A fixed width and tabular digits: the timer never nudges the wave. */}
+        <span
+          data-voice-timer=""
+          class="min-w-[4.5ch] shrink-0 text-right text-[13px] font-medium tabular-nums text-ink"
+        >
           {props.time}
         </span>
       </Show>
@@ -122,7 +132,7 @@ export function RecordingPanel(props: {
   );
 }
 
-/** The panel's main action, drawn like the Send button it replaces. */
+/** The panel's main action, the blue Send it replaces (`finish="brand"`). */
 export function PrimaryAction(props: {
   label: string;
   /** Working: a spinner, and clicks do nothing. */
@@ -138,9 +148,10 @@ export function PrimaryAction(props: {
       aria-label={props.label}
       tooltip={props.label}
       variant="primary"
-      finish="flat"
+      finish="brand"
       size="icon-md"
-      class="border-0 aria-disabled:cursor-not-allowed aria-disabled:bg-ink-muted/5 aria-disabled:text-ink-extra-muted"
+      data-voice-done=""
+      class="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
       // Not `disabled`: focus must not fall out of the panel.
       aria-disabled={props.unavailable}
       aria-busy={props.busy}

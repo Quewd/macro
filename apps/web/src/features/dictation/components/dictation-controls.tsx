@@ -3,12 +3,14 @@ import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-a
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
-import TextAaIcon from '@icon/system/regular/text-aa.svg?component-solid';
+import type { VoiceMode } from '@app/features/yap/mode';
+import { makePersistedState } from '@app/lib/persistence';
 import { Button } from '@ui';
-import { CheckIcon } from '@ui/icons';
-import { Show } from 'solid-js';
+import { CheckIcon, YapIcon } from '@ui/icons';
+import { createSignal, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { isDictationAvailable } from '../availability';
+import { modeHintKey, parseModeHintUses, showModeHint } from '../core/mode-hint';
 import type { DictationController } from '../core/types';
 import { formatRecordingTime } from '../core/voice-memo';
 import { ComposerFeedback } from './composer-feedback';
@@ -45,7 +47,49 @@ export function DictationButton(props: {
   );
 }
 
-export function DictationPanel(props: { dictation: DictationController }) {
+/**
+ * Which button started the recording, at a glance: a mic for your exact
+ * words, the blue wave for Yap. The first few recordings in a mode also name
+ * it in words; after that the icon is enough.
+ */
+function ModeMark(props: { mode: VoiceMode }) {
+  const key = () => modeHintKey(props.mode);
+  const [uses, setUses] = makePersistedState(createSignal(0), {
+    storages: {
+      restore: () => parseModeHintUses(localStorage.getItem(key())),
+      write: (value) => localStorage.setItem(key(), String(value)),
+    },
+  });
+  // Shown for this recording; counting it must not hide it mid-recording.
+  const named = showModeHint(uses());
+  setUses(uses() + 1);
+  const yap = () => props.mode !== 'plain';
+  return (
+    <span
+      data-voice-mode={props.mode}
+      class="flex shrink-0 items-center gap-1.5 text-xs font-medium"
+      classList={{ 'text-accent-ink': yap(), 'text-ink-muted': !yap() }}
+    >
+      <Show
+        when={yap()}
+        fallback={<MicrophoneIcon class="size-4 shrink-0" />}
+      >
+        <YapIcon class="size-4 shrink-0" />
+      </Show>
+      <Show when={named}>
+        <span class="whitespace-nowrap">
+          {yap() ? t('dictation.modeYapShort') : t('dictation.modePlainShort')}
+        </span>
+      </Show>
+    </span>
+  );
+}
+
+export function DictationPanel(props: {
+  dictation: DictationController & { mode?: () => VoiceMode };
+  /** Corner override, e.g. the phone pill's radius. */
+  class?: string;
+}) {
   const phase = () => props.dictation.phase();
   // A failed transcription keeps the recording; the action retries it.
   const failure = () =>
@@ -73,13 +117,14 @@ export function DictationPanel(props: { dictation: DictationController }) {
     <Show when={props.dictation.active()}>
       <RecordingPanel
         label={t('dictation.panel')}
+        class={props.class}
         phase={`${phase()}:${failure() ? 'failed' : ''}`}
         cancelLabel={t('dictation.cancel')}
         onCancel={props.dictation.cancel}
         mark={
           <Show
             when={failure()}
-            fallback={<TextAaIcon class="size-4 text-ink-muted" />}
+            fallback={<ModeMark mode={props.dictation.mode?.() ?? 'plain'} />}
           >
             <FailureMark />
           </Show>
@@ -111,7 +156,10 @@ export function DictationPanel(props: { dictation: DictationController }) {
           when={failure()}
           fallback={
             <Show when={props.dictation.volumeHistory().length > 0}>
-              <VolumeTimeline levels={props.dictation.volumeHistory()} />
+              <VolumeTimeline
+                levels={props.dictation.volumeHistory()}
+                live={phase() === 'listening'}
+              />
             </Show>
           }
         >

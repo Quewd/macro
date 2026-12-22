@@ -770,7 +770,8 @@ export function ChatComposer(props: {
               </div>
             </MobileComposerControls>
           </MobileComposerRoot>
-          <DictationPanel dictation={dictation} />
+          {/* The phone pill's own corner: a rounder panel lets it peek out. */}
+          <DictationPanel dictation={dictation} class="rounded-[24px]" />
         </Show>
         <DictationFeedback dictation={dictation} />
         <AiConsentDialog gate={aiConsent} />

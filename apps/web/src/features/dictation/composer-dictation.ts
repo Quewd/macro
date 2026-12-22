@@ -24,6 +24,8 @@ export type ComposerDictation = DictationController & {
    * both wait for it. Render `<AiConsentDialog gate={dictation.consent} />`.
    */
   consent: AiConsentGate;
+  /** The mode of the recording open now (or the last one). */
+  mode: () => VoiceMode;
 };
 
 /**
@@ -112,6 +114,7 @@ export function createComposerDictation(
   const controller: ComposerDictation = {
     ...noted,
     consent,
+    mode: take,
     // A tap while a recording is open changes nothing, so it keeps its mode.
     start: () => {
       if (noted.phase() === 'idle') setTake('plain');
