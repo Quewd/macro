@@ -166,6 +166,14 @@ const CheckoutRouteView = lazyNamed(
   () => import('@app/features/orders/route-views'),
   'CheckoutRouteView'
 );
+const StudioRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioRouteView'
+);
+const StudioToolRouteView = lazyNamed(
+  () => import('@app/features/studio/route-views'),
+  'StudioToolRouteView'
+);
 const TeleprompterRouteView = lazyNamed(
   () => import('@app/features/teleprompter/route-views'),
   'TeleprompterRouteView'
@@ -593,6 +601,16 @@ registerComponent(
 registerComponent(
   'teleprompter',
   () => <TeleprompterRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'studio',
+  () => <StudioRouteView />,
+  () => composableLayout()
+);
+registerComponent(
+  'studio-tool',
+  () => <StudioToolRouteView />,
   () => composableLayout()
 );
 registerComponent(

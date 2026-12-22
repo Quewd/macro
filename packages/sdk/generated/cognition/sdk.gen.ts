@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AddConnectorServerData, AddConnectorServerErrors, AddConnectorServerResponses, AddManagedConnectorServerData, AddManagedConnectorServerErrors, AddManagedConnectorServerResponses, BrowseConnectorCatalogData, BrowseConnectorCatalogErrors, BrowseConnectorCatalogResponses, CallToolData, CallToolErrors, CallToolResponses, CancelNotionHandlerData, CancelNotionHandlerErrors, CancelNotionHandlerResponses, CancelWorkspaceHandlerData, CancelWorkspaceHandlerResponses, CompleteConnectorConnectData, CompleteConnectorConnectErrors, CompleteConnectorConnectResponses, CompleteHandlerData, CompleteHandlerErrors, CompleteHandlerResponses, CompleteManagedConnectorConnectData, CompleteManagedConnectorConnectErrors, CompleteManagedConnectorConnectResponses, ConnectorOauthCallbackData, ConnectorOauthCallbackErrors, ConnectorOauthCallbackResponses, ConnectorOauthClientMetadataData, ConnectorOauthClientMetadataResponses, CopyChatData, CopyChatErrors, CopyChatResponses, CreateChatData, CreateChatErrors, CreateChatResponses, CreateConfirmedCalendarEventData, CreateConfirmedCalendarEventErrors, CreateConfirmedCalendarEventResponses, DecisionsBatchData, DecisionsBatchErrors, DecisionsBatchResponses, DecisionsData, DecisionsErrors, DecisionsResponses, DeclineImportEntityData, DeclineImportEntityErrors, DeclineImportEntityResponses, DeleteChatData, DeleteChatErrors, DeleteChatResponses, DiscoverHandlerData, DiscoverHandlerErrors, DiscoverHandlerResponses, DismissedPromptsHandlerData, DismissedPromptsHandlerErrors, DismissedPromptsHandlerResponses, DismissPromptHandlerData, DismissPromptHandlerErrors, DismissPromptHandlerResponses, EditExplicitMemoryData, EditExplicitMemoryErrors, EditExplicitMemoryResponses, FetchWebPageData, FetchWebPageErrors, FetchWebPageResponses, GenerateDatabaseQueryData, GenerateDatabaseQueryErrors, GenerateDatabaseQueryResponses, GenerateImageData, GenerateImageErrors, GenerateImageResponses, GetBatchPreviewData, GetBatchPreviewErrors, GetBatchPreviewResponses, GetChatData, GetChatErrors, GetChatHistoryBatchMessagesHandlerData, GetChatHistoryBatchMessagesHandlerErrors, GetChatHistoryBatchMessagesHandlerResponses, GetChatHistoryHandlerData, GetChatHistoryHandlerErrors, GetChatHistoryHandlerResponses, GetChatPermissionsData, GetChatPermissionsErrors, GetChatPermissionsResponses, GetChatResponses, GetChatsForAttachmentHandlerData, GetChatsForAttachmentHandlerErrors, GetChatsForAttachmentHandlerResponses, GetCitationHandlerData, GetCitationHandlerErrors, GetCitationHandlerResponses, GetMemoryHandlerData, GetMemoryHandlerErrors, GetMemoryHandlerResponses, GetStateHandler2Data, GetStateHandler2Errors, GetStateHandler2Responses, GetStateHandlerData, GetStateHandlerErrors, GetStateHandlerResponses, GetUsageHandlerData, GetUsageHandlerErrors, GetUsageHandlerResponses, GetUserActivityData, GetUserActivityErrors, GetUserActivityResponses, HealthHandlerData, HealthHandlerResponses, ImportNotionPageData, ImportNotionPageErrors, ImportNotionPageResponses, ListConnectorsData, ListConnectorsErrors, ListConnectorsResponses, ListImportEntitiesData, ListImportEntitiesErrors, ListImportEntitiesResponses, ListManagedConnectorsData, ListManagedConnectorsErrors, ListManagedConnectorsResponses, ListSkillsData, ListSkillsErrors, ListSkillsResponses, NotionReportHandlerData, NotionReportHandlerErrors, NotionReportHandlerResponses, PatchChatData, PatchChatErrors, PatchChatResponses, PermanentlyDeleteChatData, PermanentlyDeleteChatErrors, PermanentlyDeleteChatResponses, ReadExplicitMemoryData, ReadExplicitMemoryErrors, ReadExplicitMemoryResponses, ReadMyActivityData, ReadMyActivityErrors, ReadMyActivityResponses, ReadSkillData, ReadSkillErrors, ReadSkillResponses, RejectToolCallData, RejectToolCallErrors, RejectToolCallResponses, RemoveConnectorData, RemoveConnectorErrors, RemoveConnectorResponses, RemoveManagedConnectorData, RemoveManagedConnectorErrors, RemoveManagedConnectorResponses, RevertDeleteChatData, RevertDeleteChatErrors, RevertDeleteChatResponses, RunImportHandlerData, RunImportHandlerErrors, RunImportHandlerResponses, SearchWebData, SearchWebErrors, SearchWebResponses, SendChatMessageData, SendChatMessageErrors, SendChatMessageResponses, SendConfirmedEmailData, SendConfirmedEmailErrors, SendConfirmedEmailResponses, SetPricingHandlerData, SetPricingHandlerErrors, SetPricingHandlerResponses, StartConnectorConnectData, StartConnectorConnectErrors, StartConnectorConnectResponses, StartManagedConnectorConnectData, StartManagedConnectorConnectErrors, StartManagedConnectorConnectResponses, StopChatStreamData, StopChatStreamErrors, StopChatStreamResponses, StructuredCompletionData, StructuredCompletionErrors, StructuredCompletionResponses, TrackImportEntityData, TrackImportEntityErrors, TrackImportEntityResponses, UpdateConnectorData, UpdateConnectorErrors, UpdateConnectorResponses, UpdateManagedConnectorData, UpdateManagedConnectorErrors, UpdateManagedConnectorResponses, UpdateToolCallData, UpdateToolCallErrors, UpdateToolCallResponses, UpdateToolResponseData, UpdateToolResponseErrors, UpdateToolResponseResponses, WorkspaceReportHandlerData, WorkspaceReportHandlerResponses } from './types.gen.js';
+import type { AddConnectorServerData, AddConnectorServerErrors, AddConnectorServerResponses, AddManagedConnectorServerData, AddManagedConnectorServerErrors, AddManagedConnectorServerResponses, BrowseConnectorCatalogData, BrowseConnectorCatalogErrors, BrowseConnectorCatalogResponses, CallToolData, CallToolErrors, CallToolResponses, CancelNotionHandlerData, CancelNotionHandlerErrors, CancelNotionHandlerResponses, CancelWorkspaceHandlerData, CancelWorkspaceHandlerResponses, CompleteConnectorConnectData, CompleteConnectorConnectErrors, CompleteConnectorConnectResponses, CompleteHandlerData, CompleteHandlerErrors, CompleteHandlerResponses, CompleteManagedConnectorConnectData, CompleteManagedConnectorConnectErrors, CompleteManagedConnectorConnectResponses, ConnectorAvailabilityData, ConnectorAvailabilityErrors, ConnectorAvailabilityResponses, ConnectorOauthCallbackData, ConnectorOauthCallbackErrors, ConnectorOauthCallbackResponses, ConnectorOauthClientMetadataData, ConnectorOauthClientMetadataResponses, CopyChatData, CopyChatErrors, CopyChatResponses, CreateChatData, CreateChatErrors, CreateChatResponses, CreateConfirmedCalendarEventData, CreateConfirmedCalendarEventErrors, CreateConfirmedCalendarEventResponses, DecisionsBatchData, DecisionsBatchErrors, DecisionsBatchResponses, DecisionsData, DecisionsErrors, DecisionsResponses, DeclineImportEntityData, DeclineImportEntityErrors, DeclineImportEntityResponses, DeleteChatData, DeleteChatErrors, DeleteChatResponses, DeleteLessonData, DeleteLessonErrors, DeleteLessonResponses, DiscoverHandlerData, DiscoverHandlerErrors, DiscoverHandlerResponses, DismissedPromptsHandlerData, DismissedPromptsHandlerErrors, DismissedPromptsHandlerResponses, DismissPromptHandlerData, DismissPromptHandlerErrors, DismissPromptHandlerResponses, EditExplicitMemoryData, EditExplicitMemoryErrors, EditExplicitMemoryResponses, FetchWebPageData, FetchWebPageErrors, FetchWebPageResponses, GenerateDatabaseQueryData, GenerateDatabaseQueryErrors, GenerateDatabaseQueryResponses, GenerateImageData, GenerateImageErrors, GenerateImageResponses, GetBatchPreviewData, GetBatchPreviewErrors, GetBatchPreviewResponses, GetChatData, GetChatErrors, GetChatHistoryBatchMessagesHandlerData, GetChatHistoryBatchMessagesHandlerErrors, GetChatHistoryBatchMessagesHandlerResponses, GetChatHistoryHandlerData, GetChatHistoryHandlerErrors, GetChatHistoryHandlerResponses, GetChatPermissionsData, GetChatPermissionsErrors, GetChatPermissionsResponses, GetChatResponses, GetChatsForAttachmentHandlerData, GetChatsForAttachmentHandlerErrors, GetChatsForAttachmentHandlerResponses, GetCitationHandlerData, GetCitationHandlerErrors, GetCitationHandlerResponses, GetMemoryHandlerData, GetMemoryHandlerErrors, GetMemoryHandlerResponses, GetStateHandler2Data, GetStateHandler2Errors, GetStateHandler2Responses, GetStateHandlerData, GetStateHandlerErrors, GetStateHandlerResponses, GetUsageHandlerData, GetUsageHandlerErrors, GetUsageHandlerResponses, GetUserActivityData, GetUserActivityErrors, GetUserActivityResponses, HealthHandlerData, HealthHandlerResponses, ImportNotionPageData, ImportNotionPageErrors, ImportNotionPageResponses, ListConnectorsData, ListConnectorsErrors, ListConnectorsResponses, ListImportEntitiesData, ListImportEntitiesErrors, ListImportEntitiesResponses, ListLessonsData, ListLessonsErrors, ListLessonsResponses, ListManagedConnectorsData, ListManagedConnectorsErrors, ListManagedConnectorsResponses, ListSkillsData, ListSkillsErrors, ListSkillsResponses, NotionReportHandlerData, NotionReportHandlerErrors, NotionReportHandlerResponses, PatchChatData, PatchChatErrors, PatchChatResponses, PermanentlyDeleteChatData, PermanentlyDeleteChatErrors, PermanentlyDeleteChatResponses, ReadExplicitMemoryData, ReadExplicitMemoryErrors, ReadExplicitMemoryResponses, ReadMyActivityData, ReadMyActivityErrors, ReadMyActivityResponses, ReadSkillData, ReadSkillErrors, ReadSkillResponses, RejectToolCallData, RejectToolCallErrors, RejectToolCallResponses, RemoveConnectorData, RemoveConnectorErrors, RemoveConnectorResponses, RemoveManagedConnectorData, RemoveManagedConnectorErrors, RemoveManagedConnectorResponses, RevertDeleteChatData, RevertDeleteChatErrors, RevertDeleteChatResponses, RunImportHandlerData, RunImportHandlerErrors, RunImportHandlerResponses, SearchWebData, SearchWebErrors, SearchWebResponses, SendChatMessageData, SendChatMessageErrors, SendChatMessageResponses, SendConfirmedEmailData, SendConfirmedEmailErrors, SendConfirmedEmailResponses, SetPricingHandlerData, SetPricingHandlerErrors, SetPricingHandlerResponses, StartConnectorConnectData, StartConnectorConnectErrors, StartConnectorConnectResponses, StartManagedConnectorConnectData, StartManagedConnectorConnectErrors, StartManagedConnectorConnectResponses, StopChatStreamData, StopChatStreamErrors, StopChatStreamResponses, StructuredCompletionData, StructuredCompletionErrors, StructuredCompletionResponses, StudioClearAssetsFolderData, StudioClearAssetsFolderErrors, StudioClearAssetsFolderResponses, StudioDeleteGenerationData, StudioDeleteGenerationErrors, StudioDeleteGenerationResponses, StudioGenerateImageData, StudioGenerateImageErrors, StudioGenerateImageResponses, StudioGetAssetsFolderData, StudioGetAssetsFolderResponses, StudioHistoryData, StudioHistoryErrors, StudioHistoryResponses, StudioLinkDocumentData, StudioLinkDocumentErrors, StudioLinkDocumentResponses, StudioPutAssetsFolderData, StudioPutAssetsFolderErrors, StudioPutAssetsFolderResponses, StudioRecordData, StudioRecordErrors, StudioRecordResponses, StudioSaveToAssetsData, StudioSaveToAssetsErrors, StudioSaveToAssetsResponses, TrackImportEntityData, TrackImportEntityErrors, TrackImportEntityResponses, UpdateConnectorData, UpdateConnectorErrors, UpdateConnectorResponses, UpdateManagedConnectorData, UpdateManagedConnectorErrors, UpdateManagedConnectorResponses, UpdateToolCallData, UpdateToolCallErrors, UpdateToolCallResponses, UpdateToolResponseData, UpdateToolResponseErrors, UpdateToolResponseResponses, WorkspaceReportHandlerData, WorkspaceReportHandlerResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -289,6 +289,14 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
+     * What the user can connect here at all: whether this deployment has a
+     * working client for catalog apps and for GitHub.
+     */
+    public connectorAvailability<ThrowOnError extends boolean = false>(options?: Options<ConnectorAvailabilityData, ThrowOnError>): RequestResult<ConnectorAvailabilityResponses, ConnectorAvailabilityErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<ConnectorAvailabilityResponses, ConnectorAvailabilityErrors, ThrowOnError>({ url: '/connectors/availability', ...options });
+    }
+
+    /**
      * Browse or search the apps the user can connect, most popular first.
      */
     public browseConnectorCatalog<ThrowOnError extends boolean = false>(options?: Options<BrowseConnectorCatalogData, ThrowOnError>): RequestResult<BrowseConnectorCatalogResponses, BrowseConnectorCatalogErrors, ThrowOnError> {
@@ -515,6 +523,20 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
+     * List the caller's lessons, newest first.
+     */
+    public listLessons<ThrowOnError extends boolean = false>(options?: Options<ListLessonsData, ThrowOnError>): RequestResult<ListLessonsResponses, ListLessonsErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<ListLessonsResponses, ListLessonsErrors, ThrowOnError>({ url: '/lessons', ...options });
+    }
+
+    /**
+     * Delete one of the caller's lessons.
+     */
+    public deleteLesson<ThrowOnError extends boolean = false>(options: Options<DeleteLessonData, ThrowOnError>): RequestResult<DeleteLessonResponses, DeleteLessonErrors, ThrowOnError> {
+        return (options.client ?? this.client).delete<DeleteLessonResponses, DeleteLessonErrors, ThrowOnError>({ url: '/lessons/{id}', ...options });
+    }
+
+    /**
      * Finish signing in to a server by URL: the authorization server redirects
      * the browser here with a code or an error.
      */
@@ -683,6 +705,109 @@ export class Sdk extends HeyApiClient {
                 ...options.headers
             }
         });
+    }
+
+    /**
+     * Forget the saved Assets folder after it was deleted there, only while it is
+     * still the folder named; Studio makes a new one on the next save.
+     */
+    public studioClearAssetsFolder<ThrowOnError extends boolean = false>(options: Options<StudioClearAssetsFolderData, ThrowOnError>): RequestResult<StudioClearAssetsFolderResponses, StudioClearAssetsFolderErrors, ThrowOnError> {
+        return (options.client ?? this.client).delete<StudioClearAssetsFolderResponses, StudioClearAssetsFolderErrors, ThrowOnError>({
+            url: '/studio/assets-folder',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * The Assets folder Studio saves the caller's generations into.
+     */
+    public studioGetAssetsFolder<ThrowOnError extends boolean = false>(options?: Options<StudioGetAssetsFolderData, ThrowOnError>): RequestResult<StudioGetAssetsFolderResponses, unknown, ThrowOnError> {
+        return (options?.client ?? this.client).get<StudioGetAssetsFolderResponses, unknown, ThrowOnError>({ url: '/studio/assets-folder', ...options });
+    }
+
+    /**
+     * Save the Assets folder Studio saves into.
+     */
+    public studioPutAssetsFolder<ThrowOnError extends boolean = false>(options: Options<StudioPutAssetsFolderData, ThrowOnError>): RequestResult<StudioPutAssetsFolderResponses, StudioPutAssetsFolderErrors, ThrowOnError> {
+        return (options.client ?? this.client).put<StudioPutAssetsFolderResponses, StudioPutAssetsFolderErrors, ThrowOnError>({
+            url: '/studio/assets-folder',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * The caller's History, newest first.
+     */
+    public studioHistory<ThrowOnError extends boolean = false>(options?: Options<StudioHistoryData, ThrowOnError>): RequestResult<StudioHistoryResponses, StudioHistoryErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<StudioHistoryResponses, StudioHistoryErrors, ThrowOnError>({ url: '/studio/generations', ...options });
+    }
+
+    /**
+     * Make a picture with Nano Banana and record it in the caller's History.
+     * Charged to the caller's AI allowance.
+     */
+    public studioGenerateImage<ThrowOnError extends boolean = false>(options: Options<StudioGenerateImageData, ThrowOnError>): RequestResult<StudioGenerateImageResponses, StudioGenerateImageErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<StudioGenerateImageResponses, StudioGenerateImageErrors, ThrowOnError>({
+            url: '/studio/generations/image',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Keep a made image whose History row could not be written, as the image
+     * call answered it (`historyRetry`): writes the caller's row once and
+     * links the Assets copy already made when the caller owns it.
+     */
+    public studioRecord<ThrowOnError extends boolean = false>(options: Options<StudioRecordData, ThrowOnError>): RequestResult<StudioRecordResponses, StudioRecordErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<StudioRecordResponses, StudioRecordErrors, ThrowOnError>({
+            url: '/studio/generations/record',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Remove one of the caller's History rows; its Assets copy stays.
+     */
+    public studioDeleteGeneration<ThrowOnError extends boolean = false>(options: Options<StudioDeleteGenerationData, ThrowOnError>): RequestResult<StudioDeleteGenerationResponses, StudioDeleteGenerationErrors, ThrowOnError> {
+        return (options.client ?? this.client).delete<StudioDeleteGenerationResponses, StudioDeleteGenerationErrors, ThrowOnError>({ url: '/studio/generations/{id}', ...options });
+    }
+
+    /**
+     * Link one of the caller's History rows to its Assets copy.
+     */
+    public studioLinkDocument<ThrowOnError extends boolean = false>(options: Options<StudioLinkDocumentData, ThrowOnError>): RequestResult<StudioLinkDocumentResponses, StudioLinkDocumentErrors, ThrowOnError> {
+        return (options.client ?? this.client).patch<StudioLinkDocumentResponses, StudioLinkDocumentErrors, ThrowOnError>({
+            url: '/studio/generations/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Copy one of the caller's History rows into their Studio folder in Assets,
+     * unless it is already there. Two calls at once leave one copy.
+     */
+    public studioSaveToAssets<ThrowOnError extends boolean = false>(options: Options<StudioSaveToAssetsData, ThrowOnError>): RequestResult<StudioSaveToAssetsResponses, StudioSaveToAssetsErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<StudioSaveToAssetsResponses, StudioSaveToAssetsErrors, ThrowOnError>({ url: '/studio/generations/{id}/assets', ...options });
     }
 
     /**

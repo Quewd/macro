@@ -21,6 +21,7 @@ export default {
   external: 'External',
   activity: 'Activity',
   forYou: 'For you',
+  studio: 'Studio',
   recent: 'Recent',
   settings: 'Settings',
   messages: 'Messages',

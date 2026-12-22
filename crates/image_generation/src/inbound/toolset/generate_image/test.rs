@@ -151,6 +151,9 @@ fn response_omits_an_absent_note() {
         height: Some(1024),
         markdown: None,
         note: None,
+        studio_generation_id: None,
+        saved_to_assets: None,
+        history_retry: None,
     })
     .unwrap();
     assert_eq!(
@@ -186,4 +189,155 @@ fn response_forwards_markup_from_the_service() {
     );
     assert_eq!(response.width, Some(1536));
     assert_eq!(response.height, Some(1024));
+}
+
+mod studio_history {
+    use super::super::super::ImageGenerationToolContext;
+    use super::*;
+    use crate::domain::models::StoredImage;
+    use crate::domain::ports::{GeneratedImageHistory, RecordedImage};
+    use ai_toolset::{AsyncTool, RequestContext, ServiceContext};
+    use quewd_user_id::user_id::QuewdUserIdStr;
+    use std::sync::{Arc, Mutex};
+
+    const ALICE: &str = "macro|alice@example.test";
+    const BOB: &str = "macro|bob@example.test";
+
+    /// Makes a fixed image; never calls a model.
+    struct FakeImages;
+
+    impl ImageGenerationService for FakeImages {
+        async fn create_generated_image(
+            &self,
+            _principal: &CreationPrincipal,
+            _image: NewGeneratedImage,
+        ) -> Result<StoredGeneratedImage, GenerateImageError> {
+            Ok(StoredGeneratedImage {
+                static_file: StoredImage {
+                    id: uuid::Uuid::from_u128(7),
+                    url: "https://static.example/file/7".to_string(),
+                },
+                mime_type: "image/png".to_string(),
+                size_bytes: 3,
+                width: 1024,
+                height: 1024,
+                markdown: "markup".to_string(),
+                note: None,
+            })
+        }
+    }
+
+    /// Whose History, prompt, shape and stored file one record carried.
+    type Recorded = (String, String, Option<ImageAspectRatio>, uuid::Uuid);
+
+    /// Remembers whose History each record went to; fails when told to.
+    #[derive(Default)]
+    struct FakeHistory {
+        records: Mutex<Vec<Recorded>>,
+        fail: bool,
+    }
+
+    #[async_trait::async_trait]
+    impl GeneratedImageHistory for FakeHistory {
+        async fn record(
+            &self,
+            principal: &CreationPrincipal,
+            prompt: &str,
+            aspect_ratio: Option<ImageAspectRatio>,
+            image: &StoredGeneratedImage,
+        ) -> anyhow::Result<RecordedImage> {
+            if self.fail {
+                anyhow::bail!("history store down");
+            }
+            let user = principal.user().expect("the tool acts for a person");
+            self.records.lock().unwrap().push((
+                user.as_ref().to_string(),
+                prompt.to_string(),
+                aspect_ratio,
+                image.static_file.id,
+            ));
+            Ok(RecordedImage {
+                generation_id: uuid::Uuid::from_u128(42),
+                document_id: Some("doc-1".to_string()),
+                not_in_history: None,
+            })
+        }
+    }
+
+    fn context(
+        history: Option<Arc<FakeHistory>>,
+    ) -> ServiceContext<ImageGenerationToolContext<FakeImages>> {
+        let mut context = ImageGenerationToolContext::new(
+            FakeImages,
+            bot_id::BotId::new_from_uuid(uuid::Uuid::nil()),
+        );
+        if let Some(history) = history {
+            context = context.with_history(history);
+        }
+        ServiceContext(context)
+    }
+
+    fn request(user: &str) -> RequestContext {
+        RequestContext::new(QuewdUserIdStr::try_from(user.to_owned()).unwrap())
+    }
+
+    fn tool() -> GenerateImage {
+        serde_json::from_value(serde_json::json!({
+            "prompt": "a lighthouse at dusk", "aspectRatio": "tall"
+        }))
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn each_image_lands_only_in_the_requesting_persons_history() {
+        let history = Arc::new(FakeHistory::default());
+        let for_bob = tool()
+            .call(context(Some(history.clone())), request(BOB))
+            .await
+            .unwrap();
+        let for_alice = tool()
+            .call(context(Some(history.clone())), request(ALICE))
+            .await
+            .unwrap();
+
+        assert_eq!(
+            for_bob.studio_generation_id.as_deref(),
+            Some(uuid::Uuid::from_u128(42).to_string().as_str())
+        );
+        assert!(for_alice.studio_generation_id.is_some());
+        assert_eq!(for_bob.saved_to_assets, Some(true));
+        let records = history.records.lock().unwrap();
+        let owners: Vec<&str> = records.iter().map(|(user, ..)| user.as_str()).collect();
+        assert_eq!(
+            owners,
+            [BOB, ALICE],
+            "each call records under its own requester, never another"
+        );
+        assert_eq!(records[0].1, "a lighthouse at dusk");
+        assert_eq!(records[0].2, Some(ImageAspectRatio::Tall));
+        assert_eq!(records[0].3, uuid::Uuid::from_u128(7));
+    }
+
+    #[tokio::test]
+    async fn a_failed_history_record_still_answers_the_image() {
+        let history = Arc::new(FakeHistory {
+            fail: true,
+            ..FakeHistory::default()
+        });
+        let response = tool()
+            .call(context(Some(history)), request(BOB))
+            .await
+            .unwrap();
+        assert_eq!(response.url, "https://static.example/file/7");
+        assert!(response.studio_generation_id.is_none());
+        assert!(response.saved_to_assets.is_none());
+    }
+
+    #[tokio::test]
+    async fn hosts_without_history_answer_no_history_id() {
+        let response = tool().call(context(None), request(BOB)).await.unwrap();
+        assert!(response.studio_generation_id.is_none());
+        let json = serde_json::to_value(&response).unwrap();
+        assert!(json.get("studioGenerationId").is_none());
+    }
 }

@@ -14,6 +14,11 @@ const codeQuery = vi.hoisted(() => ({
   record: undefined as ExecutionRecord | undefined,
   read: vi.fn(),
 }));
+const studio = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock('@app/features/studio/queries/history', () => ({
+  refreshStudioHistory: studio.refresh,
+}));
+
 vi.mock('@queries/agent-session/code-execution', () => ({
   useAgentCodeExecutionQuery: (
     session: () => string,
@@ -1513,6 +1518,37 @@ describe('code execution results', () => {
     expect(rendered.container.textContent).not.toMatch(
       /requests|Workspace activity|API calls/
     );
+  });
+
+  it('refreshes Studio History when a program it saw running ends', () => {
+    studio.refresh.mockClear();
+    const part = codePart('macro_internal');
+    const [inFlight, setInFlight] = createSignal(true);
+    render(() => (
+      <ToolCallPart
+        part={part}
+        context={{
+          ...context(true),
+          get inFlight() {
+            return inFlight();
+          },
+        }}
+      />
+    ));
+    expect(studio.refresh).not.toHaveBeenCalled();
+    setInFlight(false);
+    expect(studio.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('a reopened program refreshes nothing', () => {
+    studio.refresh.mockClear();
+    render(() => (
+      <ToolCallPart
+        part={codePart('macro_internal')}
+        context={context(false)}
+      />
+    ));
+    expect(studio.refresh).not.toHaveBeenCalled();
   });
 
   it('lists live steps without a group of its own', () => {

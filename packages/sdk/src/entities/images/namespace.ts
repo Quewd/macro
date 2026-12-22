@@ -5,6 +5,7 @@ import type {
 import { QuewdError, unwrap } from '../../utils';
 import type { QuewdClient } from '../../utils/client';
 import { Document } from '../documents/document';
+import { recordHistory } from '../studio/record';
 import { GeneratedImage, StaticImage } from './image';
 
 export type { GenerateImageAspectRatio };
@@ -146,10 +147,19 @@ export class ImagesNamespace {
         body: {
           prompt: options.prompt,
           aspectRatio: options.aspectRatio ?? null,
-          referenceImages: (options.referenceImages ?? []).map(toReference),
+          referenceImages: (options.referenceImages ?? []).map(
+            toImageReference,
+          ),
         },
       }),
     );
+    // Kept in Studio History, except when its row could not be written:
+    // record it once; the image is returned either way.
+    if (image.historyRetry) {
+      await recordHistory(this.client, image.historyRetry).catch(
+        () => undefined,
+      );
+    }
     return new GeneratedImage(
       image.staticFileId,
       image.url,
@@ -162,7 +172,10 @@ export class ImagesNamespace {
   }
 }
 
-function toReference(image: Document | StaticImage): GenerateImageReference {
+/** @internal A reference image on the wire: a document or a static file. */
+export function toImageReference(
+  image: Document | StaticImage,
+): GenerateImageReference {
   return image instanceof Document
     ? { type: 'document', id: image.id }
     : { type: 'staticFile', id: image.id };

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO studio_settings (user_id, assets_folder_id)\n            VALUES ($1, $2)\n            ON CONFLICT (user_id) DO UPDATE\n            SET assets_folder_id = COALESCE(studio_settings.assets_folder_id, EXCLUDED.assets_folder_id),\n                modified_at = now()\n            RETURNING assets_folder_id AS \"assets_folder_id!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "assets_folder_id!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "cc33200cc281afff1abd362fdafc28dbde2b7c8fb180d6203d924fd6df9c688a"
+}

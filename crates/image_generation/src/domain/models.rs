@@ -155,7 +155,7 @@ pub struct NewGeneratedImage {
 }
 
 /// A generated image stored in static file service.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct StoredGeneratedImage {
     /// Dimension-preserving channel markup composed by the editor service.
     pub markdown: String,
@@ -238,7 +238,7 @@ pub struct NewStaticImage {
 }
 
 /// A successfully uploaded static image.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct StoredImage {
     /// Static file ID, reusable as a reference image.
     pub id: uuid::Uuid,
@@ -258,3 +258,36 @@ pub enum SaveImageError {
 #[derive(Debug, thiserror::Error)]
 #[error("could not compose image markup: {0}")]
 pub struct ComposeImageError(pub rootcause::Report);
+
+/// A made (and paid for) image whose Studio History row could not be
+/// written. Sent back as is, it records the row and links the Assets copy
+/// already made, so a retry never uploads a second copy.
+#[derive(
+    Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
+)]
+#[cfg_attr(feature = "axum", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct PendingHistoryRecord {
+    /// The History row's id, kept so a retry writes the same row once.
+    pub generation_id: uuid::Uuid,
+    /// The stored image.
+    pub static_file_id: uuid::Uuid,
+    /// The stored image's permanent URL, as it was answered.
+    // Clients send it back; the server never stores it and rebuilds the
+    // address from `static_file_id`.
+    pub url: String,
+    /// What the image was made from.
+    pub prompt: String,
+    /// The `width:height` shape asked for, when one was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aspect_ratio: Option<String>,
+    /// Intrinsic pixel width.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width: Option<u32>,
+    /// Intrinsic pixel height.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height: Option<u32>,
+    /// The copy already filed in the person's Studio folder in Assets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_id: Option<String>,
+}

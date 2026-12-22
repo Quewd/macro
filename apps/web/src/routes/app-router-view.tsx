@@ -86,6 +86,8 @@ import {
   ReviewsRouteView,
   SearchRouteView,
   SettingsRouteView,
+  StudioRouteView,
+  StudioToolRouteView,
   TasksDetailRouteView,
   TasksRouteView,
   TasksTimeTaskRouteView,
@@ -227,6 +229,9 @@ import {
   shareNamedRoute,
   shareRoute,
   signupRoute,
+  studioLegacyToolRoute,
+  studioRoute,
+  studioToolRoute,
   supportRoute,
   taskDetailRoute,
   taskSlugRoute,
@@ -546,6 +551,8 @@ export function appRouteElements(): JSX.Element {
           definition={teleprompterRoute}
           component={TeleprompterRouteView}
         />
+        <Route definition={studioRoute} component={StudioRouteView} />
+        <Route definition={studioToolRoute} component={StudioToolRouteView} />
         <Route definition={orderDetailRoute} component={OrderRouteView} />
         <Route definition={checkoutRoute} component={CheckoutRouteView} />
         <Route
@@ -605,6 +612,8 @@ export function appRouteElements(): JSX.Element {
         </Route>
         <Route definition={searchRoute} component={SearchRouteView} />
         <Route definition={prDetailRoute} component={PrDetailRouteView} />
+        {/* Old tool addresses; middleware sends each to its Studio tool. */}
+        <Route definition={studioLegacyToolRoute} />
         {debugRouteElements}
         {/* Renders the split's legacy mount, so it has no component. */}
         <Route definition={legacyContentRoute} />

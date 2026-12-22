@@ -1,7 +1,7 @@
 //! AI toolset for generating and saving images.
 mod generate_image;
 
-use crate::domain::ports::ImageGenerationService;
+use crate::domain::ports::{GeneratedImageHistory, ImageGenerationService};
 use ai_toolset::AsyncToolCollection;
 use bot_id::BotId;
 use generate_image::GenerateImage;
@@ -16,6 +16,8 @@ pub struct ImageGenerationToolContext<Svc> {
     pub actor: BotId,
     /// Agent session the tool runs in, recorded on the image's usage.
     pub agent_session_id: Option<Uuid>,
+    /// The requesting person's Studio History, when the host keeps one.
+    pub history: Option<Arc<dyn GeneratedImageHistory>>,
 }
 
 impl<Svc> Clone for ImageGenerationToolContext<Svc> {
@@ -24,6 +26,7 @@ impl<Svc> Clone for ImageGenerationToolContext<Svc> {
             service: self.service.clone(),
             actor: self.actor,
             agent_session_id: self.agent_session_id,
+            history: self.history.clone(),
         }
     }
 }
@@ -35,7 +38,14 @@ impl<Svc> ImageGenerationToolContext<Svc> {
             service: Arc::new(service),
             actor,
             agent_session_id: None,
+            history: None,
         }
+    }
+
+    /// Record every image the tool makes in the requesting person's History.
+    pub fn with_history(mut self, history: Arc<dyn GeneratedImageHistory>) -> Self {
+        self.history = Some(history);
+        self
     }
 
     /// Set the bot acting on behalf of the requesting user.

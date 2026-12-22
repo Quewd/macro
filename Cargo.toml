@@ -225,6 +225,7 @@ members = [
   "crates/user_events",
   "crates/user_language",
   "crates/voice_vocabulary",
+  "crates/studio_generations",
   "crates/webhook_signature",
   "crates/whatsapp_e2e",
   "crates/whatsapp_fake_server",

@@ -23,8 +23,8 @@ use import::{
     },
     outbound::pg_import_repo::PgImportRepo,
 };
-use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Query, SimpleSortMethod};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{
     collections::HashSet,
     sync::{
@@ -155,7 +155,8 @@ async fn channel_count(repo: &PgChannelsRepo) -> usize {
 }
 
 async fn archive(repo: &PgImportRepo, channels: &PgChannelsRepo) -> Uuid {
-    let admin = QuewdUserIdStr::try_from("macro|team-owner-a@test.example.com".to_string()).unwrap();
+    let admin =
+        QuewdUserIdStr::try_from("macro|team-owner-a@test.example.com".to_string()).unwrap();
     let target = repo
         .reserve_target(&admin, &key(), ImportTargetKind::Team, None)
         .await

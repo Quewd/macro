@@ -21,9 +21,9 @@ use documents::domain::ports::DocumentService as _;
 use import::domain::ports::{
     DriveImportWriter, DriveTarget, ImportVisibility, SourceDates, WorkspaceWriter,
 };
-use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::DocumentBasic;
 use model::document::FileType;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use import::domain::ports::PrivateFilingRefused;
@@ -404,8 +404,8 @@ mod test {
         assert!(agent_correlation::context::may_share());
     }
     use documents::domain::content::DocumentContentState;
-    use quewd_user_id::user_id::QuewdUserIdStr;
     use model::document::DocumentBasic;
+    use quewd_user_id::user_id::QuewdUserIdStr;
 
     fn user(email: &str) -> QuewdUserIdStr<'static> {
         QuewdUserIdStr::try_from_email(email).unwrap()

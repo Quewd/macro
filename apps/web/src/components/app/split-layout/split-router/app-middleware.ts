@@ -30,6 +30,7 @@ import { driveSearch } from '@app/features/drive-view/primitives/drive-search';
 import { composeDraftSearch } from '@app/features/email-compose/compose-route-draft';
 import { URL_PARAMS as EMAIL_URL_PARAMS } from '@app/features/email-thread/core/location';
 import { EMAIL_DETAIL_SEARCH_NAMESPACE } from '@app/features/email-view/email-route';
+import { studioRedirectFor } from '@app/features/studio/core/route';
 import {
   formatPanePath,
   replacePaneSearchParams,
@@ -97,6 +98,19 @@ function redirectRetiredCrmDatabases({
   if (!leaf || !isCrmRetiredDatabasesRoute(leaf)) return;
 
   const destination = retiredCrmDatabasesPath(routeParams(route));
+  return destination ? redirect(destination) : undefined;
+}
+
+/** Old tool addresses (`/image`, `/video`, ...) open their Studio tool. */
+function redirectLegacyStudioTool({
+  to,
+  redirect,
+}: SplitRouterMiddlewareContext): SplitRouterMiddlewareResult | undefined {
+  const route = to.location.route;
+  const destination = studioRedirectFor(
+    route.matches.at(-1)?.id,
+    routeParams(route)
+  );
   return destination ? redirect(destination) : undefined;
 }
 
@@ -440,6 +454,7 @@ export function createAppSplitRouterMiddleware(
     // redirects still run when that tab is activated.
     openInNewTabMiddleware,
     redirectRetiredCrmDatabases,
+    redirectLegacyStudioTool,
     (context) => redirectLegacyRoutes(context, state),
     (context) => openCrmRecordByAddress(context, state.findCrmRecordByAddress),
     redirectLegacyCrmPipeline,

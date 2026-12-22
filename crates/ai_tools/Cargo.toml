@@ -79,6 +79,7 @@ foreign_entity = { path = "../foreign_entity" }
 github_pull_requests = { path = "../github_pull_requests" }
 frecency = { path = "../frecency", features = ["outbound", "postgres"] }
 image_generation = { path = "../image_generation" }
+studio_generations = { path = "../studio_generations", features = ["postgres"] }
 import = { path = "../import" }
 import_notion = { path = "../import_notion" }
 item_filters = { path = "../item_filters" }

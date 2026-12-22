@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use attachment::{AttachmentContent, Attachments, ResolutionError};
-use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;

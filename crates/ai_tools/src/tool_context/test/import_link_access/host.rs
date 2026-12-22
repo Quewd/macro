@@ -6,14 +6,16 @@ use wiremock::{
     matchers::{method, path, path_regex},
 };
 
-pub(super) struct Host {
+pub(crate) struct Host {
     pub creator: crate::ToolEntityCreator,
+    /// The document tools' context the creator above came from.
+    pub documents: ToolDocumentToolContext,
     /// The sync service the documents above were initialized through.
     pub sync: sync_service_client::SyncServiceClient,
     pub http: MockServer,
 }
 
-pub(super) async fn host(pool: &PgPool) -> Host {
+pub(crate) async fn host(pool: &PgPool) -> Host {
     let http = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/snapshot/notion"))
@@ -55,6 +57,9 @@ pub(super) async fn host(pool: &PgPool) -> Host {
         .credentials_provider(aws_sdk_s3::config::Credentials::new(
             "test", "test", None, None, "test",
         ))
+        // Presigned uploads go to the mock server, never to AWS.
+        .endpoint_url(http.uri())
+        .force_path_style(true)
         .build();
     let document_service = documents::domain::service::DocumentServiceImpl::new(
         documents::outbound::pg_document_repo::PgDocumentRepo::new(pool.clone(), registrar.clone()),
@@ -103,6 +108,7 @@ pub(super) async fn host(pool: &PgPool) -> Host {
         documents::outbound::document_bytes_upload::ReqwestDocumentBytesUploader::default(),
         documents::domain::ports::mentions::NoOpDocumentMentionTracker,
     );
+    let documents_context = documents.clone();
     let initiatives = build_initiative_tool_context(
         pool.clone(),
         &documents,
@@ -152,6 +158,7 @@ pub(super) async fn host(pool: &PgPool) -> Host {
             project_service,
             databases_service: databases.service,
         },
+        documents: documents_context,
         sync,
         http,
     }

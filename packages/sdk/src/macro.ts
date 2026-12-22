@@ -40,6 +40,7 @@ import { ReferralNamespace } from './entities/referrals/namespace';
 import { RoutineNamespace } from './entities/routines/namespace';
 import { SavedViewsNamespace } from './entities/saved-views/namespace';
 import { SearchNamespace } from './entities/search/namespace';
+import { StudioNamespace } from './entities/studio/namespace';
 import { SuggestionNamespace } from './entities/suggestions/namespace';
 import { TaskTemplateNamespace } from './entities/task-templates/namespace';
 import { TaskNamespace } from './entities/tasks/namespace';
@@ -330,6 +331,8 @@ export class Quewd<T extends MacroOpts = MacroOpts> {
 
   /** Generate images with AI and attach them to messages. */
   readonly images: ImagesNamespace;
+  /** Studio: AI pictures kept in History and saved to an Assets folder. */
+  readonly studio: StudioNamespace;
 
   /** Upload audio to attach to messages, where it plays inline. */
   readonly audio: AudioNamespace;
@@ -432,6 +435,7 @@ export class Quewd<T extends MacroOpts = MacroOpts> {
     this.foreignEntities = new ForeignEntityNamespace(client);
     this.forms = new FormNamespace(client);
     this.images = new ImagesNamespace(client);
+    this.studio = new StudioNamespace(client);
     this.audio = new AudioNamespace(client);
     this.imports = new ImportNamespace(client);
     this.web = new WebNamespace(client);
@@ -773,6 +777,14 @@ export {
   type SpreadsheetReadOptions,
   type SpreadsheetSheet,
 } from './entities/spreadsheets/spreadsheet';
+export {
+  StudioGeneration,
+  type StudioMediaType,
+} from './entities/studio/generation';
+export type {
+  StudioHistoryOptions,
+  StudioImageOptions,
+} from './entities/studio/namespace';
 export type {
   SuggestionInput,
   SuggestionsReview,

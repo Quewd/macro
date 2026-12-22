@@ -110,6 +110,18 @@ pub struct GenerateImageResponse {
     /// Commentary the model produced alongside the image, when any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// The image's row in the caller's Studio History, when it was recorded
+    /// there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub studio_generation_id: Option<uuid::Uuid>,
+    /// Whether a copy is in the caller's Studio folder in Assets; `false`
+    /// when the copy failed and the History row waits to be saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_to_assets: Option<bool>,
+    /// Present when the image could not be written to Studio History: send
+    /// it to `POST /studio/generations/record` to keep it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history_retry: Option<crate::domain::models::PendingHistoryRecord>,
 }
 
 impl From<StoredGeneratedImage> for GenerateImageResponse {
@@ -122,6 +134,9 @@ impl From<StoredGeneratedImage> for GenerateImageResponse {
             width: image.width,
             height: image.height,
             note: image.note,
+            studio_generation_id: None,
+            saved_to_assets: None,
+            history_retry: None,
         }
     }
 }
@@ -206,6 +221,9 @@ pub struct ImageGenerationRouterState<Svc, Auth> {
     pub authorization_state: QuewdAuthorizationState<Auth>,
     /// Whether a team bot with no acting user may create.
     pub non_user_owners: NonUserOwners,
+    /// Where each image is kept for the person it was made for (Studio
+    /// History and Assets); `None` keeps nothing.
+    pub history: Option<Arc<dyn crate::domain::ports::GeneratedImageHistory>>,
 }
 
 impl<Svc, Auth> Clone for ImageGenerationRouterState<Svc, Auth> {
@@ -214,6 +232,7 @@ impl<Svc, Auth> Clone for ImageGenerationRouterState<Svc, Auth> {
             service: self.service.clone(),
             authorization_state: self.authorization_state.clone(),
             non_user_owners: self.non_user_owners,
+            history: self.history.clone(),
         }
     }
 }
@@ -292,6 +311,8 @@ pub async fn generate_image_handler<
     })?;
     let span = tracing::Span::current();
     span.record("reference_count", request.reference_images.len());
+    let prompt = request.prompt.clone();
+    let aspect_ratio = request.aspect_ratio.map(Into::into);
     let image = state
         .service
         .create_generated_image(
@@ -312,5 +333,25 @@ pub async fn generate_image_handler<
         "static_file_id",
         tracing::field::display(image.static_file.id),
     );
-    Ok(Json(image.into()))
+    // The image is made and paid for: a History or Assets hiccup is logged
+    // and the image is still answered.
+    let recorded = match &state.history {
+        Some(history) if principal.user().is_some() => history
+            .record(&principal, &prompt, aspect_ratio, &image)
+            .await
+            .inspect_err(|error| {
+                tracing::error!(error = ?error, "generated image not recorded in studio history");
+            })
+            .ok(),
+        _ => None,
+    };
+    let mut response = GenerateImageResponse::from(image);
+    if let Some(recorded) = recorded {
+        response.saved_to_assets = Some(recorded.document_id.is_some());
+        match recorded.not_in_history {
+            Some(pending) => response.history_retry = Some(pending),
+            None => response.studio_generation_id = Some(recorded.generation_id),
+        }
+    }
+    Ok(Json(response))
 }

@@ -87,7 +87,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       return t('nav.explore');
     },
     placement: 'top',
-    pages: ['explore'],
+    // Studio's tools sit with Explore, where people find things to make.
+    pages: ['explore', 'studio', 'studio-tool'],
   },
   {
     id: 'quips',
@@ -216,6 +217,8 @@ const NAV_BACK_ONLY: Readonly<Record<string, string>> = {
   checkout: 'explore',
   // The teleprompter reads the orders' scripts.
   teleprompter: 'orders',
+  // A Studio tool goes Back to the list of tools.
+  'studio-tool': 'studio',
 };
 
 /** Where Back goes from a page with nothing behind it. */

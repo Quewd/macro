@@ -231,14 +231,6 @@ type ToolParserMap = {
     response: types.GetEntityPropertiesResponse;
   };
   GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
-  ListLibraryItems: {
-    call: types.ListLibraryItems;
-    response: types.ListLibraryItemsResponse;
-  };
-  ReadLibraryFile: {
-    call: types.ReadLibraryFile;
-    response: types.ReadLibraryFileResponse;
-  };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
@@ -342,6 +334,10 @@ type ToolParserMap = {
     response: types.ProjectListResult;
   };
   ListLabels: { call: types.ListLabels; response: types.ListLabelsResponse };
+  ListLibraryItems: {
+    call: types.ListLibraryItems;
+    response: types.ListLibraryItemsResponse;
+  };
   ListNotifications: {
     call: types.ListNotifications;
     response: types.ListNotificationsResponse;
@@ -467,6 +463,10 @@ type ToolParserMap = {
   ReadInitiativeActivity: {
     call: types.ReadInitiativeActivity;
     response: types.ProjectActivityResult;
+  };
+  ReadLibraryFile: {
+    call: types.ReadLibraryFile;
+    response: types.ReadLibraryFileResponse;
   };
   ReadMemory: { call: types.ReadMemory; response: types.ExplicitMemory };
   ReadMetadata: {
@@ -850,14 +850,6 @@ const toolParserMap = {
     response: schemas.GetEntityPropertiesResponse,
   },
   GetLessons: { call: schemas.GetLessons, response: schemas.LessonsForTask },
-  ListLibraryItems: {
-    call: schemas.ListLibraryItems,
-    response: schemas.ListLibraryItemsResponse,
-  },
-  ReadLibraryFile: {
-    call: schemas.ReadLibraryFile,
-    response: schemas.ReadLibraryFileResponse,
-  },
   GetTeamAvailability: {
     call: schemas.GetTeamAvailability,
     response: schemas.TeamAvailability,
@@ -972,6 +964,10 @@ const toolParserMap = {
   ListLabels: {
     call: schemas.ListLabels,
     response: schemas.ListLabelsResponse,
+  },
+  ListLibraryItems: {
+    call: schemas.ListLibraryItems,
+    response: schemas.ListLibraryItemsResponse,
   },
   ListNotifications: {
     call: schemas.ListNotifications,
@@ -1116,6 +1112,10 @@ const toolParserMap = {
   ReadInitiativeActivity: {
     call: schemas.ReadInitiativeActivity,
     response: schemas.ProjectActivityResult,
+  },
+  ReadLibraryFile: {
+    call: schemas.ReadLibraryFile,
+    response: schemas.ReadLibraryFileResponse,
   },
   ReadMemory: { call: schemas.ReadMemory, response: schemas.ExplicitMemory },
   ReadMetadata: {
@@ -1513,14 +1513,6 @@ type ToolDataMap = {
     response: types.GetEntityPropertiesResponse;
   };
   GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
-  ListLibraryItems: {
-    call: types.ListLibraryItems;
-    response: types.ListLibraryItemsResponse;
-  };
-  ReadLibraryFile: {
-    call: types.ReadLibraryFile;
-    response: types.ReadLibraryFileResponse;
-  };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
@@ -1624,6 +1616,10 @@ type ToolDataMap = {
     response: types.ProjectListResult;
   };
   ListLabels: { call: types.ListLabels; response: types.ListLabelsResponse };
+  ListLibraryItems: {
+    call: types.ListLibraryItems;
+    response: types.ListLibraryItemsResponse;
+  };
   ListNotifications: {
     call: types.ListNotifications;
     response: types.ListNotificationsResponse;
@@ -1749,6 +1745,10 @@ type ToolDataMap = {
   ReadInitiativeActivity: {
     call: types.ReadInitiativeActivity;
     response: types.ProjectActivityResult;
+  };
+  ReadLibraryFile: {
+    call: types.ReadLibraryFile;
+    response: types.ReadLibraryFileResponse;
   };
   ReadMemory: { call: types.ReadMemory; response: types.ExplicitMemory };
   ReadMetadata: {

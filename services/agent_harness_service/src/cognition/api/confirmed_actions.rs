@@ -21,8 +21,8 @@ use axum::{
 };
 use calendar_events::inbound::toolset::{CreateConfirmedCalendarEvent, ToolCalendarEvent};
 use email::inbound::toolset::{SendConfirmedEmail, SendEmailResponse};
-use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::GenericErrorResponse;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::de::DeserializeOwned;
 
 #[cfg(test)]
