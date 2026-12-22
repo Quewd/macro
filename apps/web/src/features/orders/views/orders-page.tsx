@@ -1,5 +1,6 @@
 import { ViewShell } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
@@ -70,6 +71,8 @@ export function OrdersPage() {
         <ViewShell.Root aside={false}>
           <ViewShell.Main class="relative" data-testid="orders-page">
             <ViewShell.TopBar touch>
+              {/* The phone website's menu, where every other page has it. */}
+              <MobileWebMenuButton />
               <ViewShell.TopBarTitle>
                 <h1 class="truncate text-sm font-semibold tracking-[-0.02em] text-ink touch:px-3 touch:text-base">
                   {t('orders.title')}

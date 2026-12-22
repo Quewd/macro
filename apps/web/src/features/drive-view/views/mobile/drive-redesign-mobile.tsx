@@ -1040,7 +1040,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     <Show
                       when={searchOpen() || display.isSearching()}
                       fallback={
-                        <div class="flex min-h-11 min-w-0 items-center gap-0.5">
+                        <div class="flex min-h-(--mobile-header-button-size) min-w-0 items-center gap-2">
                           {/* LEFT: side panel, big Back / Forward, title */}
                           <ViewSidebar.Toggle
                             action="expand"
