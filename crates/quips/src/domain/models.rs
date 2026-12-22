@@ -49,7 +49,7 @@ pub struct SourceLabel {
 /// A topic in the Feeds list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "snake_case")]
 pub enum SourceTopic {
     /// Tech and AI.
     TechAi,

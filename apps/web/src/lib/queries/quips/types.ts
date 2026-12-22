@@ -7,6 +7,39 @@ export type QuipAuthor = {
   /** A picture chosen on the profile (a static file id); wins over `avatarUrl`. */
   avatarFileId: string | null;
   official: boolean;
+  /** Set when this is a source feed, not a person: always show its label. */
+  source?: SourceLabel | null;
+};
+
+/** What a source feed is: someone's public posts on another site, not run by them. */
+export type SourceLabel = {
+  platform: string;
+  platformName: string;
+  personName: string;
+  /** "From YouTube · not run by …" */
+  label: string;
+  homeUrl: string;
+  topic: SourceTopic;
+};
+
+export type SourceTopic = 'tech_ai' | 'news' | 'creators' | 'music' | 'politics';
+
+/** The original post a source quip comes from, with the site's own counts. */
+export type QuipOrigin = {
+  url: string;
+  title: string | null;
+  previewImageUrl: string | null;
+  publishedAt: string;
+  likes: number | null;
+  replies: number | null;
+  views: number | null;
+};
+
+export type FeedTopicState = {
+  topic: SourceTopic;
+  enabled: boolean;
+  sources: number;
+  following: number;
 };
 
 export type QuipMedia = { kind: 'image' | 'video'; fileId: string };
@@ -35,11 +68,17 @@ export type Quip = {
   quote: QuotedQuip | null;
   repostedBy: QuipAuthor | null;
   pinned: boolean;
+  origin?: QuipOrigin | null;
   /** Position in a list; the id, or the repost's id for a repost. */
   cursor: string;
 };
 
-export type QuipPage = { quips: Quip[]; nextCursor: string | null };
+export type QuipPage = {
+  quips: Quip[];
+  nextCursor: string | null;
+  /** The home feed only: where the source feeds' share continues. */
+  nextSourceCursor?: string | null;
+};
 
 export type QuipThread = {
   parent: Quip | null;
@@ -65,6 +104,7 @@ export type QuipsProfile = {
   blockedByMe: boolean;
   official: boolean;
   isMe: boolean;
+  source?: SourceLabel | null;
 };
 
 export type PersonCard = {

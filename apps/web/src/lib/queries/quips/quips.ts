@@ -12,6 +12,7 @@ import { quipsKeys } from './keys';
 import type {
   Discover,
   FeedTab,
+  FeedTopicState,
   NewQuip,
   NotificationPage,
   ProfileTab,
@@ -22,6 +23,7 @@ import type {
   QuipThread,
   ReportEntry,
   SearchResults,
+  SourceTopic,
 } from './types';
 
 /** Only the bell polls: it is one small request. Lists refresh on focus and after your own actions. */
@@ -58,8 +60,25 @@ function pagedOptions(queryKey: readonly unknown[], path: string) {
   };
 }
 
+/**
+ * The home feed pages people's quips and, after them, a capped share of
+ * source feeds; each has its own cursor, carried together as a query string.
+ */
+const feedNext = (page: QuipPage): string | undefined => {
+  if (!page.nextCursor && !page.nextSourceCursor) return undefined;
+  const next = new URLSearchParams();
+  if (page.nextCursor) next.set('before', page.nextCursor);
+  else next.set('peopleDone', 'true');
+  if (page.nextSourceCursor) next.set('sourceBefore', page.nextSourceCursor);
+  return next.toString();
+};
+
 const feedOptions = (tab: FeedTab) => ({
-  ...pagedOptions(quipsKeys.feed(tab).queryKey, `?tab=${tab}`),
+  queryKey: quipsKeys.feed(tab).queryKey,
+  queryFn: ({ pageParam }: { pageParam: string }) =>
+    get<QuipPage>(`?tab=${tab}${pageParam ? `&${pageParam}` : ''}`),
+  initialPageParam: '',
+  getNextPageParam: feedNext,
   placeholderData: keepPreviousData,
 });
 
@@ -243,6 +262,42 @@ export const useBlockMutation = () =>
       block.blocked ? 'PUT' : 'DELETE',
       `/profiles/${who(block.handle)}/block`
     )
+  );
+
+const FEEDS_OPTIONS = {
+  queryKey: quipsKeys.feeds.queryKey,
+  queryFn: () =>
+    throwOnErr(() =>
+      dssFetch<FeedTopicState[]>('/quips/feeds', { method: 'GET' })
+    ),
+};
+
+/** The Feeds list: each topic of source feeds, on or off. */
+export const useQuipsFeedsQuery = () => useQuery(() => FEEDS_OPTIONS);
+
+export const useSetFeedTopicMutation = () =>
+  useQuipsMutation((topic: { topic: SourceTopic; enabled: boolean }) =>
+    throwOnErr(() =>
+      dssFetch<FeedTopicState[]>(`/quips/feeds/${topic.topic}`, {
+        method: topic.enabled ? 'PUT' : 'DELETE',
+      })
+    )
+  );
+
+/** Asks to claim or remove a source feed; the team reads it. */
+export const useSourceRequestMutation = () =>
+  useQuipsMutation(
+    (request: {
+      handle: string;
+      kind: 'claim' | 'remove';
+      contact: string;
+      note: string;
+    }) =>
+      send<Record<string, never>>(
+        'POST',
+        `/profiles/${who(request.handle)}/source-request`,
+        { kind: request.kind, contact: request.contact, note: request.note }
+      )
   );
 
 /** Marks every notification as seen. */

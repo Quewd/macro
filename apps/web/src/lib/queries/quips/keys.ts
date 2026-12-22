@@ -11,4 +11,5 @@ export const quipsKeys = createQueryKeys('quips', {
   notifications: null,
   unread: null,
   reports: null,
+  feeds: null,
 });

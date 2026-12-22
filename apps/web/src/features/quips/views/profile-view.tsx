@@ -16,14 +16,20 @@ import {
   useMuteMutation,
   useProfileQuipsQuery,
   useQuipsProfileQuery,
+  useSourceRequestMutation,
   useUpdateProfileMutation,
 } from '@queries/quips/quips';
-import type { ProfileTab, QuipsProfile } from '@queries/quips/types';
+import type {
+  ProfileTab,
+  QuipsProfile,
+  SourceLabel,
+} from '@queries/quips/types';
 import { Button, Dropdown } from '@ui';
 import { MoreIcon as DotsIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';
+import { SourceLabelChip } from '../components/source-label';
 import { failureKey } from '../core/errors';
 import { shownHandle } from '../core/format';
 import { authorPicture, quipFileUrl } from '../core/media';
@@ -202,15 +208,17 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
                 </Dropdown.Group>
               </Dropdown.Content>
             </Dropdown>
-            <Button
-              variant="ghost"
-              size="sm"
-              data-testid="quips-message"
-              disabled={messaging() || props.profile.blockedByMe}
-              onClick={() => fireAndForget(message(), 'profile-view')}
-            >
-              {t('quips.message')}
-            </Button>
+            <Show when={!props.profile.source}>
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid="quips-message"
+                disabled={messaging() || props.profile.blockedByMe}
+                onClick={() => fireAndForget(message(), 'profile-view')}
+              >
+                {t('quips.message')}
+              </Button>
+            </Show>
             <Button
               variant={props.profile.followedByMe ? 'ghost' : 'accent'}
               size="sm"
@@ -248,7 +256,13 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
             <p class="truncate text-ink-muted text-sm">{handle()}</p>
           )}
         </Show>
+        <Show when={props.profile.source}>
+          {(source) => <SourceLabelChip source={source()} class="mt-1" />}
+        </Show>
       </div>
+      <Show when={props.profile.source}>
+        {(source) => <SourceAbout profile={props.profile} source={source()} />}
+      </Show>
       <Show when={blocking()}>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span>
@@ -452,5 +466,111 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+/** What a source feed is, where it comes from, and how its owner can claim or remove it. */
+function SourceAbout(props: { profile: QuipsProfile; source: SourceLabel }) {
+  const request = useSourceRequestMutation();
+  const [kind, setKind] = createSignal<'claim' | 'remove' | null>(null);
+  const [contact, setContact] = createSignal('');
+  const [note, setNote] = createSignal('');
+  const send = (asked: 'claim' | 'remove') =>
+    request.mutate(
+      {
+        handle: props.profile.handle,
+        kind: asked,
+        contact: contact().trim(),
+        note: note().trim(),
+      },
+      {
+        onSuccess: () => {
+          setKind(null);
+          toast.alert(t('quips.sourceSent'));
+        },
+        onError: () => toast.failure(t('quips.actionFailed')),
+      }
+    );
+  return (
+    <div
+      data-testid="quips-source-about"
+      class="flex flex-col gap-2 rounded-xl border border-edge-muted p-3 text-sm"
+    >
+      <p class="text-ink">
+        {t('quips.sourceFeedAbout', { name: props.source.personName })}
+      </p>
+      <a
+        href={props.source.homeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-fit font-semibold text-accent text-xs hover:underline"
+      >
+        {t('quips.viewOn', { site: props.source.platformName })} ↗
+      </a>
+      <Show
+        when={kind()}
+        fallback={
+          <div class="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              data-testid="quips-source-claim"
+              onClick={() => setKind('claim')}
+            >
+              {t('quips.sourceClaim')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              data-testid="quips-source-remove"
+              onClick={() => setKind('remove')}
+            >
+              {t('quips.sourceRemove')}
+            </Button>
+          </div>
+        }
+      >
+        {(asked) => (
+          <form
+            class="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(asked());
+            }}
+          >
+            <input
+              data-testid="quips-source-contact"
+              class="rounded-lg border border-edge-muted bg-transparent px-2 py-1.5 text-ink"
+              placeholder={t('quips.sourceContact')}
+              maxLength={200}
+              required
+              value={contact()}
+              onInput={(e) => setContact(e.currentTarget.value)}
+            />
+            <textarea
+              class="rounded-lg border border-edge-muted bg-transparent px-2 py-1.5 text-ink"
+              placeholder={t('quips.sourceNote')}
+              maxLength={500}
+              rows={2}
+              value={note()}
+              onInput={(e) => setNote(e.currentTarget.value)}
+            />
+            <div class="flex gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setKind(null)}>
+                {t('quips.cancel')}
+              </Button>
+              <Button
+                size="sm"
+                variant="accent"
+                type="submit"
+                disabled={request.isPending || contact().trim().length < 3}
+              >
+                {t('quips.sourceSend')}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Show>
+    </div>
   );
 }

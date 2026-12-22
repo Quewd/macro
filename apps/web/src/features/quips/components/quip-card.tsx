@@ -32,6 +32,7 @@ import { QuipBody } from './quip-body';
 import { QuipComposer } from './quip-composer';
 import { QuipMedia } from './quip-media';
 import { QuoteEmbed } from './quote-embed';
+import { OriginPanel, SourceLabelChip, SourceMark } from './source-label';
 
 /** One quip: who, when, what, and what you can do with it. */
 const REPORT_REASONS = ['spam', 'abuse', 'other'] as const;
@@ -103,11 +104,14 @@ export function QuipCard(props: {
       <div class="flex gap-3">
         <button
           type="button"
-          class="h-fit shrink-0 rounded-full"
+          class="relative h-fit shrink-0 rounded-full"
           aria-label={authorName()}
           onClick={openProfile}
         >
           <AuthorAvatar author={{ ...props.quip.author, name: authorName() }} />
+          <Show when={props.quip.author.source}>
+            {(source) => <SourceMark source={source()} />}
+          </Show>
         </button>
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <div class="flex min-w-0 items-baseline gap-1.5 text-sm">
@@ -192,6 +196,9 @@ export function QuipCard(props: {
               </Dropdown.Content>
             </Dropdown>
           </div>
+          <Show when={props.quip.author.source}>
+            {(source) => <SourceLabelChip source={source()} />}
+          </Show>
           <Show when={props.showReplyingTo && props.quip.parentId}>
             <p class="text-ink-muted text-xs">{t('quips.replyingTo')}</p>
           </Show>
@@ -221,6 +228,14 @@ export function QuipCard(props: {
             </Show>
           </Show>
           <QuipMedia media={props.quip.media} />
+          <Show when={props.quip.origin}>
+            {(origin) => (
+              <OriginPanel
+                origin={origin()}
+                site={props.quip.author.source?.platformName ?? ''}
+              />
+            )}
+          </Show>
           <Show when={props.quip.quote}>
             {(quote) => <QuoteEmbed quote={quote()} link />}
           </Show>

@@ -31,6 +31,7 @@ import {
   Switch,
 } from 'solid-js';
 import { match } from 'ts-pattern';
+import { FeedsList } from '../components/feeds-list';
 import { AuthorAvatar } from '../components/quip-avatar';
 import { QuipCard } from '../components/quip-card';
 import { QuipComposer } from '../components/quip-composer';
@@ -170,6 +171,7 @@ function Home() {
         </For>
       </div>
       <QuipComposer />
+      <FeedsList />
       <QuipList
         query={feed}
         empty={<Welcome following={tab() === 'following'} />}
