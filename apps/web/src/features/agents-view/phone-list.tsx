@@ -5,6 +5,7 @@ import { MaybeSoupEntityActionDrawerManager } from '@app/features/soup';
 import EmptyStateAi from '@app/lib/design/empty-state-ai.svg';
 import { t } from '@app/lib/i18n';
 import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { unreadFilterFn } from '@entity/utils/filter';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
 import { Button, EmptyStatePanel } from '@ui';
@@ -109,6 +110,8 @@ export function PhoneAgentsList(props: {
   loadingNextPage: boolean;
   onLoadMore: () => void;
   onRetry: () => void;
+  /** Pull-to-refresh: read the conversations again, keeping them listed. */
+  onRefresh?: () => Promise<unknown>;
   onOpenConversation: (row: AgentConversationEntity, event: MouseEvent) => void;
   onSelectAgent: (agent: RosterAgent) => void;
   /** Absent where agents are invited from the teammates section instead. */
@@ -122,6 +125,7 @@ export function PhoneAgentsList(props: {
 }) {
   const teammates = children(() => props.teammates);
   let scroller: HTMLDivElement | undefined;
+  const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
   // The workspace owns offsets because management pages unmount this collection.
   createEffect(
     on(
@@ -278,9 +282,20 @@ export function PhoneAgentsList(props: {
         }
       >
         <MaybeSoupEntityActionDrawerManager>
+          <Show when={props.onRefresh}>
+            {(refresh) => (
+              <PullToRefresh
+                scrollContainer={pullTarget}
+                onRefresh={refresh()}
+              />
+            )}
+          </Show>
           {/* Reserve the floating islands once; section headings scroll with their rows. */}
           <div
-            ref={scroller}
+            ref={(el) => {
+              scroller = el;
+              setPullTarget(el);
+            }}
             data-agents-list-scroll
             class="min-h-0 flex-1 overflow-y-auto pt-(--mobile-content-inset-top)"
             onScroll={(event) => {

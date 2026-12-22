@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
@@ -153,11 +154,18 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
     setOpen();
   };
 
+  // Pulled at the top, History reads again; the composer keeps its text.
+  const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>
+        <PullToRefresh
+          scrollContainer={pullTarget}
+          onRefresh={() => history.refetch({ throwOnError: true })}
+        />
         <div
-          class="relative flex min-h-full flex-col touch:pt-(--mobile-content-inset-top)"
+          ref={setPullTarget}
+          class="relative flex min-h-full flex-col touch:h-full touch:overflow-y-auto touch:pt-(--mobile-content-inset-top)"
           data-testid="studio-tool-page"
           data-tool={props.tool}
         >

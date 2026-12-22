@@ -1223,6 +1223,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
                       'agents-view'
                     )
                   }
+                  onRefresh={() => query.refetch()}
                   onOpenConversation={openListedConversation}
                   onSelectAgent={(agent) =>
                     mobileAgentRequest.select(userId(), agent.id, agent.kind)

@@ -131,7 +131,7 @@ function ContactContent(props: ContactProps) {
         <div class="min-h-0 min-w-0 flex-1">
           <Switch>
             <Match when={section() === 'overview'}>
-              <RecordOverview>
+              <RecordOverview onRefresh={() => contactQuery.refetch()}>
                 <ContactHeader
                   contact={contact()}
                   onOpenCompany={props.onOpenCompany}
