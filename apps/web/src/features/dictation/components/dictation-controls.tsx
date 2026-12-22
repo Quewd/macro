@@ -1,16 +1,20 @@
 import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
 import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
+import type { VoiceMode } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
+import { makePersistedState } from '@app/lib/persistence';
 import { fireAndForget } from '@core/util/fireAndForget';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
-import type { VoiceMode } from '@app/features/yap/mode';
-import { makePersistedState } from '@app/lib/persistence';
 import { Button } from '@ui';
 import { CheckIcon, YapIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { isDictationAvailable } from '../availability';
-import { modeHintKey, parseModeHintUses, showModeHint } from '../core/mode-hint';
+import {
+  modeHintKey,
+  parseModeHintUses,
+  showModeHint,
+} from '../core/mode-hint';
 import type { DictationController } from '../core/types';
 import { formatRecordingTime } from '../core/voice-memo';
 import { ComposerFeedback } from './composer-feedback';
@@ -70,10 +74,7 @@ function ModeMark(props: { mode: VoiceMode }) {
       class="flex shrink-0 items-center gap-1.5 text-xs font-medium"
       classList={{ 'text-accent-ink': yap(), 'text-ink-muted': !yap() }}
     >
-      <Show
-        when={yap()}
-        fallback={<MicrophoneIcon class="size-4 shrink-0" />}
-      >
+      <Show when={yap()} fallback={<MicrophoneIcon class="size-4 shrink-0" />}>
         <YapIcon class="size-4 shrink-0" />
       </Show>
       <Show when={named}>

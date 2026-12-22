@@ -9,9 +9,9 @@ import {
 
 describe('waveBars', () => {
   it('draws nothing before the first level', () => {
-    expect(waveBars({ levels: [], width: 200, height: 36, progress: 1 })).toEqual(
-      []
-    );
+    expect(
+      waveBars({ levels: [], width: 200, height: 36, progress: 1 })
+    ).toEqual([]);
   });
 
   it('puts the newest bar at the right edge once it has slid in', () => {
@@ -27,8 +27,8 @@ describe('waveBars', () => {
 
   it('slides the strip smoothly between levels instead of jumping', () => {
     const at = (progress: number) =>
-      waveBars({ levels: [0.3, 0.3], width: 200, height: 36, progress })[0]?.x ??
-      0;
+      waveBars({ levels: [0.3, 0.3], width: 200, height: 36, progress })[0]
+        ?.x ?? 0;
     expect(at(0)).toBeGreaterThan(at(0.5));
     expect(at(0.5)).toBeGreaterThan(at(1));
     expect(at(0) - at(1)).toBeCloseTo(WAVE_PITCH);

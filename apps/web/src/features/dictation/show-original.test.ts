@@ -1,9 +1,18 @@
-import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+  createEditor,
+} from 'lexical';
 import { describe, expect, it } from 'vitest';
 import { replaceYapWithOriginal } from './composer-dictation';
 
 function editorWith(text: string) {
-  const editor = createEditor({ onError: (error) => { throw error; } });
+  const editor = createEditor({
+    onError: (error) => {
+      throw error;
+    },
+  });
   editor.update(
     () => {
       const paragraph = $createParagraphNode();
@@ -33,7 +42,11 @@ describe('Show original', () => {
 
   it('keeps both when the draft was edited after the Yap', () => {
     const editor = editorWith('Meet Todd Fri 3 PM. Also bring the deck');
-    replaceYapWithOriginal(editor, 'Meet Todd Fri 3 PM.', 'meet Todd Friday 3 PM');
+    replaceYapWithOriginal(
+      editor,
+      'Meet Todd Fri 3 PM.',
+      'meet Todd Friday 3 PM'
+    );
     const text = read(editor);
     expect(text).toContain('Meet Todd Fri 3 PM. Also bring the deck');
     expect(text).toContain('meet Todd Friday 3 PM');

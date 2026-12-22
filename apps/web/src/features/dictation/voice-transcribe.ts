@@ -65,7 +65,8 @@ export async function transcribeVoice(
     tone: TONES.some(([id]) => id === tone) ? (tone as YapTone) : undefined,
     translateTo: translateTo() || undefined,
   };
-  if (mode === 'plain' && !style.translateTo) return { text: raw, original: raw };
+  if (mode === 'plain' && !style.translateTo)
+    return { text: raw, original: raw };
   // Loaded on first use: the model client stays out of the composer's load path.
   const { yapModelCalls } = await import('@app/features/yap/core/models');
   const result = await processTranscript({

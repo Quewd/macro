@@ -63,4 +63,3 @@ export function waveBars(input: {
 function easeOut(t: number) {
   return 1 - (1 - t) ** 3;
 }
-

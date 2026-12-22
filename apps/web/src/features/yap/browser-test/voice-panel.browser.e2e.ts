@@ -143,7 +143,8 @@ for (const theme of ['dark', 'light'] as const) {
     const project = info.project.name;
     await page.getByRole('button', { name: 'Start dictation' }).click();
     const notice = page.locator('[data-ai-consent]');
-    await expect(notice).toBeVisible();
+    // The dev server compiles the notice on first open.
+    await expect(notice).toBeVisible({ timeout: 120_000 });
     // Nothing records before agreeing.
     await expect(page.getByRole('group', { name: 'Dictation' })).toHaveCount(0);
     await shot(page, `${theme}-4-ai-notice`, project);
