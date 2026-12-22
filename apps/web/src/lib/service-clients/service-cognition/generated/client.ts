@@ -4381,6 +4381,63 @@ export const studioLinkDocument = async (
 };
 
 /**
+ * @summary Copy one of the caller's History rows into their Studio folder in Assets,
+unless it is already there. Two calls at once leave one copy.
+ */
+export type studioSaveToAssetsResponse200 = {
+  data: StudioGeneration;
+  status: 200;
+};
+
+export type studioSaveToAssetsResponse404 = {
+  data: StudioErrorBody;
+  status: 404;
+};
+
+export type studioSaveToAssetsResponse503 = {
+  data: StudioErrorBody;
+  status: 503;
+};
+
+export type studioSaveToAssetsResponseSuccess =
+  studioSaveToAssetsResponse200 & {
+    headers: Headers;
+  };
+export type studioSaveToAssetsResponseError = (
+  | studioSaveToAssetsResponse404
+  | studioSaveToAssetsResponse503
+) & {
+  headers: Headers;
+};
+
+export type studioSaveToAssetsResponse =
+  | studioSaveToAssetsResponseSuccess
+  | studioSaveToAssetsResponseError;
+
+export const getStudioSaveToAssetsUrl = (id: string) => {
+  return `/studio/generations/${id}/assets`;
+};
+
+export const studioSaveToAssets = async (
+  id: string,
+  options?: RequestInit
+): Promise<studioSaveToAssetsResponse> => {
+  const res = await fetch(getStudioSaveToAssetsUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioSaveToAssetsResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioSaveToAssetsResponse;
+};
+
+/**
  * @summary Every app and server a managed account holds.
  */
 export type listManagedConnectorsResponse200 = {

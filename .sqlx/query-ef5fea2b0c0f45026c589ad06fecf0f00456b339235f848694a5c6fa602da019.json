@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE studio_generation SET document_id = $3\n            WHERE user_id = $1 AND id = $2\n            RETURNING id, tool, model, media_type, prompt, aspect_ratio, url,\n                      static_file_id, width, height, document_id, created_at\n            ",
+  "query": "\n            UPDATE studio_generation SET document_id = $3\n            WHERE user_id = $1 AND id = $2 AND document_id IS NULL\n            RETURNING id, tool, model, media_type, prompt, aspect_ratio, url,\n                      static_file_id, width, height, document_id, created_at\n            ",
   "describe": {
     "columns": [
       {
@@ -86,5 +86,5 @@
       false
     ]
   },
-  "hash": "ea06b2c4389b546297b2a795d897a90485bc51fefe818e7461734ff9525b53cf"
+  "hash": "ef5fea2b0c0f45026c589ad06fecf0f00456b339235f848694a5c6fa602da019"
 }

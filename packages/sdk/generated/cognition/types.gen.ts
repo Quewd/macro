@@ -1178,6 +1178,11 @@ export type GenerateImageResponse = {
      */
     note?: string | null;
     /**
+     * Whether a copy is in the caller's Studio folder in Assets; `false`
+     * when the copy failed and the History row waits to be saved.
+     */
+    savedToAssets?: boolean | null;
+    /**
      * Size of the image in bytes.
      */
     sizeBytes: number;
@@ -1185,6 +1190,11 @@ export type GenerateImageResponse = {
      * Static file ID, reusable as a reference image or a message attachment.
      */
     staticFileId: string;
+    /**
+     * The image's row in the caller's Studio History, when it was recorded
+     * there.
+     */
+    studioGenerationId?: string | null;
     /**
      * Permanent URL of the image.
      */
@@ -5385,6 +5395,31 @@ export type StudioLinkDocumentResponses = {
 };
 
 export type StudioLinkDocumentResponse = StudioLinkDocumentResponses[keyof StudioLinkDocumentResponses];
+
+export type StudioSaveToAssetsData = {
+    body?: never;
+    path: {
+        /**
+         * Generation id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/studio/generations/{id}/assets';
+};
+
+export type StudioSaveToAssetsErrors = {
+    404: StudioErrorBody;
+    503: StudioErrorBody;
+};
+
+export type StudioSaveToAssetsError = StudioSaveToAssetsErrors[keyof StudioSaveToAssetsErrors];
+
+export type StudioSaveToAssetsResponses = {
+    200: StudioGeneration;
+};
+
+export type StudioSaveToAssetsResponse = StudioSaveToAssetsResponses[keyof StudioSaveToAssetsResponses];
 
 export type ListManagedConnectorsData = {
     body?: never;

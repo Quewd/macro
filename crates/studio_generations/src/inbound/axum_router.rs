@@ -120,6 +120,7 @@ pub struct StudioErrorBody {
 /// - `POST /studio/generations/image`: make a picture and record it.
 /// - `GET /studio/generations`: the caller's History, newest first.
 /// - `PATCH|DELETE /studio/generations/{id}`: link to Assets, or remove.
+/// - `POST /studio/generations/{id}/assets`: copy into the Studio folder.
 /// - `GET|PUT /studio/assets-folder`: the folder Studio saves into.
 pub fn studio_router<S, Auth, T>(state: StudioRouterState<S, Auth>) -> Router<T>
 where
@@ -136,6 +137,10 @@ where
         .route(
             "/studio/generations/{id}",
             patch(link_document_handler::<S, Auth>).delete(delete_handler::<S, Auth>),
+        )
+        .route(
+            "/studio/generations/{id}/assets",
+            post(save_to_assets_handler::<S, Auth>),
         )
         .route(
             "/studio/assets-folder",
@@ -258,6 +263,30 @@ pub async fn link_document_handler<S: StudioService, Auth: QuewdAuthorizationSer
     Ok(Json(generation))
 }
 
+/// Copy one of the caller's History rows into their Studio folder in Assets,
+/// unless it is already there. Two calls at once leave one copy.
+#[utoipa::path(
+    post,
+    path = "/studio/generations/{id}/assets",
+    operation_id = "studio_save_to_assets",
+    tag = "studio",
+    params(("id" = uuid::Uuid, Path, description = "Generation id")),
+    responses(
+        (status = 200, body = StudioGeneration),
+        (status = 404, body = StudioErrorBody),
+        (status = 503, body = StudioErrorBody),
+    )
+)]
+pub async fn save_to_assets_handler<S: StudioService, Auth: QuewdAuthorizationService>(
+    State(state): State<StudioRouterState<S, Auth>>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    Path(id): Path<uuid::Uuid>,
+) -> Result<Json<StudioGeneration>, StudioError> {
+    let principal = CreationPrincipal::User(user.authorization.user.macro_user_id.clone());
+    let generation = state.service.save_to_assets(&principal, id).await?;
+    Ok(Json(generation))
+}
+
 /// Remove one of the caller's History rows; its Assets copy stays.
 #[utoipa::path(
     delete,
@@ -370,6 +399,11 @@ impl IntoResponse for StudioError {
                 StatusCode::FORBIDDEN,
                 "user_required",
                 StudioError::UserRequired.to_string(),
+            ),
+            StudioError::AssetsUnavailable => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                "assets_unavailable",
+                "Not saved to Assets; try again".to_string(),
             ),
             StudioError::Internal(report) => {
                 tracing::error!(error = ?report, "studio internal error");

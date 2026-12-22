@@ -172,6 +172,9 @@ pub enum StudioError {
     /// Image generation failed; carries its own public message and status.
     #[error(transparent)]
     Image(#[from] GenerateImageError),
+    /// The copy into Assets did not go through; the row is unchanged.
+    #[error("not saved to Assets")]
+    AssetsUnavailable,
     /// Storage failed.
     #[error("internal error")]
     Internal(rootcause::Report),

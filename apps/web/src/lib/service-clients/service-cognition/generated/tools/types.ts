@@ -10540,9 +10540,15 @@ export interface GenerateImageResponse {
   note?: string | null;
   /**
    * The image's row in the person's Studio History, when it was recorded
-   * there. The app copies it into the person's Studio folder in Assets.
+   * there.
    */
   studioGenerationId?: string | null;
+  /**
+   * Whether a copy is in the person's Studio folder in Assets. `false`
+   * when the copy failed: the image is still in History, where it can be
+   * saved again.
+   */
+  savedToAssets?: boolean | null;
 }
 /**
  * Generate structured data from supplied context, without running any tools.

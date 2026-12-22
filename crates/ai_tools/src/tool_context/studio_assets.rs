@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use documents::domain::create::upload::NewFileUpload;
+use documents::domain::{create::upload::NewFileUpload, ports::DocumentService};
 use entity_access::domain::{
-    models::{BotAccessScope, EditAccessLevel, EntityType, ViewAccessLevel},
+    models::{BotAccessScope, EditAccessLevel, EntityType, OwnerAccessLevel, ViewAccessLevel},
     ports::EntityAccessService,
 };
 use image_generation::domain::models::StoredGeneratedImage;
@@ -163,5 +163,25 @@ impl AssetsShelf for StudioAssetsShelf {
             .await
             .map_err(|error| anyhow::anyhow!("studio image not uploaded: {error}"))?;
         Ok(Filed::Document(created.document_id().to_string()))
+    }
+
+    #[tracing::instrument(err, skip_all)]
+    async fn remove(&self, principal: &CreationPrincipal, document_id: &str) -> anyhow::Result<()> {
+        let receipt = self
+            .documents
+            .entity_access_service
+            .generate_bot_entity_access_receipt::<OwnerAccessLevel>(
+                self.documents.actor,
+                self.scope(principal)?,
+                document_id,
+                EntityType::Document,
+            )
+            .await
+            .map_err(|error| anyhow::anyhow!("no owner access to the studio copy: {error}"))?;
+        self.documents
+            .service
+            .delete_document(receipt, None)
+            .await
+            .map_err(|error| anyhow::anyhow!("studio copy not removed: {error}"))
     }
 }

@@ -72,13 +72,37 @@ impl StudioRepo for Arc<MemoryRepo> {
             .collect())
     }
 
+    async fn get(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+    ) -> Result<Option<StudioGeneration>, MemoryErr> {
+        Ok(self
+            .rows
+            .lock()
+            .unwrap()
+            .iter()
+            .find(|(owner, row)| owner == user_id.as_ref() && row.id == id)
+            .map(|(_, row)| row.clone()))
+    }
+
     async fn set_document(
         &self,
-        _user_id: &QuewdUserIdStr<'_>,
-        _id: uuid::Uuid,
-        _document_id: &str,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+        document_id: &str,
     ) -> Result<Option<StudioGeneration>, MemoryErr> {
-        Ok(None)
+        // As in Postgres: only an unlinked row of theirs takes a copy.
+        let mut rows = self.rows.lock().unwrap();
+        Ok(rows
+            .iter_mut()
+            .find(|(owner, row)| {
+                owner == user_id.as_ref() && row.id == id && row.document_id.is_none()
+            })
+            .map(|(_, row)| {
+                row.document_id = Some(document_id.to_string());
+                row.clone()
+            }))
     }
 
     async fn delete(
@@ -316,8 +340,12 @@ struct FakeShelf {
     filed: Mutex<Vec<(String, String, String)>>,
     /// Folders deleted in Assets.
     gone: Mutex<Vec<String>>,
+    /// Copies taken back.
+    removed: Mutex<Vec<String>>,
     /// Assets is down.
     down: bool,
+    /// Another device links this row while this shelf is filing.
+    other_device: Option<(Arc<MemoryRepo>, String, uuid::Uuid)>,
 }
 
 fn owner(principal: &CreationPrincipal) -> String {
@@ -352,6 +380,12 @@ impl AssetsShelf for FakeShelf {
         {
             return Ok(Filed::FolderGone);
         }
+        if let Some((repo, user, id)) = &self.other_device {
+            let user = QuewdUserIdStr::parse_from_str(user).unwrap();
+            repo.set_document(&user, *id, "doc-other-device")
+                .await
+                .unwrap();
+        }
         let mut filed = self.filed.lock().unwrap();
         filed.push((
             owner(principal),
@@ -359,6 +393,15 @@ impl AssetsShelf for FakeShelf {
             file_name.to_string(),
         ));
         Ok(Filed::Document(format!("doc-{}", filed.len())))
+    }
+
+    async fn remove(
+        &self,
+        _principal: &CreationPrincipal,
+        document_id: &str,
+    ) -> anyhow::Result<()> {
+        self.removed.lock().unwrap().push(document_id.to_string());
+        Ok(())
     }
 }
 
@@ -516,4 +559,96 @@ async fn two_images_at_once_for_a_new_person_share_one_studio_folder() {
         .cloned()
         .unwrap();
     assert!(filed.iter().all(|(_, folder, _)| *folder == kept));
+}
+
+/// A row whose copy did not go through, as Assets being down leaves it.
+async fn unsaved_row(repo: &Arc<MemoryRepo>, who: &CreationPrincipal) -> StudioGeneration {
+    let down = Arc::new(FakeShelf {
+        down: true,
+        ..FakeShelf::default()
+    });
+    let kept = StudioImageHistory::new(repo.clone())
+        .with_shelf(down)
+        .record(who, "a red fox", None, &made_image().await)
+        .await
+        .unwrap();
+    assert_eq!(kept.document_id, None);
+    repo.rows.lock().unwrap()[0].1.clone()
+}
+
+#[tokio::test]
+async fn retrying_an_unsaved_image_files_it_once() {
+    let repo = Arc::new(MemoryRepo::default());
+    let b = person("studio-b@test.com");
+    let row = unsaved_row(&repo, &b).await;
+    let shelf = Arc::new(FakeShelf::default());
+    let service = StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }))
+        .with_shelf(shelf.clone());
+
+    let saved = service.save_to_assets(&b, row.id).await.unwrap();
+    let again = service.save_to_assets(&b, row.id).await.unwrap();
+
+    assert_eq!(saved.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(again.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(
+        shelf.filed.lock().unwrap().len(),
+        1,
+        "an image in Assets is not copied again"
+    );
+}
+
+#[tokio::test]
+async fn when_another_device_links_first_only_the_copy_just_made_is_removed() {
+    let repo = Arc::new(MemoryRepo::default());
+    let b = person("studio-b@test.com");
+    let row = unsaved_row(&repo, &b).await;
+    let shelf = Arc::new(FakeShelf {
+        other_device: Some((repo.clone(), "macro|studio-b@test.com".into(), row.id)),
+        ..FakeShelf::default()
+    });
+    let service = StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }))
+        .with_shelf(shelf.clone());
+
+    let kept = service.save_to_assets(&b, row.id).await.unwrap();
+
+    assert_eq!(kept.document_id.as_deref(), Some("doc-other-device"));
+    assert_eq!(*shelf.removed.lock().unwrap(), ["doc-1"]);
+}
+
+#[tokio::test]
+async fn nobody_saves_another_persons_image() {
+    let repo = Arc::new(MemoryRepo::default());
+    let row = unsaved_row(&repo, &person("studio-a@test.com")).await;
+    let shelf = Arc::new(FakeShelf::default());
+    let service = StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }))
+        .with_shelf(shelf.clone());
+
+    let refused = service
+        .save_to_assets(&person("studio-b@test.com"), row.id)
+        .await;
+
+    assert!(matches!(refused, Err(StudioError::NotFound)));
+    assert!(shelf.filed.lock().unwrap().is_empty());
+    assert!(shelf.made.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_link_never_replaces_the_first_copy() {
+    let repo = Arc::new(MemoryRepo::default());
+    let a = person("studio-a@test.com");
+    let row = unsaved_row(&repo, &a).await;
+    let service = StudioServiceImpl::new(repo.clone(), Arc::new(FakeImages { refuse: false }));
+    let user = QuewdUserIdStr::parse_from_str("macro|studio-a@test.com").unwrap();
+
+    let first = service
+        .set_document(&user, row.id, "doc-first".into())
+        .await
+        .unwrap();
+    let second = service
+        .set_document(&user, row.id, "doc-second".into())
+        .await
+        .unwrap();
+
+    assert_eq!(first.document_id.as_deref(), Some("doc-first"));
+    assert_eq!(second.document_id.as_deref(), Some("doc-first"));
 }

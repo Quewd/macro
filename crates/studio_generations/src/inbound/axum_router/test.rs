@@ -163,6 +163,8 @@ async fn one_account_never_reaches_another_accounts_history(pool: Pool<Postgres>
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (status, _) = send(&app, "DELETE", &row, Some("b"), None).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = send(&app, "POST", &format!("{row}/assets"), Some("b"), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 
     // A still has it, unlinked, and can remove it.
     let (_, page) = send(
@@ -230,4 +232,101 @@ async fn the_first_saved_assets_folder_is_kept(pool: Pool<Postgres>) {
     assert_eq!(kept["folderId"], Value::Null);
     let (_, kept) = put("folder-3").await;
     assert_eq!(kept["folderId"], json!("folder-3"));
+}
+
+/// Files every image, slowly enough that two devices overlap.
+struct SlowShelf {
+    filed: std::sync::Mutex<Vec<String>>,
+    removed: std::sync::Mutex<Vec<String>>,
+    /// Both devices are filing before either links.
+    both_filing: tokio::sync::Barrier,
+}
+
+impl SlowShelf {
+    fn new() -> Self {
+        Self {
+            filed: Default::default(),
+            removed: Default::default(),
+            both_filing: tokio::sync::Barrier::new(2),
+        }
+    }
+}
+
+#[async_trait::async_trait]
+impl crate::domain::ports::AssetsShelf for SlowShelf {
+    async fn make_folder(&self, _principal: &CreationPrincipal) -> anyhow::Result<String> {
+        Ok("folder-1".into())
+    }
+
+    async fn file_image(
+        &self,
+        _principal: &CreationPrincipal,
+        _folder_id: &str,
+        _file_name: &str,
+        _image: &StoredGeneratedImage,
+    ) -> anyhow::Result<crate::domain::ports::Filed> {
+        let document = {
+            let mut filed = self.filed.lock().unwrap();
+            let document = format!("doc-{}", filed.len() + 1);
+            filed.push(document.clone());
+            document
+        };
+        self.both_filing.wait().await;
+        Ok(crate::domain::ports::Filed::Document(document))
+    }
+
+    async fn remove(
+        &self,
+        _principal: &CreationPrincipal,
+        document_id: &str,
+    ) -> anyhow::Result<()> {
+        self.removed.lock().unwrap().push(document_id.to_string());
+        Ok(())
+    }
+}
+
+#[sqlx::test(
+    migrator = "QUEWD_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("studio_users"))
+)]
+async fn two_devices_saving_one_image_leave_one_copy(pool: Pool<Postgres>) {
+    // The image is made while Assets is unreachable, so it starts unsaved.
+    let (status, made) = send(
+        &app(pool.clone()),
+        "POST",
+        "/studio/generations/image",
+        Some("a"),
+        Some(json!({ "prompt": "a red fox" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{made}");
+    assert_eq!(made["documentId"], Value::Null);
+    let save = format!(
+        "/studio/generations/{}/assets",
+        made["id"].as_str().unwrap()
+    );
+
+    let shelf = Arc::new(SlowShelf::new());
+    let service = StudioServiceImpl::new(PgStudioRepo::new(pool), Arc::new(FakeImages))
+        .with_shelf(shelf.clone());
+    let app = studio_router(StudioRouterState::new(
+        Arc::new(service),
+        QuewdAuthorizationState::new(Arc::new(TwoAccounts)),
+    ));
+    let (phone, laptop) = tokio::join!(
+        send(&app, "POST", &save, Some("a"), None),
+        send(&app, "POST", &save, Some("a"), None),
+    );
+
+    assert_eq!(phone.0, StatusCode::OK, "{}", phone.1);
+    assert_eq!(laptop.0, StatusCode::OK, "{}", laptop.1);
+    // Both devices see the same copy; the other one was taken back.
+    assert_eq!(phone.1["documentId"], laptop.1["documentId"]);
+    let filed = shelf.filed.lock().unwrap().clone();
+    let removed = shelf.removed.lock().unwrap().clone();
+    assert_eq!(filed.len(), 2, "both devices filed before either linked");
+    assert_eq!(removed.len(), 1, "the losing copy is removed");
+    let kept = phone.1["documentId"].as_str().unwrap();
+    assert!(filed.iter().any(|doc| doc == kept));
+    assert!(!removed.iter().any(|doc| doc == kept));
 }

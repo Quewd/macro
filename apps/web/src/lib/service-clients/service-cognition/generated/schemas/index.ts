@@ -184,6 +184,8 @@ export * from './generateImageRequest';
 export * from './generateImageRequestAspectRatio';
 export * from './generateImageResponse';
 export * from './generateImageResponseNote';
+export * from './generateImageResponseSavedToAssets';
+export * from './generateImageResponseStudioGenerationId';
 export * from './genericErrorResponse';
 export * from './getBatchPreviewRequest';
 export * from './getBatchPreviewResponse';

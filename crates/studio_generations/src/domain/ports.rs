@@ -30,7 +30,15 @@ pub trait StudioRepo: Send + Sync + 'static {
         query: &HistoryQuery,
     ) -> impl Future<Output = Result<Vec<StudioGeneration>, Self::Err>> + Send;
 
-    /// Link the person's row to its Assets copy; `None` when no such row of theirs.
+    /// One of the person's rows; `None` when no such row of theirs.
+    fn get(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+    ) -> impl Future<Output = Result<Option<StudioGeneration>, Self::Err>> + Send;
+
+    /// Link the person's row to its Assets copy unless it is already linked
+    /// (the first copy wins); `None` when no unlinked row of theirs.
     fn set_document(
         &self,
         user_id: &QuewdUserIdStr<'_>,
@@ -84,7 +92,15 @@ pub trait StudioService: Send + Sync + 'static {
         query: HistoryQuery,
     ) -> impl Future<Output = Result<HistoryPage, StudioError>> + Send;
 
-    /// Link a row to its Assets copy.
+    /// Copy a row's image into the person's Studio folder in Assets, unless
+    /// it is already there; returns the row as linked.
+    fn save_to_assets(
+        &self,
+        principal: &CreationPrincipal,
+        id: uuid::Uuid,
+    ) -> impl Future<Output = Result<StudioGeneration, StudioError>> + Send;
+
+    /// Link a row to its Assets copy; a row already linked keeps its copy.
     fn set_document(
         &self,
         user_id: &QuewdUserIdStr<'_>,
@@ -148,4 +164,7 @@ pub trait AssetsShelf: Send + Sync + 'static {
         file_name: &str,
         image: &image_generation::domain::models::StoredGeneratedImage,
     ) -> anyhow::Result<Filed>;
+
+    /// Remove a copy this shelf just filed (another copy of the image won).
+    async fn remove(&self, principal: &CreationPrincipal, document_id: &str) -> anyhow::Result<()>;
 }

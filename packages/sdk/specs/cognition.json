@@ -3654,6 +3654,57 @@
         }
       }
     },
+    "/studio/generations/{id}/assets": {
+      "post": {
+        "tags": ["studio"],
+        "summary": "Copy one of the caller's History rows into their Studio folder in Assets,\nunless it is already there. Two calls at once leave one copy.",
+        "operationId": "studio_save_to_assets",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Generation id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/teammates/{account}/connectors": {
       "get": {
         "tags": ["connectors"],
@@ -6709,6 +6760,10 @@
             "type": ["string", "null"],
             "description": "Commentary the model produced alongside the image, when any."
           },
+          "savedToAssets": {
+            "type": ["boolean", "null"],
+            "description": "Whether a copy is in the caller's Studio folder in Assets; `false`\nwhen the copy failed and the History row waits to be saved."
+          },
           "sizeBytes": {
             "type": "integer",
             "format": "int64",
@@ -6719,6 +6774,11 @@
             "type": "string",
             "format": "uuid",
             "description": "Static file ID, reusable as a reference image or a message attachment."
+          },
+          "studioGenerationId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "The image's row in the caller's Studio History, when it was recorded\nthere."
           },
           "url": {
             "type": "string",

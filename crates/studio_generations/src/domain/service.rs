@@ -52,6 +52,37 @@ fn pixels(value: u32) -> Option<i32> {
     i32::try_from(value).ok()
 }
 
+/// The made image behind a History row, as the shelf files it.
+fn stored_image(row: &StudioGeneration) -> Result<StoredGeneratedImage, StudioError> {
+    let id = row
+        .static_file_id
+        .ok_or_else(|| StudioError::BadRequest("this item has no stored file".into()))?;
+    let extension = row.url.rsplit('.').next().unwrap_or_default();
+    let mime_type = match extension.to_ascii_lowercase().as_str() {
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        _ => "image/png",
+    };
+    Ok(StoredGeneratedImage {
+        markdown: String::new(),
+        static_file: image_generation::domain::models::StoredImage {
+            id,
+            url: row.url.clone(),
+        },
+        mime_type: mime_type.to_string(),
+        size_bytes: 0,
+        width: row
+            .width
+            .and_then(|w| u32::try_from(w).ok())
+            .unwrap_or_default(),
+        height: row
+            .height
+            .and_then(|h| u32::try_from(h).ok())
+            .unwrap_or_default(),
+        note: None,
+    })
+}
+
 /// The file name an image is saved under in Assets: the prompt's first six
 /// words and the end of the row's id, as Studio's own save names it.
 fn file_name(prompt: &str, id: uuid::Uuid, mime_type: &str) -> String {
@@ -292,6 +323,50 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
     }
 
     #[tracing::instrument(err, skip_all, fields(%id))]
+    async fn save_to_assets(
+        &self,
+        principal: &CreationPrincipal,
+        id: uuid::Uuid,
+    ) -> Result<StudioGeneration, StudioError> {
+        let user_id = principal.user().ok_or(StudioError::UserRequired)?;
+        let row = self
+            .repo
+            .get(user_id, id)
+            .await
+            .map_err(internal)?
+            .ok_or(StudioError::NotFound)?;
+        if row.document_id.is_some() {
+            return Ok(row);
+        }
+        let shelf = self
+            .shelf
+            .as_deref()
+            .ok_or(StudioError::AssetsUnavailable)?;
+        let image = stored_image(&row)?;
+        let name = file_name(&row.prompt, row.id, &image.mime_type);
+        let document = save_to_assets(&self.repo, shelf, principal, user_id, &name, &image)
+            .await
+            .ok_or(StudioError::AssetsUnavailable)?;
+        if let Some(linked) = self
+            .repo
+            .set_document(user_id, id, &document)
+            .await
+            .map_err(internal)?
+        {
+            return Ok(linked);
+        }
+        // Another copy was linked first: take back only the one just made.
+        let _ = shelf.remove(principal, &document).await.inspect_err(
+            |error| tracing::error!(error = ?error, "duplicate studio copy not removed"),
+        );
+        self.repo
+            .get(user_id, id)
+            .await
+            .map_err(internal)?
+            .ok_or(StudioError::NotFound)
+    }
+
+    #[tracing::instrument(err, skip_all, fields(%id))]
     async fn set_document(
         &self,
         user_id: &QuewdUserIdStr<'_>,
@@ -299,8 +374,17 @@ impl<R: StudioRepo, I: ImageGenerationService + 'static> StudioService for Studi
         document_id: String,
     ) -> Result<StudioGeneration, StudioError> {
         validate_assets_id(&document_id)?;
-        self.repo
+        if let Some(linked) = self
+            .repo
             .set_document(user_id, id, &document_id)
+            .await
+            .map_err(internal)?
+        {
+            return Ok(linked);
+        }
+        // Already linked: the first copy stays, and the caller sees it.
+        self.repo
+            .get(user_id, id)
             .await
             .map_err(internal)?
             .ok_or(StudioError::NotFound)

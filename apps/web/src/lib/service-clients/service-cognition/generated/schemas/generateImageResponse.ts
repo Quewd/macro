@@ -5,6 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { GenerateImageResponseNote } from './generateImageResponseNote';
+import type { GenerateImageResponseSavedToAssets } from './generateImageResponseSavedToAssets';
+import type { GenerateImageResponseStudioGenerationId } from './generateImageResponseStudioGenerationId';
 
 /**
  * The stored generated image.
@@ -19,6 +21,9 @@ export interface GenerateImageResponse {
   mimeType: string;
   /** Commentary the model produced alongside the image, when any. */
   note?: GenerateImageResponseNote;
+  /** Whether a copy is in the caller's Studio folder in Assets; `false`
+when the copy failed and the History row waits to be saved. */
+  savedToAssets?: GenerateImageResponseSavedToAssets;
   /**
    * Size of the image in bytes.
    * @minimum 0
@@ -26,6 +31,9 @@ export interface GenerateImageResponse {
   sizeBytes: number;
   /** Static file ID, reusable as a reference image or a message attachment. */
   staticFileId: string;
+  /** The image's row in the caller's Studio History, when it was recorded
+there. */
+  studioGenerationId?: GenerateImageResponseStudioGenerationId;
   /** Permanent URL of the image. */
   url: string;
   /**

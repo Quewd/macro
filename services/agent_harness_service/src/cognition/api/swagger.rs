@@ -97,6 +97,7 @@ use utoipa::OpenApi;
             studio_generations::inbound::axum_router::generate_image_handler,
             studio_generations::inbound::axum_router::history_handler,
             studio_generations::inbound::axum_router::link_document_handler,
+            studio_generations::inbound::axum_router::save_to_assets_handler,
             studio_generations::inbound::axum_router::delete_handler,
             studio_generations::inbound::axum_router::get_assets_folder_handler,
             studio_generations::inbound::axum_router::put_assets_folder_handler,

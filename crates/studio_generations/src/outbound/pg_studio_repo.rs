@@ -129,6 +129,28 @@ impl StudioRepo for PgStudioRepo {
         Ok(rows.into_iter().map(Into::into).collect())
     }
 
+    #[tracing::instrument(err, skip_all, fields(%id))]
+    async fn get(
+        &self,
+        user_id: &QuewdUserIdStr<'_>,
+        id: uuid::Uuid,
+    ) -> Result<Option<StudioGeneration>, Self::Err> {
+        let row = sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, tool, model, media_type, prompt, aspect_ratio, url,
+                   static_file_id, width, height, document_id, created_at
+            FROM studio_generation
+            WHERE user_id = $1 AND id = $2
+            "#,
+            user_id.as_ref(),
+            id,
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(row.map(Into::into))
+    }
+
     #[tracing::instrument(err, skip_all)]
     async fn set_document(
         &self,
@@ -140,7 +162,7 @@ impl StudioRepo for PgStudioRepo {
             Row,
             r#"
             UPDATE studio_generation SET document_id = $3
-            WHERE user_id = $1 AND id = $2
+            WHERE user_id = $1 AND id = $2 AND document_id IS NULL
             RETURNING id, tool, model, media_type, prompt, aspect_ratio, url,
                       static_file_id, width, height, document_id, created_at
             "#,
