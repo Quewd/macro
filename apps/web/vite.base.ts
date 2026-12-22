@@ -605,7 +605,7 @@ function startupChunks(
  * XMLHttpRequest and compiles it on the main thread, freezing startup for the
  * whole download. Builds use the `bundler` export that dev already resolves
  * through the `development` condition: vite-plugin-wasm streams and compiles it
- * off the main thread (htmlPreloads starts its download with the HTML).
+ * off the main thread, when a document first needs it.
  */
 function loroAsyncWasm(): Plugin {
   return {
@@ -643,14 +643,14 @@ function esbuildTargets(queries: readonly string[]): string[] {
   });
 }
 
-/** Hashed assets the first screen needs; index.html requests them while it parses. */
+/**
+ * Hashed assets the first screen needs; index.html requests them while it parses.
+ * Only list what the first screen waits for: a preload downloads alongside the
+ * startup code and slows it down on a phone connection. Loro's 3 MB WASM is not
+ * here: no startup module imports it (documents load it), and preloading it
+ * delayed the first screen by about 1.2 s on 4G. LIKELY_NEXT_VIEWS warms it.
+ */
 const HTML_PRELOADS = [
-  // The app waits for Loro to initialize before rendering.
-  {
-    file: /(^|\/)loro_wasm_bg-[\w-]+\.wasm$/,
-    as: 'fetch',
-    type: 'application/wasm',
-  },
   // The UI font; otherwise it starts downloading only once text renders.
   {
     file: /(^|\/)inter-latin-wght-normal-[\w-]+\.woff2$/,

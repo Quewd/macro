@@ -14,6 +14,7 @@ import {
 } from '@components/app/tab-layout/DesktopTabsController';
 import { useIsAuthenticated } from '@core/auth';
 import { useUserId } from '@core/context/user';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isTauri } from '@core/util/platform';
 import { releaseNotificationCover } from '@macro/tauri/push-api';
@@ -25,7 +26,11 @@ import {
   markShellDrawn,
   whenFirstScreenSettled,
 } from '../observability/speed-beacon';
-import { LIKELY_NEXT_VIEWS, OTHER_APP_VIEWS } from './lazy-route-views';
+import {
+  LIKELY_NEXT_VIEWS,
+  MobileSettingsSheet,
+  OTHER_APP_VIEWS,
+} from './lazy-route-views';
 import { PublicBookingShell } from './public-booking-shell';
 
 /** Takes over from index.html's boot shell once this shell has drawn. */
@@ -181,6 +186,8 @@ function warmRouteViews(): void {
   const queue = native
     ? [...LIKELY_NEXT_VIEWS, ...OTHER_APP_VIEWS]
     : [...LIKELY_NEXT_VIEWS];
+  // Phones open settings from the menu; its sheet no longer loads at startup.
+  if (isTouchDevice()) queue.splice(1, 0, MobileSettingsSheet);
   let disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 

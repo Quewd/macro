@@ -203,6 +203,11 @@ export const PasswordsRouteView = lazyNamed(
   () => import('@app/features/passwords/route-views'),
   'PasswordsRouteView'
 );
+/** The phone settings sheet: mounted on first open, warmed on touch devices. */
+export const MobileSettingsSheet = lazyNamed(
+  () => import('@app/features/settings/MobileSettings'),
+  'MobileSettings'
+);
 export const NotFound = lazy(
   () => import('@core/component/AccessErrorViews/NotFound')
 );
@@ -222,6 +227,14 @@ export const ExploreDataWarm = {
 };
 
 /**
+ * Loro, the document engine, and its 3 MB WASM. Documents wait for it; startup
+ * does not, so it is fetched here instead of with the HTML.
+ */
+export const DocumentEngineWarm = {
+  preload: () => import('loro-crdt'),
+};
+
+/**
  * Views a session is likely to open next. Fetching them while the browser is
  * idle keeps the first navigation as fast as it was with one big bundle.
  */
@@ -238,6 +251,7 @@ export const LIKELY_NEXT_VIEWS = [
   EmailDetailRouteView,
   DriveRouteView,
   DriveDetailView,
+  DocumentEngineWarm,
   TasksRouteView,
   AgentsRouteView,
   CalendarRouteView,
