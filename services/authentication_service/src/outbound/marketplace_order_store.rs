@@ -591,7 +591,8 @@ impl OrderStore for PgOrderStore {
         let moved = sqlx::query!(
             r#"UPDATE marketplace_order
             SET status = 'in_revision', revisions_used = revisions_used + 1, updated_at = $2
-            WHERE id = $1 AND status = 'delivered' AND revisions_used < revisions_allowed"#,
+            WHERE id = $1 AND status = 'delivered'
+              AND (revisions_allowed < 0 OR revisions_used < revisions_allowed)"#,
             id,
             revision.created_at,
         )

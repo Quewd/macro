@@ -50,3 +50,9 @@ ALTER TABLE marketplace_order ADD COLUMN requirements_skipped_at TIMESTAMPTZ;
 -- holds its lock for milliseconds.
 CREATE INDEX marketplace_order_awaiting_requirements ON marketplace_order (paid_at)
     WHERE status = 'awaiting_requirements';
+
+-- A package without a revision count grants unlimited revisions, stored as
+-- -1 (legacy UNLIMITED_QUEW_REVISIONS).
+ALTER TABLE marketplace_order DROP CONSTRAINT marketplace_order_revisions_allowed_check;
+ALTER TABLE marketplace_order
+    ADD CONSTRAINT marketplace_order_revisions_allowed_check CHECK (revisions_allowed >= -1);

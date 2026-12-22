@@ -617,7 +617,7 @@ pub struct Quote {
     pub currency: String,
     /// Days to deliver after payment.
     pub delivery_days: i32,
-    /// Revisions included.
+    /// Revisions included; -1: unlimited.
     pub revisions: i32,
     /// Extra-word pricing, for the page's hint.
     pub word_pricing: Option<marketplace_orders::WordPricing>,
@@ -781,12 +781,13 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
     #[tracing::instrument(name = "orders.quote", skip_all, err)]
     pub async fn quote(&self, request: &CheckoutRequest) -> Result<Quote, OrderError> {
         let (listing, package, _, amount_cents) = self.priced(request).await?;
+        let revisions = marketplace_orders::package_revisions(&package);
         Ok(Quote {
             package_title: package.title,
             amount_cents,
             currency: listing.currency,
             delivery_days: package.delivery_days,
-            revisions: package.revision_count.max(0),
+            revisions,
             word_pricing: package.word_pricing,
         })
     }
@@ -821,6 +822,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             package_title: package.title.clone(),
             words: package
                 .word_pricing
+                .as_ref()
                 .map(|_| i32::try_from(words).unwrap_or(i32::MAX)),
             amount_cents,
             currency: listing.currency.clone(),
@@ -832,7 +834,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             brief,
             status: OrderStatus::AwaitingPayment,
             delivery_days: package.delivery_days,
-            revisions_allowed: package.revision_count.max(0),
+            revisions_allowed: marketplace_orders::package_revisions(&package),
             revisions_used: 0,
             paypal_order_id: None,
             paypal_approve_url: None,

@@ -158,12 +158,29 @@ pub enum StepRefused {
     NoRevisionsLeft,
 }
 
+/// Stored revision cap meaning "no cap" (legacy `UNLIMITED_QUEW_REVISIONS`).
+pub const UNLIMITED_REVISIONS: i32 = -1;
+
+/// The revisions a package grants: its saved count, or unlimited when it
+/// has none (legacy rule O7).
+pub fn package_revisions(package: &Package) -> i32 {
+    match package.revision_count {
+        Some(count) => count.max(0),
+        None => UNLIMITED_REVISIONS,
+    }
+}
+
+/// Whether another revision may be asked for.
+pub fn revisions_left(state: OrderState) -> bool {
+    state.revisions_allowed < 0 || state.revisions_used < state.revisions_allowed
+}
+
 /// The order facts a step depends on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct OrderState {
     /// Where it is.
     pub status: OrderStatus,
-    /// Revisions the package includes.
+    /// Revisions the package includes; [`UNLIMITED_REVISIONS`]: no cap.
     pub revisions_allowed: i32,
     /// Revisions asked for so far.
     pub revisions_used: i32,
@@ -232,14 +249,16 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
         A::Deliver => {
             party(Role::Seller)?;
             match state.status {
-                S::InProgress | S::InRevision => Ok(S::Delivered),
+                // A new delivery while one is under review replaces it and
+                // restarts the review window (legacy re-deliver).
+                S::InProgress | S::InRevision | S::Delivered => Ok(S::Delivered),
                 _ => Err(StepRefused::WrongStatus),
             }
         }
         A::RequestRevision => {
             party(Role::Buyer)?;
             match state.status {
-                S::Delivered if state.revisions_used < state.revisions_allowed => Ok(S::InRevision),
+                S::Delivered if revisions_left(state) => Ok(S::InRevision),
                 S::Delivered => Err(StepRefused::NoRevisionsLeft),
                 _ => Err(StepRefused::WrongStatus),
             }
@@ -298,9 +317,9 @@ pub struct Package {
     /// Days to deliver after payment.
     #[serde(default)]
     pub delivery_days: i32,
-    /// Revisions included.
+    /// Revisions included; `None` (no count saved): unlimited, as legacy.
     #[serde(default)]
-    pub revision_count: i32,
+    pub revision_count: Option<i32>,
     /// Extra-word pricing; `None`: a flat price.
     #[serde(default)]
     pub word_pricing: Option<WordPricing>,

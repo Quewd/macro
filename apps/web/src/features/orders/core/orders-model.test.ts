@@ -185,6 +185,7 @@ describe('order lifecycle on tasks', () => {
       allowed: 2,
       left: 1,
       capped: false,
+      unlimited: false,
     });
     expect(
       revisionRounds({ revisionsUsed: 2, revisionsAllowed: 2 }).capped
@@ -194,7 +195,13 @@ describe('order lifecycle on tasks', () => {
       allowed: 0,
       left: 0,
       capped: true,
+      unlimited: false,
     });
+    // No count on the package: never capped (legacy rule O7).
+    const open = revisionRounds({ revisionsUsed: 9, revisionsAllowed: -1 });
+    expect(open.unlimited).toBe(true);
+    expect(open.capped).toBe(false);
+    expect(open.used).toBe(9);
   });
 
   it('lists deliveries as versions, newest first', () => {

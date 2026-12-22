@@ -250,10 +250,33 @@ export function stageTrack(
 /** Revision rounds: how many used of the package's cap, and whether any are left. */
 export function revisionRounds(
   order: Pick<OrderView, 'revisionsUsed' | 'revisionsAllowed'>
-): { used: number; allowed: number; left: number; capped: boolean } {
-  const allowed = Math.max(0, order.revisionsAllowed);
+): {
+  used: number;
+  allowed: number;
+  left: number;
+  capped: boolean;
+  unlimited: boolean;
+} {
+  // A package saved without a count grants unlimited revisions (-1).
+  if (order.revisionsAllowed < 0) {
+    const used = Math.max(0, order.revisionsUsed);
+    return {
+      used,
+      allowed: Number.POSITIVE_INFINITY,
+      left: Number.POSITIVE_INFINITY,
+      capped: false,
+      unlimited: true,
+    };
+  }
+  const allowed = order.revisionsAllowed;
   const used = Math.min(Math.max(0, order.revisionsUsed), allowed);
-  return { used, allowed, left: allowed - used, capped: used >= allowed };
+  return {
+    used,
+    allowed,
+    left: allowed - used,
+    capped: used >= allowed,
+    unlimited: false,
+  };
 }
 
 /**

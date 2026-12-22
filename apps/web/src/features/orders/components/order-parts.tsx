@@ -134,6 +134,10 @@ export function revisionRoundText(
   order: Pick<OrderView, 'revisionsUsed' | 'revisionsAllowed'>
 ): string {
   const rounds = revisionRounds(order);
+  if (rounds.unlimited)
+    return rounds.used === 0
+      ? t('orders.revisionsUnlimited')
+      : t('orders.revisionRoundUnlimited', { used: rounds.used });
   if (rounds.allowed === 0) return t('orders.revisionsNone');
   if (rounds.used === 0)
     return t('orders.revisionsIncluded', { count: rounds.allowed });

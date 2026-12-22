@@ -845,3 +845,70 @@ async fn skip_and_no_brief_cancel_are_conditional(pool: PgPool) {
         "a started order is never canceled for a missing brief"
     );
 }
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn redelivery_under_review_and_unlimited_revisions(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    document(&pool, DOC, SELLER).await;
+    let store = PgOrderStore::new(pool);
+    let id = Uuid::from_u128(40);
+    let mut unlimited = order(40);
+    unlimited.revisions_allowed = crate::domain::marketplace_orders::UNLIMITED_REVISIONS;
+    store.insert(&unlimited).await.unwrap();
+    store
+        .set_paypal_order(id, "PP40", "https://pay.example/PP40")
+        .await
+        .unwrap();
+    store.mark_paid(id, "CAP40", now()).await.unwrap();
+    let delivery = |n: u128, sequence: i32| Delivery {
+        id: Uuid::from_u128(n),
+        sequence,
+        message: "cut".into(),
+        files: vec![DeliveryFile {
+            kind: FileKind::Document,
+            ref_id: DOC.into(),
+            name: "cut.mp4".into(),
+            linked: false,
+        }],
+        created_at: now(),
+    };
+    assert_eq!(
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(41, 1))
+            .await
+            .unwrap(),
+        Delivered::Done
+    );
+    // A new delivery while the first is under review replaces it.
+    assert_eq!(
+        store
+            .deliver(id, OrderStatus::Delivered, SELLER, BUYER, &delivery(42, 2))
+            .await
+            .unwrap(),
+        Delivered::Done
+    );
+    // No cap: revision after revision is accepted.
+    for n in 0..3u128 {
+        let revision = Revision {
+            id: Uuid::from_u128(50 + n),
+            note: "again".into(),
+            created_at: now(),
+        };
+        assert!(store.request_revision(id, BUYER, &revision).await.unwrap());
+        let sequence = 3 + i32::try_from(n).unwrap();
+        assert_eq!(
+            store
+                .deliver(
+                    id,
+                    OrderStatus::InRevision,
+                    SELLER,
+                    BUYER,
+                    &delivery(60 + n, sequence)
+                )
+                .await
+                .unwrap(),
+            Delivered::Done
+        );
+    }
+}

@@ -80,6 +80,8 @@ export default {
     other: '{{count}} revisions included',
   },
   revisionRound: 'Revision {{used}} of {{allowed}}',
+  revisionsUnlimited: 'Unlimited revisions',
+  revisionRoundUnlimited: 'Revision {{used}} · unlimited',
   noRevisionsLeft: 'No revisions left',
   requirements: 'Requirements',
   requirementsWaiting: 'Waiting on order requirements',

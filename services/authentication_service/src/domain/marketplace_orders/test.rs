@@ -14,7 +14,7 @@ fn package(word_pricing: Option<WordPricing>) -> Package {
         title: "Basic".into(),
         price_cents: 15_000,
         delivery_days: 2,
-        revision_count: 1,
+        revision_count: Some(1),
         word_pricing,
     }
 }
@@ -476,4 +476,35 @@ fn only_the_seller_puts_a_paid_order_on_a_task() {
             Err(StepRefused::WrongStatus)
         );
     }
+}
+
+#[test]
+fn a_package_without_a_revision_count_grants_unlimited_revisions() {
+    let mut open = package(None);
+    open.revision_count = None;
+    assert_eq!(package_revisions(&open), UNLIMITED_REVISIONS);
+    open.revision_count = Some(0);
+    assert_eq!(package_revisions(&open), 0);
+    let unlimited = OrderState {
+        status: OrderStatus::Delivered,
+        revisions_allowed: UNLIMITED_REVISIONS,
+        revisions_used: 40,
+    };
+    assert_eq!(
+        step(unlimited, Role::Buyer, Action::RequestRevision),
+        Ok(OrderStatus::InRevision)
+    );
+}
+
+#[test]
+fn the_seller_may_deliver_again_while_a_delivery_is_under_review() {
+    assert_eq!(
+        step(state(OrderStatus::Delivered), Role::Seller, Action::Deliver),
+        Ok(OrderStatus::Delivered)
+    );
+    assert_eq!(
+        step(state(OrderStatus::Delivered), Role::Buyer, Action::Deliver),
+        Err(StepRefused::WrongParty)
+    );
+    assert!(allowed(state(OrderStatus::Delivered), Role::Seller).contains(&Action::Deliver));
 }

@@ -145,7 +145,7 @@ fn listing() -> Listing {
             title: "Basic".into(),
             price_cents: 15_000,
             delivery_days: 2,
-            revision_count: 1,
+            revision_count: Some(1),
             word_pricing: Some(WordPricing {
                 included_words: 150,
                 words_per_increment: 25,
@@ -334,7 +334,7 @@ impl OrderStore for std::sync::Arc<FakeStore> {
     ) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if order.status != OrderStatus::Delivered || order.revisions_used >= order.revisions_allowed
+        if order.status != OrderStatus::Delivered || !marketplace_orders::revisions_left(order.state())
         {
             return Ok(false);
         }
@@ -900,7 +900,11 @@ async fn deliver_revise_and_accept_follow_the_parties() {
     assert_eq!(detail.view.order.status, OrderStatus::Delivered);
     assert_eq!(detail.view.role, Role::Seller);
     assert_eq!(detail.deliveries[0].sequence, 1);
-    assert_eq!(detail.view.actions, vec![Action::Message, Action::LinkTask]);
+    // The seller may send a new delivery while this one is under review.
+    assert_eq!(
+        detail.view.actions,
+        vec![Action::Message, Action::Deliver, Action::LinkTask]
+    );
 
     let detail = orders
         .request_revision(BUYER, id, "Shorter intro", now())
