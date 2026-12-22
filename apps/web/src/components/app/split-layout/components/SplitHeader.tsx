@@ -424,7 +424,7 @@ export function SplitHeader(props: {
           )}
         </Show>
         <div
-          class="absolute inset-0 flex justify-start items-center not-touch:pl-1 touch:px-(--mobile-chrome-gutter) touch:gap-2 touch:top-2"
+          class="absolute inset-0 flex justify-start items-center not-touch:pl-1 touch:px-(--mobile-header-edge) touch:gap-2 touch:bottom-auto touch:h-(--mobile-header-button-size)"
           style={
             besideWindowControls() !== undefined
               ? {
@@ -459,6 +459,7 @@ export function SplitHeader(props: {
             </Show>
             {/* List views and Scheduling use navigation islands instead of Back. */}
             <HeaderIsland
+              data-header-icon=""
               class={cn(
                 'relative gap-0 px-1',
                 ((!panel.handle.canGoBack() &&

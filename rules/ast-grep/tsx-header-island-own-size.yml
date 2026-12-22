@@ -1,0 +1,35 @@
+id: tsx-header-island-own-size
+language: tsx
+severity: error
+message: A phone header island takes its size from the shared header button; give it no height or width of its own.
+note: |-
+  The phone header is one measured row (index.css `--mobile-header-*` and the
+  header button rule): 44px round buttons, 20px from each edge, an 18px glyph.
+  An island that sizes itself drifts from every other page. Mark an icon-only
+  island `data-header-icon`; a count or text island grows sideways on its own.
+  `min-w-0` (letting a text island shrink) is fine. The files under `ignores`
+  still size their own and move onto the shared button next; never add one.
+files:
+  - apps/web/src/**
+ignores:
+  - apps/web/src/components/app/mobile-header/mobile-header.tsx
+  - apps/web/src/components/app/side-panel/SidePanel.tsx
+  - apps/web/src/features/block-call/views/CallDetailMobileHeader.tsx
+  - apps/web/src/features/email-compose/components/mobile-compose-actions.tsx
+  - apps/web/src/features/email-compose/components/mobile-reply-toolbar.tsx
+  - apps/web/src/features/external-chat/components/chat-header.tsx
+  - apps/web/src/features/meetings/views/meeting-page.tsx
+  - apps/web/src/features/projects/views/mobile/project-detail-header.tsx
+  - apps/web/src/features/routines/views/mobile/routine-editor-header.tsx
+  - apps/web/src/features/routines/views/mobile/routines-list-header.tsx
+rule:
+  any:
+    - kind: jsx_opening_element
+    - kind: jsx_self_closing_element
+  all:
+    - has:
+        field: name
+        regex: ^(HeaderIsland|MobileHeader\.Island|MobileHeaderIsland)$
+    - has:
+        kind: jsx_attribute
+        regex: '^class=[\s\S]*(^|[\s''"`:])(size|h|w|min-h|min-w)-([1-9]|\[|\()'

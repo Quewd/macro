@@ -91,37 +91,45 @@ export function MobileAgentSessionHeader(props: {
                 </MobileHeader.Island>
               )}
             </Show>
-            <MobileHeader.Info />
+            {/* iQ's own thread: one ⋯ holds its menu and what ⓘ opened. */}
+            <Show when={props.qActions} fallback={<MobileHeader.Info />}>
+              <MobileHeader.More />
+            </Show>
           </>
         }
       >
-        <MobileHeader.Title
-          weight="normal"
-          label={props.header.title()}
-          mark={props.titleMark}
-          icon={
-            <Show
-              when={details()}
-              fallback={
-                props.titleIcon === false
-                  ? undefined
-                  : (props.titleIcon ?? (
-                      <ProviderIcon
-                        model={metadata()?.model ?? props.session?.model}
-                        class="size-4 shrink-0"
-                      />
-                    ))
-              }
-            >
-              {(code) => (
-                <CodeDetailsRoot details={code()} actions={actions}>
-                  <CodeDetailsTrigger class="-mx-2 size-9" />
-                  <CodeDetailsContent />
-                </CodeDetailsRoot>
-              )}
-            </Show>
-          }
-        />
+        <Show
+          when={!props.qActions}
+          fallback={<MobileHeader.Name label={props.header.title()} />}
+        >
+          <MobileHeader.Title
+            weight="normal"
+            label={props.header.title()}
+            mark={props.titleMark}
+            icon={
+              <Show
+                when={details()}
+                fallback={
+                  props.titleIcon === false
+                    ? undefined
+                    : (props.titleIcon ?? (
+                        <ProviderIcon
+                          model={metadata()?.model ?? props.session?.model}
+                          class="size-4 shrink-0"
+                        />
+                      ))
+                }
+              >
+                {(code) => (
+                  <CodeDetailsRoot details={code()} actions={actions}>
+                    <CodeDetailsTrigger class="-mx-2 size-9" />
+                    <CodeDetailsContent />
+                  </CodeDetailsRoot>
+                )}
+              </Show>
+            }
+          />
+        </Show>
       </MobileHeader>
       <SplitFileMenu
         id={sessionId() ?? ''}
