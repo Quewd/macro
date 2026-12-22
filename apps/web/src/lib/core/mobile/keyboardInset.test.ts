@@ -64,6 +64,36 @@ describe('learnRestingGap', () => {
     expect(restingGapFor(gaps, 'landscape')).toBe(0);
   });
 
+  it('learns a gap that appeared under a focused field with no keyboard, once settled', () => {
+    // Rest with no gap; a dialog and the microphone take focus and the
+    // viewport comes back 62px short; no keyboard ever opened or closed.
+    let gaps = learnRestingGap({}, 'portrait', 0, rest);
+    gaps = learnRestingGap(gaps, 'portrait', 62, {
+      editing: true,
+      keyboardVisible: false,
+    });
+    gaps = learnRestingGap(gaps, 'portrait', 62, rest);
+    expect(restingGapFor(gaps, 'portrait')).toBe(0);
+    gaps = learnRestingGap(gaps, 'portrait', 62, { ...rest, settled: true });
+    expect(restingGapFor(gaps, 'portrait')).toBe(62);
+    expect(
+      composerKeyboardInset({
+        inset: 62,
+        restingInset: restingGapFor(gaps, 'portrait'),
+        editing: false,
+        lifted: 62,
+      })
+    ).toBe(0);
+  });
+
+  it('never takes a keyboard for the gap, settled or not', () => {
+    const gaps = learnRestingGap({ portrait: 62 }, 'portrait', 398, {
+      ...rest,
+      settled: true,
+    });
+    expect(restingGapFor(gaps, 'portrait')).toBe(62);
+  });
+
   it('never learns while a field is focused, the keyboard is up, or from a keyboard-sized cover', () => {
     const gaps: RestingGaps = { portrait: 62 };
     const learned = (next: RestingGaps) => restingGapFor(next, 'portrait');

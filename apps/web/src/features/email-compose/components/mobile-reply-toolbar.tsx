@@ -18,8 +18,11 @@ export function MobileReplyToolbar(props: {
   scheduleControl?: JSX.Element;
 }) {
   return (
-    <div class="sticky top-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 bg-surface px-(--mobile-chrome-gutter) pb-3 pt-[calc(var(--safe-top,0px)+12px)]">
-      <HeaderIsland class="size-(--mobile-chrome-button-size) justify-center p-0">
+    <div
+      data-mobile-header-bar=""
+      class="sticky top-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 bg-surface px-(--mobile-header-edge) pb-3 pt-(--safe-top)"
+    >
+      <HeaderIsland data-header-icon="" class="justify-center p-0">
         <Button
           aria-label="Go Back"
           tooltip="Go Back"

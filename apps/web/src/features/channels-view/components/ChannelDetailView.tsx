@@ -35,24 +35,24 @@ export function ChannelDetailView(props: {
     // chat with someone reads like the assistant thread. Scoped here, so
     // email, channel blocks and call chat keep the 920px default.
     <div class="contents" style={{ '--message-column-max': '768px' }}>
-    <ChannelDetail
-      channelId={props.channel.id}
-      target={props.target}
-      navigationRequest={search.seek}
-      fallbackName={props.channel.name}
-      // Read as each conversation's composer connects: this view stays
-      // mounted while the rail switches conversations.
-      autofocus={arrivalFocusesComposer(panel.handle)}
-      composerFocusRequest={focusRequest()}
-      onEscapeToList={() => focusRailRow(props.channel.id)}
-    >
-      {(channel) => (
-        <ChannelDetailTopBar
-          channelId={channel.channelId}
-          fallbackName={props.channel.name}
-        />
-      )}
-    </ChannelDetail>
+      <ChannelDetail
+        channelId={props.channel.id}
+        target={props.target}
+        navigationRequest={search.seek}
+        fallbackName={props.channel.name}
+        // Read as each conversation's composer connects: this view stays
+        // mounted while the rail switches conversations.
+        autofocus={arrivalFocusesComposer(panel.handle)}
+        composerFocusRequest={focusRequest()}
+        onEscapeToList={() => focusRailRow(props.channel.id)}
+      >
+        {(channel) => (
+          <ChannelDetailTopBar
+            channelId={channel.channelId}
+            fallbackName={props.channel.name}
+          />
+        )}
+      </ChannelDetail>
     </div>
   );
 }

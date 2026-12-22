@@ -666,9 +666,15 @@ pub async fn build(
                 call::outbound::pg_imported_call_repo::PgImportedCallRepository::new(db.clone()),
                 macro_event_broker.clone(),
             )),
-            backfill_rollout: Arc::new(granola_sync::outbound::rollout::FlaggedBackfill(
-                feature_flags.clone(),
-            )),
+            // A local stack (Quewd's server is one) can't read PostHog, so
+            // history backfill is on there for everyone who links Granola.
+            backfill_rollout: Arc::new(granola_sync::outbound::rollout::FlaggedBackfill(Some(
+                feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+                    config.environment,
+                    &[granola_sync::outbound::rollout::BACKFILL_FLAG],
+                    feature_flags.clone(),
+                ),
+            ))),
             public_url: public_url.to_string(),
         })
             as Arc<dyn granola_sync::domain::service::SyncService>);

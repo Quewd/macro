@@ -414,7 +414,11 @@ export function ChannelInput(props: ChannelInputProps) {
   });
   const markdownHandle = markdownEditor.buildHandle();
   const lexicalEditor = () => markdownHandle.lexical;
-  const composerDictation = createComposerDictation(lexicalEditor);
+  // Mic and Yap on phones too: the keyboard's mic cannot Yap (Eric 12-19:
+  // "Yap on every chat I was on with people").
+  const composerDictation = createComposerDictation(lexicalEditor, {
+    allowTouch: true,
+  });
   const beforeDictation = () => {
     collapsedInput.expand();
     // One note under the composer at a time: the last attempt's.

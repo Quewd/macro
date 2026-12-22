@@ -10,6 +10,7 @@ import {
   changingModel,
   hasPendingStop,
   isControlMessage,
+  isModelControlMessage,
   lastTurnMessage,
 } from './control-message';
 
@@ -130,5 +131,38 @@ describe('hasPendingStop', () => {
     expect(hasPendingStop([prompt(1), stop(2, false)])).toBe(false);
     expect(hasPendingStop([{ ...prompt(1), pending: true }])).toBe(false);
     expect(hasPendingStop([modelChange(1, 'pending', true)])).toBe(false);
+  });
+});
+
+describe('isModelControlMessage', () => {
+  it('is a model or model-setting change, which iQ leaves out of its thread', () => {
+    expect(isModelControlMessage(modelChange(1))).toBe(true);
+    expect(
+      isModelControlMessage(
+        message(2, 'user', [
+          {
+            kind: 'control',
+            control: {
+              kind: 'set_config_option',
+              config_id: 'model',
+              value: 'claude-sonnet-5-5',
+            },
+            outcome: { kind: 'accepted' },
+          },
+        ] as FoldedMessage['parts'])
+      )
+    ).toBe(true);
+    expect(
+      isModelControlMessage(
+        message(3, 'user', [
+          {
+            kind: 'control',
+            control: { kind: 'stop' },
+            outcome: { kind: 'accepted' },
+          },
+        ] as FoldedMessage['parts'])
+      )
+    ).toBe(false);
+    expect(isModelControlMessage(prompt(4))).toBe(false);
   });
 });

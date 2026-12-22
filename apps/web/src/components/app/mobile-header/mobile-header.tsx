@@ -1,8 +1,10 @@
+import { t } from '@app/lib/i18n';
 import {
   EntityIcon,
   type EntityIconSelector,
 } from '@core/component/EntityIcon';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { cn } from '@ui';
 import { touchHitSlop } from '@ui/components/Button';
 import {
@@ -157,7 +159,10 @@ function Title(props: {
 /** Use the shell's history-aware Back action and canonical caret. */
 function Back(props: { onBack?: () => void } = {}) {
   return (
-    <MobileHeaderIsland class="size-10 justify-center !px-0">
+    <MobileHeaderIsland
+      data-header-icon=""
+      class="justify-center !px-0"
+    >
       <SplitBackButton onBack={props.onBack} />
     </MobileHeaderIsland>
   );
@@ -169,8 +174,9 @@ function Info() {
   return (
     <Show when={sidePanel?.hasSections()}>
       <MobileHeaderIsland
+        data-header-icon=""
         class={cn(
-          'size-10 justify-center !px-0',
+          'justify-center !px-0',
           sidePanel?.isOpen() && 'text-accent'
         )}
       >
@@ -180,9 +186,56 @@ function Info() {
   );
 }
 
+/**
+ * Names the pane without drawing a title island, for a view whose header
+ * holds only Back and ⋯ (iQ's own thread, which draws iQ itself).
+ */
+function Name(props: { label: string }) {
+  useSplitDisplayName(() => props.label);
+  return null;
+}
+
+/**
+ * "More": opens the view's title menu. The one ⋯ button of a phone header;
+ * renders nothing when the view has no menu.
+ */
+function More() {
+  const panel = useSplitPanelOrThrow();
+  return (
+    <Show when={panel.titleFileMenuTrigger()}>
+      {(trigger) => (
+        <MobileHeaderIsland
+          data-header-icon=""
+          data-header-more=""
+          role="button"
+          tabIndex={0}
+          aria-label={t('qAssistant.moreActions')}
+          aria-haspopup="dialog"
+          class={cn('justify-center !px-0', touchHitSlop)}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            trigger()();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              trigger()();
+            }
+          }}
+        >
+          <DotsThreeIcon class="size-6 shrink-0" />
+        </MobileHeaderIsland>
+      )}
+    </Show>
+  );
+}
+
 export const MobileHeader = Object.assign(MobileHeaderRoot, {
   Title,
+  Name,
   Back,
   Island: MobileHeaderIsland,
   Info,
+  More,
 });

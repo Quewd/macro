@@ -24,6 +24,16 @@ export interface ComposeTaskProps {
   /** Prefill the visible Due Date control when creating from a timeline. */
   initialDueDate?: Date;
   /**
+   * A reminder: a private task for the person making it, which needs its
+   * Delivery time before it can be created (the time it reminds them).
+   */
+  reminder?: boolean;
+  /**
+   * The quewd. page's create sheet, as legacy Quew made it: the brief first
+   * with a title made from it, and only Assign and Delivery time.
+   */
+  legacyCreate?: boolean;
+  /**
    * When provided, replaces the default success behavior (auto-copy link +
    * toast) so the caller can handle the created task however it needs.
    */

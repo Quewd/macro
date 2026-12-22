@@ -55,6 +55,12 @@ import {
 } from 'solid-js';
 import type { VirtualizerHandle } from 'virtua/solid';
 import {
+  quewEmptyText,
+  quewFilterOf,
+  quewScopeOf,
+  showsQuewScope,
+} from '../../core/quew-scope';
+import {
   createTasksListEntryStorage,
   DEFAULT_TASKS_LIST_STATE,
   type TasksListStateSnapshot,
@@ -64,6 +70,7 @@ import {
   type TasksListActivationMetadata,
   useTasksView,
 } from '../../tasks-view-context';
+import { useChooseQuewScope, useQuewCounts } from '../QuewScopeBar';
 import { createMinuteClock } from './QuewCardParts';
 import { TaskGroupHeader } from './TaskGroupHeader';
 import { TaskListContinuationRow } from './TaskListContinuationRow';
@@ -96,6 +103,11 @@ export type TaskListProps = {
   referencePropertyIds?: readonly string[];
   /** Pinned above the rows, such as the main Tasks list's tutorial row. */
   listStart?: JSX.Element;
+  /**
+   * Above everything in every state (rows, loading, empty), scrolling with
+   * the rows under the phone's floating header: legacy Quew's tabs.
+   */
+  top?: JSX.Element;
   /** Compose rows in a host page without introducing a nested scroller. */
   scrollContainer?: HTMLDivElement;
   scrollStart?: number;
@@ -126,6 +138,35 @@ export function TaskList(props: TaskListProps) {
     filterByTag,
     filterByAssignee,
   } = useTasksView();
+  const chooseQuewScope = useChooseQuewScope();
+  const quewCounts = useQuewCounts();
+  // The quewd. card list reads legacy's empty text for its tab or filter.
+  const quewEmpty = () =>
+    props.cards && showsQuewScope(state)
+      ? {
+          scope: quewScopeOf(state.facets),
+          filter: quewFilterOf(state.facets, state.dueDate),
+        }
+      : undefined;
+  // Legacy's QuewPastPointer: an empty Active points at Past only when Past
+  // has something in it.
+  const pointsAtPast = () =>
+    quewEmpty()?.scope === 'active' &&
+    quewEmpty()?.filter === 'all' &&
+    (quewCounts.past() ?? 0) > 0;
+  // Content of the loading, error and empty states sits under the top
+  // content, which already took the phone header's inset.
+  const topRow = () => (
+    <Show when={props.top !== undefined}>
+      <GridContentRow>
+        <div class="touch:pt-(--mobile-content-inset-top)">{props.top}</div>
+      </GridContentRow>
+    </Show>
+  );
+  const stateInset = () =>
+    props.top !== undefined
+      ? { '--mobile-content-inset-top': '0px' }
+      : undefined;
   // The card ring marks the list cursor the person put there: the card they
   // clicked or moved to with the keyboard. Hovering another card takes it
   // off, so it never stays behind on a card nobody chose.
@@ -521,6 +562,7 @@ export function TaskList(props: TaskListProps) {
             >
               <Switch>
                 <Match when={!forceEmptyState() && source.isLoading()}>
+                  {topRow()}
                   <GridContentRow>
                     <Show
                       when={props.loadingContent !== undefined}
@@ -536,6 +578,7 @@ export function TaskList(props: TaskListProps) {
                 </Match>
 
                 <Match when={!forceEmptyState() && source.error()}>
+                  {topRow()}
                   <GridContentRow>
                     <Show
                       when={props.errorContent !== undefined}
@@ -560,8 +603,12 @@ export function TaskList(props: TaskListProps) {
                 </Match>
 
                 <Match when={forceEmptyState() || visibleRows().length === 0}>
+                  {topRow()}
                   <GridContentRow>
-                    <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted">
+                    <div
+                      class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted"
+                      style={stateInset()}
+                    >
                       <Show
                         when={props.emptyContent !== undefined}
                         fallback={
@@ -572,12 +619,25 @@ export function TaskList(props: TaskListProps) {
                             title={
                               state.search.trim()
                                 ? t('viewMenus.noTaskSearchResults')
-                                : t('tasks.emptyTitle')
+                                : quewEmpty()
+                                  ? quewEmptyText(quewEmpty()!)
+                                  : t('tasks.emptyTitle')
                             }
                             description={
                               state.search.trim()
                                 ? t('viewMenus.emptyTaskSearch')
-                                : t('tasks.emptyDescription')
+                                : quewEmpty()
+                                  ? undefined
+                                  : t('tasks.emptyDescription')
+                            }
+                            secondaryAction={
+                              !state.search.trim() && pointsAtPast()
+                                ? {
+                                    // Legacy: an empty Active tab points at Past.
+                                    label: t('tasks.quewOpenPast'),
+                                    onClick: () => chooseQuewScope('past'),
+                                  }
+                                : undefined
                             }
                             class={
                               props.scrollContainer
@@ -632,6 +692,9 @@ export function TaskList(props: TaskListProps) {
                             columns={columns()}
                             onTimestampWidthChange={setTimestampHeaderWidth}
                           />
+                        </Show>
+                        <Show when={props.top !== undefined}>
+                          <GridContentRow>{props.top}</GridContentRow>
                         </Show>
                         <Show when={props.listStart !== undefined}>
                           <GridContentRow>{props.listStart}</GridContentRow>

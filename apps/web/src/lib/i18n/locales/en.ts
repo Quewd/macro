@@ -10,6 +10,7 @@ import agentRequests from './en/agent-requests';
 import agentScreen from './en/agent-screen';
 import agentSetup from './en/agent-setup';
 import agentWork from './en/agent-work';
+import aiConsent from './en/ai-consent';
 import aiUsage from './en/ai-usage';
 import appearance from './en/appearance';
 import bookingPage from './en/booking-page';
@@ -24,6 +25,7 @@ import channelSections from './en/channel-sections';
 import commandMenu from './en/command-menu';
 import commands from './en/commands';
 import common from './en/common';
+import composerTools from './en/composer-tools';
 import computers from './en/computers';
 import conversationSections from './en/conversation-sections';
 import create from './en/create';
@@ -101,6 +103,7 @@ export default {
   bookingPage,
   browserTab,
   agentControls,
+  aiConsent,
   aiUsage,
   agentMerge,
   agentNavigation,
@@ -122,6 +125,7 @@ export default {
   crmRecord,
   commands,
   common,
+  composerTools,
   computers,
   create,
   crm,

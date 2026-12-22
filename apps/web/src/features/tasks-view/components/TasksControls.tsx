@@ -21,10 +21,11 @@ import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import GroupIcon from '@icon/system/regular/stack.svg';
+import UsersIcon from '@icon/system/regular/users.svg';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
 import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
-import { CalendarIcon, CheckIcon, SortIcon } from '@ui/icons';
+import { CalendarIcon, CheckIcon, SearchIcon, SortIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { taskGroupOptions, taskSortOptions } from '../constants';
 import { TASK_BOARD_GROUP_OPTIONS } from '../core/task-board';
@@ -32,6 +33,7 @@ import { useTaskFilters } from '../filters/use-task-filters';
 import { useTasksView } from '../tasks-view-context';
 import { TASKS_TOUR } from '../tour';
 import type { TaskGroupBy, TaskSortId, TasksViewState } from '../types';
+import { QuewFilterMenu } from './QuewFilterMenu';
 import { TasksFilterDrawer } from './TasksFilterDrawer';
 import { TaskDueDateRangeDialog } from './task-due-date-range-dialog';
 
@@ -363,7 +365,13 @@ function TaskViewOptionsDropdown(props: {
  * Filter, the layout, then Sort and Group. Filter drops its own menu from the
  * same sliders button. No New and no Search: the side panel has them.
  */
-export function TasksControlsMenu() {
+export function TasksControlsMenu(props: {
+  /**
+   * On legacy Quew's list: V2's whose / project / time / due / client menu
+   * and the search field open from here instead of the title row.
+   */
+  quew?: { search: () => void };
+}) {
   const startDates = useStartDateEnabled();
   const panel = useSplitPanelOrThrow();
   const { state, setPrimarySort, setState, ganttEnabled } = useTasksView();
@@ -478,6 +486,32 @@ export function TasksControlsMenu() {
           onOpen: () => setFilterOpen(true),
         }}
         choices={choices()}
+        linked={
+          props.quew
+            ? [
+                {
+                  label: t('viewMenus.quewFilter'),
+                  icon: () => (
+                    <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
+                  ),
+                  control: <QuewFilterMenu chip={false} />,
+                },
+              ]
+            : undefined
+        }
+        actions={
+          props.quew
+            ? [
+                {
+                  label: t('viewMenus.quewSearch'),
+                  icon: () => (
+                    <SearchIcon class="size-4 shrink-0" aria-hidden="true" />
+                  ),
+                  run: props.quew.search,
+                },
+              ]
+            : undefined
+        }
       />
       <span class="relative">
         <ListFilterDropdown

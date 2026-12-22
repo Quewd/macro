@@ -1,4 +1,3 @@
-import { isPlatform } from '@core/util/platform';
 import { type JSX, Show } from 'solid-js';
 import { YapButton } from '../../dictation/components/yap-button';
 import type { DictationController } from '../../dictation/core/types';
@@ -22,8 +21,7 @@ export function DefaultActions(props: {
   showVoiceMemo: boolean;
 }) {
   const input = useInput();
-  // The iOS keyboard dictates on its own; the microphone records memos.
-  const showDictation = () => props.showDictation && !isPlatform('ios');
+  const showDictation = () => props.showDictation;
   // Codex's end button: Yap's wave while the draft is empty, Send once it isn't.
   const sendSlot = () =>
     composerSendSlot({

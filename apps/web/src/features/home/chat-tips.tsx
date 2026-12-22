@@ -3,6 +3,7 @@ import { openAgentsPage } from '@app/features/agents-view/primitives/open-page';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import AtIcon from '@icon/system/regular/at.svg';
 import BookOpenIcon from '@icon/system/regular/book-open.svg';
@@ -49,16 +50,19 @@ export function ChatTipsSection() {
           title="@mention anything"
           desc="Attach files, documents, emails & more as context for the AI"
         />
-        <SetupRow
-          icon={<PaperPlaneTiltIcon class="size-4" />}
-          title="Send in the background"
-          desc={
-            <>
-              Press <Hotkey shortcut="meta+enter" theme="subtle" /> to send and
-              get notified when the AI responds
-            </>
-          }
-        />
+        {/* Only a keyboard shortcut sends in the background; a phone has none. */}
+        <Show when={!isTouchDevice()}>
+          <SetupRow
+            icon={<PaperPlaneTiltIcon class="size-4" />}
+            title="Send in the background"
+            desc={
+              <>
+                Press <Hotkey shortcut="meta+enter" theme="subtle" /> to send
+                and get notified when the AI responds
+              </>
+            }
+          />
+        </Show>
         <SetupRow
           icon={<PlugsConnectedIcon class="size-4" />}
           title="Connect your tools"

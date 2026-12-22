@@ -30,6 +30,19 @@ const BOTTOM_FALLOFF = `${MOBILE_EDGE_FADE_FALLOFF}px`;
 
 const TOP_FADE_BACKGROUND = mobileEdgeFade('top');
 
+/**
+ * The top fade as ChatGPT draws it, measured from Eric's screenshots
+ * (2026-12-21): what scrolls under the header stays visible, blurs more the
+ * higher it goes and is shaded only lightly. Never a solid cover.
+ */
+const TOP_SHADE =
+  'linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 45%, transparent), color-mix(in oklch, var(--color-surface) 38%, transparent) 55%, transparent)';
+const TOP_BLURS = [
+  { blur: 1.5, solid: 76, end: 97 },
+  { blur: 3, solid: 62, end: 82 },
+  { blur: 5, solid: 30, end: 62 },
+];
+
 type SafeColumn = { left: number; width: number };
 
 type ColumnPlacement = { top: number; height: number; sides: SafeColumn[] };
@@ -47,14 +60,27 @@ export function MobileTopEdgeFade() {
             // No top chrome or safe area means nothing to dissolve under:
             // the falloff shrinks to 0 with the inset.
             height: `calc(var(--mobile-content-inset-top, 0px) + min(var(--mobile-content-inset-top, 0px) * 100, ${TOP_FALLOFF}))`,
-            background: TOP_FADE_BACKGROUND,
+            background: TOP_SHADE,
           }}
         >
           {/* Content blurs away under the header's buttons, which sit above. */}
-          <div
-            data-mobile-top-edge-blur=""
-            class="absolute inset-0 backdrop-blur-[8px] [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
-          />
+          <For each={TOP_BLURS}>
+            {(layer) => {
+              const mask = `linear-gradient(to bottom, black ${layer.solid}%, transparent ${layer.end}%)`;
+              return (
+                <div
+                  data-mobile-top-edge-blur=""
+                  class="absolute inset-0"
+                  style={{
+                    'backdrop-filter': `blur(${layer.blur}px)`,
+                    '-webkit-backdrop-filter': `blur(${layer.blur}px)`,
+                    'mask-image': mask,
+                    '-webkit-mask-image': mask,
+                  }}
+                />
+              );
+            }}
+          </For>
         </div>
         <SafeAreaColumnFades fade={fade} />
       </Layer>

@@ -48,6 +48,7 @@ import {
   StaticRenderNodeTypes,
   type TagMentionNode,
   type ThemeMentionNode,
+  type ToolMentionNode,
   type UnknownMentionNode,
   type UserMentionNode,
   type VideoNode,
@@ -84,6 +85,7 @@ import { Dynamic } from 'solid-js/web';
 import { replaceCitations } from '../../citationsUtils';
 import { MarkdownHostContext } from '../../context/MarkdownHostContext';
 import '../../styles.css';
+import { ToolChip as ToolChipDecorator } from '@app/features/composer-tools/components/ToolChip';
 import type { BlockName } from '@core/block';
 import {
   ENABLE_STATIC_DOCUMENT_CARDS,
@@ -497,6 +499,20 @@ const ConnectApp: TypedRenderableEntity<ConnectAppNode> = {
     <span>
       {ConnectAppDecorator({
         ...props.node.exportComponentProps(),
+        key: props.node.getKey(),
+        theme: props.theme,
+      })}
+    </span>
+  ),
+};
+
+const ToolMention: TypedRenderableEntity<ToolMentionNode> = {
+  guard: (node: LexicalNode): node is ToolMentionNode =>
+    node.__type === 'tool-mention',
+  render: (props) => (
+    <span>
+      {ToolChipDecorator({
+        ...props.node.getInfo(),
         key: props.node.getKey(),
         theme: props.theme,
       })}
@@ -1146,6 +1162,7 @@ const InlineEntities: RenderableEntity[] = [
   eraseRenderableEntity(ThemeMention),
   eraseRenderableEntity(TagMention),
   eraseRenderableEntity(ConnectApp),
+  eraseRenderableEntity(ToolMention),
   eraseRenderableEntity(AccountManagerRequest),
   eraseRenderableEntity(DatabaseQuery),
   eraseRenderableEntity(UnknownMention),

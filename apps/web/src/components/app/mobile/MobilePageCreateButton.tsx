@@ -5,12 +5,14 @@ import {
   useCreateMenuBlocks,
 } from '@app/features/command/Launcher';
 import { openCreateCompanyModal } from '@app/features/crm/creation-adapter';
+import { TASK_REMINDERS_NOTIFY } from '@app/features/task-composer/core/reminders';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
+import BellIcon from '@icon/system/regular/bell.svg';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
 import {
   CalendarIcon,
@@ -23,6 +25,7 @@ import {
   TaskIcon,
 } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
+import { useSplitLayout } from '../split-layout/layout';
 import { MobileCreateButton } from './MobileCreateButton';
 import {
   MobileCreateMenu,
@@ -70,6 +73,7 @@ export function MobilePageCreateButton() {
   const createBlocks = useCreateMenuBlocks();
   const openEventComposer = useOpenEventComposer();
   const openCreateMenu = () => setCreateMenuOpen(true);
+  const layout = useSplitLayout();
 
   const actionForView = (
     view: MobileNavViewId | undefined
@@ -136,6 +140,49 @@ export function MobilePageCreateButton() {
     ];
   };
   const viewAction = () => actionForView(foregroundView());
+  // The quewd. page's New: a task in legacy's create sheet, or a reminder
+  // (a private task timed for its maker).
+  const tasksActions = (): MobileCreateMenuItem[] => {
+    const task = viewAction();
+    return [
+      ...(task
+        ? [
+            {
+              ...task,
+              label: t('create.taskLabel'),
+              icon: TaskIcon,
+              onSelect: () =>
+                layout.popoverSplit({
+                  type: 'component',
+                  id: 'task-compose',
+                  params: { legacyCreate: true },
+                }),
+            },
+          ]
+        : []),
+      ...(TASK_REMINDERS_NOTIFY
+        ? [
+            {
+              label: t('create.reminderLabel'),
+              icon: BellIcon,
+              raiseKeyboard: () =>
+                triggerFocusNewElement(NEW_TASK_TITLE_SELECTOR, {
+                  touchOnly: true,
+                }),
+              onSelect: () =>
+                layout.popoverSplit({
+                  type: 'component',
+                  id: 'task-compose',
+                  params: {
+                    reminder: true,
+                    composerContext: { key: 'reminder' },
+                  },
+                }),
+            },
+          ]
+        : []),
+    ];
+  };
   // The desktop Chat menu's two entries: a new message, a new channel.
   const channelsActions = (): MobileCreateMenuItem[] => {
     const message = viewAction();
@@ -154,7 +201,8 @@ export function MobilePageCreateButton() {
     pageCreateControl(
       foregroundView(),
       viewAction() !== undefined,
-      isNotifications()
+      isNotifications(),
+      TASK_REMINDERS_NOTIFY
     );
   // The quewd. page holds tasks, orders and reminders: its button reads
   // "New", not the kind of item. Home's quick menu keeps "Task".
@@ -175,6 +223,9 @@ export function MobilePageCreateButton() {
         <Match when={control() === 'menu' && foregroundView() === 'channels'}>
           <MobileCreateMenu items={channelsActions()} />
         </Match>
+        <Match when={control() === 'menu' && foregroundView() === 'tasks'}>
+          <MobileCreateMenu items={tasksActions()} label={t('tasks.newItem')} />
+        </Match>
         <Match when={control() === 'menu' && foregroundView() === 'calendar'}>
           <MobileCreateMenu items={calendarActions()} />
         </Match>
@@ -183,7 +234,12 @@ export function MobilePageCreateButton() {
             <MobileCreateButton
               ariaLabel={actionAriaLabel(action())}
               label={buttonLabel(action())}
-              onClick={() => action().onSelect()}
+              onClick={() =>
+                // The quewd. page's New opens legacy's create sheet.
+                foregroundView() === 'tasks'
+                  ? tasksActions()[0]?.onSelect()
+                  : action().onSelect()
+              }
             />
           )}
         </Match>

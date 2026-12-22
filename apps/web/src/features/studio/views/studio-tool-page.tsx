@@ -1,9 +1,11 @@
 import { t } from '@app/lib/i18n';
 import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
+import { MobileHeader } from '@components/app/mobile-header/mobile-header';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { toast } from '@core/component/Toast/Toast';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadImage } from '@core/util/imageActions';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
@@ -14,6 +16,11 @@ import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { Composer } from '../components/composer';
 import { GenerationViewer } from '../components/generation-viewer';
 import { HistoryGrid } from '../components/history-grid';
+import {
+  STUDIO_MENU_ICONS,
+  StudioMenu,
+  type StudioMenuItem,
+} from '../components/studio-menu';
 import { ToolMediaIcon, toolLabel } from '../components/tool-card';
 import {
   type GenerateFailure,
@@ -25,10 +32,12 @@ import {
   isToolReady,
   type StudioAspect,
   type StudioToolId,
+  studioLanding,
   studioTool,
 } from '../core/tools';
 import { createSaveToAssets } from '../primitives/save-to-assets';
 import {
+  useAssetsFolder,
   useGenerateImage,
   useHistory,
   useRecordImage,
@@ -76,6 +85,32 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
   const record = useRecordImage();
   const remove = useRemoveGeneration();
   const assets = createSaveToAssets();
+  const folder = useAssetsFolder();
+  // "All tools" only when there is a hub: with one working tool, Studio is it.
+  const hasHub = () => studioLanding().kind === 'hub';
+  const menuItems = (): StudioMenuItem[] => [
+    ...(folder.data
+      ? [
+          {
+            id: 'folder',
+            label: t('studio.openFolder'),
+            icon: STUDIO_MENU_ICONS.folder,
+            action: () =>
+              layout.openWithSplit({ type: 'project', id: folder.data ?? '' }),
+          },
+        ]
+      : []),
+    ...(hasHub()
+      ? [
+          {
+            id: 'tools',
+            label: t('studio.allTools'),
+            icon: STUDIO_MENU_ICONS.tools,
+            action: () => layout.openWithSplit(studioContent()),
+          },
+        ]
+      : []),
+  ];
 
   const [prompt, setPrompt] = createSignal('');
   const [aspect, setAspect] = createSignal<StudioAspect>(
@@ -158,6 +193,15 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
   const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
   return (
     <SplitPanel.Root>
+      <Show when={isTouchDevice()}>
+        <MobileHeader trailing={<MobileHeader.More />}>
+          <MobileHeader.Title
+            label={toolLabel(tool())}
+            icon={<ToolMediaIcon tool={tool()} class="size-4 text-accent" />}
+          />
+        </MobileHeader>
+        <StudioMenu items={menuItems()} />
+      </Show>
       <SplitPanel.Body>
         <PullToRefresh
           scrollContainer={pullTarget}
@@ -169,24 +213,27 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
           data-testid="studio-tool-page"
           data-tool={props.tool}
         >
-          <header class="flex items-center gap-3 px-4 py-3">
+          {/* On a phone the shared header (Back, title, ⋯) names the tool. */}
+          <header class="flex items-center gap-3 px-4 py-3 touch:hidden">
             <span class="flex size-8 items-center justify-center rounded-lg bg-accent/12 text-accent">
               <ToolMediaIcon tool={tool()} class="size-4" />
             </span>
             <h1 class="font-semibold text-ink text-lg">{toolLabel(tool())}</h1>
             <span class="text-ink-muted text-sm">· {t('studio.history')}</span>
-            <div class="ml-auto">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => layout.openWithSplit(studioContent())}
-                data-testid="studio-all-tools"
-              >
-                {t('studio.allTools')}
-              </Button>
-            </div>
+            <Show when={hasHub()}>
+              <div class="ml-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => layout.openWithSplit(studioContent())}
+                  data-testid="studio-all-tools"
+                >
+                  {t('studio.allTools')}
+                </Button>
+              </div>
+            </Show>
           </header>
-          <div class="flex-1 pb-64">
+          <div class="flex-1 pb-4">
             <Switch>
               <Match when={history.isPending}>
                 <div class="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-5">

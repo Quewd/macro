@@ -9,6 +9,7 @@ import { CalendarIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { isProjectTab } from '../core/task-navigation';
 import { useTasksView } from '../tasks-view-context';
+import { useShowsQuewScope } from './QuewScopeBar';
 import { TasksFilterDrawer } from './TasksFilterDrawer';
 
 /**
@@ -23,6 +24,8 @@ export function TasksMobileControls(props: {
   let focusSearch: (() => void) | undefined;
   // The open search field takes the row, so the title steps aside.
   const [searchOpen, setSearchOpen] = createSignal(false);
+  // Legacy Quew's row keeps no search button: the filter sheet opens it.
+  const quewScope = useShowsQuewScope();
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
     enabled: panel.isPanelActive,
@@ -77,13 +80,16 @@ export function TasksMobileControls(props: {
             label="Search tasks"
             value={state.search}
             onValueChange={(search) => setState('search', search)}
+            hideTrigger={quewScope()}
             onOpenChange={setSearchOpen}
             focusResults={props.focusSearchResults}
             registerFocus={(focus) => {
               focusSearch = focus;
             }}
           />
-          <TasksFilterDrawer />
+          <TasksFilterDrawer
+            onSearch={quewScope() ? () => focusSearch?.() : undefined}
+          />
         </div>
       </Show>
     </div>

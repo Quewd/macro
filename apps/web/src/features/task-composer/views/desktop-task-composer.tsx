@@ -23,8 +23,20 @@ export function DesktopTaskComposer(props: {
       </EntityComposer.Header>
       <TaskComposerParts.Recovery />
       <EntityComposer.Main inert={props.composer.isSavingTemplate()}>
-        <TaskComposerParts.Title />
-        <TaskComposerParts.Body />
+        {/* Legacy create (the quewd. page): the brief first; its title is
+            made from it and stays editable below. */}
+        <Show
+          when={props.composer.isLegacyCreate()}
+          fallback={
+            <>
+              <TaskComposerParts.Title />
+              <TaskComposerParts.Body />
+            </>
+          }
+        >
+          <TaskComposerParts.Body />
+          <TaskComposerParts.Title />
+        </Show>
         <Show when={!props.composer.isTemplateMode()}>
           <div class="shrink-0 flex items-center py-2">
             <TaskComposerParts.Attach />

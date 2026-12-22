@@ -25,6 +25,7 @@ export default {
   lookFloaterComic: 'Comic',
   close: 'Close',
   moreActions: 'More',
+  // iQ's menu: the model a person chose for iQ, or their own provider's
   openInNewWindow: 'Open in new window',
   pause: 'Pause',
   pauseFailed: 'iQ couldn’t be paused',

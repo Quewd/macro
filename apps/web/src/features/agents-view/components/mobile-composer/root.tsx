@@ -63,7 +63,7 @@ export function MobileComposerRoot(props: MobileComposerRootProps) {
               ref={props.onLayoutRef}
               data-composer-collapsed={props.collapsed || undefined}
               data-phone-composer="true"
-              class="group/composer flex min-w-0 flex-col gap-1 px-1.5 pt-2 pb-1.5"
+              class="group/composer flex min-w-0 flex-col gap-1 px-3 pt-2 pb-3"
             >
               {props.children}
             </div>

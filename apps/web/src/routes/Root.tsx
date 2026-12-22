@@ -2,6 +2,7 @@ import { ROUTER_BASE } from '@app/constants/routerBase';
 import { usePendingInviteRedemption } from '@app/features/gtm-invite/usePendingInviteRedemption';
 import { GlobalShareInboxConflictDialog } from '@app/features/inbox/ShareInboxConflictDialog';
 import { MeetingSessionProvider } from '@app/features/meetings/meeting-session-provider';
+import { quewdViewer } from '@app/features/quewd-data/viewer-state';
 import { useRecordSuggestionsActivity } from '@app/features/suggestions/queries/use-record-suggestions-activity';
 import { YapMenu } from '@app/features/yap/components/yap-menu';
 import {
@@ -33,6 +34,7 @@ import { IpadUnsupportedDialog } from '@core/mobile/IpadUnsupportedDialog';
 import { formatTabTitle, tabTitleSignal } from '@core/signal/tabTitle';
 import { setCookie } from '@core/util/cookies';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { lazyNamed } from '@core/util/lazyNamed';
 import { licenseChannel } from '@core/util/licenseUpdateBroadcastChannel';
 import { isTauri } from '@core/util/platform';
 import { transformShortIdInUrlPathname } from '@core/util/url';
@@ -59,11 +61,31 @@ import {
   systemThemeEffect,
 } from '@theme/utils/themeUtils';
 import { detect } from 'detect-browser';
-import { createEffect, type JSX, on, onCleanup, onMount } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createRoot,
+  type JSX,
+  on,
+  onCleanup,
+  onMount,
+  Show,
+  Suspense,
+} from 'solid-js';
 import { perfMark } from '../observability/perf-marks';
 import { AppRouterView } from './app-router-view';
 
 import { useSyncLoginCookie } from './use-sync-login-cookie';
+
+// The media viewer for imported files (Assets, search): loaded on the first
+// open, then kept mounted so closing it animates like any other dialog.
+const QuewdFileViewer = lazyNamed(
+  () => import('@app/features/quewd-data/QuewdFileViewer'),
+  'QuewdFileViewer'
+);
+const quewdViewerUsed = createRoot(() =>
+  createMemo((used: boolean) => used || quewdViewer() !== undefined, false)
+);
 
 const rootPreload: RoutePreloadFunc = async (args) => {
   // Before any await: the desktop link's ad parameters have to be stored
@@ -269,6 +291,11 @@ export function Root() {
                         </MeetingSessionProvider>
                         <ToastRegion />
                         <YapMenu />
+                        <Show when={quewdViewerUsed()}>
+                          <Suspense>
+                            <QuewdFileViewer />
+                          </Suspense>
+                        </Show>
                       </QuickAccessProvider>
                     </CallProvider>
                   </ChannelDirectoryProvider>

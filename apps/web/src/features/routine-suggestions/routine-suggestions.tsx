@@ -12,7 +12,10 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useHasPaidAccess } from '@core/auth/license';
 import { defaultModelForPlan } from '@core/component/AI/constant';
 import { toast } from '@core/component/Toast/Toast';
-import { enableRoutineStarterTemplates } from '@core/constant/featureFlags';
+import {
+  enableRoutineStarterTemplates,
+  enableRoutineSuggestionSidebarCards,
+} from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
@@ -227,8 +230,9 @@ export function SidebarRoutineSuggestions(props: {
   class?: string;
 }) {
   const enabled = useRoutineSuggestionsEnabled();
+  const cards = useFeatureFlag(enableRoutineSuggestionSidebarCards);
   return (
-    <Show when={enabled() && !isTouchDevice()}>
+    <Show when={enabled() && cards().enabled && !isTouchDevice()}>
       <SidebarCard surface={props.surface} class={props.class} />
     </Show>
   );

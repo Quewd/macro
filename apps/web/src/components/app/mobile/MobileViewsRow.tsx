@@ -33,11 +33,12 @@ export function MobileViewsRow(props: { session: MobileSearchSession }) {
   return (
     <header
       aria-label="Search filters"
-      class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex pt-[calc(var(--safe-top,0px)+0.5rem)]"
+      data-mobile-header-bar=""
+      class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex pt-(--safe-top)"
     >
       {/* The phone website reaches its menu from here; search has no bar. */}
       <Show when={isMobileWeb()}>
-        <div class="flex shrink-0 pl-(--mobile-chrome-gutter)">
+        <div class="flex shrink-0 pl-(--mobile-header-edge)">
           <MobileWebMenuButton />
         </div>
       </Show>

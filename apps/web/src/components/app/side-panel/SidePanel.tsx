@@ -661,8 +661,9 @@ function SidePanelHeaderToggle(props: { size?: 'sm' | 'md' }) {
         <SplitHeaderRight>
           <div class="order-last flex items-center">
             <HeaderIsland
+              data-header-icon=""
               class={cn(
-                'size-10 justify-center !px-0',
+                'justify-center !px-0',
                 ctx.isOpen() && 'text-accent'
               )}
             >

@@ -70,6 +70,7 @@ const dueDateSchema = z.union([
       type: z.enum([
         ...TASK_DUE_DATE_BUCKETS.map((bucket) => bucket.id),
         'has_due_date',
+        'late',
       ]),
     })
     .strict(),

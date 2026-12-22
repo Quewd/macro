@@ -42,6 +42,10 @@ export function TextPart(props: {
       classList={{
         '[&_[data-mention]]:text-accent': props.accentMentions,
         'text-[16px] leading-7': props.reply,
+        // On a phone iQ answers in bubbles, as ChatGPT's Atlas does (Eric
+        // 2026-12-21); other chats keep plain full-width replies.
+        'touch:in-data-fades-at-top:w-fit touch:in-data-fades-at-top:max-w-[86%] touch:in-data-fades-at-top:rounded-[22px] touch:in-data-fades-at-top:bg-ink/8 touch:in-data-fades-at-top:px-4 touch:in-data-fades-at-top:py-2.5 touch:in-data-fades-at-top:leading-[23px]':
+          props.reply,
         'text-base': !props.reply,
       }}
     >

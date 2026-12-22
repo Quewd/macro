@@ -191,13 +191,7 @@ function orb(host: HTMLElement, live: Live) {
       cx = c.width / 2,
       cy = c.height / 2;
     x.clearRect(0, 0, c.width, c.height);
-    const g = x.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 1.6);
-    g.addColorStop(0, `rgba(25,194,255,${0.25 + 0.2 * lv})`);
-    g.addColorStop(1, 'rgba(25,194,255,0)');
-    x.fillStyle = g;
-    x.beginPath();
-    x.arc(cx, cy, R * 1.6, 0, 7);
-    x.fill();
+    // No halo: iQ stands on the page with nothing behind it.
     x.save();
     x.beginPath();
     x.arc(cx, cy, R, 0, 7);
@@ -355,13 +349,7 @@ function sand(h: HTMLElement, live: Live) {
     });
   }
   cv(h, live, (x, t, cx, cy, R, s, st) => {
-    const g = x.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.5);
-    g.addColorStop(0, 'rgba(25,194,255,.18)');
-    g.addColorStop(1, 'rgba(25,194,255,0)');
-    x.fillStyle = g;
-    x.beginPath();
-    x.arc(cx, cy, R * 1.5, 0, 7);
-    x.fill();
+    // No halo: iQ stands on the page with nothing behind it.
     const rot = t * 0.14;
     for (let i = 0; i < n; i++) {
       const p = P[i],
@@ -441,13 +429,7 @@ function liquid(h: HTMLElement, live: Live) {
       }
       x.closePath();
     };
-    const gl = x.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 1.6);
-    gl.addColorStop(0, `rgba(25,194,255,${0.3 + 0.2 * st.lv})`);
-    gl.addColorStop(1, 'rgba(25,194,255,0)');
-    x.fillStyle = gl;
-    x.beginPath();
-    x.arc(cx, cy, R * 1.6, 0, 7);
-    x.fill();
+    // No halo: iQ stands on the page with nothing behind it.
     path();
     const f = x.createRadialGradient(
       cx - R * 0.3,
@@ -541,13 +523,7 @@ function core(h: HTMLElement, live: Live) {
       // A still core goes straight to where it is reaching.
       f.a += live.still ? d : d * Math.min(1, dt * (pa !== null ? 1.6 : 0.7));
     });
-    const g = x.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.6);
-    g.addColorStop(0, `rgba(25,194,255,${0.2 + 0.22 * st.lv})`);
-    g.addColorStop(1, 'rgba(25,194,255,0)');
-    x.fillStyle = g;
-    x.beginPath();
-    x.arc(cx, cy, R * 1.6, 0, 7);
-    x.fill();
+    // No halo: iQ stands on the page with nothing behind it.
     x.save();
     x.beginPath();
     x.arc(cx, cy, R, 0, 7);

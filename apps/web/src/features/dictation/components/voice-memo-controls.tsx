@@ -143,7 +143,10 @@ export function VoiceMemoPanel(props: { memo: VoiceMemoController }) {
               props.memo.volumeHistory().length > 0
             }
           >
-            <VolumeTimeline levels={props.memo.volumeHistory()} />
+            <VolumeTimeline
+              levels={props.memo.volumeHistory()}
+              live={phase() === 'recording'}
+            />
           </Match>
         </Switch>
       </RecordingPanel>

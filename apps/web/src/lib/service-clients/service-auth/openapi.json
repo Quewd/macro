@@ -7684,6 +7684,122 @@
         }
       }
     },
+    "/user/ai-consent": {
+      "get": {
+        "tags": ["user"],
+        "summary": "Whether the caller agreed to share what they submit with AI providers.",
+        "operationId": "get_ai_consent",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConsent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["user"],
+        "summary": "Record that the caller agreed to the AI providers notice of a version.",
+        "operationId": "put_ai_consent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiConsentAgreement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConsent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/get_names": {
       "post": {
         "tags": ["user::post_get_names"],
@@ -9707,6 +9823,34 @@
           "error": {
             "type": "string",
             "description": "Human-readable error description."
+          }
+        }
+      },
+      "AiConsent": {
+        "type": "object",
+        "description": "What an account agreed to: the notice version and when. Both are `None`\nwhen the account never agreed.",
+        "properties": {
+          "acceptedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the account agreed."
+          },
+          "version": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "The notice version agreed to."
+          }
+        }
+      },
+      "AiConsentAgreement": {
+        "type": "object",
+        "description": "The agreement a client records: the notice version the person saw.",
+        "required": ["version"],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The notice version shown when the person agreed."
           }
         }
       },

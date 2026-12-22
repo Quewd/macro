@@ -60,6 +60,8 @@ import {
 import { changeSessionArchiveState } from '@app/features/block-agent/queries/change-session-archive-state';
 import { DesignPicker } from '@app/features/open-design/components/design-picker';
 import {
+  DEFAULT_DESIGN_KIND,
+  DEFAULT_DESIGN_SYSTEM,
   type DesignSelection,
   designForComposerRequest,
 } from '@app/features/open-design/core/catalog';
@@ -1049,6 +1051,15 @@ function AgentsWorkspace(props: AgentsViewProps) {
                                       availabilityLoading={rosterSource.availabilityLoading()}
                                       onStart={startConversation}
                                       onOpenRoster={openRoster}
+                                      onDesign={() =>
+                                        setDesign(
+                                          (current) =>
+                                            current ?? {
+                                              kind: DEFAULT_DESIGN_KIND,
+                                              system: DEFAULT_DESIGN_SYSTEM,
+                                            }
+                                        )
+                                      }
                                       belowComposer={
                                         <Show
                                           when={design()}

@@ -19,6 +19,7 @@ import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
  */
 
 import { isQuewdHarness } from '@app/features/agents-view/core/agent-kind';
+import { composerRuntimeOf } from '@app/features/agents-view/core/local-agent-kinds';
 import { useOptionalChanges } from '@app/features/changes/context/changes-controller';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import {
@@ -26,6 +27,7 @@ import {
   uploadInputAttachments,
 } from '@channel/Input';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -87,6 +89,8 @@ export function AgentComposer(props: {
   input?: Component<AgentInputProps>;
   /** Replaces the default hint, as Q's own thread does. */
   placeholder?: string;
+  /** iQ's own thread: iQ picks its model, so the box has no model picker. */
+  hideModelPicker?: boolean;
   /** Ref-style: how files dropped elsewhere on the chat pane reach the
    *  composer's attachments; `undefined` again when the input unmounts. */
   registerDropFiles?: (drop: ((files: File[]) => void) | undefined) => void;
@@ -249,6 +253,22 @@ export function AgentComposer(props: {
   const sessionModel = (): string | undefined => {
     const model = metadata()?.model ?? undefined;
     return model && shownSessionModel(model, session()?.harness);
+  };
+
+  // Quewd's own agent has every Quewd tool; Claude Code only the web tools of
+  // its own; another agent, or one still loading, none.
+  const composerTools: ComposerToolsConfig = {
+    runtime: () => {
+      const current = session();
+      return current
+        ? composerRuntimeOf({
+            id: current.botId,
+            botId: current.botId,
+            name: bot()?.name,
+            harness: current.harness,
+          })
+        : 'other';
+    },
   };
 
   const runtimeModels = createMemo(() =>
@@ -534,6 +554,7 @@ export function AgentComposer(props: {
         )}
       </For>
       <Input
+        tools={composerTools}
         initialInput={initialInput}
         draft={persistedDraft.draft()}
         onDraftChange={persistedDraft.setDraft}
@@ -585,45 +606,47 @@ export function AgentComposer(props: {
           <div class="flex min-w-0 items-center gap-1">
             {/* On desktop the side panel's footer shows usage. */}
             <Show when={isTouchDevice()}>{usage.meter()}</Show>
-            <div class="min-w-0">
-              <UnifiedModelSelector
-                state={{
-                  model:
-                    changingModel(messages(), metadata()?.model ?? null) ??
-                    sessionModel(),
-                  models: catalog(),
-                  suggestedModels: catalog(),
-                  effort: effort(),
-                  effortValue: changingEffort(),
-                  defaultEffortValue: defaultEffortValue(),
-                  effortDisabled:
-                    changingModel(messages(), metadata()?.model ?? null) !==
-                    undefined,
-                  speeds: speedOption()?.option.options.map(
-                    (option) => option.value
-                  ),
-                  speedValue: speed(),
-                  disabled:
-                    loadFailed() ||
-                    readOnly() ||
-                    pending() ||
-                    configuring() ||
-                    changingEffort() !== undefined,
-                  onModel: chooseModel,
-                  onEffort: (choice) => {
-                    if (
+            <Show when={!props.hideModelPicker}>
+              <div class="min-w-0">
+                <UnifiedModelSelector
+                  state={{
+                    model:
+                      changingModel(messages(), metadata()?.model ?? null) ??
+                      sessionModel(),
+                    models: catalog(),
+                    suggestedModels: catalog(),
+                    effort: effort(),
+                    effortValue: changingEffort(),
+                    defaultEffortValue: defaultEffortValue(),
+                    effortDisabled:
                       changingModel(messages(), metadata()?.model ?? null) !==
-                      undefined
-                    )
-                      return;
-                    const model = sessionModel();
-                    if (model) return chooseModel(model, choice);
-                  },
-                  onSpeed: setPreferredSpeed,
-                  onCloseAutoFocus: restoreInputFocus,
-                }}
-              />
-            </div>
+                      undefined,
+                    speeds: speedOption()?.option.options.map(
+                      (option) => option.value
+                    ),
+                    speedValue: speed(),
+                    disabled:
+                      loadFailed() ||
+                      readOnly() ||
+                      pending() ||
+                      configuring() ||
+                      changingEffort() !== undefined,
+                    onModel: chooseModel,
+                    onEffort: (choice) => {
+                      if (
+                        changingModel(messages(), metadata()?.model ?? null) !==
+                        undefined
+                      )
+                        return;
+                      const model = sessionModel();
+                      if (model) return chooseModel(model, choice);
+                    },
+                    onSpeed: setPreferredSpeed,
+                    onCloseAutoFocus: restoreInputFocus,
+                  }}
+                />
+              </div>
+            </Show>
           </div>
         }
       />

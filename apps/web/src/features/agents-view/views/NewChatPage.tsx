@@ -19,6 +19,7 @@ import {
 } from '@core/component/AI/signal/speed';
 import { chatAttachmentMentionToMarkdown } from '@core/component/AI/util/chatAttachmentMention';
 import { ComposerGreeting } from '@core/component/ComposerGreeting';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { usePaywallState } from '@core/constant/PaywallState';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
@@ -50,6 +51,7 @@ import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
 import { ComposerModeSwitch } from '../components/ComposerModeSwitch';
 import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
+import { composerRuntimeOf } from '../core/local-agent-kinds';
 import { withLockedModels } from '../core/locked-models';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
@@ -129,6 +131,8 @@ export function NewChatPage(props: {
   onStart: (start: StartConversation) => void;
   /** Opens the roster page on the given kind's tab. */
   onOpenRoster: (kind: AgentKind) => void;
+  /** Switch this box into AI Design; lists Design among the tools. */
+  onDesign?: () => void;
   updateSessions?: readonly AgentSessionEntity[];
   onOpenUpdateSession?: (sessionId: string) => void;
   showUpdates?: boolean;
@@ -360,6 +364,13 @@ export function NewChatPage(props: {
       : undefined;
   };
   const coding = () => mode() === 'code';
+  // Auto and Quewd's own agents have every Quewd tool; a paired coding agent
+  // only its own web tools.
+  const composerTools: ComposerToolsConfig = {
+    runtime: () =>
+      auto() || !selected() ? 'quewd' : composerRuntimeOf(selected()),
+    onDesign: props.onDesign && (() => props.onDesign?.()),
+  };
   // Auto holds the send while the backend picks Chat or Code.
   const [choosingMode, setChoosingMode] = createSignal(false);
   const localRuntime = () => selected()?.harness === 'macrod';
@@ -765,6 +776,7 @@ export function NewChatPage(props: {
 
   const composer = () => (
     <ChatComposer
+      tools={composerTools}
       autoFocus={props.autoFocus}
       collapseOnBlur={props.compact}
       phoneLayout={phoneComposer()}

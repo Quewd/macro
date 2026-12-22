@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   delete: vi.fn(),
   create: vi.fn(),
+  imageAvailable: true,
 }));
 const skill = (id: string, name: string, ownerId: string): EntityItem => ({
   kind: 'entity',
@@ -114,6 +115,15 @@ vi.mock('@core/constant/allBlocks', () => ({
 vi.mock('../../../plugins/mentions', () => ({
   INSERT_DOCUMENT_MENTION_COMMAND: { type: 'insert-document' },
   INSERT_PR_MENTION_COMMAND: { type: 'insert-pr' },
+  INSERT_TOOL_MENTION_COMMAND: { type: 'insert-tool' },
+}));
+// The server's image makers: one can run unless a test says otherwise.
+vi.mock(import('@tanstack/solid-query'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  useQuery: (() => ({
+    isSuccess: true,
+    data: mocks.imageAvailable,
+  })) as never,
 }));
 vi.mock('@ui', () => ({
   Surface: (props: ParentProps) => <div>{props.children}</div>,
@@ -122,11 +132,15 @@ vi.mock('@ui', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.imageAvailable = true;
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(cleanup);
 
-function setup(agent = true) {
+function setup(
+  agent = true,
+  composerTools?: Parameters<typeof SkillsMenu>[0]['composerTools']
+) {
   const editor = createEditor();
   const dispatch = vi.spyOn(editor, 'dispatchCommand');
   const menu = createMenuOperations();
@@ -138,6 +152,7 @@ function setup(agent = true) {
       editor={editor}
       menu={menu}
       agentCommands={agent ? commands : undefined}
+      composerTools={composerTools}
     />
   ));
   menu.openMenu();
@@ -264,5 +279,72 @@ describe('skill slash menu', () => {
     expect(screen.queryByText('Pull requests')).toBeNull();
     expect(screen.queryByText('Commands')).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit My skill' })).toBeTruthy();
+  });
+
+  it('lists no AI tools where the box sends to people', () => {
+    setup(false);
+    expect(screen.queryByText('Tools')).toBeNull();
+    expect(document.querySelector('[data-composer-tool]')).toBeNull();
+  });
+
+  it('adds Quewd tools after connections and tags the picked one as a chip', () => {
+    const { dispatch } = setup(true, { runtime: () => 'quewd' });
+    const ids = [...document.querySelectorAll('[data-composer-tool]')].map(
+      (row) => row.getAttribute('data-composer-tool')
+    );
+    expect(ids).toEqual([
+      'GenerateImage',
+      'WebSearch',
+      'WebFetch',
+      'CreateDocument',
+      'ExecuteCode',
+    ]);
+    // Existing groups keep their places: skills, connections, tools, PRs.
+    const labels = [
+      ...document.body.textContent!.matchAll(
+        /Connections|Tools|Pull requests/g
+      ),
+    ].map((m) => m[0]);
+    expect(labels).toEqual(['Connections', 'Tools', 'Pull requests']);
+    fireEvent.click(screen.getByText('Web search'));
+    expect(dispatch).toHaveBeenCalledWith(
+      { type: 'insert-tool' },
+      { id: 'WebSearch', name: 'Web search', kind: 'builtin' }
+    );
+  });
+
+  it('reaches tools from the keyboard between connections and PRs', () => {
+    const { dispatch } = setup(true, { runtime: () => 'quewd' });
+    // 3 skills, 2 connections, then the first tool.
+    for (let i = 0; i < 5; i++)
+      fireEvent.keyDown(document, { key: 'ArrowDown' });
+    fireEvent.keyDown(document, { key: 'Enter' });
+    expect(dispatch).toHaveBeenCalledWith(
+      { type: 'insert-tool' },
+      { id: 'GenerateImage', name: 'Create image', kind: 'builtin' }
+    );
+  });
+
+  it('hides Create image when no image maker can run', () => {
+    mocks.imageAvailable = false;
+    setup(true, { runtime: () => 'quewd' });
+    expect(
+      document.querySelector('[data-composer-tool="GenerateImage"]')
+    ).toBeNull();
+    expect(
+      document.querySelector('[data-composer-tool="WebSearch"]')
+    ).toBeTruthy();
+  });
+
+  it('offers Claude Code only its own web tools, and another agent none', () => {
+    setup(true, { runtime: () => 'claude-code' });
+    expect(
+      [...document.querySelectorAll('[data-composer-tool]')].map((row) =>
+        row.getAttribute('data-composer-tool')
+      )
+    ).toEqual(['WebSearch', 'WebFetch']);
+    cleanup();
+    setup(true, { runtime: () => 'other' });
+    expect(screen.queryByText('Tools')).toBeNull();
   });
 });

@@ -409,7 +409,13 @@ export function runCreateAction(
       createComponent({
         componentId: 'task-compose',
         asPopover: true,
-        params: { composerContext: options.context?.task ?? undefined },
+        params: {
+          composerContext: options.context?.task ?? undefined,
+          // A plain new task opens legacy's create sheet; one made from a
+          // page's context keeps the full composer, so its preset fields
+          // stay in view.
+          ...(options.context?.task ? {} : { legacyCreate: true }),
+        },
       });
       return;
     case 'initiative':

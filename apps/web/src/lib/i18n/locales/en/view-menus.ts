@@ -37,6 +37,7 @@ export default {
   folders: 'Folders',
   myTasks: 'Mine',
   quewFilter: 'Show',
+  quewSearch: 'Search',
   quewTasks: 'Whose',
   quewDue: 'Due',
   quewAnyTime: 'Any time',

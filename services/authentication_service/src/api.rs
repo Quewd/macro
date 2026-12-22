@@ -171,7 +171,13 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
                             state.authorization_state.clone(),
                         ),
                     ),
-                ),
+                )
+                .merge(ai_consent::inbound::axum_router::ai_consent_router(
+                    ai_consent::inbound::axum_router::AiConsentRouterState::new(
+                        state.ai_consent_service.clone(),
+                        state.authorization_state.clone(),
+                    ),
+                )),
         )
         .nest("/link", link::router(state.clone()))
         .nest("/cursor-api-key", cursor_api_key::router())

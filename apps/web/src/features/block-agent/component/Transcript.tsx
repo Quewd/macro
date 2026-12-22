@@ -25,6 +25,7 @@ import { useAgentSession } from '../context/AgentSessionContext';
 import type { AgentMessageTarget } from '../core/search-location';
 import { markTurns, minimapTurns } from '../core/transcript-minimap';
 import { CHAT_COLUMN_CLASS } from '../primitives/chat-column';
+import { isModelControlMessage } from '../state/control-message';
 import { isLiveTurn, liveTurnMessage } from '../state/live-turn';
 import { timelineNotifications } from '../state/session-notifications';
 import { TranscriptMinimap } from '../ui/TranscriptMinimap';
@@ -39,9 +40,11 @@ export function Transcript(props: {
    * scroll up behind it and fade out at the very top.
    */
   topClearance?: number;
+  /** iQ's own thread: it picks its own model, so model changes are not lines. */
+  hideModelLines?: boolean;
 }) {
   const {
-    messages,
+    messages: allMessages,
     metadata,
     quoteSelection,
     refreshSession,
@@ -55,6 +58,10 @@ export function Transcript(props: {
   // message from its own `stop` (see `state/live-turn`). A speculated stop
   // reads as `stopping`, which settles the live message before the log
   // closes it.
+  const messages = () =>
+    props.hideModelLines
+      ? allMessages().filter((message) => !isModelControlMessage(message))
+      : allMessages();
   const working = () => {
     const state = turn();
     return state === 'starting' || state === 'running' || state === 'blocked';
@@ -189,7 +196,7 @@ export function Transcript(props: {
       class={cn(
         'relative flex-1 min-h-0',
         props.topClearance !== undefined &&
-          '[mask-image:linear-gradient(to_bottom,transparent,black_5rem)]'
+          '[mask-image:linear-gradient(to_bottom,transparent,black_5rem)] touch:[mask-image:none]'
       )}
       data-fades-at-top={props.topClearance !== undefined ? '' : undefined}
       ref={setTranscriptEl}

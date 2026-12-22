@@ -13,7 +13,9 @@ import {
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
 import { setPickerOpen } from '@app/features/q-assistant/iq/composer-activity';
 import { IQTop } from '@app/features/q-assistant/iq/IQTop';
-import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
+import {
+  qModelToApply,
+} from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
@@ -50,6 +52,7 @@ import { createMethodRegistration } from '@core/orchestrator';
 import { blockHandleSignal } from '@core/signal/load';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
+import ClockCounterClockwiseIcon from '@icon/system/regular/clock-counter-clockwise.svg';
 import PauseIcon from '@icon/system/regular/pause.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
 import type { NotificationSource } from '@notifications/notification-source';
@@ -102,6 +105,7 @@ import { Transcript } from './Transcript';
  */
 function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
   const { sessionId, turn, issue } = useAgentSession();
+  const sidePanel = useSidePanel();
   const { openSettings } = useSettingsState();
   const { openWithSplit } = useSplitLayout();
   const running = () => {
@@ -146,6 +150,13 @@ function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
         icon: PauseIcon,
         action: () => fireAndForget(pause(), 'q-pause'),
         condition: running,
+      },
+      // On a phone the header's ⋯ holds what its ⓘ opened.
+      {
+        label: () => t('qAssistant.activity'),
+        icon: ClockCounterClockwiseIcon,
+        action: () => sidePanel?.toggle(),
+        condition: () => isTouchDevice() && !!sidePanel?.hasSections(),
       },
     ],
   };
@@ -296,12 +307,15 @@ function AgentBlockContent(props: {
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
   const persistentFloating = () => activityFlag().enabled;
-  // The thread starts below iQ and its name: on a phone iQ sits on the title
+  // The thread starts below iQ: on a phone iQ sits on the title
   // bar's row, so that is the bar plus the part of iQ below it.
   const splitPanel = useSplitPanel();
   const heroClearance = () =>
     isTouchDevice()
-      ? (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER
+      ? Math.max(
+          (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER,
+          Q_HERO_CLEARANCE
+        )
       : Q_HERO_CLEARANCE;
 
   // Nothing loaded and no way forward: the load failed outright, or the
@@ -431,6 +445,7 @@ function AgentBlockContent(props: {
                       <Transcript
                         searchTarget={searchTarget()}
                         topClearance={heroClearance()}
+                        hideModelLines
                       />
                     </QThreadWelcome>
                   </Show>
@@ -472,6 +487,7 @@ function AgentBlockContent(props: {
                         placeholder={
                           qThread() ? t('qAssistant.messageQ') : undefined
                         }
+                        hideModelPicker={qThread()}
                         registerDropFiles={(drop) => {
                           dropFiles = drop;
                         }}

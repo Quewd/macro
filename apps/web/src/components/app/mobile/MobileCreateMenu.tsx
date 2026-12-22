@@ -16,6 +16,7 @@ import {
 import { Dynamic } from 'solid-js/web';
 import { DialogClosesOnNavigation } from './close-on-navigation';
 import { MobileDockIsland } from './MobileDockIsland';
+import { NEW_BUTTON, NEW_BUTTON_WRAP } from './new-button';
 
 export type MobileCreateMenuItem = {
   label: string;
@@ -85,16 +86,16 @@ export function MobileCreateMenu(props: {
   return (
     <Dialog open={open()} onOpenChange={changeOpen} modal>
       <DialogClosesOnNavigation />
-      <MobileDockIsland class="shrink-0">
+      <div class={NEW_BUTTON_WRAP}>
         <Dialog.Trigger
           ref={triggerRef}
           aria-label={label()}
-          class="quewd-glass-blue relative flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium whitespace-nowrap"
+          class={NEW_BUTTON}
         >
           <PlusIcon class="size-5.5 shrink-0" />
           <span>{label()}</span>
         </Dialog.Trigger>
-      </MobileDockIsland>
+      </div>
       <Dialog.Portal>
         <Dialog.Overlay class="mobile-create-menu-overlay fixed inset-0 z-modal scrim-glass" />
         <Layer depth={3}>
@@ -130,12 +131,12 @@ export function MobileCreateMenu(props: {
                       '--create-delay': `${(props.items.length - index() - 1) * 22}ms`,
                     }}
                   >
-                    <MobileDockIsland>
+                    <MobileDockIsland class="rounded-control">
                       <button
                         type="button"
                         disabled={item.disabled}
                         onClick={() => select(item)}
-                        class="flex h-(--mobile-chrome-button-size) items-center gap-3 rounded-full px-5 text-base font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+                        class="flex h-(--mobile-chrome-button-size) items-center gap-3 rounded-control px-5 text-base font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
                       >
                         <Dynamic
                           component={item.icon}
@@ -148,16 +149,16 @@ export function MobileCreateMenu(props: {
                 )}
               </For>
             </div>
-            <MobileDockIsland class="shrink-0">
+            <div class={NEW_BUTTON_WRAP}>
               <Dialog.CloseButton
                 aria-label={t('mobile.closeCreateMenu')}
                 style={{ width: `${position().width}px` }}
-                class="quewd-glass-blue relative flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class={`${NEW_BUTTON} outline-none focus-visible:ring-2 focus-visible:ring-accent`}
               >
                 <PlusIcon class="mobile-create-menu-plus size-5.5 shrink-0" />
                 <span>{label()}</span>
               </Dialog.CloseButton>
-            </MobileDockIsland>
+            </div>
           </Dialog.Content>
         </Layer>
       </Dialog.Portal>

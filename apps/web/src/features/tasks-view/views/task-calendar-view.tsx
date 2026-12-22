@@ -238,7 +238,9 @@ export function TaskCalendarView(props: {
       data-task-calendar={props.period}
       class="flex size-full min-h-0 min-w-0 flex-col touch:pt-(--mobile-content-inset-top)"
     >
-      <div class="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
+      {/* Narrow (phone) toolbars give the title its own first row, so a long
+          month name is never cut off. */}
+      <div class="@container/calendar-toolbar flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
         <div class="flex items-center gap-0.5">
           <Button
             variant="ghost"
@@ -264,7 +266,7 @@ export function TaskCalendarView(props: {
           </Button>
         </div>
         <h2
-          class="min-w-0 flex-1 truncate text-sm font-medium text-ink"
+          class="min-w-0 flex-1 truncate text-sm font-medium text-ink @max-[24rem]/calendar-toolbar:order-first @max-[24rem]/calendar-toolbar:basis-full"
           aria-live="polite"
         >
           {periodTitle(

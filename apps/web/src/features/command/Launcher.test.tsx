@@ -370,6 +370,8 @@ it('lets explicit creation defaults override or suppress the focused preset', ()
   expect(host.popoverSplit).toHaveBeenLastCalledWith({
     type: 'component',
     id: 'task-compose',
-    params: { composerContext: undefined },
+    // A plain new task opens legacy's create sheet; the explicit context
+    // above keeps the full composer.
+    params: { composerContext: undefined, legacyCreate: true },
   });
 });

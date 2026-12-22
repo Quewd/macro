@@ -4,9 +4,8 @@ import '@app/index.css';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
 import type { TaskCalendarPeriod } from '../core/task-calendar';
-import { addDaysToKey } from '../core/task-calendar';
+import { addDaysToKey, taskDueDayKey } from '../core/task-calendar';
 import type { TaskCalendarItem } from '../queries/task-calendar';
-import { taskDueDayKey } from '../core/task-calendar';
 import { TaskCalendarView } from '../views/task-calendar-view';
 
 const query = new URLSearchParams(location.search);
@@ -23,18 +22,40 @@ const stored: {
   closed?: boolean;
   overdue?: boolean;
 }[] = [
-  { id: 'whole-mar-1', title: 'Date only, Mar 1', value: '2026-03-01T00:00:00.000Z' },
+  {
+    id: 'whole-mar-1',
+    title: 'Date only, Mar 1',
+    value: '2026-03-01T00:00:00.000Z',
+  },
   {
     id: 'timed-mar-1',
     title: 'Timed 03:30 UTC Mar 1 (Feb 28 in Los Angeles)',
     value: '2026-03-01T03:30:00.000Z',
     hasTime: true,
   },
-  { id: 'feb-28', title: 'Date only, Feb 28', value: '2026-02-28T00:00:00.000Z' },
-  { id: 'mar-31', title: 'Date only, Mar 31 (month end)', value: '2026-03-31T00:00:00.000Z' },
+  {
+    id: 'feb-28',
+    title: 'Date only, Feb 28',
+    value: '2026-02-28T00:00:00.000Z',
+  },
+  {
+    id: 'mar-31',
+    title: 'Date only, Mar 31 (month end)',
+    value: '2026-03-31T00:00:00.000Z',
+  },
   { id: 'apr-1', title: 'Date only, Apr 1', value: '2026-04-01T00:00:00.000Z' },
-  { id: 'overdue', title: 'Overdue open task', value: '2026-03-03T00:00:00.000Z', overdue: true },
-  { id: 'done', title: 'Completed task', value: '2026-03-04T00:00:00.000Z', closed: true },
+  {
+    id: 'overdue',
+    title: 'Overdue open task',
+    value: '2026-03-03T00:00:00.000Z',
+    overdue: true,
+  },
+  {
+    id: 'done',
+    title: 'Completed task',
+    value: '2026-03-04T00:00:00.000Z',
+    closed: true,
+  },
   ...Array.from({ length: 9 }, (_, index) => ({
     id: `busy-${index}`,
     title: `Busy day task ${index + 1}`,
@@ -42,7 +63,8 @@ const stored: {
   })),
   {
     id: 'a-long-title',
-    title: 'A very long task title that has to be cut short instead of widening its day',
+    title:
+      'A very long task title that has to be cut short instead of widening its day',
     value: '2026-03-12T00:00:00.000Z',
   },
   ...Array.from({ length: 4 }, (_, index) => ({

@@ -68,6 +68,7 @@ const taskDueDateFilterSchema = z.union([
   z.object({
     type: z.enum([
       'overdue',
+      'late',
       'today',
       'tomorrow',
       'next_7_days',

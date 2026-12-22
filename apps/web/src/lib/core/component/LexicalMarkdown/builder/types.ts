@@ -75,6 +75,17 @@ export interface AgentCommandsOptions {
   commands: () => AgentCommandItem[];
 }
 
+/**
+ * The built-in tools an AI message box offers in its `/` menu. Absent
+ * in boxes that talk to people, which therefore list no AI tools.
+ */
+export interface ComposerToolsConfig {
+  /** Which runtime answers: Quewd's own agent, Claude Code, or another. */
+  runtime: () => 'quewd' | 'claude-code' | 'other';
+  /** Switch the box into AI Design; set only where a design can start. */
+  onDesign?: () => void;
+}
+
 /** Intentional extension point — no options yet. */
 export type EmojisOptions = Record<string, never>;
 
@@ -181,6 +192,8 @@ export interface EditorConfig {
    * are disabled.
    */
   agentCommands?: AgentCommandsOptions;
+  /** Tools for the AI; set only in AI message boxes. */
+  composerTools?: ComposerToolsConfig;
   emojis?: EmojisOptions;
   links?: LinksOptions;
   resolveAppLink?: MentionLinkResolver;

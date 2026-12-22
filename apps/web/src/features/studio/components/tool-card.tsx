@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { FileIcon, ImageIcon, VideoFileIcon } from '@ui/icons';
 import { match } from 'ts-pattern';
-import { isToolReady, type StudioTool, TOOL_MESSAGE_KEYS } from '../core/tools';
+import { type StudioTool, TOOL_MESSAGE_KEYS } from '../core/tools';
 
 export function ToolMediaIcon(props: { tool: StudioTool; class?: string }) {
   return match(props.tool.media)
@@ -20,9 +20,8 @@ export const toolBlurb = (tool: StudioTool) =>
 export const toolPlaceholder = (tool: StudioTool) =>
   t(`studio.tool_${TOOL_MESSAGE_KEYS[tool.id]}_placeholder`);
 
-/** One tool on the hub: its name, what it does, and whether it runs here. */
+/** One working tool on the hub: its name and what it does. */
 export function ToolCard(props: { tool: StudioTool; onOpen: () => void }) {
-  const ready = () => isToolReady(props.tool);
   return (
     <button
       type="button"
@@ -33,15 +32,6 @@ export function ToolCard(props: { tool: StudioTool; onOpen: () => void }) {
       <div class="flex items-center justify-between gap-2">
         <span class="flex size-9 items-center justify-center rounded-xl bg-accent/12 text-accent">
           <ToolMediaIcon tool={props.tool} class="size-5" />
-        </span>
-        <span
-          class={
-            ready()
-              ? 'rounded-full bg-accent/15 px-2 py-0.5 font-medium text-accent text-xs'
-              : 'rounded-full border border-edge-muted px-2 py-0.5 text-ink-muted text-xs'
-          }
-        >
-          {ready() ? t('studio.ready') : t('studio.notConnected')}
         </span>
       </div>
       <div class="flex flex-col gap-1">

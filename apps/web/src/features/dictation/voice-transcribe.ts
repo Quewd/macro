@@ -43,6 +43,8 @@ export async function transcribeVoice(
   options: VoiceTranscribeOptions
 ): Promise<{
   text: string;
+  /** The words as heard (dictionary and snippets applied), before any Yap. */
+  original: string;
   processed?: { result: ProcessedTranscript; mode: VoiceMode };
 }> {
   const language = speechLanguage(spokenLanguage(), navigator.language);
@@ -63,7 +65,8 @@ export async function transcribeVoice(
     tone: TONES.some(([id]) => id === tone) ? (tone as YapTone) : undefined,
     translateTo: translateTo() || undefined,
   };
-  if (mode === 'plain' && !style.translateTo) return { text: raw };
+  if (mode === 'plain' && !style.translateTo)
+    return { text: raw, original: raw };
   // Loaded on first use: the model client stays out of the composer's load path.
   const { yapModelCalls } = await import('@app/features/yap/core/models');
   const result = await processTranscript({
@@ -78,5 +81,5 @@ export async function transcribeVoice(
     calls: yapModelCalls,
     signal,
   });
-  return { text: result.text, processed: { result, mode } };
+  return { text: result.text, original: raw, processed: { result, mode } };
 }

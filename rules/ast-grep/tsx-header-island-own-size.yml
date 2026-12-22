@@ -1,0 +1,24 @@
+id: tsx-header-island-own-size
+language: tsx
+severity: error
+message: A phone header island takes its size from the shared header button; give it no height or width of its own.
+note: |-
+  The phone header is one measured row (index.css `--mobile-header-*` and the
+  header button rule): 44px round buttons, 20px from each edge, an 18px glyph.
+  An island that sizes itself drifts from every other page. Mark an icon-only
+  island `data-header-icon`; a count or text island grows sideways on its own.
+  `min-w-0` (letting a text island shrink) is fine. No file is exempt;
+  never add `ignores`.
+files:
+  - apps/web/src/**
+rule:
+  any:
+    - kind: jsx_opening_element
+    - kind: jsx_self_closing_element
+  all:
+    - has:
+        field: name
+        regex: ^(HeaderIsland|MobileHeader\.Island|MobileHeaderIsland)$
+    - has:
+        kind: jsx_attribute
+        regex: '^class=[\s\S]*(^|[\s''"`:])(size|h|w|min-h|min-w)-([1-9]|\[|\()'

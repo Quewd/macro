@@ -1,6 +1,7 @@
 import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
-import { createAiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
+import { useAiConsentGate } from '@app/features/ai-consent/primitives/use-ai-consent-gate';
 import type { AgentInputProps } from '@app/features/block-agent/ui';
+import { DEFAULT_COMPOSER_TOOLS } from '@app/features/composer-tools/core/tools';
 import {
   DictationButton,
   DictationFeedback,
@@ -20,6 +21,7 @@ import { preloadAgentFold } from '@core/agent-fold/client';
 import { createComposerItemDrop } from '@core/component/AI/primitives/create-composer-item-drop';
 import { buildConfig } from '@core/component/LexicalMarkdown/builder/MarkdownConfigBuilder';
 import { MarkdownShell } from '@core/component/LexicalMarkdown/builder/MarkdownShell';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import {
   TYPE_AGENT_COMMAND_SYMBOL_COMMAND,
   TYPE_AT_SYMBOL_COMMAND,
@@ -27,7 +29,6 @@ import {
 } from '@core/component/LexicalMarkdown/plugins';
 import { createComposerLayout } from '@core/component/LexicalMarkdown/utils/create-composer-layout';
 import { toast } from '@core/component/Toast/Toast';
-import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useTouchOutsideToDismissKeyboard } from '@core/mobile/useTouchOutsideToDismissKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -85,6 +86,8 @@ export function ChatComposer(props: {
   /** A person or agent picked from the @ menu, by principal id. */
   onMentionUser?: (userId: string) => void;
   session?: AgentInputProps;
+  /** The AI's tools for a new conversation; a session brings its own. */
+  tools?: ComposerToolsConfig;
   attachments?: InputAttachmentData[];
   onAttachFiles?: (files: File[]) => void;
   onRemoveAttachment?: (attachment: InputAttachmentData) => void;
@@ -214,27 +217,22 @@ export function ChatComposer(props: {
   } else {
     editor.withSkills();
   }
+  editor.withComposerTools(
+    props.session?.tools ?? props.tools ?? DEFAULT_COMPOSER_TOOLS
+  );
 
   // Text, files and recorded speech reach an AI provider only after the
-  // account has agreed once (privacy policy, "AI providers").
-  const userId = useUserId();
-  const aiConsent = createAiConsentGate(() => userId() ?? '');
+  // account has agreed once (privacy policy, "AI providers"). The first time
+  // iQ opens, ask then, so a tap on the mic or Send is never interrupted.
+  const aiConsent = useAiConsentGate();
+  createEffect(() => {
+    if (aiConsent.settled() && !aiConsent.granted() && !props.session?.readOnly)
+      aiConsent.prompt();
+  });
   const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
     consent: aiConsent,
     skills: loadSkillNames,
-    onProcessed: (result) => {
-      if (!result.rewritten) {
-        if (result.fallback) toast.success(t('dictation.yapKeptRaw'));
-        return;
-      }
-      toast.success(
-        t('dictation.yapped', {
-          before: result.wordsBefore,
-          after: result.wordsAfter,
-        })
-      );
-    },
   });
   const itemDrop = createComposerItemDrop({
     editor: () => editor.lexical,
@@ -763,14 +761,15 @@ export function ChatComposer(props: {
             <MobileComposerControls>
               {/* File pickers and portaled menus must survive focus leaving the editor. */}
               <Show when={props.onAttachFiles}>{attachControl()}</Show>
-              <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
+              <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
                 <div class="min-w-0">{props.selector}</div>
                 {/* At rest these live on the pill instead; one copy at a time. */}
                 <Show when={!collapsed()}>{voiceAndSend()}</Show>
               </div>
             </MobileComposerControls>
           </MobileComposerRoot>
-          <DictationPanel dictation={dictation} />
+          {/* The phone pill's own corner: a rounder panel lets it peek out. */}
+          <DictationPanel dictation={dictation} class="rounded-[24px]" />
         </Show>
         <DictationFeedback dictation={dictation} />
         <AiConsentDialog gate={aiConsent} />

@@ -20,6 +20,7 @@ import {
   For,
   on,
   onCleanup,
+  Show,
 } from 'solid-js';
 import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { FLOAT_REGIONS, FloatRegions } from './float-region-state';
@@ -160,17 +161,29 @@ export function FloatRegionHost(props: {
               : 'pb-[max(28px,var(--safe-bottom,0px))]'),
           isPlatform('android') &&
             'pb-[calc(var(--safe-bottom,0px)+var(--mobile-chrome-gutter))]',
-          // Phone website (viewport-fit=cover): clear the home indicator, as
-          // ChatGPT's and Claude's phone sites do. Above the keyboard the
-          // indicator is covered, so the plain gutter is enough.
+          // Phone website (viewport-fit=cover): sit just above the home
+          // indicator bar itself (it ends 13px up), not above its whole safe
+          // area, so the composer is at the bottom (Eric 2026-12-21). Above
+          // the keyboard the indicator is covered and the gutter is enough.
           isMobileWeb() &&
             !virtualKeyboardVisible() &&
             keyboardInset() === 0 &&
-            'pb-[max(var(--mobile-chrome-gutter),var(--safe-bottom,0px))]',
+            'pb-[max(var(--mobile-chrome-gutter),calc(var(--safe-bottom,0px)-14px))]',
           virtualKeyboardVisible() && 'pb-(--mobile-chrome-gutter)',
           hiddenByMenu() && 'invisible'
         )}
       >
+        {/* Messages end at the message box: none show through the strip below
+            it (Eric's iPhone, 2026-12-21). */}
+        <Show when={isMobileWeb() && (size.height ?? 0) > 0}>
+          <Layer depth={0}>
+            <div
+              aria-hidden="true"
+              data-composer-foot=""
+              class="absolute inset-x-0 bottom-0 -z-1 h-[calc(max(var(--mobile-chrome-gutter),var(--safe-bottom,0px)-14px)+1.5rem)] bg-linear-to-t from-surface from-60% to-transparent"
+            />
+          </Layer>
+        </Show>
         <For each={FLOAT_REGIONS}>
           {(region) => (
             <div

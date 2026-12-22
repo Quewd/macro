@@ -72,6 +72,9 @@ use system_status::{
     },
 };
 use tokio_util::task::TaskTracker;
+use ai_consent::{
+    domain::service::AiConsentServiceImpl, outbound::pg_ai_consent_repo::PgAiConsentRepo,
+};
 use voice_vocabulary::{
     domain::service::VoiceVocabularyServiceImpl,
     outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
@@ -185,6 +188,7 @@ pub(crate) type GtmInviteServiceType = GtmInviteServiceImpl<PgGtmInviteRepo, Sta
 
 pub(crate) type UserLanguageServiceType = UserLanguageServiceImpl<PgUserLanguageRepo>;
 pub(crate) type VoiceVocabularyServiceType = VoiceVocabularyServiceImpl<PgVoiceVocabularyRepo>;
+pub(crate) type AiConsentServiceType = AiConsentServiceImpl<PgAiConsentRepo>;
 pub(crate) type StaffAdminServiceType = StaffAdminServiceImpl<PgStaffAdminRepo>;
 pub(crate) type SystemStatusServiceType =
     SystemStatusServiceImpl<PgSystemStatusRepo, ConnectionGatewayStatusBroadcaster, StaffDb>;
@@ -372,6 +376,7 @@ pub(crate) struct ApiContext {
     pub gtm_invite_service: Arc<GtmInviteServiceType>,
     pub user_language_service: Arc<UserLanguageServiceType>,
     pub voice_vocabulary_service: Arc<VoiceVocabularyServiceType>,
+    pub ai_consent_service: Arc<AiConsentServiceType>,
     pub system_status_service: Arc<SystemStatusServiceType>,
     /// Read-only staff admin overview.
     pub staff_admin_service: Arc<StaffAdminServiceType>,

@@ -79,6 +79,12 @@ export type PageControlsMenuProps = {
   linked?: readonly PageControlsLinked[];
   /** The page's own extra rows (Dropdown items), after the view options. */
   children?: JSX.Element;
+  /** Rows that act once the menu has closed and handed focus back (Search). */
+  actions?: readonly {
+    label: string;
+    icon?: () => JSX.Element;
+    run: () => void;
+  }[];
   api?: (api: PageControlsApi) => void;
   triggerRef?: (element: HTMLButtonElement) => void;
 };
@@ -325,6 +331,19 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
             </Dropdown.Group>
           </Show>
 
+          <Show when={(props.actions ?? []).length > 0}>
+            <Dropdown.Separator />
+            <Dropdown.Group>
+              <For each={props.actions}>
+                {(action) => (
+                  <Dropdown.Item onSelect={runAfterClose(action.run)}>
+                    <Show when={action.icon}>{(icon) => icon()()}</Show>
+                    <span class="flex-1">{action.label}</span>
+                  </Dropdown.Item>
+                )}
+              </For>
+            </Dropdown.Group>
+          </Show>
           <Show when={props.children}>
             <Dropdown.Separator />
             <Dropdown.Group>{props.children}</Dropdown.Group>

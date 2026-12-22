@@ -499,23 +499,14 @@ describe('Input slots', () => {
     expect(editorMocks.onEscape?.()).toBe(false);
   });
 
-  it('omits the microphone on touch devices, whose keyboards dictate', () => {
+  it('offers the mic and Yap on touch devices too (the keyboard cannot Yap)', () => {
     device.touch = true;
     vi.mocked(isMobile).mockReturnValue(true);
-    const collapsed = render(() => (
-      <ChannelInput input={baseInput} collapsible />
-    ));
-    expect(
-      collapsed.container.querySelector('[data-composer-collapsed]')
-    ).toBeTruthy();
-    expect(
-      collapsed.queryByRole('button', { name: 'Start dictation' })
-    ).toBeNull();
-
     const expanded = render(() => <ChannelInput input={baseInput} />);
     expect(
-      expanded.queryByRole('button', { name: 'Start dictation' })
-    ).toBeNull();
+      expanded.getByRole('button', { name: 'Start dictation' })
+    ).toBeTruthy();
+    expect(expanded.getByRole('button', { name: 'Yap' })).toBeTruthy();
   });
 
   it('previews a collapsed draft’s attachments before its text and opens the composer from them', async () => {
@@ -860,7 +851,7 @@ describe('Input slots', () => {
     render(() => <ChannelInput input={{ ...baseInput, value: '' }} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
-    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
+    expect(await screen.findByText('Use AI features?')).toBeTruthy();
     // Nothing recording: the wave is still there, no dictation panel opened.
     expect(document.querySelector('[data-yap-voice]')).not.toBeNull();
     expect(

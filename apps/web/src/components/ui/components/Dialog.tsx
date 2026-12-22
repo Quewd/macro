@@ -23,6 +23,11 @@ let lastAllDialogsClosedAt = Number.NEGATIVE_INFINITY;
 
 export type DialogProps = {
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** Kobalte's outside events; preventDefault keeps the dialog open. */
+  onPointerDownOutside?: (
+    event: CustomEvent<{ originalEvent: PointerEvent }>
+  ) => void;
+  onFocusOutside?: (event: CustomEvent<{ originalEvent: FocusEvent }>) => void;
   onCloseAutoFocus?: (event: Event) => void;
   onOpenAutoFocus?: (event: Event) => void;
   onOpenChange?: (open: boolean) => void;
@@ -147,6 +152,8 @@ function DesktopDialog(props: DialogProps) {
             )}
             onCloseAutoFocus={props.onCloseAutoFocus}
             onEscapeKeyDown={props.onEscapeKeyDown}
+            onPointerDownOutside={props.onPointerDownOutside}
+            onFocusOutside={props.onFocusOutside}
             onOpenAutoFocus={props.onOpenAutoFocus}
           >
             {props.children}
