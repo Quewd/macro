@@ -20,11 +20,15 @@ import {
   createReviewShare,
   deleteReviewComment,
   listReviewComments,
+  listReviewDecisions,
   quewdFileUrl,
   type ReviewComment,
+  type ReviewDecision,
 } from '../api';
+import { DecisionStatusView } from './DecisionStatusView';
 import {
   byMoment,
+  clientStatus,
   clock,
   desktopReviewLink,
   pickVersion,
@@ -75,10 +79,20 @@ export function ReviewPage(props: { id: string }) {
   const [commentError, setCommentError] = createSignal(false);
   let video: HTMLVideoElement | undefined;
 
+  const [decisions, setDecisions] = createSignal<ReviewDecision[]>([]);
+  const status = () => clientStatus(decisions());
+
   const loadComments = async () => {
     const result = await listReviewComments(fileId);
     if (gone || result.isErr()) return;
     setComments(byMoment(result.value));
+  };
+
+  /** What clients decided through the links sent for this file. */
+  const loadDecisions = async () => {
+    const result = await listReviewDecisions(fileId);
+    if (gone || result.isErr()) return;
+    setDecisions(result.value);
   };
 
   /** The comment is pinned to where the video is now. */
@@ -153,7 +167,8 @@ export function ReviewPage(props: { id: string }) {
     if (result.isErr()) return stop(result.error);
     setUrl(result.value.url);
     setState('ready');
-    void loadComments();
+    fireAndForget(loadComments(), 'ReviewPage');
+    fireAndForget(loadDecisions(), 'ReviewPage');
   };
 
   const readEntity = (foreignEntityId: string) =>
@@ -279,6 +294,9 @@ export function ReviewPage(props: { id: string }) {
                 {shareNote()}
               </span>
             </Show>
+          </div>
+          <div class="flex w-full max-w-6xl justify-center">
+            <DecisionStatusView status={status()} testId="review-client" />
           </div>
           <Switch
             fallback={

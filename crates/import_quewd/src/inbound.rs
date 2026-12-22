@@ -103,6 +103,22 @@ where
             post(crate::review::guest_approve_handler::<S, Auth>),
         )
         .route(
+            "/quewd/share/{token}/revisions",
+            post(crate::review::guest_revise_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/share/{token}/access",
+            get(crate::review::guest_access_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/share/{token}/download",
+            get(crate::review::guest_download_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/review-decisions",
+            get(crate::review::decisions_handler::<S, Auth>),
+        )
+        .route(
             "/quewd/review-comments/{id}",
             delete(crate::review::delete_handler::<S, Auth>),
         )
@@ -187,6 +203,10 @@ pub(crate) enum Error {
     Conflict(&'static str),
     /// A folder zip over the file or size cap.
     TooBig,
+    /// A download asked for before the client approved the video.
+    Locked,
+    /// A decision on a video that is already approved.
+    Decided,
 }
 
 impl IntoResponse for Error {
@@ -210,6 +230,11 @@ impl IntoResponse for Error {
                 "this folder is over 200 files or 500 MB: download a subfolder instead",
             ),
             Error::Conflict(why) => (StatusCode::CONFLICT, why),
+            Error::Locked => (
+                StatusCode::FORBIDDEN,
+                "the client has not approved this video yet",
+            ),
+            Error::Decided => (StatusCode::CONFLICT, "this video is already approved"),
             Error::Taken => (
                 StatusCode::CONFLICT,
                 "a folder with that name is already there; nothing was changed",
@@ -447,6 +472,28 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: QuewdAuthorizati
     }
 }
 
+/// A signed link for one of `owner`'s files through their own Quewd
+/// connection (when R2 signing is not set up). `None` when not connected.
+pub(crate) async fn sign_through_connection<S: McpConnectionsService, Auth>(
+    state: &QuewdRouterState<S, Auth>,
+    owner: &str,
+    file_id: &str,
+) -> Result<Option<String>, Error> {
+    let Ok(user) = QuewdUserIdStr::parse_from_str(owner) else {
+        return Ok(None);
+    };
+    let reader = QuewdReader::new(McpQuewdSource::new(
+        state.connections.clone(),
+        user.into_owned(),
+    ));
+    match reader.signed_url(file_id).await {
+        Ok(url) => Ok(Some(url)),
+        Err(SourceError::NotConnected) => Ok(None),
+        Err(SourceError::RateLimited) => Err(Error::Busy),
+        Err(_) => Err(Error::Failed),
+    }
+}
+
 /// Most files one share answers with; a bigger folder shows its first ones.
 pub(crate) const SHARE_FILE_LIMIT: usize = 50;
 
@@ -474,6 +521,11 @@ pub struct ShareResponse {
 pub struct GuestInfo {
     pub approved: bool,
     pub approved_by: Option<String>,
+    /// What the client said when approving, if anything.
+    pub approval_note: Option<String>,
+    /// The newest request for revisions, while not approved.
+    pub revisions: Option<crate::review::RevisionRequest>,
+    pub revision_rounds: i64,
 }
 
 /// An old quewd.com review link (`/share/<token>`), opened by anyone holding
@@ -539,7 +591,7 @@ async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService
             continue;
         };
         let url = if let Some(media) = direct(&state, &metadata) {
-            media.sign_row(&metadata).await
+            media.sign_preview(&metadata).await
         } else {
             // Fallback while R2 is not configured: signed through the
             // importer's own Quewd connection.
@@ -587,6 +639,9 @@ async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService
                 .map(|g| GuestInfo {
                     approved: g.approved,
                     approved_by: g.approved_by,
+                    approval_note: g.approval_note,
+                    revisions: g.revisions,
+                    revision_rounds: g.revision_rounds,
                 }),
         }),
     )

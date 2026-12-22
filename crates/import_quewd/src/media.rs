@@ -33,6 +33,10 @@ fn set<T: AsRef<str>>(value: Option<T>) -> Option<String> {
 /// How long a signed link works.
 pub const LINK_LIFETIME: Duration = Duration::from_secs(60 * 60);
 
+/// How long a shared page's playback link works; the page asks again before
+/// it ends, so a copied address is soon dead.
+pub const PREVIEW_LIFETIME: Duration = Duration::from_secs(15 * 60);
+
 /// One R2 (S3-compatible) bucket V2 may sign links for.
 #[derive(Clone, Debug)]
 pub struct MediaSigner {
@@ -75,10 +79,15 @@ impl MediaSigner {
 
     /// A signed GET for `key` in `bucket`; `None` for any other bucket.
     pub async fn sign(&self, bucket: &str, key: &str) -> Option<String> {
+        self.sign_for(bucket, key, LINK_LIFETIME).await
+    }
+
+    /// A signed GET that works for `lifetime`; `None` for any other bucket.
+    pub async fn sign_for(&self, bucket: &str, key: &str, lifetime: Duration) -> Option<String> {
         if bucket != self.bucket || key.is_empty() {
             return None;
         }
-        let config = PresigningConfig::expires_in(LINK_LIFETIME).ok()?;
+        let config = PresigningConfig::expires_in(lifetime).ok()?;
         let signed = self
             .client
             .get_object()
@@ -111,9 +120,71 @@ impl MediaSigner {
         Some(got.body)
     }
 
+    /// A signed GET that the browser saves as a file named `name` instead of
+    /// playing it; `None` for any other bucket.
+    pub async fn sign_download(&self, metadata: &serde_json::Value, name: &str) -> Option<String> {
+        let bucket = metadata["bucket"].as_str()?;
+        let key = metadata["key"].as_str()?;
+        if bucket != self.bucket || key.is_empty() {
+            return None;
+        }
+        let config = PresigningConfig::expires_in(LINK_LIFETIME).ok()?;
+        let signed = self
+            .client
+            .get_object()
+            .bucket(bucket)
+            .key(key)
+            .response_content_disposition(attachment(name))
+            .presigned(config)
+            .await
+            .ok()?;
+        Some(signed.uri().to_owned())
+    }
+
     /// Signs the file a link row's metadata points at.
     pub async fn sign_row(&self, metadata: &serde_json::Value) -> Option<String> {
         self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?)
             .await
     }
+
+    /// Signs a shared page's playback link for [`PREVIEW_LIFETIME`].
+    pub async fn sign_preview(&self, metadata: &serde_json::Value) -> Option<String> {
+        self.sign_for(
+            metadata["bucket"].as_str()?,
+            metadata["key"].as_str()?,
+            PREVIEW_LIFETIME,
+        )
+        .await
+    }
 }
+
+/// `Content-Disposition` for a download: a plain ASCII name that cannot break
+/// out of the quotes, plus the real name for browsers that read `filename*`.
+pub fn attachment(name: &str) -> String {
+    let plain: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ' ' | '(' | ')') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let plain = plain.trim();
+    let plain = if plain.is_empty() { "video" } else { plain };
+    let encoded: String = name
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_') {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect();
+    format!("attachment; filename=\"{plain}\"; filename*=UTF-8''{encoded}")
+}
+
+#[cfg(test)]
+mod test;

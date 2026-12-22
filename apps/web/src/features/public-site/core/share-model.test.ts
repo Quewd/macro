@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { shareView } from './share-model';
+import {
+  afterDecision,
+  decisionsOpen,
+  guestStatus,
+  shareView,
+} from './share-model';
 
 const file = (name: string, mime: string | null) => ({
   name,
@@ -66,5 +71,64 @@ describe('/share/<token>', () => {
         files: [file('cut.mp4', 'video/mp4')],
       }).title
     ).toBe('cut.mp4');
+  });
+});
+
+describe('client link decisions', () => {
+  it('approval wins over earlier revision requests and closes decisions', () => {
+    const status = guestStatus({
+      approved: true,
+      approvedBy: 'Dana',
+      approvalNote: 'ship it',
+      revisions: { name: 'Dana', note: 'louder', at: 1 },
+      revisionRounds: 2,
+    });
+    expect(status).toEqual({ kind: 'approved', by: 'Dana', note: 'ship it' });
+    expect(decisionsOpen(status)).toBe(false);
+  });
+
+  it('shows the newest revision request with its round, still open', () => {
+    const status = guestStatus({
+      approved: false,
+      approvedBy: null,
+      revisions: { name: 'Dana', note: 'logo bigger', at: 1 },
+      revisionRounds: 2,
+    });
+    expect(status).toEqual({
+      kind: 'revisions',
+      by: 'Dana',
+      note: 'logo bigger',
+      round: 2,
+    });
+    expect(decisionsOpen(status)).toBe(true);
+  });
+
+  it('a link from an older server is simply open', () => {
+    expect(guestStatus({ approved: false, approvedBy: null })).toEqual({
+      kind: 'open',
+    });
+  });
+
+  it('counts rounds and never reopens an approval', () => {
+    const one = afterDecision(
+      { kind: 'open' },
+      { kind: 'revisions', name: 'Dana', note: 'a' }
+    );
+    expect(one).toMatchObject({ kind: 'revisions', round: 1 });
+    const two = afterDecision(one, {
+      kind: 'revisions',
+      name: 'Dana',
+      note: 'b',
+    });
+    expect(two).toMatchObject({ kind: 'revisions', round: 2, note: 'b' });
+    const done = afterDecision(two, {
+      kind: 'approved',
+      name: 'Eve',
+      note: '',
+    });
+    expect(done).toEqual({ kind: 'approved', by: 'Eve', note: null });
+    expect(
+      afterDecision(done, { kind: 'revisions', name: 'X', note: 'c' })
+    ).toEqual(done);
   });
 });

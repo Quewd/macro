@@ -99,6 +99,23 @@ export function deleteReviewComment(id: string) {
   );
 }
 
+/** A guest's decision on a link the owner sent. */
+export type ReviewDecision = {
+  decision: 'approved' | 'revisions';
+  name: string;
+  note: string | null;
+  /** Seconds since 1970. */
+  createdAt: number;
+};
+
+/** Every decision guests made on the owner's file, newest first. */
+export function listReviewDecisions(fileId: string) {
+  return fetchWithToken<ReviewDecision[]>(
+    `${host}/quewd/review-decisions?fileId=${encodeURIComponent(fileId)}`,
+    { method: 'GET' }
+  );
+}
+
 /** What a link opens: one file, or one folder (its files, up to 50). */
 export type ShareTarget = { fileId: string } | { folderId: string };
 
