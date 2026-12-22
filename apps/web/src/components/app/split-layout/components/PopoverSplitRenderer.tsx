@@ -27,6 +27,7 @@ import type {
 } from '../layoutManager';
 import { createOwnedSlots } from '../utils/createOwnedSlots';
 import { focusPopoverInput } from '../utils/focusPopoverInput';
+import { inSheetAbove, sheetAbove } from './sheet-above';
 
 false;
 
@@ -219,6 +220,29 @@ function PopoverSplitModal(props: {
           }
           contentRef={attachPanel}
           onOpenAutoFocus={(event) => focusPopoverInput(event, panelRef())}
+          // A picker sheet opened from the popover (the composer's date)
+          // portals beside it: its taps and Escape are the sheet's own.
+          onEscapeKeyDown={(event) => {
+            if (sheetAbove(panelRef() ?? undefined)) event.preventDefault();
+          }}
+          onPointerDownOutside={(event) => {
+            if (
+              inSheetAbove(
+                panelRef() ?? undefined,
+                event.detail.originalEvent.target
+              )
+            )
+              event.preventDefault();
+          }}
+          onFocusOutside={(event) => {
+            if (
+              inSheetAbove(
+                panelRef() ?? undefined,
+                event.detail.originalEvent.target
+              )
+            )
+              event.preventDefault();
+          }}
         >
           <Panel
             hideBorder

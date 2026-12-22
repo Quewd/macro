@@ -1,4 +1,5 @@
 import type { TemplateContents } from '@app/features/templates/core/contents';
+import { t } from '@app/lib/i18n';
 import {
   createTaskComposerProperties,
   createTaskWithProperties,
@@ -55,6 +56,7 @@ import {
   untrack,
 } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';
+import { usesLegacyCreate } from '../core/legacy-create';
 import {
   freshTaskFromTemplate,
   type SavedTaskTemplate,
@@ -67,6 +69,7 @@ import {
   taskTemplateSharing,
   areTemplateFieldsDirty as templateFieldsDiffer,
 } from '../core/template-state';
+import { titleFromBrief } from '../core/title-from-brief';
 import type { ComposeTaskProps, ComposeTaskSuccess } from '../core/types';
 import { CUSTOMER_CONTACT_PROPERTY_IDS } from '../customer-contact';
 import {
@@ -203,7 +206,8 @@ export function createTaskComposer(
     const savingTemplate =
       host.templatesEnabled() &&
       (selection.kind === 'new' || selection.kind === 'editing');
-    if (!savingTemplate) return Boolean(title().trim());
+    if (!savingTemplate)
+      return Boolean(title().trim()) && (!props.reminder || hasDueDate());
     if (!definitionsReady() || !selection.name.trim()) return false;
     if (
       selection.kind === 'new' &&
@@ -240,7 +244,8 @@ export function createTaskComposer(
   const team = () =>
     queryReadyGate(userTeams) ? userTeams.data.at(0) : undefined;
   // Without a team there is nobody to share with, whatever was last toggled.
-  const sharesWithTeam = () => (team() ? shareWithTeam() : false);
+  const sharesWithTeam = () =>
+    !props.reminder && (team() ? shareWithTeam() : false);
   const sharingHint = () =>
     shareWithTeam()
       ? 'Visible to your whole team'
@@ -282,6 +287,10 @@ export function createTaskComposer(
     hiddenPropertyIds: CUSTOMER_CONTACT_PROPERTY_IDS,
     allDefinitions: true,
   });
+  const hasDueDate = () => {
+    const due = propertyValues[SYSTEM_PROPERTY_IDS.DUE_DATE];
+    return due?.valueType === 'DATE' && Boolean(due.value);
+  };
   const dateDefaults = createTaskTemplateDates({
     values: propertyValues,
     write: (id, value) => {
@@ -486,7 +495,10 @@ export function createTaskComposer(
       setTemplateBaseline(currentTemplateState());
     }
     setIsDraftLoaded(false);
-    requestAnimationFrame(() => titleEditorRoot?.focus());
+    // Legacy create starts again at its brief.
+    requestAnimationFrame(() =>
+      isLegacyCreate() ? bodyEditor()?.focus() : titleEditorRoot?.focus()
+    );
   };
 
   const submit = async (inSplit: boolean) => {
@@ -502,6 +514,10 @@ export function createTaskComposer(
     const taskContent = content().trim();
     if (!taskTitle && !inSplit) {
       setErrorMessage('Please give this task a title');
+      return;
+    }
+    if (props.reminder && !hasDueDate()) {
+      setErrorMessage(t('create.legacyPickReminderTime'));
       return;
     }
     const id = recovered?.id ?? crypto.randomUUID();
@@ -876,12 +892,23 @@ export function createTaskComposer(
     });
   };
 
+  // Legacy create: the title is made from the brief until the person writes
+  // their own (a title that no longer matches the brief stays).
+  const isLegacyCreate = () =>
+    usesLegacyCreate(props, templateWorkflow.isTemplateMode());
+  const setBriefFromEditor = (markdown: string) => {
+    const followsBrief =
+      isLegacyCreate() &&
+      (!title().trim() || title() === titleFromBrief(content()));
+    setContent(markdown);
+    if (followsBrief) setTitle(titleFromBrief(markdown));
+  };
   const [bodyReady, setBodyReady] = createSignal(false);
   const createEditorConfig = () => {
     const config = createTaskBodyEditor({
       resolveAppLink: host.resolveAppLink,
       tags: composerTags,
-      onChange: setContent,
+      onChange: setBriefFromEditor,
       editor: bodyEditor,
       container: containerRef,
     });
@@ -922,6 +949,8 @@ export function createTaskComposer(
     );
   };
   return {
+    isReminder: () => Boolean(props.reminder),
+    isLegacyCreate,
     props,
     draftOwner,
     templatesEnabled: host.templatesEnabled,

@@ -47,7 +47,9 @@ describe('composeDesignInstructions', () => {
     const rules = quewd.indexOf('## HARD RULES');
     expect(rules).toBeGreaterThan(-1);
     // Above every other section, so nothing the agent reads first contradicts it.
-    expect(rules).toBeLessThan(quewd.indexOf('## Delivering the design in Quewd'));
+    expect(rules).toBeLessThan(
+      quewd.indexOf('## Delivering the design in Quewd')
+    );
     expect(rules).toBeLessThan(quewd.indexOf('## Craft rules'));
     const block = quewd.slice(rules, quewd.indexOf('\n## ', rules + 1));
     expect(block).toContain('override every other instruction');

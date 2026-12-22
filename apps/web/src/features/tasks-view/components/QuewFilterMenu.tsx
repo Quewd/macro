@@ -18,6 +18,7 @@ import { useQuewClientFilter } from '../quew-client-filter';
 import { useTasksView } from '../tasks-view-context';
 import { useTasksTimeView } from '../time-view';
 import type { TasksTab } from '../types';
+import { useShowsQuewScope } from './QuewScopeBar';
 
 type TimeView = 'week' | 'team';
 
@@ -28,8 +29,12 @@ const CLIENT_LIMIT = 8;
  * Quew's filters: whose tasks (me or team), projects, due, client and time.
  * Quewd's task, project and time views, kept as filters on the one task list.
  */
-export function QuewFilterMenu() {
+export function QuewFilterMenu(props: {
+  /** Off when the menu sits in the ⋯ menu; the chip stays in the row. */
+  chip?: boolean;
+}) {
   const { state, setState, setTab } = useTasksView();
+  const showsQuewScope = useShowsQuewScope();
   const clientFilter = useQuewClientFilter();
   const { companies } = useQuickAccessCrmCompaniesQuery();
   const clients = () => companies().slice(0, CLIENT_LIMIT);
@@ -151,17 +156,24 @@ export function QuewFilterMenu() {
               </Dropdown.Group>
             </Show>
           </Dropdown.RadioGroup>
-          <Dropdown.Separator />
-          <Dropdown.RadioGroup value={due()} onChange={chooseDue}>
-            <Dropdown.Group>
-              <Dropdown.GroupLabel>
-                {t('viewMenus.quewDue')}
-              </Dropdown.GroupLabel>
-              <Option value="any" label={t('viewMenus.quewAnyTime')} />
-              <Option value="overdue" label={t('viewMenus.quewLate')} />
-              <Option value="next_7_days" label={t('viewMenus.quewThisWeek')} />
-            </Dropdown.Group>
-          </Dropdown.RadioGroup>
+          {/* On legacy Quew's tabs, Late and Incomplete are the status
+              filter's own: one control sets them, so they never disagree. */}
+          <Show when={!showsQuewScope()}>
+            <Dropdown.Separator />
+            <Dropdown.RadioGroup value={due()} onChange={chooseDue}>
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>
+                  {t('viewMenus.quewDue')}
+                </Dropdown.GroupLabel>
+                <Option value="any" label={t('viewMenus.quewAnyTime')} />
+                <Option value="overdue" label={t('viewMenus.quewLate')} />
+                <Option
+                  value="next_7_days"
+                  label={t('viewMenus.quewThisWeek')}
+                />
+              </Dropdown.Group>
+            </Dropdown.RadioGroup>
+          </Show>
           <Show when={clientFilter && hasClients()}>
             <Dropdown.Separator />
             <Dropdown.RadioGroup value={pickedValue()} onChange={chooseClient}>
@@ -195,22 +207,32 @@ export function QuewFilterMenu() {
           </Show>
         </Dropdown.Content>
       </Dropdown>
-      <Show when={clientFilter?.client()}>
-        {(client) => (
-          <Button
-            size="sm"
-            variant="ghost"
-            class="max-w-48 gap-1"
-            aria-label={t('viewMenus.quewAllClients')}
-            tooltip={t('viewMenus.quewAllClients')}
-            data-quew-client-chip=""
-            onClick={() => clientFilter?.setClient(undefined)}
-          >
-            <span class="truncate">{client().name}</span>
-            <XIcon class="size-3 shrink-0 text-ink-muted" />
-          </Button>
-        )}
+      <Show when={props.chip !== false}>
+        <QuewClientChip />
       </Show>
     </>
+  );
+}
+
+/** The picked client, as a chip that clears it. */
+export function QuewClientChip() {
+  const clientFilter = useQuewClientFilter();
+  return (
+    <Show when={clientFilter?.client()}>
+      {(client) => (
+        <Button
+          size="sm"
+          variant="ghost"
+          class="max-w-48 gap-1"
+          aria-label={t('viewMenus.quewAllClients')}
+          tooltip={t('viewMenus.quewAllClients')}
+          data-quew-client-chip=""
+          onClick={() => clientFilter?.setClient(undefined)}
+        >
+          <span class="truncate">{client().name}</span>
+          <XIcon class="size-3 shrink-0 text-ink-muted" />
+        </Button>
+      )}
+    </Show>
   );
 }

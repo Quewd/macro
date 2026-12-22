@@ -9,6 +9,7 @@ import {
   type QuewdFile,
   type QuewdFolderNode,
   type QuewdItem,
+  quewdClientTaskRows,
   quewdFileExtension,
   sharedFolderNames,
   splitQuewdCategories,
@@ -73,6 +74,100 @@ describe('clients and tasks', () => {
     ];
     expect(tasksForClient(tasks, 'b1').map((t) => t.id)).toEqual(['t1']);
     expect(tasksForClient(tasks, undefined)).toHaveLength(2);
+  });
+});
+
+describe('a Quewd client on the Active and Past tabs', () => {
+  const NOW = Date.parse('2026-12-21T12:00:00Z');
+  const tasks = [
+    item('task', 'open', {
+      title: 'Open',
+      brandId: 'b1',
+      stage: 'In Progress',
+      deadline: '2026-12-30T00:00:00Z',
+    }),
+    item('task', 'late', {
+      title: 'Late',
+      brandId: 'b1',
+      stage: 'To Do',
+      deadline: '2026-12-01T00:00:00Z',
+    }),
+    item('task', 'nodate', {
+      title: 'No date',
+      brandId: 'b1',
+      stage: 'In Revisions',
+    }),
+    item('task', 'review', {
+      title: 'Delivered',
+      brandId: 'b1',
+      stage: 'Client Approval',
+      deadline: '2026-12-01T00:00:00Z',
+    }),
+    item('task', 'done', {
+      title: 'Done',
+      brandId: 'b1',
+      stage: 'Completed',
+      updatedAt: '2026-12-10T00:00:00Z',
+    }),
+    item('task', 'approved', {
+      title: 'Approved',
+      brandId: 'b1',
+      stage: 'Approved',
+      updatedAt: '2026-12-12T00:00:00Z',
+    }),
+    item('task', 'posted', {
+      title: 'Posted',
+      brandId: 'b1',
+      stage: ' posted ',
+    }),
+    item('task', 'cancel', {
+      title: 'Canceled',
+      brandId: 'b1',
+      stage: 'Cancelled',
+      updatedAt: '2026-12-20T00:00:00Z',
+    }),
+    item('task', 'other', {
+      title: 'Other client',
+      brandId: 'b2',
+      stage: 'In Progress',
+    }),
+  ];
+  const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
+  const FINISHED = ['done', 'approved', 'posted', 'cancel'];
+
+  it('never lists finished work under Active, whatever slice is picked', () => {
+    for (const slice of ['all', 'late', 'incomplete', 'delivered'] as const) {
+      for (const client of ['b1', undefined]) {
+        const rows = ids(
+          quewdClientTaskRows(tasks, client, 'active', slice, NOW)
+        );
+        for (const id of FINISHED) expect(rows).not.toContain(id);
+      }
+    }
+    expect(ids(quewdClientTaskRows(tasks, 'b1', 'active', 'all', NOW))).toEqual(
+      ['open', 'late', 'nodate', 'review']
+    );
+  });
+
+  it('slices Active like legacy: Late and Incomplete leave delivered work out', () => {
+    expect(
+      ids(quewdClientTaskRows(tasks, 'b1', 'active', 'late', NOW))
+    ).toEqual(['late']);
+    expect(
+      ids(quewdClientTaskRows(tasks, 'b1', 'active', 'incomplete', NOW))
+    ).toEqual(['nodate']);
+    expect(
+      ids(quewdClientTaskRows(tasks, 'b1', 'active', 'delivered', NOW))
+    ).toEqual(['review']);
+  });
+
+  it('lists Past as completed, newest first, then canceled', () => {
+    expect(ids(quewdClientTaskRows(tasks, 'b1', 'past', 'all', NOW))).toEqual([
+      'approved',
+      'done',
+      'posted',
+      'cancel',
+    ]);
   });
 });
 

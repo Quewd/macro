@@ -9,7 +9,14 @@ import { useCurrentTeamQuery } from '@queries/team/teams';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Dialog } from '@ui';
 import { createSignal } from 'solid-js';
+import { TASK_REMINDERS_NOTIFY } from '../task-composer/core/reminders';
 import { TasksCreateMenu } from './components/TasksCreateMenu';
+
+/** A reminder keeps its own draft apart from a task's. */
+const REMINDER_COMPOSE_PARAMS = {
+  reminder: true,
+  composerContext: { key: 'reminder' },
+};
 
 /** Task and project composers plus the shared tag editor, owned by this view. */
 export function TasksCreateAction(props: {
@@ -76,6 +83,7 @@ export function TasksCreateAction(props: {
     layout.popoverSplit({
       type: 'component',
       id: 'task-compose',
+      // A subtask keeps the full composer: its parent and fields stay in view.
       params: { createTask: create },
     });
   };
@@ -84,12 +92,26 @@ export function TasksCreateAction(props: {
       <TasksCreateMenu
         presentation={props.presentation}
         onCreateTask={() =>
-          layout.popoverSplit({ type: 'component', id: 'task-compose' })
+          layout.popoverSplit({
+            type: 'component',
+            id: 'task-compose',
+            params: { legacyCreate: true },
+          })
         }
         onCreateProject={() =>
           layout.popoverSplit({ type: 'component', id: 'project-compose' })
         }
         onCreateSubtask={() => setParentPickerOpen(true)}
+        onCreateReminder={
+          TASK_REMINDERS_NOTIFY
+            ? () =>
+                layout.popoverSplit({
+                  type: 'component',
+                  id: 'task-compose',
+                  params: REMINDER_COMPOSE_PARAMS,
+                })
+            : undefined
+        }
         onCreateTag={() => setCreatingTag(true)}
       />
       <Dialog

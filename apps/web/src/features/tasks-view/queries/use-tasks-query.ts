@@ -33,6 +33,7 @@ import { type SoupEntityFilter, useSoupItemsQuery } from '@queries/soup/items';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { sortTasks } from '../constants';
+import { withQuewScope } from '../core/quew-scope';
 import {
   moveLateTasksToOverdue,
   taskDueWindowLabel,
@@ -99,6 +100,11 @@ export type UseTasksDataSourceOptions = {
    * mirrored by its local sort; none while whole days are off.
    */
   wholeDayZone?: Accessor<string | undefined>;
+  /**
+   * Legacy Quew's tabs are showing: also read the open and Past totals
+   * from the server (grouped by status, so each task counts once).
+   */
+  quewCounts?: Accessor<boolean>;
 };
 
 export type TasksDataSourceItem = SoupRow<TaskEntityWithProperties>;
@@ -112,6 +118,14 @@ export type TasksDataSource = ListDataSource<TasksDataSourceItem> & {
   boardSearching?: Accessor<boolean>;
   boardLoading?: Accessor<boolean>;
   groupError?: (groupId: string) => unknown;
+  /**
+   * The server's total for the list's own filters, and for Past; undefined
+   * until the first answer, then kept while the next one loads.
+   */
+  quewTotals?: {
+    open: Accessor<number | undefined>;
+    past: Accessor<number | undefined>;
+  };
 };
 
 type TaskGroupContinuationReader = {
@@ -548,6 +562,39 @@ export function useTasksDataSource(
     await query.fetchNextPage();
   };
 
+  // Legacy Quew's counts: the same filters grouped by status, whose group
+  // totals count every matching task once whatever the list's grouping.
+  const quewTotalQuery = (past: boolean) => {
+    const totalQuery = useSoupItemsQuery(
+      () => {
+        if (!options.quewCounts?.()) return;
+        const input = buildTaskSoupInput({
+          ...queryOptionsFor(),
+          facets: past ? withQuewScope(state.facets, 'past') : state.facets,
+          dueDate: past ? undefined : dueDate(),
+          groupBy: 'status',
+          board: false,
+          searching: false,
+        });
+        return { ...input, limit: 1 };
+      },
+      () => ({
+        enabled: Boolean(options.quewCounts?.()) && facetOptionsReady(),
+        networkPaused: options.networkPaused?.(),
+        keepPreviousData: true,
+      })
+    );
+    return createMemo<number | undefined>((previous) => {
+      if (!options.quewCounts?.()) return undefined;
+      const groups = totalQuery.data?.groups;
+      if (!groups) return previous;
+      return groups.reduce((total, group) => total + group.totalCount, 0);
+    });
+  };
+  const quewTotals = options.quewCounts
+    ? { open: quewTotalQuery(false), past: quewTotalQuery(true) }
+    : undefined;
+
   const refresh = async () => {
     if (usesServiceSearch()) {
       await search.refetch();
@@ -599,5 +646,6 @@ export function useTasksDataSource(
     loadMore,
     refresh,
     sortsSearchResults: Boolean(options.crm),
+    quewTotals,
   } satisfies TasksDataSource;
 }

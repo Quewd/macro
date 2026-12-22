@@ -73,7 +73,9 @@ function SetupCommand(props: { prompt: string; command: string }) {
 
 /** Installation instructions surrounding the live pairing-code form. */
 export function RuntimeSetupSteps(props: { children: JSX.Element }) {
-  const [available] = createResource(() => isDownloadAvailable(DOWNLOAD_MANIFEST));
+  const [available] = createResource(() =>
+    isDownloadAvailable(DOWNLOAD_MANIFEST)
+  );
   return (
     <ol aria-label="Machine setup steps" class="list-none">
       <SetupStep number={1} title="Install Quewd Desktop">
