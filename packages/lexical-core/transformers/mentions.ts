@@ -25,6 +25,12 @@ import {
   isConnectAppSlug,
   isConnectAppTarget,
 } from '../nodes/ConnectAppNode';
+import {
+  parseToolMentionInfo,
+  TOOL_MENTION_TAG,
+  ToolMentionNode,
+  toolMentionMarkdown,
+} from '../nodes/ToolMentionNode';
 import { ContactMentionNode } from '../nodes/ContactMentionNode';
 import {
   DateMentionNode,
@@ -658,6 +664,40 @@ export const I_CONNECT_APP: TextMatchTransformer = {
       replaceTextWithUnknownMention(node, 'Connect app');
     }
   },
+};
+
+// Tool chips: the tool the person picked for the assistant to use.
+export const I_TOOL_MENTION: TextMatchTransformer = {
+  dependencies: [ToolMentionNode, UnknownMentionNode],
+  type: 'text-match',
+  regExp: new RegExp(`<${TOOL_MENTION_TAG}>(.*?)</${TOOL_MENTION_TAG}>`),
+  importRegExp: new RegExp(`<${TOOL_MENTION_TAG}>(.*?)</${TOOL_MENTION_TAG}>`),
+  export: (node) => {
+    if (!(node instanceof ToolMentionNode)) return null;
+    return toolMentionMarkdown(node.getInfo());
+  },
+  replace: (node: TextNode, match: RegExpMatchArray) => {
+    try {
+      const info = parseToolMentionInfo(JSON.parse(match[1]));
+      if (!info) throw new Error('Invalid tool-mention payload');
+      node.replace(new ToolMentionNode(info));
+    } catch (e) {
+      console.error('Error in I_TOOL_MENTION replace:', e);
+      replaceTextWithUnknownMention(node, 'Tool');
+    }
+  },
+};
+
+// External markdown has no chip: a tool reads as its name.
+export const E_TOOL_MENTION: ElementTransformer = {
+  dependencies: [ToolMentionNode],
+  type: 'element',
+  regExp: /$^/,
+  export: (node) => {
+    if (!(node instanceof ToolMentionNode)) return null;
+    return node.getName();
+  },
+  replace: () => {},
 };
 
 // Account manager request cards. The payload is only a grant id: the card reads

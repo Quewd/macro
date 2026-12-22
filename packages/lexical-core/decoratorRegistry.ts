@@ -21,6 +21,10 @@ import type {
   ConnectAppNode,
 } from './nodes/ConnectAppNode';
 import type {
+  ToolMentionDecoratorProps,
+  ToolMentionNode,
+} from './nodes/ToolMentionNode';
+import type {
   ContactMentionDecoratorProps,
   ContactMentionNode,
 } from './nodes/ContactMentionNode';
@@ -202,6 +206,10 @@ export interface NodeDecoratorMap {
   ConnectAppNode: {
     klass: typeof ConnectAppNode;
     props: ConnectAppDecoratorProps;
+  };
+  ToolMentionNode: {
+    klass: typeof ToolMentionNode;
+    props: ToolMentionDecoratorProps;
   };
   WatermarkNode: {
     klass: typeof WatermarkNode;

@@ -3,10 +3,15 @@ import {
   $convertFromMarkdownString,
   $convertToMarkdownString,
 } from '@lexical/markdown';
+import { $dfsIterator } from '@lexical/utils';
 import { $getRoot } from 'lexical';
 import { match, P } from 'ts-pattern';
 import { NodeReplacements, SupportedNodeTypes } from '../node-list';
 import { $createAgentContextNode } from '../nodes/AgentContextNode';
+import {
+  $isToolMentionNode,
+  type ToolMentionInfo,
+} from '../nodes/ToolMentionNode';
 import { ALL_TRANSFORMERS } from '../transformers';
 import { buildXml } from '../transformers/xml';
 import { el, type FxpNode } from '../transformers/xml/codecs';
@@ -1735,6 +1740,47 @@ function renderContext(input: AgentContextPrompt): string | undefined {
   return buildXml(nodes).trimStart();
 }
 
+/**
+ * The tools the person tagged in the prompt (`<m-tool-mention>` chips), once
+ * each in the order they appear.
+ */
+function $taggedTools(): ToolMentionInfo[] {
+  const seen = new Set<string>();
+  const tools: ToolMentionInfo[] = [];
+  for (const { node } of $dfsIterator()) {
+    if (!$isToolMentionNode(node)) continue;
+    const info = node.getInfo();
+    const key = `${info.kind}:${info.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tools.push(info);
+  }
+  return tools;
+}
+
+/**
+ * The instruction a tagged tool becomes: use exactly this tool, and say so
+ * when it can't run rather than reaching for another.
+ */
+export function renderTaggedTools(
+  tools: readonly ToolMentionInfo[]
+): string | undefined {
+  if (tools.length === 0) return undefined;
+  return buildXml([
+    el('tagged_tools', [
+      note(
+        'The person picked these tools for this message. Do the request with each of them: a builtin tool by its exact name in your toolset, an app or server through that connection’s own tools.'
+      ),
+      ...tools.map((tool) =>
+        el('tool', [text(tool.name)], { name: tool.id, kind: tool.kind })
+      ),
+      note(
+        'If a tagged tool is not available to you here, is not connected, or fails, say so plainly in your reply and name it. Never quietly use a different tool in its place.'
+      ),
+    ]),
+  ]).trimStart();
+}
+
 function renderInstructions(
   instructions: string | undefined
 ): string | undefined {
@@ -1777,11 +1823,14 @@ export function composeAgentContextPrompt(input: AgentContextPrompt): string {
     { discrete: true }
   );
 
+  const tagged = editor.getEditorState().read(() => $taggedTools());
+
   editor.update(
     () => {
       const sections = [
         renderInstructions(input.instructions),
         renderContext(input),
+        renderTaggedTools(tagged),
       ].filter((section) => section !== undefined);
       if (sections.length === 0) return;
 

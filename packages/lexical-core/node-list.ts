@@ -23,6 +23,7 @@ import { ClassedBlockNode } from './nodes/ClassedBlockNode';
 import { CommentNode } from './nodes/CommentNode';
 import { CompletionNode } from './nodes/CompletionNode';
 import { ConnectAppNode } from './nodes/ConnectAppNode';
+import { ToolMentionNode } from './nodes/ToolMentionNode';
 import { ContactMentionNode } from './nodes/ContactMentionNode';
 import { CursorSystemNotificationNode } from './nodes/CursorSystemNotificationNode';
 import { CustomCodeNode } from './nodes/CustomCodeNode';
@@ -124,6 +125,7 @@ export const SupportedNodeTypes = [
   ThemeMentionNode,
   TagMentionNode,
   ConnectAppNode,
+  ToolMentionNode,
   AccountManagerRequestNode,
   UnknownMentionNode,
   AwaitNode,

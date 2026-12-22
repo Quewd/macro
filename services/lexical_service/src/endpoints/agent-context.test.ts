@@ -31,6 +31,18 @@ describe('agent context', () => {
     expect(markdown).toContain(`conversation type=\\"${type}\\"`);
   });
 
+  it('turns a tagged tool chip into an instruction naming that tool', async () => {
+    const response = await request({
+      promptMarkdown:
+        'find it <m-tool-mention>{"id":"WebSearch","name":"Web search","kind":"builtin"}</m-tool-mention>',
+      requested_by: undefined,
+    });
+    expect(response.status).toBe(200);
+    const { markdown }: { markdown: string } = await response.json();
+    expect(markdown).toContain('<tagged_tools>');
+    expect(markdown).toContain('<tool name=\\"WebSearch\\" kind=\\"builtin\\">Web search</tool>');
+  });
+
   it('composes a turn of a private conversation', async () => {
     const response = await request({
       promptMarkdown: 'what changed?',
