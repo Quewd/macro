@@ -33,18 +33,77 @@ export function layoutKeyboardInset(): number {
   return keyboardBottomInset(window.innerHeight, window.visualViewport);
 }
 
+/** Which way the phone is held; a resting gap is learned for each. */
+export type ViewportOrientation = 'portrait' | 'landscape';
+
+/**
+ * The resting gap learned for each orientation (unknown reads as none), and
+ * whether a keyboard has been seen since the viewport last came back to rest.
+ */
+export type RestingGaps = Partial<Record<ViewportOrientation, number>> & {
+  keyboardSeen?: boolean;
+};
+
+export function viewportOrientation(
+  width: number,
+  height: number
+): ViewportOrientation {
+  return width > height ? 'landscape' : 'portrait';
+}
+
+/**
+ * Learn the resting gap: how far the visual viewport sits short of the page
+ * with no keyboard (an installed iOS app runs a status bar short). Never while
+ * a field is focused or the keyboard is known to be up, never from a shrink
+ * as big as a keyboard, and, once a keyboard has been seen, not until the
+ * viewport is back at or under the gap it had: the last frames of a keyboard
+ * closing after a blur are not taken for the gap.
+ */
+export function learnRestingGap(
+  gaps: RestingGaps,
+  orientation: ViewportOrientation,
+  measured: number,
+  state: { editing: boolean; keyboardVisible: boolean }
+): RestingGaps {
+  if (state.editing || state.keyboardVisible || measured > KEYBOARD_MIN_INSET) {
+    return gaps.keyboardSeen ? gaps : { ...gaps, keyboardSeen: true };
+  }
+  if (gaps.keyboardSeen && measured > restingGapFor(gaps, orientation)) {
+    return gaps;
+  }
+  if (gaps[orientation] === measured && !gaps.keyboardSeen) return gaps;
+  return { ...gaps, [orientation]: measured, keyboardSeen: false };
+}
+
+/**
+ * The resting gap for how the phone is held now. One not learned yet (just
+ * rotated with the keyboard up) reads as none: the composer may then sit a
+ * gap higher than needed, never behind the keyboard.
+ */
+export function restingGapFor(
+  gaps: RestingGaps,
+  orientation: ViewportOrientation
+): number {
+  return gaps[orientation] ?? 0;
+}
+
 /**
  * The inset a floating composer should rise by, measured from where the
- * visual viewport sits at rest. An installed iOS app's viewport runs a status
- * bar short of the page even with no keyboard: that resting gap lifts nothing,
- * and a keyboard opened on top of it lifts by the keyboard alone. While a text
- * field has focus anything past the resting gap counts, a hardware keyboard's
- * short shortcut bar included; with no field focused nothing is a keyboard.
+ * visual viewport sits at rest. The resting gap lifts nothing, and a keyboard
+ * opened on top of it lifts by the keyboard alone. While a field has focus
+ * anything past the gap counts, a hardware keyboard's short shortcut bar
+ * included. With no field focused, a keyboard-sized cover still lifts, and a
+ * composer already lifted follows the keyboard down as it closes rather than
+ * dropping behind it.
  */
 export function composerKeyboardInset(state: {
   inset: number;
   restingInset: number;
   editing: boolean;
+  lifted: number;
 }): number {
-  return state.editing ? Math.max(0, state.inset - state.restingInset) : 0;
+  const over = Math.max(0, state.inset - state.restingInset);
+  return state.editing || over > KEYBOARD_MIN_INSET || state.lifted > 0
+    ? over
+    : 0;
 }

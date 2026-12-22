@@ -3,8 +3,14 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import {
   KEYBOARD_MIN_INSET,
   layoutKeyboardInset,
+  learnRestingGap,
+  type RestingGaps,
+  restingGapFor,
+  viewportOrientation,
 } from '@core/mobile/keyboardInset';
 import {
+  restingKeyboardGap,
+  setRestingKeyboardGap,
   setVirtualKeyboardHeight,
   setVirtualKeyboardVisible,
   virtualKeyboardHeight,
@@ -187,24 +193,36 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
   let viewportHeightBeforeFocus: number | undefined;
   let deferredResetTimeoutId: number | undefined;
   // An installed iOS app reports a visual viewport a status bar short of the
-  // page with no keyboard up, though that strip stays on screen. Measured at
-  // rest, it is added back so the keyboard alone moves the frame.
-  let restingGap = 0;
+  // page with no keyboard up, though that strip stays on screen. Learned at
+  // rest for each orientation and shared, it is added back so the keyboard
+  // alone moves the frame and the floating composer.
+  let restingGaps: RestingGaps = {};
   const noteRestingGap = () => {
-    if (virtualKeyboardVisible() || isEditableInput(document.activeElement))
-      return;
-    const gap = layoutKeyboardInset();
-    restingGap = gap <= KEYBOARD_MIN_INSET ? gap : 0;
+    const orientation = viewportOrientation(
+      window.innerWidth,
+      window.innerHeight
+    );
+    restingGaps = learnRestingGap(
+      restingGaps,
+      orientation,
+      layoutKeyboardInset(),
+      {
+        editing: isEditableInput(document.activeElement) === true,
+        keyboardVisible: virtualKeyboardVisible(),
+      }
+    );
+    setRestingKeyboardGap(restingGapFor(restingGaps, orientation));
   };
+  const restingGap = () => restingKeyboardGap();
 
   const syncViewportHeight = () => {
     if (!options.squishDvh) return;
-    const vh = (getViewportHeight() + restingGap) * 0.01;
+    const vh = (getViewportHeight() + restingGap()) * 0.01;
     document.documentElement.style.setProperty('--dvh', `${vh}px`);
   };
 
   const publishInset = (measured: number) => {
-    const inset = Math.max(0, measured - restingGap);
+    const inset = Math.max(0, measured - restingGap());
     document.documentElement.style.setProperty(
       '--virtual-keyboard-height',
       `${inset}px`
