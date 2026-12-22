@@ -2,6 +2,14 @@ import { analytics } from '@app/lib/analytics';
 import { usesLocalStackProxy } from './servers';
 
 /**
+ * Running under the Vite dev server (hot reload), never in a built bundle.
+ * Vitest also has `import.meta.hot`; tests that model a built bundle stub
+ * `VITE_MODEL_BUILT_BUNDLE=true`, which no real build sets.
+ */
+const VITE_DEV_SERVER =
+  !!import.meta.hot && import.meta.env.VITE_MODEL_BUILT_BUNDLE !== 'true';
+
+/**
  * This constant reflects whether the app is running locally: under the Vite
  * dev server with hot reload (`just run_local`, `bun run dev`), or as the
  * bundle `just stack` builds, which sets `VITE_LOCAL_ONLY` so a headless
@@ -14,7 +22,7 @@ import { usesLocalStackProxy } from './servers';
  * MODE=development, including dev.quewd.com).
  */
 export const LOCAL_ONLY =
-  !!import.meta.hot || import.meta.env.VITE_LOCAL_ONLY === 'true';
+  VITE_DEV_SERVER || import.meta.env.VITE_LOCAL_ONLY === 'true';
 
 const parseBooleanOverride = (value: unknown): boolean | undefined =>
   value === 'true' ? true : value === 'false' ? false : undefined;
@@ -185,11 +193,13 @@ export const enableAgentTeammates = defineFlag({
 
 /**
  * The teammate sidebar's People pane, a mock over invented people until
- * teammates expose their relationship records. Never on outside dev builds.
+ * teammates expose their relationship records. Only under the Vite dev
+ * server: Quewd's own app is a development-mode build, so `DEV_MODE_ENV`
+ * would put invented people in front of real users.
  */
 export const ENABLE_TEAMMATE_PEOPLE = defineFlag({
   env: 'ENABLE_TEAMMATE_PEOPLE',
-  default: DEV_MODE_ENV,
+  default: VITE_DEV_SERVER,
 }).enabled;
 
 /**
@@ -212,20 +222,20 @@ export const enableTasksReviews = defineFlag({
 /**
  * Sends a new session's first prompt on its create. A harness that predates
  * `promptActionId` and `promptAttachments` ignores them, duplicating the
- * prompt bubble and dropping its files, so deployed environments stay off
- * until that harness is live; local stacks build both together.
+ * prompt bubble and dropping its files. Quewd's server is built from this
+ * same tree, so its harness has both: on in every app build.
  */
 export const enableFirstPromptOnCreate = defineFlag({
   key: 'enable-first-prompt-on-create',
   env: 'ENABLE_FIRST_PROMPT_ON_CREATE',
-  default: LOCAL_ONLY || undefined,
+  default: LOCAL_ONLY || onInApp,
 });
 
-/** Gantt is visible in local previews; deployed apps retain the remote rollout. */
+/** The Gantt layout in Projects and Tasks. On in every app build. */
 export const enableGantt = defineFlag({
   key: 'enable-gantt',
   env: 'ENABLE_GANTT',
-  default: LOCAL_ONLY || undefined,
+  default: LOCAL_ONLY || onInApp,
 });
 
 /**
@@ -392,10 +402,12 @@ export const ENABLE_SVG_PREVIEW = defineFlag({
   default: true,
 }).enabled;
 
-// A debug readout of the time to first token under replies: dev only.
+// A debug readout of the time to first token under replies: only under the
+// Vite dev server, never in a built app (Quewd's app is a development-mode
+// build, so `DEV_MODE_ENV` would show it to everyone).
 export const ENABLE_TTFT = defineFlag({
   env: 'ENABLE_TTFT',
-  default: DEV_MODE_ENV,
+  default: VITE_DEV_SERVER,
 }).enabled;
 
 export const ENABLE_INBOX_RESYNC = defineFlag({
@@ -509,22 +521,25 @@ export const disableCrmContactSearch = defineFlag({
   env: 'DISABLE_CRM_CONTACT_SEARCH',
 });
 
-// Stores each contact's `GraphqlContact.lists` in the local cache. Off in dev
-// too: a server without the field refuses any read that selects it, so this
-// waits for the server to ship it. Override with VITE_ENABLE_CONTACT_LISTS.
+// Stores each contact's `GraphqlContact.lists` in the local cache. A server
+// without the field refuses any read that selects it; Quewd's server serves it
+// (crates/graphql_contacts), so it is on in every app build. Override with
+// VITE_ENABLE_CONTACT_LISTS.
 export const enableContactLists = defineFlag({
   key: 'enable-contact-lists',
   env: 'ENABLE_CONTACT_LISTS',
+  default: onInApp,
 });
 
 // In a tab without the local cache, reads the people typed text names from the
 // whole directory (`GraphqlUser.contactsNamedBy`) instead of the exact-name
-// scan of the first 2,000 contacts. Off in dev too: a server without the field
-// refuses any read that selects it, so this waits for the server to ship it.
-// Override with VITE_ENABLE_NAMED_CONTACT_SEARCH.
+// scan of the first 2,000 contacts. A server without the field refuses any
+// read that selects it; Quewd's server serves it (crates/graphql_contacts), so
+// it is on in every app build. Override with VITE_ENABLE_NAMED_CONTACT_SEARCH.
 export const enableNamedContactSearch = defineFlag({
   key: 'enable-named-contact-search',
   env: 'ENABLE_NAMED_CONTACT_SEARCH',
+  default: onInApp,
 });
 
 // No dev override: the server requires this same remote flag before accepting writes.
@@ -680,11 +695,13 @@ export const enableSearchOperators = defineFlag({
   default: onInApp,
 });
 
-// Persist soup filters, predicates and tabs across reloads. PostHog controls
-// production rollout; VITE_ENABLE_SOUP_FILTER_PERSISTENCE overrides locally.
+// The Admin setting that keeps soup filters, predicates and tabs across
+// reloads (staff only; the setting itself starts off). On in every app build;
+// VITE_ENABLE_SOUP_FILTER_PERSISTENCE overrides locally.
 export const enableSoupFilterPersistence = defineFlag({
   key: 'enable-soup-filter-persistence',
   env: 'ENABLE_SOUP_FILTER_PERSISTENCE',
+  default: onInApp,
 });
 
 export const enableSupportedSoupForeignEntities = defineFlag({
@@ -990,10 +1007,13 @@ export const enableCursorAgents = defineFlag({
   default: onInApp,
 });
 
-// Codex composer choices. Override with VITE_ENABLE_CODEX_AGENTS.
+// Codex in the composer, @codex mentions and Settings → Harness, using the
+// person's own ChatGPT Codex account, like @cursor. On in every app build.
+// Override with VITE_ENABLE_CODEX_AGENTS.
 export const enableCodexAgents = defineFlag({
   key: 'enable-codex-agents',
   env: 'ENABLE_CODEX_AGENTS',
+  default: onInApp,
 });
 
 // Quewd's built-in routine templates (Sort my inbox, Morning brief, ...): the
@@ -1008,7 +1028,9 @@ export const enableRoutineStarterTemplates = defineFlag({
 // Routines AI picks for the user from the catalog: sidebar cards, the
 // Routines page and onboarding's last step. The scheduler checks the same
 // PostHog flag before it reads mail or generates, so with it off there are
-// none to show.
+// none to show. Quewd's server already has it on (a local stack); the app
+// keeps it off because the cards go into every view's sidebar, which waits
+// for Eric's yes.
 export const enableRoutineSuggestions = defineFlag({
   key: 'enable-routine-suggestions',
   env: 'ENABLE_ROUTINE_SUGGESTIONS',
@@ -1145,7 +1167,8 @@ export const enableInAppTours = defineFlag({
 /**
  * Personal WhatsApp linked devices: the External tab, pairing, adding chats
  * to Quewd and sharing them by mention in channels. The only rollout gate;
- * the backend always serves the routes. Follows PostHog everywhere; override
+ * the backend always serves the routes (whatsapp_session_service). Off: on
+ * adds an External link to the sidebar, which waits for Eric's yes. Override
  * locally with VITE_ENABLE_WHATSAPP_LINKED=true.
  */
 export const enableWhatsappLinked = defineFlag({
