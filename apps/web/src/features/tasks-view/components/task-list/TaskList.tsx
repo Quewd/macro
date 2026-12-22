@@ -54,6 +54,13 @@ import {
   Switch,
 } from 'solid-js';
 import type { VirtualizerHandle } from 'virtua/solid';
+import { BUILT_IN_TASK_TABS } from '../../constants';
+import {
+  quewEmptyText,
+  quewFilterOf,
+  quewScopeOf,
+  withQuewScope,
+} from '../../core/quew-scope';
 import {
   createTasksListEntryStorage,
   DEFAULT_TASKS_LIST_STATE,
@@ -125,7 +132,19 @@ export function TaskList(props: TaskListProps) {
     scopeKey,
     filterByTag,
     filterByAssignee,
+    setFacets,
   } = useTasksView();
+  // The quewd. card list reads legacy's empty text for its tab or filter.
+  const quewEmpty = () =>
+    props.cards &&
+    !state.savedViewActive &&
+    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab)
+      ? {
+          scope: quewScopeOf(state.facets),
+          filter: quewFilterOf(state.facets, state.dueDate),
+          searching: false,
+        }
+      : undefined;
   // The card ring marks the list cursor the person put there: the card they
   // clicked or moved to with the keyboard. Hovering another card takes it
   // off, so it never stays behind on a card nobody chose.
@@ -572,12 +591,30 @@ export function TaskList(props: TaskListProps) {
                             title={
                               state.search.trim()
                                 ? t('viewMenus.noTaskSearchResults')
-                                : t('tasks.emptyTitle')
+                                : quewEmpty()
+                                  ? quewEmptyText(quewEmpty()!)
+                                  : t('tasks.emptyTitle')
                             }
                             description={
                               state.search.trim()
                                 ? t('viewMenus.emptyTaskSearch')
-                                : t('tasks.emptyDescription')
+                                : quewEmpty()
+                                  ? undefined
+                                  : t('tasks.emptyDescription')
+                            }
+                            secondaryAction={
+                              !state.search.trim() &&
+                              quewEmpty()?.scope === 'active' &&
+                              quewEmpty()?.filter === 'all'
+                                ? {
+                                    // Legacy: an empty Active tab points at Past.
+                                    label: 'Open Past',
+                                    onClick: () =>
+                                      setFacets(
+                                        withQuewScope(state.facets, 'past')
+                                      ),
+                                  }
+                                : undefined
                             }
                             class={
                               props.scrollContainer

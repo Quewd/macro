@@ -41,10 +41,11 @@ import {
   untrack,
 } from 'solid-js';
 import { QuewFilterMenu } from './components/QuewFilterMenu';
+import { QuewScopeBar } from './components/QuewScopeBar';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
 import { TasksMobileControls } from './components/TasksMobileControls';
 import { TasksSidebar } from './components/TasksSidebar';
-import { TASK_TABS } from './constants';
+import { BUILT_IN_TASK_TABS, TASK_TABS } from './constants';
 import {
   isProjectTab,
   projectScopeForTab,
@@ -209,6 +210,9 @@ function TasksViewRoot() {
     return picked?.source === 'quewd' ? picked : undefined;
   };
 
+  const showQuewScope = () =>
+    !state.savedViewActive &&
+    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab);
   const taskList = () => (
     <MobileListLayout
       header={
@@ -220,6 +224,11 @@ function TasksViewRoot() {
       <TasksHeader focusSearchResults={() => listElement()?.focus()} />
       <ViewTour tour={tasksTour} actions={<ImportLinearAction />} />
       <ViewShell.Content class="flex flex-col">
+        {/* Legacy Quew's Active / Past tabs and heading; inside the content
+            so the phone's floating header never covers them. */}
+        <Show when={showQuewScope()}>
+          <QuewScopeBar />
+        </Show>
         <Show
           when={savedViewReady()}
           fallback={
@@ -228,7 +237,16 @@ function TasksViewRoot() {
             </Show>
           }
         >
-          <div class="min-h-0 flex-1">
+          {/* The tabs take the phone's floating-header inset; the list
+              below them starts at its own top. */}
+          <div
+            class="min-h-0 flex-1"
+            style={
+              showQuewScope()
+                ? { '--mobile-content-inset-top': '0px' }
+                : undefined
+            }
+          >
             <Show
               when={quewdClient()}
               fallback={
