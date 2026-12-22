@@ -56,6 +56,7 @@ import {
   untrack,
 } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';
+import { usesLegacyCreate } from '../core/legacy-create';
 import {
   freshTaskFromTemplate,
   type SavedTaskTemplate,
@@ -894,8 +895,7 @@ export function createTaskComposer(
   // Legacy create: the title is made from the brief until the person writes
   // their own (a title that no longer matches the brief stays).
   const isLegacyCreate = () =>
-    Boolean(props.legacyCreate || props.reminder) &&
-    !templateWorkflow.isTemplateMode();
+    usesLegacyCreate(props, templateWorkflow.isTemplateMode());
   const setBriefFromEditor = (markdown: string) => {
     const followsBrief =
       isLegacyCreate() &&

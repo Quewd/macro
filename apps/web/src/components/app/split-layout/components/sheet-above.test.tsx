@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { Dialog } from '@ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Dialog } from './Dialog';
+import { inSheetAbove, sheetAbove } from './sheet-above';
 
 afterEach(() => {
   cleanup();
@@ -19,14 +20,50 @@ function openSheet(before = false) {
   return sheet;
 }
 
-const renderDialog = (onOpenChange: (open: boolean) => void) =>
-  render(() => (
-    <Dialog open onOpenChange={onOpenChange} aria-label="Composer">
+/** A dialog wired as PopoverSplitRenderer wires the popover composer. */
+const renderDialog = (onOpenChange: (open: boolean) => void) => {
+  let content: HTMLElement | undefined;
+  return render(() => (
+    <Dialog
+      open
+      onOpenChange={onOpenChange}
+      aria-label="Composer"
+      contentRef={(element) => {
+        content = element;
+      }}
+      onEscapeKeyDown={(event) => {
+        if (sheetAbove(content)) event.preventDefault();
+      }}
+      onPointerDownOutside={(event) => {
+        if (inSheetAbove(content, event.detail.originalEvent.target))
+          event.preventDefault();
+      }}
+    >
       <button type="button">Inside</button>
     </Dialog>
   ));
+};
 
-describe('Dialog under a touch sheet', () => {
+describe('a plain Dialog (no handlers) is unchanged', () => {
+  it('closes on a tap in a sheet over it', async () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Dialog open onOpenChange={onOpenChange} aria-label="Plain">
+        <button type="button">Plain inside</button>
+      </Dialog>
+    ));
+    await screen.findByText('Plain inside');
+    const option = openSheet().querySelector('button');
+    if (!option) throw new Error('no option');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    fireEvent.pointerDown(option);
+    fireEvent.pointerUp(option);
+    fireEvent.click(option);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('the popover composer under a touch sheet', () => {
   it('stays open when the sheet over it is tapped', async () => {
     const onOpenChange = vi.fn();
     renderDialog(onOpenChange);
