@@ -452,7 +452,9 @@ function Properties(props: { class?: string }) {
                               ])) ||
                         property().displayName
                       }
-                      showLabel={datePrefix(property()) ? false : undefined}
+                      showLabel={
+                        legacy() || datePrefix(property()) ? false : undefined
+                      }
                       editor={editorFor(property())}
                       prefix={datePrefix(property())}
                     />

@@ -1,6 +1,7 @@
 import { createCloseOnNavigation } from '@components/app/mobile/close-on-navigation';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { Dialog as KobalteDialog } from '@kobalte/core/dialog';
+import { mergeRefs } from '@solid-primitives/refs';
 import type { JSX, Ref } from 'solid-js';
 import { createEffect, createSignal, onCleanup } from 'solid-js';
 import { cn } from '../utils/classname';
@@ -105,6 +106,7 @@ function DesktopDialog(props: DialogProps) {
     }
   });
 
+  let content: HTMLElement | undefined;
   return (
     <KobalteDialog onOpenChange={props.onOpenChange} open={props.open} modal>
       <KobalteDialog.Portal>
@@ -129,7 +131,9 @@ function DesktopDialog(props: DialogProps) {
           )}
         >
           <KobalteDialog.Content
-            ref={props.contentRef}
+            ref={mergeRefs(props.contentRef, (element) => {
+              content = element;
+            })}
             aria-label={props['aria-label']}
             class={cn(
               'portal-scope isolate',
@@ -146,7 +150,19 @@ function DesktopDialog(props: DialogProps) {
               props.class
             )}
             onCloseAutoFocus={props.onCloseAutoFocus}
-            onEscapeKeyDown={props.onEscapeKeyDown}
+            onEscapeKeyDown={(event) => {
+              // Escape closes the sheet on top (a picker), not this dialog.
+              if (sheetAbove(content)) event.preventDefault();
+              props.onEscapeKeyDown?.(event);
+            }}
+            onPointerDownOutside={(event) => {
+              if (inSheet(event.detail.originalEvent.target))
+                event.preventDefault();
+            }}
+            onFocusOutside={(event) => {
+              if (inSheet(event.detail.originalEvent.target))
+                event.preventDefault();
+            }}
             onOpenAutoFocus={props.onOpenAutoFocus}
           >
             {props.children}
@@ -160,3 +176,25 @@ function DesktopDialog(props: DialogProps) {
 Dialog.CloseButton = KobalteDialog.CloseButton;
 Dialog.Description = KobalteDialog.Description;
 Dialog.Title = KobalteDialog.Title;
+
+/**
+ * A touch sheet (a corvu drawer, such as a date picker) opened from a dialog
+ * portals beside it, outside Kobalte's layers: a tap or focus there belongs
+ * to the sheet, so the dialog under it stays open.
+ */
+const SHEET = '[data-corvu-drawer-content]';
+
+function inSheet(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest(SHEET));
+}
+
+/** A sheet opened after the dialog: portaled later, so later in the page. */
+function sheetAbove(dialog: HTMLElement | undefined) {
+  if (!dialog) return false;
+  return [...document.querySelectorAll(SHEET)].some(
+    (sheet) =>
+      (dialog.compareDocumentPosition(sheet) &
+        Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0 && !dialog.contains(sheet)
+  );
+}
