@@ -414,7 +414,7 @@ export function runCreateAction(
           // A plain new task opens legacy's create sheet; one made from a
           // page's context keeps the full composer, so its preset fields
           // stay in view.
-          legacyCreate: !options.context?.task,
+          ...(options.context?.task ? {} : { legacyCreate: true }),
         },
       });
       return;
