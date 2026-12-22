@@ -3,6 +3,7 @@ mod agent_sign_in;
 mod calendar_join_request;
 mod channel_push;
 mod computer_setup;
+mod order_notice;
 mod password_access_request;
 mod ping;
 pub use access_request::{
@@ -17,8 +18,6 @@ pub use harnessd_protocol::AgentProvider;
 pub use invite_email::{
     ChannelInviteMetadata, ColleagueJoinedQuewd, InviteToTeamMetadata, InviteePlan,
 };
-use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::{email::ReadEmailParts, user_id::QuewdUserIdStr};
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use model_entity::Entity;
 use model_entity::EntityType;
@@ -30,8 +29,11 @@ use notification::domain::models::{
         APNSPushNotification, Alert, AlertDictionary, Aps, InterruptionLevel, PushNotificationData,
     },
 };
+pub use order_notice::OrderNoticeMetadata;
 pub use password_access_request::PasswordAccessRequestedMetadata;
 pub use ping::{PingAgent, PingMessage, PingMetadata};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::{email::ReadEmailParts, user_id::QuewdUserIdStr};
 use rootcause::Report;
 use rootcause::report;
 use serde::{Deserialize, Serialize};

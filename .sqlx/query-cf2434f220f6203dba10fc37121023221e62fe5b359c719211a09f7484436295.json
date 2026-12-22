@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, task_id, created_at\n            FROM marketplace_order WHERE id = $1",
+  "query": "SELECT id, store_slug, listing_slug, title, package_key, package_title, words,\n                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,\n                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, task_id, created_at\n            FROM marketplace_order WHERE paypal_order_id = $1",
   "describe": {
     "columns": [
       {
@@ -130,18 +130,28 @@
       },
       {
         "ordinal": 25,
+        "name": "requirements_reminded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 26,
+        "name": "requirements_skipped_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 27,
         "name": "task_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 26,
+        "ordinal": 28,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
@@ -171,8 +181,10 @@
       true,
       true,
       true,
+      true,
+      true,
       false
     ]
   },
-  "hash": "614c2dbeecee2cf955d399253b5df35abc315629a72e52fb161615f697ded95c"
+  "hash": "cf2434f220f6203dba10fc37121023221e62fe5b359c719211a09f7484436295"
 }

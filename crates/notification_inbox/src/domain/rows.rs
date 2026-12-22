@@ -38,12 +38,12 @@ use attention_feed::domain::models::{
     FeedKey, FeedNotification, MailFacts, counts_as_unseen, sort_newest_first,
 };
 use chrono::{DateTime, Days, Utc};
-use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::{
     AgentSessionNotificationRef, CalendarEventReminderMetadata, CrmDiscussionReason,
     GithubPrCheckRunState, InitiativeDiscussionReason, NotifEvent,
 };
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::models::{
@@ -534,7 +534,9 @@ fn place_event(notification: &FeedNotification, now: DateTime<Utc>) -> Option<(S
         | NotifEvent::ChannelAccessRequested(_)
         | NotifEvent::RoutineRunFinished(_)
         | NotifEvent::AgentSignInExpiry(_)
-        | NotifEvent::ComputerSetup(_) => return None,
+        | NotifEvent::ComputerSetup(_)
+        // Order notices live in the notification list, the order page and email.
+        | NotifEvent::OrderNotice(_) => return None,
         // Channel activity and discussions are placed by their own rules; on
         // any other entity they have no row.
         NotifEvent::ChannelMention(_)

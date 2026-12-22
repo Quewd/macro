@@ -157,6 +157,7 @@ export function getActionVerb(type: NotificationType): string {
       .with('agent_sign_in_expiry', () => 'needs a new sign-in')
       .with('computer_setup', () => 'finished setup')
       .with('ping', () => 'pinged you')
+      .with('order_notice', () => 'sent an order update')
       .exhaustive(() => 'updated')
   );
 }
@@ -247,6 +248,9 @@ export function getTypeNoun(type: NotificationType, count: number): string {
       count === 1 ? 'computer setup' : 'computer setups'
     )
     .with('ping', () => (count === 1 ? 'ping' : 'pings'))
+    .with('order_notice', () =>
+      count === 1 ? 'order update' : 'order updates'
+    )
     .exhaustive(() => (count === 1 ? 'notification' : 'notifications'));
 }
 

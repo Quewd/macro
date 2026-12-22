@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, task_id, created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $2",
+  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                requirements_submitted_at, requirements_reminded_at,\n                requirements_skipped_at, task_id, created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -130,11 +130,21 @@
       },
       {
         "ordinal": 25,
+        "name": "requirements_reminded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 26,
+        "name": "requirements_skipped_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 27,
         "name": "task_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 26,
+        "ordinal": 28,
         "name": "created_at!",
         "type_info": "Timestamptz"
       }
@@ -172,8 +182,10 @@
       null,
       null,
       null,
+      null,
+      null,
       null
     ]
   },
-  "hash": "6d6bf4a0315a6e269254d6d3e27867369fecb4effe02badcd6b9d093ea0a6d22"
+  "hash": "d12381023f0c704286fcf35fe5a438ba9612aad270b9441bbc113dafb0c14a43"
 }

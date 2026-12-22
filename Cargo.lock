@@ -2536,6 +2536,7 @@ dependencies = [
  "mockall",
  "model",
  "model-entity",
+ "model_notifications",
  "models_email",
  "models_permissions",
  "models_sfs",

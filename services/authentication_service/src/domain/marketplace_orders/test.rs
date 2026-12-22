@@ -69,7 +69,10 @@ fn amounts_round_trip_between_cents_and_paypal_strings() {
 fn each_step_belongs_to_one_party_and_status() {
     use Action as A;
     use OrderStatus as S;
-    assert_eq!(step(state(S::AwaitingPayment), Role::Buyer, A::Cancel), Ok(S::Canceled));
+    assert_eq!(
+        step(state(S::AwaitingPayment), Role::Buyer, A::Cancel),
+        Ok(S::Canceled)
+    );
     assert_eq!(
         step(state(S::AwaitingPayment), Role::Seller, A::Cancel),
         Err(StepRefused::WrongParty)
@@ -78,8 +81,14 @@ fn each_step_belongs_to_one_party_and_status() {
         step(state(S::InProgress), Role::Buyer, A::Cancel),
         Err(StepRefused::WrongStatus)
     );
-    assert_eq!(step(state(S::InProgress), Role::Seller, A::Deliver), Ok(S::Delivered));
-    assert_eq!(step(state(S::InRevision), Role::Seller, A::Deliver), Ok(S::Delivered));
+    assert_eq!(
+        step(state(S::InProgress), Role::Seller, A::Deliver),
+        Ok(S::Delivered)
+    );
+    assert_eq!(
+        step(state(S::InRevision), Role::Seller, A::Deliver),
+        Ok(S::Delivered)
+    );
     assert_eq!(
         step(state(S::InProgress), Role::Buyer, A::Deliver),
         Err(StepRefused::WrongParty)
@@ -88,7 +97,10 @@ fn each_step_belongs_to_one_party_and_status() {
         step(state(S::AwaitingPayment), Role::Seller, A::Deliver),
         Err(StepRefused::WrongStatus)
     );
-    assert_eq!(step(state(S::Delivered), Role::Buyer, A::Accept), Ok(S::Complete));
+    assert_eq!(
+        step(state(S::Delivered), Role::Buyer, A::Accept),
+        Ok(S::Complete)
+    );
     assert_eq!(
         step(state(S::Delivered), Role::Buyer, A::RequestRevision),
         Ok(S::InRevision)
@@ -220,8 +232,14 @@ fn old_site_states_map_onto_v2_statuses() {
         Some(OrderStatus::AwaitingRequirements)
     );
     assert_eq!(status_from_legacy("READY"), Some(OrderStatus::InProgress));
-    assert_eq!(status_from_legacy("IN_REVIEW"), Some(OrderStatus::Delivered));
-    assert_eq!(status_from_legacy("IN_REVISION"), Some(OrderStatus::InRevision));
+    assert_eq!(
+        status_from_legacy("IN_REVIEW"),
+        Some(OrderStatus::Delivered)
+    );
+    assert_eq!(
+        status_from_legacy("IN_REVISION"),
+        Some(OrderStatus::InRevision)
+    );
     assert_eq!(status_from_legacy("COMPLETE"), Some(OrderStatus::Complete));
     assert_eq!(status_from_legacy("CANCELED"), Some(OrderStatus::Canceled));
     assert_eq!(status_from_legacy("NOPE"), None);
@@ -246,10 +264,22 @@ fn stored_status_names_round_trip() {
 #[test]
 fn only_a_full_refund_or_reversal_of_the_orders_capture_refunds_it() {
     let capture = "3C679366HH908993F";
-    assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), capture), Some(true));
-    assert_eq!(capture_refunded(&facts("REVERSED", 15_000), capture), Some(true));
-    assert_eq!(capture_refunded(&facts("PARTIALLY_REFUNDED", 15_000), capture), Some(false));
-    assert_eq!(capture_refunded(&facts("COMPLETED", 15_000), capture), Some(false));
+    assert_eq!(
+        capture_refunded(&facts("REFUNDED", 15_000), capture),
+        Some(true)
+    );
+    assert_eq!(
+        capture_refunded(&facts("REVERSED", 15_000), capture),
+        Some(true)
+    );
+    assert_eq!(
+        capture_refunded(&facts("PARTIALLY_REFUNDED", 15_000), capture),
+        Some(false)
+    );
+    assert_eq!(
+        capture_refunded(&facts("COMPLETED", 15_000), capture),
+        Some(false)
+    );
     // Another capture's refund says nothing about this order.
     assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), "other"), None);
 }
@@ -305,7 +335,121 @@ fn only_the_buyer_sends_requirements_and_only_while_they_are_missing() {
     );
     assert_eq!(
         allowed(waiting, Role::Seller),
-        vec![A::Message, A::LinkTask]
+        vec![
+            A::Message,
+            A::LinkTask,
+            A::RemindRequirements,
+            A::SkipRequirements
+        ]
+    );
+}
+
+#[test]
+fn only_the_seller_reminds_or_skips_and_only_while_waiting() {
+    use Action as A;
+    use OrderStatus as S;
+    let waiting = state(S::AwaitingRequirements);
+    assert_eq!(
+        step(waiting, Role::Seller, A::RemindRequirements),
+        Ok(S::AwaitingRequirements)
+    );
+    assert_eq!(
+        step(waiting, Role::Seller, A::SkipRequirements),
+        Ok(S::InProgress)
+    );
+    for action in [A::RemindRequirements, A::SkipRequirements] {
+        assert_eq!(
+            step(waiting, Role::Buyer, action),
+            Err(StepRefused::WrongParty)
+        );
+        for status in [
+            S::AwaitingPayment,
+            S::InProgress,
+            S::Delivered,
+            S::InRevision,
+            S::Complete,
+            S::Canceled,
+            S::Refunded,
+        ] {
+            assert_eq!(
+                step(state(status), Role::Seller, action),
+                Err(StepRefused::WrongStatus),
+                "{action:?} {status:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn brief_reminders_send_the_latest_due_step_and_stop_after_nine_days() {
+    use chrono::{TimeDelta, TimeZone, Utc};
+    let paid = Utc.with_ymd_and_hms(2026, 12, 1, 12, 0, 0).unwrap();
+    let at = |hours: i64| paid + TimeDelta::hours(hours);
+    assert_eq!(due_brief_reminder(paid, at(23)), None);
+    assert_eq!(
+        due_brief_reminder(paid, at(24)),
+        Some(BriefReminderStep::Day1)
+    );
+    assert_eq!(
+        due_brief_reminder(paid, at(71)),
+        Some(BriefReminderStep::Day1)
+    );
+    // First seen late: only the latest step, never a burst.
+    assert_eq!(
+        due_brief_reminder(paid, at(72)),
+        Some(BriefReminderStep::Day3)
+    );
+    assert_eq!(
+        due_brief_reminder(paid, at(24 * 7)),
+        Some(BriefReminderStep::Day7)
+    );
+    assert_eq!(
+        due_brief_reminder(paid, at(24 * 9)),
+        Some(BriefReminderStep::Day7)
+    );
+    assert_eq!(due_brief_reminder(paid, at(24 * 9 + 1)), None);
+    assert!(!seller_brief_alert_due(paid, at(71)));
+    assert!(seller_brief_alert_due(paid, at(72)));
+    assert!(!seller_brief_alert_due(paid, at(24 * 9 + 1)));
+}
+
+#[test]
+fn brief_reminder_copy_is_legacy_copy() {
+    let facts = NoticeFacts {
+        listing: "Spokesperson",
+        delivery_days: 2,
+        buyer_name: "Riley Moss",
+        amount: "$150.00",
+        summary: "Spokesperson · Basic · 1,200 words · $150.00",
+    };
+    assert_eq!(
+        notice_summary("Spokesperson", "Basic", Some(1200), &notice_amount(15_000)),
+        facts.summary
+    );
+    assert_eq!(
+        brief_reminder_copy(BriefReminderStep::Day1, facts),
+        NoticeCopy {
+            title: "Send your brief for Spokesperson".into(),
+            body: "Your order is paid. Work starts as soon as your brief arrives. Delivery is due 2 days after your brief arrives.".into(),
+        }
+    );
+    assert_eq!(
+        brief_reminder_copy(
+            BriefReminderStep::Day7,
+            NoticeFacts {
+                delivery_days: 0,
+                ..facts
+            }
+        )
+        .body,
+        "It has been a week since you paid and work has not started. Send your brief, or reply in the order chat if you need help."
+    );
+    assert_eq!(
+        seller_brief_alert_copy(facts),
+        NoticeCopy {
+            title: "No brief after 3 days: Spokesperson · Basic · 1,200 words · $150.00".into(),
+            body: "Riley Moss paid $150.00 3 days ago and has not sent the brief. They have been reminded; a message in the order chat may help.".into(),
+        }
     );
 }
 

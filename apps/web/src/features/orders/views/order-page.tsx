@@ -23,6 +23,7 @@ import {
   Show,
   Switch,
 } from 'solid-js';
+import { BriefWaiting } from '../components/brief-waiting';
 import {
   formatDate,
   formatDateTime,
@@ -304,6 +305,15 @@ function Requirements(props: { order: OrderDetail }) {
             </div>
           </div>
         </Section>
+      </Match>
+      <Match
+        when={
+          props.order.status === 'awaiting_requirements' &&
+          (can(props.order, 'remind_requirements') ||
+            can(props.order, 'skip_requirements'))
+        }
+      >
+        <BriefWaiting order={props.order} />
       </Match>
       <Match when={props.order.status === 'awaiting_requirements'}>
         <Section title={t('orders.requirements')}>

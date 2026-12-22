@@ -352,6 +352,43 @@ pub(crate) async fn requirements(
     ))
 }
 
+/// The seller reminds the buyer to send the requirements (once per order).
+#[tracing::instrument(skip_all)]
+pub(crate) async fn remind(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .remind_requirements(
+                ctx.order_notifier.as_ref(),
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The seller starts without the requirements ("Skip brief").
+#[tracing::instrument(skip_all)]
+pub(crate) async fn skip_requirements(
+    State(ctx): State<ApiContext>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .skip_requirements(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
 /// The seller's task to put an order on.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

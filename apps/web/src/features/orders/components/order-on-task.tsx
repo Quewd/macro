@@ -6,6 +6,7 @@ import { For, Show } from 'solid-js';
 import { deliveryVersions, type OrderView } from '../core/orders-model';
 import { orderContent } from '../order-navigation';
 import { useOrderQuery, useTaskOrder } from '../queries/orders';
+import { BriefWaiting } from './brief-waiting';
 import {
   formatDate,
   formatDateTime,
@@ -63,6 +64,7 @@ function OrderOnTask(props: { order: OrderView }) {
           {revisionRoundText(props.order)}
         </span>
       </p>
+      <BriefWaiting order={props.order} />
       <Show when={props.order.brief}>
         <div class="flex flex-col gap-1">
           <span class="font-semibold text-ink-muted text-xs">

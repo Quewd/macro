@@ -39,9 +39,9 @@ use model_notifications::{
     GithubPrEventStatus, GithubPrMention, GithubPrMentionLocation, GithubPrNotificationCommon,
     GithubPrReview, GithubPrReviewState, GithubPrStatusChanged, GithubReviewRequested,
     InboxReauthRequiredMetadata, InviteToTeamMetadata, MentionedInDocumentCommentMetadata,
-    NewEmailMetadata, NotifEvent, NotificationDocumentSubType, PingMetadata, ReminderMetadata,
-    RepliedToDocumentCommentThreadMetadata, RoutineRunFinishedMetadata, RoutineRunOutcome,
-    RuntimeAccessRemovedMetadata, StoppedAgent, TaskAssignedMetadata,
+    NewEmailMetadata, NotifEvent, NotificationDocumentSubType, OrderNoticeMetadata, PingMetadata,
+    ReminderMetadata, RepliedToDocumentCommentThreadMetadata, RoutineRunFinishedMetadata,
+    RoutineRunOutcome, RuntimeAccessRemovedMetadata, StoppedAgent, TaskAssignedMetadata,
 };
 
 /// GraphQL channel type used by notification metadata.
@@ -1015,6 +1015,38 @@ impl GraphqlPingMetadata {
     }
 }
 
+/// GraphQL wrapper for marketplace order notice metadata.
+pub struct GraphqlOrderNoticeMetadata(OrderNoticeMetadata);
+
+/// A notice about one of the recipient's marketplace orders.
+#[Object]
+impl GraphqlOrderNoticeMetadata {
+    /// The order.
+    async fn order_id(&self) -> ID {
+        ID(self.0.order_id.to_string())
+    }
+
+    /// The notice's key (one per order and key).
+    async fn key(&self) -> &str {
+        &self.0.key
+    }
+
+    /// The notice's title.
+    async fn title(&self) -> &str {
+        &self.0.title
+    }
+
+    /// The notice's text.
+    async fn body(&self) -> &str {
+        &self.0.body
+    }
+
+    /// The order page it opens.
+    async fn url(&self) -> &str {
+        &self.0.url
+    }
+}
+
 /// GraphQL wrapper for removed runtime access metadata.
 pub struct GraphqlRuntimeAccessRemovedMetadata(RuntimeAccessRemovedMetadata);
 
@@ -1632,6 +1664,8 @@ pub enum GraphqlNotifEvent {
     WhatsappGroupMessage(GraphqlWhatsappGroupMessageMetadata),
     /// Removed runtime access that stopped the recipient's agents.
     RuntimeAccessRemoved(GraphqlRuntimeAccessRemovedMetadata),
+    /// A notice about one of the recipient's marketplace orders.
+    OrderNotice(GraphqlOrderNoticeMetadata),
 }
 
 impl From<NotifEvent> for GraphqlNotifEvent {
@@ -1702,6 +1736,9 @@ impl From<NotifEvent> for GraphqlNotifEvent {
                 Self::ComputerSetup(GraphqlComputerSetupMetadata(metadata))
             }
             NotifEvent::Ping(metadata) => Self::Ping(GraphqlPingMetadata(metadata)),
+            NotifEvent::OrderNotice(metadata) => {
+                Self::OrderNotice(GraphqlOrderNoticeMetadata(metadata))
+            }
             NotifEvent::RuntimeAccessRemoved(metadata) => {
                 Self::RuntimeAccessRemoved(GraphqlRuntimeAccessRemovedMetadata(metadata))
             }

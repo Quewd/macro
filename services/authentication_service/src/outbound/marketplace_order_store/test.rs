@@ -76,6 +76,8 @@ fn order(id: u128) -> Order {
         due_at: None,
         paid_at: None,
         requirements_submitted_at: None,
+        requirements_reminded_at: None,
+        requirements_skipped_at: None,
         task_id: None,
         created_at: now(),
     }
@@ -86,11 +88,18 @@ async fn reads_listings_with_their_packages(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     listing(&pool).await;
     let store = PgOrderStore::new(pool);
-    let found = store.listing("reelroom", "spokesperson").await.unwrap().unwrap();
+    let found = store
+        .listing("reelroom", "spokesperson")
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(found.seller_user_id, SELLER);
     assert_eq!(found.packages[0].price_cents, 15_000);
     assert_eq!(
-        found.packages[0].word_pricing.unwrap().price_per_increment_cents,
+        found.packages[0]
+            .word_pricing
+            .unwrap()
+            .price_per_increment_cents,
         2_500
     );
     assert_eq!(store.listing("reelroom", "nope").await.unwrap(), None);
@@ -104,9 +113,22 @@ async fn an_order_is_marked_paid_once(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
-    assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
-    assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
+    store
+        .set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
+    assert!(
+        store
+            .mark_paid(Uuid::from_u128(10), "CAP1", now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .mark_paid(Uuid::from_u128(10), "CAP2", now())
+            .await
+            .unwrap()
+    );
     let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
     assert_eq!(read.status, OrderStatus::InProgress);
     assert_eq!(read.paid_at, Some(now()));
@@ -127,15 +149,33 @@ async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     assert!(
         store
-            .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::Canceled, now())
+            .set_status(
+                Uuid::from_u128(10),
+                OrderStatus::AwaitingPayment,
+                OrderStatus::Canceled,
+                now()
+            )
             .await
             .unwrap()
     );
-    assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
-    assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
+    assert!(
+        store
+            .mark_paid(Uuid::from_u128(10), "CAP1", now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .mark_paid(Uuid::from_u128(10), "CAP2", now())
+            .await
+            .unwrap()
+    );
     let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
     assert_eq!(read.status, OrderStatus::InProgress);
 }
@@ -148,7 +188,12 @@ async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
     store.insert(&order(10)).await.unwrap();
     assert!(
         store
-            .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::InProgress, now())
+            .set_status(
+                Uuid::from_u128(10),
+                OrderStatus::AwaitingPayment,
+                OrderStatus::InProgress,
+                now()
+            )
             .await
             .is_err()
     );
@@ -162,7 +207,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     let store = PgOrderStore::new(pool);
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     store.mark_paid(id, "CAP1", now()).await.unwrap();
 
     let delivery = Delivery {
@@ -178,7 +226,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
         created_at: now(),
     };
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery)
+            .await
+            .unwrap(),
         Delivered::Done
     );
     // A stale second delivery from the old status writes nothing.
@@ -186,7 +237,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     again.id = Uuid::from_u128(21);
     again.sequence = 2;
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &again).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &again)
+            .await
+            .unwrap(),
         Delivered::StatusChanged
     );
 
@@ -227,7 +281,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
 
     assert_eq!(store.for_person(BUYER).await.unwrap().len(), 1);
     assert_eq!(store.for_person(SELLER).await.unwrap().len(), 1);
-    assert_eq!(store.person(BUYER).await.unwrap().unwrap().email, "buyer@example.com");
+    assert_eq!(
+        store.person(BUYER).await.unwrap().unwrap().email,
+        "buyer@example.com"
+    );
 }
 
 async fn imported(pool: &PgPool, id: u128, email: &str) {
@@ -327,7 +384,10 @@ async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPoo
     let store = PgOrderStore::new(pool.clone());
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     store.mark_paid(id, "CAP1", now()).await.unwrap();
     let delivery = |doc: &str| Delivery {
         id: Uuid::now_v7(),
@@ -351,13 +411,25 @@ async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPoo
         .unwrap()
     };
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(OTHER_DOC)).await.unwrap(),
+        store
+            .deliver(
+                id,
+                OrderStatus::InProgress,
+                SELLER,
+                BUYER,
+                &delivery(OTHER_DOC)
+            )
+            .await
+            .unwrap(),
         Delivered::NotSellersFiles
     );
     assert_eq!(grants().await, 0);
     assert!(store.thread(id).await.unwrap().deliveries.is_empty());
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(DOC)).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(DOC))
+            .await
+            .unwrap(),
         Delivered::Done
     );
     let level = sqlx::query_scalar!(
@@ -380,11 +452,17 @@ async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
     let store = PgOrderStore::new(pool.clone());
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     assert!(!store.mark_refunded(id, now()).await.unwrap());
     assert!(store.mark_paid(id, "CAP1", now()).await.unwrap());
     let read = store.by_capture("CAP1").await.unwrap().unwrap();
-    assert_eq!(read.paypal_approve_url.as_deref(), Some("https://pay.example/PP1"));
+    assert_eq!(
+        read.paypal_approve_url.as_deref(),
+        Some("https://pay.example/PP1")
+    );
     // No cancel is written over a captured payment.
     assert!(
         !store
@@ -394,7 +472,10 @@ async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
     );
     assert!(store.mark_refunded(id, now()).await.unwrap());
     assert!(!store.mark_refunded(id, now()).await.unwrap());
-    assert_eq!(store.order(id).await.unwrap().unwrap().status, OrderStatus::Refunded);
+    assert_eq!(
+        store.order(id).await.unwrap().unwrap().status,
+        OrderStatus::Refunded
+    );
 }
 
 /// Must not break (storage half): paid without a brief, the order waits on
@@ -535,4 +616,232 @@ async fn an_unreadable_order_never_fails_the_whole_list(pool: PgPool) {
         let ids: Vec<_> = listed.iter().map(|o| o.id).collect();
         assert_eq!(ids, vec![Uuid::from_u128(50)]);
     }
+}
+
+async fn waiting(pool: &PgPool, n: u128) -> (PgOrderStore, Uuid) {
+    let store = PgOrderStore::new(pool.clone());
+    let id = Uuid::from_u128(n);
+    store
+        .insert(&Order {
+            brief: String::new(),
+            ..order(n)
+        })
+        .await
+        .unwrap();
+    assert!(
+        store
+            .mark_paid(id, &format!("CAP{n}"), now())
+            .await
+            .unwrap()
+    );
+    (store, id)
+}
+
+fn reminder(at: DateTime<Utc>) -> Message {
+    Message {
+        id: Uuid::now_v7(),
+        author_role: Author::Seller,
+        author_name: "Seller".into(),
+        body: crate::domain::marketplace_orders::MANUAL_REMINDER_MESSAGE.into(),
+        created_at: at,
+    }
+}
+
+/// Must not break (storage half): only that order's seller reminds, and a
+/// second press or a concurrent one never records a second reminder.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn a_reminder_is_recorded_once_and_only_by_the_orders_seller(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    account(&pool, "macro|other-seller@example.com", 3).await;
+    let (store, id) = waiting(&pool, 60).await;
+
+    assert_eq!(
+        store
+            .remind_requirements(id, BUYER, &reminder(now()))
+            .await
+            .unwrap(),
+        Reminded::NotWaiting,
+        "the buyer is not the seller"
+    );
+    assert_eq!(
+        store
+            .remind_requirements(id, "macro|other-seller@example.com", &reminder(now()))
+            .await
+            .unwrap(),
+        Reminded::NotWaiting,
+        "another seller's order"
+    );
+
+    // Eight presses at once: one reminder, one message.
+    let notes: Vec<Message> = (0..8).map(|_| reminder(now())).collect();
+    let presses = notes
+        .iter()
+        .map(|note| store.remind_requirements(id, SELLER, note));
+    let results: Vec<Reminded> = futures::future::join_all(presses)
+        .await
+        .into_iter()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(
+        results
+            .iter()
+            .filter(|r| matches!(r, Reminded::Sent { .. }))
+            .count(),
+        1,
+        "{results:?}"
+    );
+    assert!(results.contains(&Reminded::Sent {
+        buyer_user_id: Some(BUYER.into())
+    }));
+    assert_eq!(
+        store
+            .remind_requirements(id, SELLER, &reminder(now()))
+            .await
+            .unwrap(),
+        Reminded::AlreadySent
+    );
+    let thread = store.thread(id).await.unwrap();
+    assert_eq!(thread.messages.len(), 1);
+    assert_eq!(
+        store
+            .order(id)
+            .await
+            .unwrap()
+            .unwrap()
+            .requirements_reminded_at,
+        Some(now())
+    );
+}
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn notices_are_recorded_once_only_for_the_orders_people_while_waiting(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    account(&pool, "macro|stranger@example.com", 3).await;
+    let (store, id) = waiting(&pool, 61).await;
+
+    assert!(
+        !store
+            .record_notice(
+                id,
+                "brief-reminder:24h",
+                "macro|stranger@example.com",
+                now()
+            )
+            .await
+            .unwrap(),
+        "nobody hears about someone else's order"
+    );
+    let sweeps = (0..6).map(|_| store.record_notice(id, "brief-reminder:24h", BUYER, now()));
+    let recorded = futures::future::join_all(sweeps)
+        .await
+        .into_iter()
+        .filter(|r| *r.as_ref().unwrap())
+        .count();
+    assert_eq!(recorded, 1, "concurrent sweeps record a step once");
+    assert!(
+        store
+            .record_notice(id, "brief-missing:72h", SELLER, now())
+            .await
+            .unwrap()
+    );
+
+    let due = store
+        .awaiting_requirements(
+            now() - chrono::Duration::days(1),
+            now() + chrono::Duration::days(1),
+            200,
+        )
+        .await
+        .unwrap();
+    assert_eq!(due.iter().map(|o| o.id).collect::<Vec<_>>(), vec![id]);
+
+    assert!(
+        store
+            .submit_requirements(id, "Script", now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .record_notice(id, "brief-reminder:72h", BUYER, now())
+            .await
+            .unwrap(),
+        "stops when the brief arrives"
+    );
+    assert!(
+        store
+            .awaiting_requirements(
+                now() - chrono::Duration::days(1),
+                now() + chrono::Duration::days(1),
+                200
+            )
+            .await
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn skip_and_no_brief_cancel_are_conditional(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    let (store, id) = waiting(&pool, 62).await;
+    let note = |at| Message {
+        id: Uuid::now_v7(),
+        author_role: Author::System,
+        author_name: "Seller".into(),
+        body: "Seller started without the brief.".into(),
+        created_at: at,
+    };
+    assert!(
+        !store
+            .skip_requirements(id, BUYER, &note(now()))
+            .await
+            .unwrap()
+    );
+    let later = now() + chrono::Duration::hours(3);
+    assert!(
+        store
+            .skip_requirements(id, SELLER, &note(later))
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .skip_requirements(id, SELLER, &note(later))
+            .await
+            .unwrap()
+    );
+    let started = store.order(id).await.unwrap().unwrap();
+    assert_eq!(started.status, OrderStatus::InProgress);
+    assert_eq!(started.due_at, Some(later + chrono::Duration::days(2)));
+    assert_eq!(started.requirements_skipped_at, Some(later));
+
+    let (store, other) = waiting(&pool, 63).await;
+    assert!(
+        !store
+            .cancel_without_brief(other, now() - chrono::Duration::days(14), &note(now()))
+            .await
+            .unwrap(),
+        "not yet 14 days"
+    );
+    assert!(
+        store
+            .cancel_without_brief(other, now(), &note(now()))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        store.order(other).await.unwrap().unwrap().status,
+        OrderStatus::Canceled
+    );
+    assert!(
+        !store
+            .cancel_without_brief(id, now() + chrono::Duration::days(30), &note(now()))
+            .await
+            .unwrap(),
+        "a started order is never canceled for a missing brief"
+    );
 }

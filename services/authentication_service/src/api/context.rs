@@ -72,12 +72,12 @@ use system_status::{
     },
 };
 use tokio_util::task::TaskTracker;
+use user_language::{
+    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
+};
 use voice_vocabulary::{
     domain::service::VoiceVocabularyServiceImpl,
     outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
-};
-use user_language::{
-    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
 };
 
 use crate::account_link_state::AccountLinkStateKey;
@@ -350,6 +350,9 @@ pub(crate) struct ApiContext {
     pub email_service_client: Arc<email::outbound::EmailServiceHttpClient>,
     pub ses_client: Arc<ses_client::Ses>,
     pub notification_ingress_service: Arc<NotificationIngressType>,
+    /// Order notices: in-app, push and email.
+    pub order_notifier:
+        Arc<crate::outbound::order_notifier::IngressOrderNotifier<NotificationIngressType>>,
     pub sqs_client: Arc<sqs_client::SQS>,
     pub environment: Environment,
     pub signup_policy: Arc<SignupPolicy>,

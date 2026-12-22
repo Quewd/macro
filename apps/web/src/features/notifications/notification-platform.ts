@@ -100,6 +100,10 @@ async function resolveActorName(
   if (meta.tag === 'agent_sign_in_expiry') {
     return meta.content.computerName;
   }
+  // The site's own order notices (brief reminders) come from Quewd.
+  if (meta.tag === 'order_notice' && !notification.sender_id) {
+    return 'Quewd';
+  }
   if (meta.tag === 'ping' && meta.content.agent) {
     return meta.content.agent.name;
   }

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT buyer_user_id FROM marketplace_order\n            WHERE id = $1 AND seller_user_id = $2 AND status = 'awaiting_requirements'\n            FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "buyer_user_id",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "f611ec844591837b25e72eadaa9a4c0deb450e0c0cefb4f1cb1724c8dd8823f2"
+}

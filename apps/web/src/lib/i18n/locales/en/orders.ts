@@ -90,6 +90,16 @@ export default {
   requirementsPlaceholder:
     'Your script, links and anything the creator should know',
   requirementsSend: 'Send requirements',
+  // Legacy "Waiting for brief" (seller side).
+  briefTitle: 'Brief',
+  briefWaitingLabel: 'Waiting for brief',
+  briefWaitingBuyer: 'Waiting for the buyer to fill out the brief.',
+  briefReminderSent: 'A reminder was sent to provide the brief.',
+  sendReminder: 'Send reminder',
+  sendingReminder: 'Sending reminder…',
+  reminderSent: 'Reminder sent',
+  skipBrief: 'Skip brief',
+  skippingBrief: 'Starting…',
   version: 'Version {{number}}',
   latestVersion: 'Latest',
   price: 'Price',

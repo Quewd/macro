@@ -340,6 +340,7 @@ export function getNotificationActionText(n: Notification): string {
         : 'ready';
     })
     .with('ping', () => 'pinged')
+    .with('order_notice', () => 'order update')
     .exhaustive(() => 'notified');
 }
 
@@ -435,6 +436,7 @@ export function extractMessageContent(notification: Notification): string {
       (m) => m.content.agent?.name ?? m.content.computerName
     )
     .with({ tag: 'ping' }, (m) => m.content.body)
+    .with({ tag: 'order_notice' }, (m) => m.content.title)
     .exhaustive(() => '');
 }
 

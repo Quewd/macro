@@ -6,15 +6,15 @@
  */
 
 import type { NotifEventOneOfSevennineTag } from './notifEventOneOfSevennineTag';
-import type { RuntimeAccessRemovedMetadata } from './runtimeAccessRemovedMetadata';
+import type { OrderNoticeMetadata } from './orderNoticeMetadata';
 
 /**
- * A runtime's owner removed the user's access to it, and agents of
-theirs living there stopped.
+ * The site told a buyer or seller something about one of their
+marketplace orders (a requirements reminder, a missing brief).
  */
 export type NotifEventOneOfSevennine = {
-  /** A runtime's owner removed the user's access to it, and agents of
-theirs living there stopped. */
-  content: RuntimeAccessRemovedMetadata;
+  /** The site told a buyer or seller something about one of their
+marketplace orders (a requirements reminder, a missing brief). */
+  content: OrderNoticeMetadata;
   tag: NotifEventOneOfSevennineTag;
 };

@@ -13,6 +13,8 @@
 //! | awaiting_payment  | pay (capture)     | PayPal | in_progress, or awaiting_requirements without a brief |
 //! | awaiting_payment  | cancel            | buyer  | canceled          |
 //! | awaiting_requirements | submit requirements | buyer | in_progress (the clock starts) |
+//! | awaiting_requirements | skip requirements | seller | in_progress (the clock starts) |
+//! | awaiting_requirements | remind            | seller | awaiting_requirements |
 //! | in_progress       | deliver           | seller | delivered         |
 //! | in_revision       | deliver           | seller | delivered         |
 //! | delivered         | request revision  | buyer  | in_revision       |
@@ -135,6 +137,11 @@ pub enum Action {
     SubmitRequirements,
     /// Put the order on one of the seller's tasks (seller).
     LinkTask,
+    /// Remind the buyer to send the requirements (seller, while waiting).
+    RemindRequirements,
+    /// Start without the requirements; the clock starts (seller, while
+    /// waiting). Legacy "Skip brief".
+    SkipRequirements,
 }
 
 /// Why a step is refused.
@@ -201,6 +208,20 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
                 _ => Err(StepRefused::WrongStatus),
             }
         }
+        A::RemindRequirements => {
+            party(Role::Seller)?;
+            match state.status {
+                S::AwaitingRequirements => Ok(S::AwaitingRequirements),
+                _ => Err(StepRefused::WrongStatus),
+            }
+        }
+        A::SkipRequirements => {
+            party(Role::Seller)?;
+            match state.status {
+                S::AwaitingRequirements => Ok(S::InProgress),
+                _ => Err(StepRefused::WrongStatus),
+            }
+        }
         A::LinkTask => {
             party(Role::Seller)?;
             match state.status {
@@ -244,6 +265,8 @@ pub fn allowed(state: OrderState, role: Role) -> Vec<Action> {
         Action::Accept,
         Action::Cancel,
         Action::LinkTask,
+        Action::RemindRequirements,
+        Action::SkipRequirements,
     ]
     .into_iter()
     .filter(|action| step(state, role, *action).is_ok())
@@ -502,4 +525,199 @@ pub fn status_from_legacy(state: &str) -> Option<OrderStatus> {
         "CANCELED" => OrderStatus::Canceled,
         _ => return None,
     })
+}
+
+/// One step of the automatic brief reminders the buyer gets while a paid
+/// order waits on its requirements (legacy `brief-reminders.ts`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BriefReminderStep {
+    /// A day after payment.
+    Day1,
+    /// Three days after payment.
+    Day3,
+    /// A week after payment.
+    Day7,
+}
+
+impl BriefReminderStep {
+    /// The steps in order, each with its delay after payment.
+    pub const ALL: [(Self, chrono::TimeDelta); 3] = [
+        (Self::Day1, chrono::TimeDelta::hours(24)),
+        (Self::Day3, chrono::TimeDelta::hours(72)),
+        (Self::Day7, chrono::TimeDelta::days(7)),
+    ];
+
+    /// The notice key it is recorded under (legacy keys).
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Day1 => "brief-reminder:24h",
+            Self::Day3 => "brief-reminder:72h",
+            Self::Day7 => "brief-reminder:7d",
+        }
+    }
+}
+
+/// The seller is alerted once this long after payment without a brief.
+pub const SELLER_BRIEF_ALERT_AFTER: chrono::TimeDelta = chrono::TimeDelta::hours(72);
+
+/// The notice key of that seller alert.
+pub const SELLER_BRIEF_ALERT_KEY: &str = "brief-missing:72h";
+
+/// The notice key of the seller's own "Send reminder".
+pub const MANUAL_REMINDER_KEY: &str = "requirements-reminder";
+
+/// Orders paid longer ago than this are never reminded (no burst of old
+/// orders when reminders start).
+pub const BRIEF_REMINDER_LOOKBACK: chrono::TimeDelta = chrono::TimeDelta::days(9);
+
+/// A paid order still without its brief this long after payment is canceled
+/// by legacy (O2); here only when switched on.
+pub const NO_BRIEF_CANCEL_AFTER: chrono::TimeDelta = chrono::TimeDelta::days(14);
+
+/// The one buyer step due now: the latest whose time has come. An order seen
+/// late gets only that step, never a burst of the earlier ones; nothing after
+/// [`BRIEF_REMINDER_LOOKBACK`].
+pub fn due_brief_reminder(
+    paid_at: chrono::DateTime<chrono::Utc>,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Option<BriefReminderStep> {
+    let age = now - paid_at;
+    if age > BRIEF_REMINDER_LOOKBACK {
+        return None;
+    }
+    BriefReminderStep::ALL
+        .iter()
+        .rev()
+        .find(|(_, after)| age >= *after)
+        .map(|(step, _)| *step)
+}
+
+/// Whether the seller's one alert about a missing brief is due.
+pub fn seller_brief_alert_due(
+    paid_at: chrono::DateTime<chrono::Utc>,
+    now: chrono::DateTime<chrono::Utc>,
+) -> bool {
+    let age = now - paid_at;
+    age >= SELLER_BRIEF_ALERT_AFTER && age <= BRIEF_REMINDER_LOOKBACK
+}
+
+/// A notice: what a notification and its email say.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoticeCopy {
+    /// Title (also the email subject).
+    pub title: String,
+    /// One or two sentences.
+    pub body: String,
+}
+
+/// The order facts the copy names.
+#[derive(Debug, Clone, Copy)]
+pub struct NoticeFacts<'a> {
+    /// The listing's title.
+    pub listing: &'a str,
+    /// The package's delivery days.
+    pub delivery_days: i32,
+    /// The buyer's shown name.
+    pub buyer_name: &'a str,
+    /// The price, as legacy shows it ("$150.00").
+    pub amount: &'a str,
+    /// "listing · package · 1,200 words · $150.00" (legacy summary).
+    pub summary: &'a str,
+}
+
+fn delivery_due(days: i32) -> String {
+    if days > 0 {
+        format!(
+            " Delivery is due {days} day{} after your brief arrives.",
+            if days == 1 { "" } else { "s" }
+        )
+    } else {
+        String::new()
+    }
+}
+
+/// The buyer's automatic reminder (legacy copy).
+pub fn brief_reminder_copy(step: BriefReminderStep, facts: NoticeFacts<'_>) -> NoticeCopy {
+    let listing = facts.listing;
+    let due = delivery_due(facts.delivery_days);
+    match step {
+        BriefReminderStep::Day1 => NoticeCopy {
+            title: format!("Send your brief for {listing}"),
+            body: format!("Your order is paid. Work starts as soon as your brief arrives.{due}"),
+        },
+        BriefReminderStep::Day3 => NoticeCopy {
+            title: format!("Your order is waiting for your brief: {listing}"),
+            body: format!(
+                "It has been 3 days since you paid. Send your brief so work can start.{due}"
+            ),
+        },
+        BriefReminderStep::Day7 => NoticeCopy {
+            title: format!("Still waiting for your brief: {listing}"),
+            body: format!(
+                "It has been a week since you paid and work has not started. Send your brief, or reply in the order chat if you need help.{due}"
+            ),
+        },
+    }
+}
+
+/// The seller's one alert at 72 hours (legacy copy).
+pub fn seller_brief_alert_copy(facts: NoticeFacts<'_>) -> NoticeCopy {
+    let buyer = match facts.buyer_name.trim() {
+        "" => "The buyer",
+        name => name,
+    };
+    NoticeCopy {
+        title: format!("No brief after 3 days: {}", facts.summary),
+        body: format!(
+            "{buyer} paid {} 3 days ago and has not sent the brief. They have been reminded; a message in the order chat may help.",
+            facts.amount
+        ),
+    }
+}
+
+/// The seller's "Send reminder": the message in the order chat (legacy copy).
+pub const MANUAL_REMINDER_MESSAGE: &str =
+    "Please send your requirements so I can start this order.";
+
+/// The buyer's notification for the seller's "Send reminder".
+pub fn manual_reminder_copy() -> NoticeCopy {
+    NoticeCopy {
+        title: "Requirements reminder".to_owned(),
+        body: MANUAL_REMINDER_MESSAGE.to_owned(),
+    }
+}
+
+/// Legacy's order summary: "listing · package · 1,200 words · $150.00".
+pub fn notice_summary(listing: &str, package: &str, words: Option<i32>, amount: &str) -> String {
+    let listing: String = listing.chars().take(120).collect();
+    let words = words
+        .filter(|words| *words > 0)
+        .map(|words| format!("{} words", thousands(words)));
+    [
+        Some(listing),
+        Some(package.to_owned()).filter(|p| !p.is_empty()),
+        words,
+        Some(amount.to_owned()),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" · ")
+}
+
+/// Cents as legacy shows them: "$150.00".
+pub fn notice_amount(cents: i64) -> String {
+    format!("${}", cents_to_amount(cents))
+}
+
+fn thousands(n: i32) -> String {
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
 }

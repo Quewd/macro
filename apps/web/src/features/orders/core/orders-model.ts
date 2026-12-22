@@ -27,7 +27,9 @@ export type OrderAction =
   | 'accept'
   | 'cancel'
   | 'submit_requirements'
-  | 'link_task';
+  | 'link_task'
+  | 'remind_requirements'
+  | 'skip_requirements';
 
 export interface OrderView {
   id: string;
@@ -50,6 +52,10 @@ export interface OrderView {
   dueAt: string | null;
   paidAt: string | null;
   requirementsSubmittedAt: string | null;
+  /** When the seller sent "Send reminder" (once per order). */
+  requirementsRemindedAt?: string | null;
+  /** When the seller started without the brief ("Skip brief"). */
+  requirementsSkippedAt?: string | null;
   /** The seller's task carrying the order (the buyer never gets it). */
   taskId: string | null;
   createdAt: string;

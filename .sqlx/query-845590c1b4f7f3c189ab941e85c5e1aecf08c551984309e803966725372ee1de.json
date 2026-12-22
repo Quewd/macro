@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_order_notice (order_id, key, recipient_user_id, created_at)\n            VALUES ($1, $2, $3, $4)\n            ON CONFLICT (order_id, key) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "845590c1b4f7f3c189ab941e85c5e1aecf08c551984309e803966725372ee1de"
+}

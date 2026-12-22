@@ -26,10 +26,11 @@ pub use metadata::{
     GithubReviewRequested, InboxReauthRequiredMetadata, InitiativeDiscussionMetadata,
     InitiativeDiscussionReason, InviteToTeamMetadata, InviteePlan, ItemSharedMetadata,
     MentionedInDocumentCommentMetadata, NewEmailMetadata, NotificationDocumentSubType,
-    NotificationTitle, PasswordAccessRequestedMetadata, PingAgent, PingMessage, PingMetadata,
-    ReminderMetadata, RepliedToDocumentCommentThreadMetadata, RequestedAccessLevel,
-    RoutineRunFinishedMetadata, RoutineRunOutcome, RuntimeAccessRemovedMetadata, StoppedAgent,
-    TaskAssignedMetadata, channel_message_without_reply_quotes,
+    NotificationTitle, OrderNoticeMetadata, PasswordAccessRequestedMetadata, PingAgent,
+    PingMessage, PingMetadata, ReminderMetadata, RepliedToDocumentCommentThreadMetadata,
+    RequestedAccessLevel, RoutineRunFinishedMetadata, RoutineRunOutcome,
+    RuntimeAccessRemovedMetadata, StoppedAgent, TaskAssignedMetadata,
+    channel_message_without_reply_quotes,
 };
 pub use unsubscribe::UserUnsubscribe;
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -312,6 +313,9 @@ define_notif_event!(
         /// Someone, usually agent code through the SDK, sent the user a
         /// notification they wrote.
         Ping(PingMetadata),
+        /// The site told a buyer or seller something about one of their
+        /// marketplace orders (a requirements reminder, a missing brief).
+        OrderNotice(OrderNoticeMetadata),
         /// A runtime's owner removed the user's access to it, and agents of
         /// theirs living there stopped.
         RuntimeAccessRemoved(RuntimeAccessRemovedMetadata),
@@ -391,6 +395,7 @@ impl NotificationTitle for NotifEvent {
             NotifEvent::AgentSignInExpiry(m) => m.format_title(sender_id),
             NotifEvent::ComputerSetup(m) => m.format_title(sender_id),
             NotifEvent::Ping(m) => m.format_title(sender_id),
+            NotifEvent::OrderNotice(m) => m.format_title(sender_id),
             NotifEvent::RuntimeAccessRemoved(m) => m.format_title(sender_id),
             NotifEvent::AgentSessionWaitingForInput(m) => m.format_title(sender_id),
             NotifEvent::AgentSessionMentioned(m) => m.format_title(sender_id),
@@ -467,6 +472,7 @@ impl NotificationTitle for NotifEvent {
             NotifEvent::AgentSignInExpiry(m) => m.format_body(sender_id),
             NotifEvent::ComputerSetup(m) => m.format_body(sender_id),
             NotifEvent::Ping(m) => m.format_body(sender_id),
+            NotifEvent::OrderNotice(m) => m.format_body(sender_id),
             NotifEvent::RuntimeAccessRemoved(m) => m.format_body(sender_id),
             NotifEvent::AgentSessionWaitingForInput(m) => m.format_body(sender_id),
             NotifEvent::AgentSessionMentioned(m) => m.format_body(sender_id),

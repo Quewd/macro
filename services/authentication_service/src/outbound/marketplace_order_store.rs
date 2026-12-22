@@ -5,10 +5,10 @@ use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::domain::marketplace_orders::{Author, OrderStatus, Package};
+use crate::domain::marketplace_orders::{Author, MANUAL_REMINDER_KEY, OrderStatus, Package};
 use crate::service::marketplace_orders::{
     Delivered, Delivery, DeliveryFile, FileKind, Linked, Listing, Message, Order, OrderStore,
-    Person, Revision, Thread,
+    Person, Reminded, Revision, Thread,
 };
 
 #[cfg(test)]
@@ -71,6 +71,8 @@ struct OrderRow {
     due_at: Option<DateTime<Utc>>,
     paid_at: Option<DateTime<Utc>>,
     requirements_submitted_at: Option<DateTime<Utc>>,
+    requirements_reminded_at: Option<DateTime<Utc>>,
+    requirements_skipped_at: Option<DateTime<Utc>>,
     task_id: Option<String>,
     created_at: DateTime<Utc>,
 }
@@ -105,6 +107,8 @@ impl TryFrom<OrderRow> for Order {
             due_at: row.due_at,
             paid_at: row.paid_at,
             requirements_submitted_at: row.requirements_submitted_at,
+            requirements_reminded_at: row.requirements_reminded_at,
+            requirements_skipped_at: row.requirements_skipped_at,
             task_id: row.task_id,
             created_at: row.created_at,
         })
@@ -126,6 +130,30 @@ fn author_name(author: Author) -> &'static str {
         Author::Seller => "seller",
         Author::System => "system",
     }
+}
+
+/// Add `message` to an order's thread inside `tx`.
+async fn insert_message(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    id: Uuid,
+    author_user_id: Option<&str>,
+    message: &Message,
+) -> Result<(), OrderStoreError> {
+    sqlx::query!(
+        r#"INSERT INTO marketplace_order_message
+            (id, order_id, author_user_id, author_role, author_name, body, created_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)"#,
+        message.id,
+        id,
+        author_user_id,
+        author_name(message.author_role),
+        message.author_name,
+        message.body,
+        message.created_at,
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 impl OrderStore for PgOrderStore {
@@ -259,7 +287,8 @@ impl OrderStore for PgOrderStore {
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
-                requirements_submitted_at, task_id, created_at
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, task_id, created_at
             FROM marketplace_order WHERE id = $1"#,
             id,
         )
@@ -279,7 +308,8 @@ impl OrderStore for PgOrderStore {
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
-                requirements_submitted_at, task_id, created_at
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, task_id, created_at
             FROM marketplace_order WHERE paypal_order_id = $1"#,
             paypal_order_id,
         )
@@ -296,7 +326,8 @@ impl OrderStore for PgOrderStore {
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
-                requirements_submitted_at, task_id, created_at
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, task_id, created_at
             FROM marketplace_order WHERE paypal_capture_id = $1"#,
             capture_id,
         )
@@ -355,7 +386,8 @@ impl OrderStore for PgOrderStore {
                 brief AS "brief!", status AS "status!", delivery_days AS "delivery_days!",
                 revisions_allowed AS "revisions_allowed!", revisions_used AS "revisions_used!",
                 paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
-                requirements_submitted_at, task_id, created_at AS "created_at!"
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, task_id, created_at AS "created_at!"
             FROM (
                 (SELECT * FROM marketplace_order WHERE buyer_user_id = $1
                     ORDER BY created_at DESC LIMIT $2)
@@ -653,6 +685,169 @@ impl OrderStore for PgOrderStore {
             Err(sqlx::Error::Database(error)) if error.is_unique_violation() => Ok(Linked::Taken),
             Err(error) => Err(error.into()),
         }
+    }
+
+    async fn remind_requirements(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        message: &Message,
+    ) -> Result<Reminded, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        // Only the order's seller, only while it waits; the row lock keeps a
+        // concurrent skip or submit from slipping in between.
+        let Some(order) = sqlx::query!(
+            r#"SELECT buyer_user_id FROM marketplace_order
+            WHERE id = $1 AND seller_user_id = $2 AND status = 'awaiting_requirements'
+            FOR UPDATE"#,
+            id,
+            seller_user_id,
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        else {
+            return Ok(Reminded::NotWaiting);
+        };
+        // Once per order: the first insert wins; a second press, a replayed
+        // request or a concurrent one finds the row and sends nothing.
+        let recorded = sqlx::query!(
+            r#"INSERT INTO marketplace_order_notice (order_id, key, recipient_user_id, created_at)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (order_id, key) DO NOTHING"#,
+            id,
+            MANUAL_REMINDER_KEY,
+            order.buyer_user_id,
+            message.created_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        if recorded.rows_affected() != 1 {
+            return Ok(Reminded::AlreadySent);
+        }
+        sqlx::query!(
+            r#"UPDATE marketplace_order SET requirements_reminded_at = $2, updated_at = $2
+            WHERE id = $1"#,
+            id,
+            message.created_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        insert_message(&mut tx, id, Some(seller_user_id), message).await?;
+        tx.commit().await?;
+        Ok(Reminded::Sent {
+            buyer_user_id: order.buyer_user_id,
+        })
+    }
+
+    async fn skip_requirements(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        note: &Message,
+    ) -> Result<bool, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        let started = sqlx::query!(
+            r#"UPDATE marketplace_order
+            SET status = 'in_progress', requirements_skipped_at = $3::timestamptz,
+                due_at = $3::timestamptz + make_interval(days => delivery_days),
+                updated_at = $3::timestamptz
+            WHERE id = $1 AND seller_user_id = $2 AND status = 'awaiting_requirements'"#,
+            id,
+            seller_user_id,
+            note.created_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        if started.rows_affected() != 1 {
+            return Ok(false);
+        }
+        insert_message(&mut tx, id, None, note).await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    async fn record_notice(
+        &self,
+        id: Uuid,
+        key: &str,
+        recipient_user_id: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, OrderStoreError> {
+        let recorded = sqlx::query!(
+            r#"INSERT INTO marketplace_order_notice (order_id, key, recipient_user_id, created_at)
+            SELECT id, $2, $3, $4 FROM marketplace_order
+            WHERE id = $1 AND status = 'awaiting_requirements'
+                AND $3 IN (buyer_user_id, seller_user_id)
+            ON CONFLICT (order_id, key) DO NOTHING"#,
+            id,
+            key,
+            recipient_user_id,
+            now,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(recorded.rows_affected() == 1)
+    }
+
+    async fn awaiting_requirements(
+        &self,
+        paid_from: DateTime<Utc>,
+        paid_to: DateTime<Utc>,
+        limit: i64,
+    ) -> Result<Vec<Order>, OrderStoreError> {
+        Ok(sqlx::query_as!(
+            OrderRow,
+            r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
+                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
+                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                requirements_submitted_at, requirements_reminded_at,
+                requirements_skipped_at, task_id, created_at
+            FROM marketplace_order
+            WHERE status = 'awaiting_requirements' AND paid_at >= $1 AND paid_at <= $2
+            ORDER BY paid_at, id
+            LIMIT $3"#,
+            paid_from,
+            paid_to,
+            limit,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .filter_map(|row| {
+            let id = row.id;
+            Order::try_from(row)
+                .inspect_err(|error| {
+                    tracing::warn!(order_id = %id, ?error, "skipping an unreadable order in the reminder sweep");
+                })
+                .ok()
+        })
+        .collect())
+    }
+
+    async fn cancel_without_brief(
+        &self,
+        id: Uuid,
+        paid_before: DateTime<Utc>,
+        note: &Message,
+    ) -> Result<bool, OrderStoreError> {
+        let mut tx = self.pool.begin().await?;
+        let canceled = sqlx::query!(
+            r#"UPDATE marketplace_order SET status = 'canceled', updated_at = $3
+            WHERE id = $1 AND status = 'awaiting_requirements'
+                AND requirements_skipped_at IS NULL AND paid_at <= $2"#,
+            id,
+            paid_before,
+            note.created_at,
+        )
+        .execute(&mut *tx)
+        .await?;
+        if canceled.rows_affected() != 1 {
+            return Ok(false);
+        }
+        insert_message(&mut tx, id, None, note).await?;
+        tx.commit().await?;
+        Ok(true)
     }
 
     async fn set_status(

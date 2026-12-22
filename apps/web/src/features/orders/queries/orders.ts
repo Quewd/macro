@@ -96,6 +96,15 @@ export const ordersApi = {
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/requirements`, {
       body,
     }),
+  /** The seller reminds the buyer to send the requirements (once). */
+  remind: (id: string) =>
+    post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/remind`, {}),
+  /** The seller starts without the requirements; the clock starts. */
+  skipRequirements: (id: string) =>
+    post<OrderDetail>(
+      `/user/orders/${encodeURIComponent(id)}/requirements/skip`,
+      {}
+    ),
 };
 
 export const ordersListQueryOptions = () => ({

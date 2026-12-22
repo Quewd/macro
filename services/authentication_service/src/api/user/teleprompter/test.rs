@@ -16,8 +16,8 @@ use quewd_auth::{
     quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use quewd_authorization::{
-    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState, NoBotAuthorizer,
-    PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, NoBotAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    QuewdAuthJwtValidator, QuewdAuthorizationState,
 };
 use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::Value;
@@ -117,6 +117,8 @@ fn order(id: u128, seller: &str, buyer: &str, title: &str, brief: &str) -> Order
         due_at: None,
         paid_at: None,
         requirements_submitted_at: None,
+        requirements_reminded_at: None,
+        requirements_skipped_at: None,
         task_id: None,
         created_at: day(1),
     }

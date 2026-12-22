@@ -56,8 +56,8 @@ use notification::{
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
-    PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    QuewdAuthJwtValidator, QuewdAuthorizationState,
 };
 use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use quewd_service_urls::{
@@ -93,12 +93,12 @@ use system_status::{
         pg_system_status_repo::PgSystemStatusRepo,
     },
 };
+use user_language::{
+    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
+};
 use voice_vocabulary::{
     domain::service::VoiceVocabularyServiceImpl,
     outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
-};
-use user_language::{
-    domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
 };
 
 use crate::{
@@ -1019,6 +1019,17 @@ async fn run_server() -> anyhow::Result<()> {
     // PayPal bills plans when it is configured; Stripe otherwise.
     let paypal_stop = CancellationToken::new();
     let paypal_tasks = TaskTracker::new();
+    // Order notices (reminders about a missing brief) open the web app.
+    let order_notifier = Arc::new(crate::outbound::order_notifier::IngressOrderNotifier::new(
+        notification_ingress_service.clone(),
+        AppServiceUrl::new_for_environment(config.environment)
+            .context("failed to resolve app service URL")?
+            .parse_url()
+            .context("failed to parse app service URL")?
+            .origin()
+            .ascii_serialization()
+            .as_str(),
+    ));
     let paypal = match config.paypal()? {
         Some((credentials, plans)) => {
             tracing::info!("personal plans are billed through PayPal");
@@ -1058,11 +1069,42 @@ async fn run_server() -> anyhow::Result<()> {
                     }
                 }
             });
+            let orders = Arc::new(crate::service::marketplace_orders::MarketplaceOrders::new(
+                paypal_orders_api,
+                crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
+            ));
+            // Brief reminders (legacy brief-reminders.ts): every 15 minutes,
+            // each step sent once per order whichever replica runs it. The
+            // 14-day cancel of an order without a brief ends a paid order, so
+            // it runs only when MARKETPLACE_ORDERS_CANCEL_WITHOUT_BRIEF=true.
+            let cancel_without_brief =
+                quewd_env_var::maybe_read_env("MARKETPLACE_ORDERS_CANCEL_WITHOUT_BRIEF")
+                    .is_some_and(|value| value == "true");
+            paypal_tasks.spawn({
+                let orders = orders.clone();
+                let notifier = order_notifier.clone();
+                let stop = paypal_stop.clone();
+                async move {
+                    let mut interval = tokio::time::interval(BRIEF_REMINDER_INTERVAL);
+                    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                    loop {
+                        tokio::select! {
+                            () = stop.cancelled() => break,
+                            _ = interval.tick() => {}
+                        }
+                        // The span records the round's counts and any failure.
+                        let _ = orders
+                            .brief_reminder_sweep(
+                                notifier.as_ref(),
+                                chrono::Utc::now(),
+                                cancel_without_brief,
+                            )
+                            .await;
+                    }
+                }
+            });
             Some(crate::api::context::PayPal {
-                orders: Arc::new(crate::service::marketplace_orders::MarketplaceOrders::new(
-                    paypal_orders_api,
-                    crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
-                )),
+                orders,
                 checkout: Arc::new(crate::service::subscription_checkout::CheckoutService::new(
                     billing.clone(),
                 )),
@@ -1194,6 +1236,7 @@ async fn run_server() -> anyhow::Result<()> {
             email_service_client: Arc::new(email_service_client),
             ses_client: Arc::new(ses_client),
             notification_ingress_service,
+            order_notifier,
             sqs_client,
             environment: config.environment,
             signup_policy,
@@ -1353,6 +1396,8 @@ const STRIPE_INBOX_READS_PER_SECOND: u32 = 2;
 const STRIPE_AUDIT_READS_PER_SECOND: u32 = 5;
 /// How often cancelled PayPal subscriptions past their kept access are revoked.
 const PAYPAL_ACCESS_END_INTERVAL: Duration = Duration::from_secs(10 * 60);
+/// How often paid orders waiting on a brief are checked for a due reminder.
+const BRIEF_REMINDER_INTERVAL: Duration = Duration::from_secs(15 * 60);
 const MICROSOFT_GRANT_CLEANUP_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const IDENTITY_LINK_RELEASE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 /// PostHog's US ingestion origin, used when `POSTHOG_HOST` is unset.

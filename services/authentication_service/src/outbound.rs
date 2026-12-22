@@ -11,6 +11,7 @@ mod internal_cleanup;
 pub mod invite_rewards;
 pub mod marketplace_order_store;
 pub mod microsoft;
+pub mod order_notifier;
 pub mod paid_plan;
 pub mod paypal_api;
 pub mod paypal_store;

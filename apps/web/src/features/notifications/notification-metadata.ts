@@ -190,6 +190,7 @@ export function getNotificationAction(n: UnifiedNotification): string {
           .exhaustive(() => `${agent} sign-in expires soon`);
       })
       .with('ping', () => 'pinged you')
+      .with('order_notice', () => 'sent an update on')
       .with('runtime_access_removed', () => 'removed your access to')
       // The computer, or the agent teammate it runs, is the actor:
       // "<computer> is ready", "<agent> couldn't be set up".
@@ -269,6 +270,7 @@ export function getNotificationTargetName(
       .with({ tag: 'agent_sign_in_expiry' }, () => undefined)
       .with({ tag: 'computer_setup' }, () => undefined)
       .with({ tag: 'ping' }, () => undefined)
+      .with({ tag: 'order_notice' }, (m) => m.content.title)
       .with(
         {
           tag: P.union(
@@ -433,6 +435,7 @@ export function getNotificationContent(
         return `Its ${agent} sign-in ${when}. Sign in again in Settings → Machines.`;
       })
       .with({ tag: 'ping' }, (m) => m.content.body)
+      .with({ tag: 'order_notice' }, (m) => m.content.body)
       .with({ tag: 'runtime_access_removed' }, (m) =>
         stoppedAgentsText(m.content.agents, m.content.runtimeName)
       )
@@ -535,6 +538,7 @@ export function shouldShowNotificationTarget(n: UnifiedNotification): boolean {
       .with({ tag: 'agent_sign_in_expiry' }, () => false)
       .with({ tag: 'computer_setup' }, () => false)
       .with({ tag: 'ping' }, () => false)
+      .with({ tag: 'order_notice' }, () => false)
       .with({ tag: 'runtime_access_removed' }, () => true)
       .with(
         {

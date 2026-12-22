@@ -527,6 +527,20 @@ function mapGraphqlNotificationMetadata(
         }) satisfies NotifEventMember<'computer_setup'>
     )
     .with(
+      { __typename: 'GraphqlOrderNoticeMetadata' },
+      (metadata) =>
+        ({
+          tag: 'order_notice',
+          content: {
+            orderId: metadata.orderNoticeOrderId,
+            key: metadata.orderNoticeKey,
+            title: metadata.orderNoticeTitle,
+            body: metadata.orderNoticeBody,
+            url: metadata.orderNoticeUrl,
+          },
+        }) satisfies NotifEventMember<'order_notice'>
+    )
+    .with(
       { __typename: 'GraphqlPingMetadata' },
       (metadata) =>
         ({

@@ -17,8 +17,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{
-    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package, PayPalOrderFacts,
-    PayPalOrderStatus, PriceError, Role, StepRefused,
+    self, Action, Author, Expected, NotPaid, NoticeCopy, NoticeFacts, OrderState, OrderStatus,
+    Package, PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
 };
 use crate::service::paypal_billing::WebhookSignature;
 
@@ -167,6 +167,10 @@ pub struct Order {
     pub paid_at: Option<DateTime<Utc>>,
     /// When the buyer sent the requirements after paying.
     pub requirements_submitted_at: Option<DateTime<Utc>>,
+    /// When the seller sent "Send reminder" (once per order).
+    pub requirements_reminded_at: Option<DateTime<Utc>>,
+    /// When the seller started without the requirements ("Skip brief").
+    pub requirements_skipped_at: Option<DateTime<Utc>>,
     /// The seller's task carrying the order. Shown to the seller only.
     pub task_id: Option<String>,
     /// Created.
@@ -386,6 +390,54 @@ pub trait OrderStore: Send + Sync + 'static {
         seller_user_id: &str,
         task_id: &str,
     ) -> impl Future<Output = Result<Linked, Self::Error>> + Send;
+    /// The seller's "Send reminder", in one transaction: only for the
+    /// order's seller while it waits on requirements, only once per order.
+    /// Records the reminder, marks the order reminded and adds `message` to
+    /// its thread. The buyer to notify comes back only when this call made
+    /// the reminder.
+    fn remind_requirements(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        message: &Message,
+    ) -> impl Future<Output = Result<Reminded, Self::Error>> + Send;
+    /// The seller starts without the requirements: awaiting_requirements ->
+    /// in_progress, due `now` + delivery days, and `note` in the thread.
+    /// `false` (nothing written) unless the caller is the seller and the
+    /// order still waits.
+    fn skip_requirements(
+        &self,
+        id: Uuid,
+        seller_user_id: &str,
+        note: &Message,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Record that notice `key` goes to `recipient_user_id`, once: `true`
+    /// only for the call that recorded it, and only while the order still
+    /// waits on requirements and the recipient is its buyer or seller.
+    fn record_notice(
+        &self,
+        id: Uuid,
+        key: &str,
+        recipient_user_id: &str,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Paid orders still waiting on requirements, paid between `paid_from`
+    /// and `paid_to`, oldest first, at most `limit`.
+    fn awaiting_requirements(
+        &self,
+        paid_from: DateTime<Utc>,
+        paid_to: DateTime<Utc>,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<Order>, Self::Error>> + Send;
+    /// Cancel an order that still waits on requirements, was never started
+    /// and was paid at or before `paid_before`, adding `note` to its thread.
+    /// `false` when it no longer qualifies.
+    fn cancel_without_brief(
+        &self,
+        id: Uuid,
+        paid_before: DateTime<Utc>,
+        note: &Message,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
     /// Move `from` -> `to`; `false` when the order is no longer in `from`.
     fn set_status(
         &self,
@@ -394,6 +446,53 @@ pub trait OrderStore: Send + Sync + 'static {
         to: OrderStatus,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+}
+
+/// One notice about an order to one person: an in-app notification and an
+/// email, both opening `path`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrderNotice {
+    /// The order.
+    pub order_id: Uuid,
+    /// The notice key, one per order (e.g. `brief-reminder:24h`).
+    pub key: String,
+    /// The `"User"` id it goes to: the order's buyer or seller.
+    pub recipient_user_id: String,
+    /// The order's seller sent it ("Send reminder"); `None` for the site's
+    /// own notices.
+    pub sender_user_id: Option<String>,
+    /// What it says.
+    pub copy: NoticeCopy,
+    /// The app path it opens: the order page (with the requirements form for
+    /// a buyer who owes them).
+    pub path: String,
+}
+
+/// Delivers order notices (in-app and email).
+pub trait OrderNotifier: Send + Sync + 'static {
+    /// Send one notice.
+    fn notify(&self, notice: OrderNotice) -> impl Future<Output = anyhow::Result<()>> + Send;
+}
+
+/// What one reminder sweep did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SweepReport {
+    /// Orders looked at.
+    pub scanned: usize,
+    /// Buyer reminders sent: (order, notice key).
+    pub buyer_reminders: Vec<(Uuid, &'static str)>,
+    /// Orders whose seller was alerted.
+    pub seller_alerts: Vec<Uuid>,
+    /// Orders canceled for a brief that never came (only when switched on).
+    pub canceled: Vec<Uuid>,
+}
+
+/// Most orders one sweep handles (legacy cap).
+pub const SWEEP_CAP: i64 = 200;
+
+/// The order page path.
+pub fn order_path(id: Uuid) -> String {
+    format!("/app/orders/{id}")
 }
 
 /// An account as orders see it.
@@ -416,6 +515,20 @@ pub enum Linked {
     Taken,
     /// The task is not the seller's live document.
     NotSellersTask,
+}
+
+/// What the seller's "Send reminder" did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Reminded {
+    /// Sent now; notify this buyer.
+    Sent {
+        /// The buyer's `"User"` id.
+        buyer_user_id: Option<String>,
+    },
+    /// A reminder was already sent for this order; nothing written.
+    AlreadySent,
+    /// Not the caller's order to remind, or it no longer waits; nothing written.
+    NotWaiting,
 }
 
 /// What a delivery write did.
@@ -727,6 +840,8 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             due_at: None,
             paid_at: None,
             requirements_submitted_at: None,
+            requirements_reminded_at: None,
+            requirements_skipped_at: None,
             task_id: None,
             created_at: now,
         };
@@ -1233,6 +1348,241 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             Linked::Taken => Err(OrderError::Conflict),
             Linked::NotSellersTask => Err(OrderError::Invalid("Use one of your own tasks")),
         }
+    }
+
+    /// The seller reminds the buyer to send the requirements (legacy "Send
+    /// reminder"): once per order, while it waits on them. The reminder is a
+    /// message from the seller in the order's thread plus a notification and
+    /// email to the buyer that open the requirements form.
+    #[tracing::instrument(name = "orders.remind_requirements", skip_all, fields(order_id = %id), err)]
+    pub async fn remind_requirements(
+        &self,
+        notifier: &impl OrderNotifier,
+        caller: &str,
+        id: Uuid,
+        now: DateTime<Utc>,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::RemindRequirements)?;
+        let reminded = self
+            .store
+            .remind_requirements(
+                id,
+                caller,
+                &Message {
+                    id: Uuid::now_v7(),
+                    author_role: Author::Seller,
+                    author_name: order.seller_name.clone(),
+                    body: marketplace_orders::MANUAL_REMINDER_MESSAGE.to_owned(),
+                    created_at: now,
+                },
+            )
+            .await
+            .map_err(internal)?;
+        match reminded {
+            Reminded::Sent { buyer_user_id } => {
+                if let Some(buyer) = buyer_user_id {
+                    // Recorded first, sent after: a failed send is logged,
+                    // never retried into a second reminder.
+                    let notice = OrderNotice {
+                        order_id: id,
+                        key: marketplace_orders::MANUAL_REMINDER_KEY.to_owned(),
+                        recipient_user_id: buyer,
+                        sender_user_id: Some(caller.to_owned()),
+                        copy: marketplace_orders::manual_reminder_copy(),
+                        path: order_path(id),
+                    };
+                    if let Err(error) = notifier.notify(notice).await {
+                        tracing::error!(order_id = %id, ?error, "requirements reminder not delivered");
+                    }
+                }
+                self.get(caller, id).await
+            }
+            // The reminder already went: the page shows "Reminder sent".
+            Reminded::AlreadySent => self.get(caller, id).await,
+            Reminded::NotWaiting => Err(OrderError::Conflict),
+        }
+    }
+
+    /// The seller starts without the requirements (legacy "Skip brief"):
+    /// the clock starts now.
+    #[tracing::instrument(name = "orders.skip_requirements", skip_all, fields(order_id = %id), err)]
+    pub async fn skip_requirements(
+        &self,
+        caller: &str,
+        id: Uuid,
+        now: DateTime<Utc>,
+    ) -> Result<OrderDetail, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::SkipRequirements)?;
+        let note = Message {
+            id: Uuid::now_v7(),
+            author_role: Author::System,
+            author_name: order.seller_name.clone(),
+            body: format!("{} started without the brief.", order.seller_name),
+            created_at: now,
+        };
+        if !self
+            .store
+            .skip_requirements(id, caller, &note)
+            .await
+            .map_err(internal)?
+        {
+            return Err(OrderError::Conflict);
+        }
+        self.get(caller, id).await
+    }
+
+    /// The brief-reminder sweep (legacy `brief-reminders.ts`, every 15
+    /// minutes): for each paid order still waiting on requirements, the
+    /// buyer's latest due reminder (24 hours, 72 hours, 7 days after
+    /// payment) and the seller's one alert at 72 hours, each sent once;
+    /// nothing for orders paid more than 9 days ago. With `cancel_without_brief`
+    /// on, orders 14 days without a brief are canceled (legacy O2; off by
+    /// default because it ends a paid order).
+    #[tracing::instrument(name = "orders.brief_reminder_sweep", skip_all, err)]
+    pub async fn brief_reminder_sweep(
+        &self,
+        notifier: &impl OrderNotifier,
+        now: DateTime<Utc>,
+        cancel_without_brief: bool,
+    ) -> Result<SweepReport, OrderError> {
+        let mut report = SweepReport::default();
+        let orders = self
+            .store
+            .awaiting_requirements(
+                now - marketplace_orders::BRIEF_REMINDER_LOOKBACK,
+                now - marketplace_orders::BriefReminderStep::ALL[0].1,
+                SWEEP_CAP,
+            )
+            .await
+            .map_err(internal)?;
+        report.scanned = orders.len();
+        for order in &orders {
+            let Some(paid_at) = order.paid_at else {
+                continue;
+            };
+            let Some(step) = marketplace_orders::due_brief_reminder(paid_at, now) else {
+                continue;
+            };
+            let amount = marketplace_orders::notice_amount(order.amount_cents);
+            let summary = marketplace_orders::notice_summary(
+                &order.title,
+                &order.package_title,
+                order.words,
+                &amount,
+            );
+            let facts = NoticeFacts {
+                listing: &order.title,
+                delivery_days: order.delivery_days,
+                buyer_name: &order.buyer_name,
+                amount: &amount,
+                summary: &summary,
+            };
+            if let Some(buyer) = order.buyer_user_id.as_deref()
+                && self
+                    .send_once(
+                        notifier,
+                        order.id,
+                        step.key(),
+                        buyer,
+                        marketplace_orders::brief_reminder_copy(step, facts),
+                        now,
+                    )
+                    .await?
+            {
+                report.buyer_reminders.push((order.id, step.key()));
+            }
+            if marketplace_orders::seller_brief_alert_due(paid_at, now)
+                && let Some(seller) = order.seller_user_id.as_deref()
+                && self
+                    .send_once(
+                        notifier,
+                        order.id,
+                        marketplace_orders::SELLER_BRIEF_ALERT_KEY,
+                        seller,
+                        marketplace_orders::seller_brief_alert_copy(facts),
+                        now,
+                    )
+                    .await?
+            {
+                report.seller_alerts.push(order.id);
+            }
+        }
+        if cancel_without_brief {
+            let overdue = self
+                .store
+                .awaiting_requirements(
+                    DateTime::<Utc>::MIN_UTC,
+                    now - marketplace_orders::NO_BRIEF_CANCEL_AFTER,
+                    SWEEP_CAP,
+                )
+                .await
+                .map_err(internal)?;
+            for order in overdue {
+                let note = Message {
+                    id: Uuid::now_v7(),
+                    author_role: Author::System,
+                    author_name: "Quewd".to_owned(),
+                    body: "Canceled: no brief arrived within 14 days of payment. The seller refunds the payment in PayPal.".to_owned(),
+                    created_at: now,
+                };
+                if self
+                    .store
+                    .cancel_without_brief(
+                        order.id,
+                        now - marketplace_orders::NO_BRIEF_CANCEL_AFTER,
+                        &note,
+                    )
+                    .await
+                    .map_err(internal)?
+                {
+                    report.canceled.push(order.id);
+                }
+            }
+        }
+        tracing::info!(
+            scanned = report.scanned,
+            buyer_reminders = report.buyer_reminders.len(),
+            seller_alerts = report.seller_alerts.len(),
+            canceled = report.canceled.len(),
+            "brief reminder sweep"
+        );
+        Ok(report)
+    }
+
+    /// Record notice `key` for `recipient` and send it, once. A notice whose
+    /// record already exists (sent before, or by a concurrent sweep) is not
+    /// sent again; a send that fails after recording is logged, not retried.
+    async fn send_once(
+        &self,
+        notifier: &impl OrderNotifier,
+        order_id: Uuid,
+        key: &str,
+        recipient: &str,
+        copy: NoticeCopy,
+        now: DateTime<Utc>,
+    ) -> Result<bool, OrderError> {
+        if !self
+            .store
+            .record_notice(order_id, key, recipient, now)
+            .await
+            .map_err(internal)?
+        {
+            return Ok(false);
+        }
+        let notice = OrderNotice {
+            order_id,
+            key: key.to_owned(),
+            recipient_user_id: recipient.to_owned(),
+            sender_user_id: None,
+            copy,
+            path: order_path(order_id),
+        };
+        if let Err(error) = notifier.notify(notice).await {
+            tracing::error!(%order_id, key, ?error, "order notice not delivered");
+        }
+        Ok(true)
     }
 
     /// The buyer accepts the delivery, or cancels an unpaid order.

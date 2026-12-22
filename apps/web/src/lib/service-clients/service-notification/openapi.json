@@ -3400,9 +3400,6 @@
           }
         }
       },
-      "QuewdUserIdStr": {
-        "type": "string"
-      },
       "MentionedInDocumentCommentMetadata": {
         "type": "object",
         "description": "Notification sent when a user is mentioned in a document comment.",
@@ -4073,6 +4070,21 @@
           },
           {
             "type": "object",
+            "description": "The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief).",
+            "required": ["content", "tag"],
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/OrderNoticeMetadata",
+                "description": "The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief)."
+              },
+              "tag": {
+                "type": "string",
+                "enum": ["order_notice"]
+              }
+            }
+          },
+          {
+            "type": "object",
             "description": "A runtime's owner removed the user's access to it, and agents of\ntheirs living there stopped.",
             "required": ["content", "tag"],
             "properties": {
@@ -4161,6 +4173,34 @@
       "NotificationTypeName": {
         "type": "string",
         "description": "newtype wrapper for the the typename of a Notification"
+      },
+      "OrderNoticeMetadata": {
+        "type": "object",
+        "description": "What an order notice says and the order page it opens.",
+        "required": ["orderId", "key", "title", "body", "url"],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "One or two sentences."
+          },
+          "key": {
+            "type": "string",
+            "description": "The notice key it was sent under (e.g. `brief-reminder:24h`), one per\norder and key."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The order."
+          },
+          "title": {
+            "type": "string",
+            "description": "Title, also the email subject."
+          },
+          "url": {
+            "type": "string",
+            "description": "The order page, absolute (the email links to it)."
+          }
+        }
       },
       "PasswordAccessRequestedMetadata": {
         "type": "object",
@@ -4358,6 +4398,9 @@
           }
         ],
         "description": "A destination carried by a push notification. Access is checked when opened."
+      },
+      "QuewdUserIdStr": {
+        "type": "string"
       },
       "RealtimeNotif_TaggedContent_Value": {
         "allOf": [

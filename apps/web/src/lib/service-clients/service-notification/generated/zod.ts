@@ -3067,6 +3067,34 @@ export const listTypedNotificationsResponse = zod
                     .object({
                       content: zod
                         .object({
+                          body: zod.string().describe('One or two sentences.'),
+                          key: zod
+                            .string()
+                            .describe(
+                              'The notice key it was sent under (e.g. `brief-reminder:24h`), one per\norder and key.'
+                            ),
+                          orderId: zod.uuid().describe('The order.'),
+                          title: zod
+                            .string()
+                            .describe('Title, also the email subject.'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'The order page, absolute (the email links to it).'
+                            ),
+                        })
+                        .describe(
+                          'What an order notice says and the order page it opens.'
+                        ),
+                      tag: zod.enum(['order_notice']),
+                    })
+                    .describe(
+                      'The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief).'
+                    ),
+                  zod
+                    .object({
+                      content: zod
+                        .object({
                           agents: zod
                             .array(
                               zod
@@ -5524,6 +5552,34 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                     .object({
                       content: zod
                         .object({
+                          body: zod.string().describe('One or two sentences.'),
+                          key: zod
+                            .string()
+                            .describe(
+                              'The notice key it was sent under (e.g. `brief-reminder:24h`), one per\norder and key.'
+                            ),
+                          orderId: zod.uuid().describe('The order.'),
+                          title: zod
+                            .string()
+                            .describe('Title, also the email subject.'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'The order page, absolute (the email links to it).'
+                            ),
+                        })
+                        .describe(
+                          'What an order notice says and the order page it opens.'
+                        ),
+                      tag: zod.enum(['order_notice']),
+                    })
+                    .describe(
+                      'The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief).'
+                    ),
+                  zod
+                    .object({
+                      content: zod
+                        .object({
                           agents: zod
                             .array(
                               zod
@@ -7931,6 +7987,34 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                     .object({
                       content: zod
                         .object({
+                          body: zod.string().describe('One or two sentences.'),
+                          key: zod
+                            .string()
+                            .describe(
+                              'The notice key it was sent under (e.g. `brief-reminder:24h`), one per\norder and key.'
+                            ),
+                          orderId: zod.uuid().describe('The order.'),
+                          title: zod
+                            .string()
+                            .describe('Title, also the email subject.'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'The order page, absolute (the email links to it).'
+                            ),
+                        })
+                        .describe(
+                          'What an order notice says and the order page it opens.'
+                        ),
+                      tag: zod.enum(['order_notice']),
+                    })
+                    .describe(
+                      'The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief).'
+                    ),
+                  zod
+                    .object({
+                      content: zod
+                        .object({
                           agents: zod
                             .array(
                               zod
@@ -10244,6 +10328,34 @@ export const getTypedNotificationByIdResponse = zod
             })
             .describe(
               'Someone, usually agent code through the SDK, sent the user a\nnotification they wrote.'
+            ),
+          zod
+            .object({
+              content: zod
+                .object({
+                  body: zod.string().describe('One or two sentences.'),
+                  key: zod
+                    .string()
+                    .describe(
+                      'The notice key it was sent under (e.g. `brief-reminder:24h`), one per\norder and key.'
+                    ),
+                  orderId: zod.uuid().describe('The order.'),
+                  title: zod
+                    .string()
+                    .describe('Title, also the email subject.'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'The order page, absolute (the email links to it).'
+                    ),
+                })
+                .describe(
+                  'What an order notice says and the order page it opens.'
+                ),
+              tag: zod.enum(['order_notice']),
+            })
+            .describe(
+              'The site told a buyer or seller something about one of their\nmarketplace orders (a requirements reminder, a missing brief).'
             ),
           zod
             .object({

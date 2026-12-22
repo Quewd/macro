@@ -27,3 +27,26 @@ ALTER TABLE marketplace_order ADD COLUMN requirements_submitted_at TIMESTAMPTZ;
 ALTER TABLE marketplace_order ADD COLUMN task_id TEXT CHECK (char_length(task_id) <= 200);
 CREATE UNIQUE INDEX marketplace_order_task ON marketplace_order (task_id)
     WHERE task_id IS NOT NULL;
+
+-- Requirements reminders (legacy Quew rules). The seller's "Send reminder"
+-- and the automatic brief reminders and alerts each go out once: a notice is
+-- sent only after its row is inserted, and (order, key) is unique, so a
+-- second press, a replayed request or two sweeps at once never send twice.
+CREATE TABLE marketplace_order_notice (
+    order_id UUID NOT NULL REFERENCES marketplace_order (id) ON DELETE CASCADE,
+    key TEXT NOT NULL CHECK (char_length(key) <= 100),
+    recipient_user_id TEXT REFERENCES "User" (id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (order_id, key)
+);
+
+-- When the seller sent "Send reminder" (shown as "Reminder sent").
+ALTER TABLE marketplace_order ADD COLUMN requirements_reminded_at TIMESTAMPTZ;
+-- When the seller started without the requirements (legacy "Skip brief").
+ALTER TABLE marketplace_order ADD COLUMN requirements_skipped_at TIMESTAMPTZ;
+
+-- The reminder sweep reads only paid orders still waiting on requirements.
+-- marketplace_order is small (orders started 2026-12), so a plain index build
+-- holds its lock for milliseconds.
+CREATE INDEX marketplace_order_awaiting_requirements ON marketplace_order (paid_at)
+    WHERE status = 'awaiting_requirements';

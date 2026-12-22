@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order SET status = 'canceled', updated_at = $3\n            WHERE id = $1 AND status = 'awaiting_requirements'\n                AND requirements_skipped_at IS NULL AND paid_at <= $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "32d6151fa06df20abb7cc4e6cb8809c31d6a56b30d5574010f38225e4a528a88"
+}

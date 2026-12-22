@@ -1,6 +1,7 @@
 import { openCalendarView } from '@app/features/calendar-view/calendar-navigation';
 import { createCalendarRange } from '@app/features/calendar-view/calendar-range';
 import { crmRecordContent } from '@app/features/crm/crm-hosted-content';
+import { orderContent } from '@app/features/orders/order-navigation';
 import { requestComputerSetup } from '@app/features/settings/computers/primitives/setup-request';
 import { requestRuntimeShare } from '@app/features/settings/runtimeSettingsState';
 import { analytics } from '@app/lib/analytics';
@@ -974,6 +975,19 @@ function getSupportedHandler(
         };
       })
       .with('ping', () => openPingLink(notification, sourceHandle, onApplied))
+      // The order page; a buyer who owes the brief finds its form there.
+      .with('order_notice', () => {
+        const meta = notification.notification_metadata;
+        if (meta.tag !== 'order_notice') return null;
+        const orderId = meta.content.orderId;
+        return async (lm: SplitManager, newSplit = false) => {
+          openContent(lm, orderContent(orderId), {
+            newSplit,
+            sourceHandle,
+            onApplied,
+          });
+        };
+      })
       // Its machine has no page of its own; Settings → Runtimes points it out.
       .with('runtime_access_removed', () => {
         const harnessId = notification.entity_id;

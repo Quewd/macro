@@ -92,6 +92,7 @@ export function getNotificationIcon(
     .with('agent_sign_in_expiry', () => HardDrivesIcon)
     .with('computer_setup', () => HardDrivesIcon)
     .with('ping', () => BellIcon)
+    .with('order_notice', () => BellIcon)
     .exhaustive(() => BellIcon);
 }
 

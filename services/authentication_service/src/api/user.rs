@@ -15,12 +15,12 @@ pub(in crate::api) mod get_user_info;
 pub(in crate::api) mod get_user_link_exists;
 pub(in crate::api) mod get_user_organization;
 pub(in crate::api) mod get_user_quota;
+pub(in crate::api) mod orders;
+pub(in crate::api) mod password;
 pub(in crate::api) mod patch_ai_consent;
 pub(in crate::api) mod patch_tutorial;
 pub(in crate::api) mod patch_user_group;
-pub(in crate::api) mod password;
 pub(in crate::api) mod patch_user_onboarding;
-pub(in crate::api) mod orders;
 pub(in crate::api) mod paypal;
 pub(in crate::api) mod post_get_names;
 pub(in crate::api) mod post_get_names_with_email;
@@ -106,6 +106,11 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/orders/{id}/accept", post(orders::accept))
         .route("/orders/{id}/cancel", post(orders::cancel))
         .route("/orders/{id}/requirements", post(orders::requirements))
+        .route("/orders/{id}/remind", post(orders::remind))
+        .route(
+            "/orders/{id}/requirements/skip",
+            post(orders::skip_requirements),
+        )
         .route("/orders/{id}/task", post(orders::task))
         .route("/teleprompter/scripts", get(teleprompter::scripts))
         .route(

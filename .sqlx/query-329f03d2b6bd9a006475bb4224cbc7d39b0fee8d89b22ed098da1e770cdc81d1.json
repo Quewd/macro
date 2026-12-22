@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order SET requirements_reminded_at = $2, updated_at = $2\n            WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "329f03d2b6bd9a006475bb4224cbc7d39b0fee8d89b22ed098da1e770cdc81d1"
+}

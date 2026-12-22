@@ -41,4 +41,5 @@ export const NOTIFICATION_LABEL_BY_TYPE: Record<NotificationType, string> = {
   agent_sign_in_expiry: 'COMPUTER',
   computer_setup: 'COMPUTER',
   ping: 'PING',
+  order_notice: 'ORDER',
 } as const;

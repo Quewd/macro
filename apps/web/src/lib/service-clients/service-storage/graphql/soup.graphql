@@ -789,6 +789,13 @@ fragment SoupNotificationNavigationMetadataFields on GraphqlNotifEvent {
 		computerSetupOutcome: outcome
 		computerSetupFailureReason: failureReason
 	}
+	... on GraphqlOrderNoticeMetadata {
+		orderNoticeOrderId: orderId
+		orderNoticeKey: key
+		orderNoticeTitle: title
+		orderNoticeBody: body
+		orderNoticeUrl: url
+	}
 	... on GraphqlPingMetadata {
 		pingBody: body
 		pingEntityName: entityName
