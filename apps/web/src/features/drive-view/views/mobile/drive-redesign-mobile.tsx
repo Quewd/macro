@@ -31,6 +31,7 @@ import { t } from '@app/lib/i18n';
 import { SplitRouter } from '@app/lib/split-router';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
+import { MobileHeaderActions } from '@components/app/mobile/MobileHeaderActions';
 import { SplitPanel } from '@components/app/split-panel';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
@@ -43,9 +44,7 @@ import {
 } from '@entity';
 import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
-import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import FilePlusIcon from '@icon/system/regular/file-plus.svg';
 import {
   currentQueryAccount,
@@ -519,9 +518,7 @@ function MobileDriveListRow(props: {
   const { host, shareProvenance } = useDriveRedesign();
   const isPendingFolder = () =>
     props.row.isFolder && isOptimisticFolderId(props.row.id);
-  const kind = () => driveItemKind(props.row.entity);
   const starred = () => host.isStarred(props.row.entity);
-  const ts = () => mobileEntityTimestamp(props.row.entity);
   const isShared = () => {
     const ownerId =
       'ownerId' in props.row.entity ? props.row.entity.ownerId : undefined;
@@ -537,53 +534,39 @@ function MobileDriveListRow(props: {
       data-drive-mobile-row={props.row.id}
       aria-busy={isPendingFolder() || undefined}
       class={cn(
-        'flex min-h-14 min-w-0 items-center gap-2 px-4 py-2 select-none',
+        // Google Drive's phone row: 57px, name at 56px, a hairline under it.
+        'flex min-h-[57px] min-w-0 items-center gap-2 border-b border-edge-muted/60 pr-2 pl-5 select-none',
         isPendingFolder() && 'opacity-60 pointer-events-none'
       )}
     >
       <button
         type="button"
         disabled={isPendingFolder()}
-        class="flex min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-accent"
+        class="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-accent"
         onClick={(event) => {
           if (!isPendingFolder()) props.onActivate(props.row.entity, event);
         }}
       >
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70">
-          <EntityRowIcon entity={props.row.entity} class="size-5" />
+        <span class="flex size-6 shrink-0 items-center justify-center">
+          <EntityRowIcon entity={props.row.entity} class="size-6" />
         </span>
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <span class="min-w-0 truncate text-sm font-medium text-ink">
-              {props.row.entity.name || t('drive.folderNamePlaceholder')}
-            </span>
-            <Show when={starred()}>
-              <StarFillIcon
-                class="size-3.5 shrink-0 text-accent"
-                aria-label={t('drive.starred')}
-              />
-            </Show>
-          </div>
-          <div class="flex min-w-0 items-center gap-1.5 truncate text-xs text-ink-muted">
-            <Show
-              when={props.row.isFolder && props.row.subfolderCount > 0}
-              fallback={<span>{driveKindLabel(kind())}</span>}
-            >
-              <span>
-                {t('drive.subfolderCount', { count: props.row.subfolderCount })}
-              </span>
-            </Show>
-            <Show when={isShared()}>
-              <ShareProvenanceBadge
-                provenance={provenance()}
-                compact
-                fallbackShared
-              />
-            </Show>
-            <Show when={ts()}>
-              {(date) => <span>· {formatRelativeTimestamp(date())}</span>}
-            </Show>
-          </div>
+        <div class="flex min-w-0 flex-1 items-center gap-1.5">
+          <span class="min-w-0 truncate text-base text-ink">
+            {props.row.entity.name || t('drive.folderNamePlaceholder')}
+          </span>
+          <Show when={starred()}>
+            <StarFillIcon
+              class="size-3.5 shrink-0 text-accent"
+              aria-label={t('drive.starred')}
+            />
+          </Show>
+          <Show when={isShared()}>
+            <ShareProvenanceBadge
+              provenance={provenance()}
+              compact
+              fallbackShared
+            />
+          </Show>
         </div>
       </button>
       <Button
@@ -743,6 +726,9 @@ type MobileSheet =
 
 const NO_SHEET: MobileSheet = { kind: 'none' };
 
+const MOBILE_TITLE =
+  'min-w-0 flex-1 truncate px-1 text-[20px] font-semibold leading-tight text-ink';
+
 /**
  * The mobile header title: the folder name when inside one, else the Assets
  * root label — "Assets" at the category landing, the Projects folder name once
@@ -803,8 +789,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   // Folder forward history: Back pushes the folder we leave; Forward re-enters
   // it. Any fresh navigation (opening a folder, a breadcrumb or title jump)
   // clears it, like a browser's forward stack.
-  const [forwardStack, setForwardStack] = createSignal<string[]>([]);
-  const canForward = () => forwardStack().length > 0;
+  const [_forwardStack, _setForwardStack] = createSignal<string[]>([]);
 
   // The floating New button "wishes away" while scrolling down and returns on
   // scroll-up or once scrolling stops (reduced motion is respected in CSS).
@@ -907,11 +892,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
 
   const goToRoot = () => {
     setAssetsSideView(undefined);
-    setForwardStack([]);
     state.selectTab('owned');
   };
   const jumpToFolder = (folderId: string) => {
-    setForwardStack([]);
     state.selectFolder(folderId);
   };
   const atRootFiles = () =>
@@ -933,23 +916,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     }
     const current = activeFolderId();
     if (!current) return;
-    setForwardStack((stack) => [...stack, current]);
     const parent = parentFolder();
     if (parent) state.selectFolder(parent.id);
     else state.selectTab('owned');
   };
-  const goForward = () => {
-    const target = forwardStack().at(-1);
-    if (!target) return;
-    if (sidebar.folders().some((folder) => folder.id === target)) {
-      setForwardStack((stack) => stack.slice(0, -1));
-      state.selectFolder(target);
-    } else {
-      setForwardStack([]);
-    }
-  };
-  const openEntityResetForward = (entity: EntityData, event: MouseEvent) => {
-    if (entity.type === 'project') setForwardStack([]);
+  const openEntity = (entity: EntityData, event: MouseEvent) => {
     actions.openEntity(entity, event);
   };
 
@@ -1041,35 +1012,28 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       when={searchOpen() || display.isSearching()}
                       fallback={
                         <div class="flex min-h-(--mobile-header-button-size) min-w-0 items-center gap-2">
-                          {/* LEFT: side panel, big Back / Forward, title */}
-                          <ViewSidebar.Toggle
-                            action="expand"
-                            presentation="pill"
-                          />
-                          <Button
-                            variant="ghost"
-                            size="icon-md"
-                            finish="island"
-                            class="shrink-0"
-                            aria-label={t('drive.goToParentFolder')}
-                            disabled={!canGoBack()}
-                            onClick={goBack}
+                          {/* As Google Drive on a phone (Eric 2026-12-22): one
+                              button on the left (the menu at the top level,
+                              Back inside a folder), where you are, and every
+                              action together in one pill. */}
+                          <Show
+                            when={canGoBack()}
+                            fallback={
+                              <ViewSidebar.Toggle
+                                action="expand"
+                                presentation="pill"
+                              />
+                            }
                           >
-                            <CaretLeftIcon
-                              class="size-6 shrink-0"
-                              aria-hidden="true"
-                            />
-                          </Button>
-                          <Show when={canForward()}>
                             <Button
                               variant="ghost"
                               size="icon-md"
                               finish="island"
                               class="shrink-0"
-                              aria-label={t('drive.goForwardFolder')}
-                              onClick={goForward}
+                              aria-label={t('drive.goToParentFolder')}
+                              onClick={goBack}
                             >
-                              <CaretRightIcon
+                              <CaretLeftIcon
                                 class="size-6 shrink-0"
                                 aria-hidden="true"
                               />
@@ -1078,66 +1042,47 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           <Show
                             when={hasLocationMenu()}
                             fallback={
-                              <h1 class="max-w-36 min-w-0 shrink truncate px-0.5 text-sm font-semibold text-ink">
-                                {currentTitle()}
-                              </h1>
+                              <h1 class={MOBILE_TITLE}>{currentTitle()}</h1>
                             }
                           >
                             <button
                               type="button"
                               aria-label={t('drive.folderLocationMenu')}
-                              class="island flex h-9 max-w-36 min-w-0 shrink items-center gap-1 rounded-control bg-chrome px-2.5"
+                              class="min-w-0 flex-1 text-left"
                               onClick={() => setSheet({ kind: 'title' })}
                             >
-                              <h1 class="min-w-0 truncate text-sm font-semibold text-ink">
-                                {currentTitle()}
-                              </h1>
-                              <CaretDownIcon
-                                class="size-3.5 shrink-0 text-ink-muted"
-                                aria-hidden="true"
-                              />
+                              <h1 class={MOBILE_TITLE}>{currentTitle()}</h1>
                             </button>
                           </Show>
-
-                          {/* CENTER: the iQ mark (Ask iQ entry point) */}
-                          <div class="flex-1" />
-                          <DriveMobileAskIq />
-                          <div class="flex-1" />
-
-                          {/* RIGHT: search, overflow, filter (far right) */}
-                          <Button
-                            variant="ghost"
-                            size="icon-md"
-                            aria-label={t('drive.searchDrivePlaceholder')}
-                            finish="island"
-                            class="shrink-0"
-                            onClick={() => {
-                              // Register watcher BEFORE mounting the search input so Solid's
-                              // synchronous render effect doesn't beat the observer on iOS.
-                              triggerFocusNewElement(
-                                '[data-drive-mobile-search] [data-assets-search-input]',
-                                { touchOnly: false }
-                              );
-                              setSearchOpen(true);
-                            }}
-                          >
-                            <SearchIcon class="size-5" aria-hidden="true" />
-                          </Button>
-
-                          <Button
-                            variant="ghost"
-                            size="icon-md"
-                            finish="island"
-                            class="shrink-0"
-                            aria-label={t('drive.moreActions')}
-                            onClick={() => setSheet({ kind: 'overflow' })}
-                          >
-                            <DotsIcon class="size-5" aria-hidden="true" />
-                          </Button>
-
-                          <Show when={!isTrash() && !isStarred()}>
-                            <DriveRedesignMobileFilterDrawer />
-                          </Show>
+                          <MobileHeaderActions>
+                            <Button
+                              variant="ghost"
+                              size="icon-md"
+                              aria-label={t('drive.searchDrivePlaceholder')}
+                              onClick={() => {
+                                // Register watcher BEFORE mounting the search input so Solid's
+                                // synchronous render effect doesn't beat the observer on iOS.
+                                triggerFocusNewElement(
+                                  '[data-drive-mobile-search] [data-assets-search-input]',
+                                  { touchOnly: false }
+                                );
+                                setSearchOpen(true);
+                              }}
+                            >
+                              <SearchIcon aria-hidden="true" />
+                            </Button>
+                            <Show when={!isTrash() && !isStarred()}>
+                              <DriveRedesignMobileFilterDrawer />
+                            </Show>
+                            <Button
+                              variant="ghost"
+                              size="icon-md"
+                              aria-label={t('drive.moreActions')}
+                              onClick={() => setSheet({ kind: 'overflow' })}
+                            >
+                              <DotsIcon aria-hidden="true" />
+                            </Button>
+                          </MobileHeaderActions>
                         </div>
                       }
                     >
@@ -1173,84 +1118,6 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           />
                         </div>
                       </div>
-                    </Show>
-
-                    {/* Scrollable touch breadcrumbs inside folders */}
-                    <Show when={importedTrail().length > 0}>
-                      <nav
-                        aria-label={t('drive.folders')}
-                        class="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs [scrollbar-width:none]"
-                      >
-                        <button
-                          type="button"
-                          class="island inline-flex h-8 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted"
-                          onClick={goToRoot}
-                        >
-                          {t('drive.assetsRoot')}
-                        </button>
-                        <For each={importedTrail()}>
-                          {(folder) => (
-                            <>
-                              <CaretRightIcon
-                                class="size-3 shrink-0 text-ink-subtle"
-                                aria-hidden="true"
-                              />
-                              <button
-                                type="button"
-                                class="island inline-flex h-8 max-w-44 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted last:font-semibold last:text-ink"
-                                onClick={() => importedFolders.open(folder.id)}
-                              >
-                                <span class="truncate">{folder.name}</span>
-                              </button>
-                            </>
-                          )}
-                        </For>
-                      </nav>
-                    </Show>
-                    <Show
-                      when={
-                        ancestors().length > 0 && importedTrail().length === 0
-                      }
-                    >
-                      <nav
-                        aria-label={t('drive.folders')}
-                        class="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs [scrollbar-width:none]"
-                      >
-                        <button
-                          type="button"
-                          class="island inline-flex h-8 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted"
-                          onClick={goToRoot}
-                        >
-                          {t('drive.assetsRoot')}
-                        </button>
-                        <For each={ancestors()}>
-                          {(folder, index) => {
-                            const isLast = () =>
-                              index() === ancestors().length - 1;
-                            return (
-                              <>
-                                <CaretRightIcon
-                                  class="size-3 shrink-0 text-ink-subtle"
-                                  aria-hidden="true"
-                                />
-                                <button
-                                  type="button"
-                                  aria-current={isLast() ? 'page' : undefined}
-                                  class={cn(
-                                    'island inline-flex h-8 max-w-44 shrink-0 items-center rounded-full bg-chrome/90 px-2.5',
-                                    isLast()
-                                      ? 'font-semibold text-ink'
-                                      : 'font-medium text-ink-muted'
-                                  )}
-                                  onClick={() => jumpToFolder(folder.id)}
-                                >
-                                  <span class="truncate">{folder.name}</span>
-                                </button>
-                              </>
-                            );
-                          }}
-                        </For>
-                      </nav>
                     </Show>
 
                     {/* Shared with me provenance touch switcher (All / Direct / Team & Channels) */}
@@ -1468,7 +1335,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                     {(row) => (
                                       <MobileDriveGridCard
                                         row={row()}
-                                        onActivate={openEntityResetForward}
+                                        onActivate={openEntity}
                                         onOpenSheet={openItemSheet}
                                       />
                                     )}
@@ -1489,7 +1356,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                     {(row) => (
                                       <MobileDriveGridCard
                                         row={row()}
-                                        onActivate={openEntityResetForward}
+                                        onActivate={openEntity}
                                         onOpenSheet={openItemSheet}
                                       />
                                     )}
@@ -1586,7 +1453,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                   {(row) => (
                                     <MobileDriveListRow
                                       row={row()}
-                                      onActivate={openEntityResetForward}
+                                      onActivate={openEntity}
                                       onOpenSheet={openItemSheet}
                                     />
                                   )}
@@ -1625,9 +1492,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                           {(row) => (
                                             <MobileDriveListRow
                                               row={row()}
-                                              onActivate={
-                                                openEntityResetForward
-                                              }
+                                              onActivate={openEntity}
                                               onOpenSheet={openItemSheet}
                                             />
                                           )}
@@ -1680,9 +1545,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                             {(row) => (
                                               <MobileDriveListRow
                                                 row={row()}
-                                                onActivate={
-                                                  openEntityResetForward
-                                                }
+                                                onActivate={openEntity}
                                                 onOpenSheet={openItemSheet}
                                               />
                                             )}
@@ -1874,6 +1737,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                               </MobileDrawer.Item>
                             )}
                           </Show>
+                          <DriveMobileAskIq onPick={() => setSheet(NO_SHEET)} />
                           <MobileDrawer.Item
                             onClick={() => {
                               setSheet(NO_SHEET);

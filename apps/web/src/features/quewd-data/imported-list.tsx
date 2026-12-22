@@ -107,6 +107,10 @@ export const PRESS_MOTION =
 const ROW_PRESS_MOTION =
   'not-touch:active:scale-[0.992] motion-reduce:transition-none motion-reduce:active:scale-100';
 
+/** Google Drive's phone row: 57px tall, the name 56px in at 16px. */
+const PHONE_ROW =
+  'touch:h-[57px] touch:gap-3 touch:pr-2 touch:pl-5 touch:text-base';
+
 /** Where each column sits: on its own page, or under an owned folder's list. */
 export type ImportedLayout = 'drive' | 'owned';
 
@@ -115,14 +119,14 @@ const LAYOUT = {
     kind: undefined,
     owner: 'w-36 shrink-0 items-center max-md:hidden',
     date: 'w-32 shrink-0 max-sm:hidden',
-    actions: 'w-36',
+    actions: 'w-36 touch:w-auto',
     location: 'w-44 shrink-0 max-md:w-28',
   },
   owned: {
     kind: 'hidden w-24 shrink-0 truncate @min-[640px]/drive-list:block',
     owner: 'hidden w-28 shrink-0 items-center @min-[880px]/drive-list:flex',
     date: 'hidden w-24 shrink-0 @min-[520px]/drive-list:block',
-    actions: 'w-32',
+    actions: 'w-32 touch:w-auto',
     location: 'hidden w-36 shrink-0 @min-[760px]/drive-list:block',
   },
 } as const;
@@ -188,7 +192,11 @@ export function ImportedRow(props: {
       data-selected={selected() ? '' : undefined}
       selected={selected()}
       title={props.name}
-      class={cn('group/row relative cursor-pointer', ROW_PRESS_MOTION)}
+      class={cn(
+        'group/row relative cursor-pointer',
+        PHONE_ROW,
+        ROW_PRESS_MOTION
+      )}
       {...rowActions(props.id, props.open, props.preview)}
     >
       <span
@@ -529,7 +537,7 @@ export function ImportedColumns(props: {
     );
   };
   return (
-    <ListTable.Header data-imported-columns="" sticky>
+    <ListTable.Header data-imported-columns="" sticky class="touch:hidden">
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
       <Show when={columns().kind}>
@@ -767,6 +775,7 @@ export function ImportedCategoryRow(props: {
           onClick={props.onOpen}
           class={cn(
             'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
+            PHONE_ROW,
             'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-list-row-hover',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
             'active:bg-row-press',

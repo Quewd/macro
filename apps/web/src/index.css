@@ -1117,6 +1117,28 @@ html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar
   height: var(--mobile-header-glyph);
 }
 
+/* One pill for a header's actions (MobileHeaderActions): the pill is the
+   button; what sits inside it draws no circle of its own. */
+html[data-touch-device="true"] [data-header-actions].island {
+  width: auto;
+  padding-inline: 4px;
+}
+html[data-touch-device="true"] [data-header-actions] :is(button, .island) {
+  height: var(--mobile-header-button-size);
+  min-height: 0;
+  width: auto;
+  min-width: 40px;
+  padding-inline: 8px;
+  background: transparent !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  --glass-rim-background: transparent;
+}
+html[data-touch-device="true"] [data-header-actions] :is(button, .island) > svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* Glass chrome: backdrop blur, a soft cast shadow, and a flat 1px rim masked
    to the border box. Shape and background come from the consumer, so this
    composes with any radius — the rim inherits it — and with variants
