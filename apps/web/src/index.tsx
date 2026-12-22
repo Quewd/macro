@@ -26,6 +26,7 @@ import { UpdateNotice } from './components/app/UpdateNotice';
 import { interfaceLanguageReady } from './lib/i18n';
 import { prepareNotificationLaunch } from './lib/tauri/notification-launch';
 import { perfMark } from './observability/perf-marks';
+import { stripFreshMarker } from './observability/reload';
 import { startSpeedBeacon } from './observability/speed-beacon';
 import { Root } from './routes/Root';
 
@@ -33,6 +34,7 @@ perfMark('boot.entry-evaluated');
 // Not from `vite dev`: a developer's own machine is not a visit.
 if (!import.meta.hot) startSpeedBeacon();
 
+stripFreshMarker();
 installPlatformFetch();
 installEarlyIdentity();
 

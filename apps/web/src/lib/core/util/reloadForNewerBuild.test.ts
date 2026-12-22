@@ -29,6 +29,7 @@ import {
   type ReloadOnce,
   type ReloadPage,
   recoverFromFailedLoad,
+  reloadedForFailedLoad,
   reloadForNewerBuild,
   reloadForSupersededCache,
   resetReloadForNewerBuildForTests,
@@ -377,6 +378,16 @@ describe('recoverFromFailedLoad', () => {
     await recoverFromFailedLoad(first.page, once, 'build-a');
     expect(first.page.reload).toHaveBeenCalledOnce();
 
+    // It failed again after that reload: one fresh load, which clears what
+    // WebKit keeps in the tab, and never another.
+    resetReloadForNewerBuildForTests();
+    const second = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(second.page, once, 'build-a');
+    expect(second.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+
     // The reload landed on build-a again and a chunk still fails: Reload
     // can't fix that, so it is not offered, now or on later failures or
     // boots. Kept files are repaired for the next reload.
@@ -475,6 +486,14 @@ describe('recoverFromFailedLoad', () => {
     expect(first.page.reload).toHaveBeenCalledOnce();
 
     resetReloadForNewerBuildForTests();
+    const fresh = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(fresh.page, undefined, 'build-a');
+    expect(fresh.page.reload).toHaveBeenCalledWith(
+      'failed_load_recovery',
+      true
+    );
+
+    resetReloadForNewerBuildForTests();
     const again = fakePage({ hidden: false, offline: false });
     await recoverFromFailedLoad(again.page, undefined, 'build-a');
     expect(again.page.reload).not.toHaveBeenCalled();
@@ -484,6 +503,7 @@ describe('recoverFromFailedLoad', () => {
     await recoverFromFailedLoad(next.page, undefined, 'build-c');
     expect(next.page.reload).toHaveBeenCalledOnce();
     resetReloadForNewerBuildForTests();
+    // build-a used both of its reloads above.
     const back = fakePage({ hidden: false, offline: false });
     await recoverFromFailedLoad(back.page, undefined, 'build-a');
     expect(back.page.reload).not.toHaveBeenCalled();
@@ -518,6 +538,7 @@ describe('recoverFromFailedLoad after a repair', () => {
   it('reloads this same build again only when a broken file was replaced, a few times at most', async () => {
     const once = reloadOnce();
     once.claim('build-a');
+    once.claim('build-a#fresh');
     // Nothing replaced: reloading would land on the same failure.
     const none = fakePage({ hidden: false, offline: false, repairs: 0 });
     await recoverFromFailedLoad(none.page, once, 'build-a');
@@ -546,6 +567,65 @@ describe('recoverFromFailedLoad after a repair', () => {
     });
     await recoverFromFailedLoad(writing.page, once, 'build-a');
     expect(writing.page.reload).not.toHaveBeenCalled();
+  });
+});
+
+function memoryOnce() {
+  const claimed = new Set<string>();
+  return {
+    claimed,
+    claim: (build: string) => !claimed.has(build) && !!claimed.add(build),
+  };
+}
+
+describe('a tab that keeps failing the same files', () => {
+  beforeEach(() => {
+    resetReloadForNewerBuildForTests();
+    sessionStorage.clear();
+  });
+
+  it('loads fresh once after the first reload did not help, and not over typing or offline', async () => {
+    const once = memoryOnce();
+    once.claim('build-a');
+    const typing = fakePage({
+      hidden: false,
+      offline: false,
+      editingText: true,
+    });
+    await recoverFromFailedLoad(typing.page, once, 'build-a');
+    expect(typing.page.reload).not.toHaveBeenCalled();
+    const offline = fakePage({ hidden: false, offline: true });
+    await recoverFromFailedLoad(offline.page, once, 'build-a');
+    expect(offline.page.reload).not.toHaveBeenCalled();
+    const tab = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(tab.page, once, 'build-a');
+    expect(tab.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(tab.page.repairFiles).toHaveBeenCalled();
+  });
+
+  it('offers a newer build instead of loading fresh', async () => {
+    const once = memoryOnce();
+    once.claim('build-a');
+    const tab = fakePage({ hidden: false, offline: false, newer: 'next' });
+    await recoverFromFailedLoad(tab.page, once, 'build-a');
+    expect(tab.page.reload).not.toHaveBeenCalledWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(tab.prompts).toHaveLength(1);
+  });
+
+  it('knows when the tab already reloaded for a failed file', async () => {
+    expect(reloadedForFailedLoad('build-q')).toBe(false);
+    await recoverFromFailedLoad(
+      fakePage({ hidden: false, offline: false }).page,
+      undefined,
+      'build-q'
+    );
+    expect(reloadedForFailedLoad('build-q')).toBe(true);
   });
 });
 

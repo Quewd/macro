@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendNativeDiagnostic } from './native-diagnostics';
 
 vi.mock('./native-diagnostics', () => ({ sendNativeDiagnostic: vi.fn() }));
@@ -98,4 +98,44 @@ it('a Reload pressed after a reload the browser dropped still reloads', async ()
   app.reloadApp('failed_load_recovery', 70_200);
   for (let i = 0; i < 4; i++) await Promise.resolve();
   expect(reload).toHaveBeenCalledTimes(4);
+});
+
+describe('fresh load marker', () => {
+  it('adds the marker, keeps the page, and strips it again', async () => {
+    const app = await import('./reload');
+    const url = app.freshPageUrl(
+      'https://quewd.com/app/tasks?view=list#top',
+      42
+    );
+    expect(url).toBe(
+      'https://quewd.com/app/tasks?view=list&quewd-fresh=42#top'
+    );
+    const replaceState = vi.fn();
+    vi.stubGlobal('window', {
+      location: {
+        href: 'https://quewd.com/app/tasks?view=list&quewd-fresh=42',
+      },
+      history: { state: { k: 1 }, replaceState },
+    });
+    app.stripFreshMarker();
+    expect(replaceState).toHaveBeenCalledWith(
+      { k: 1 },
+      '',
+      'https://quewd.com/app/tasks?view=list'
+    );
+  });
+
+  it('a fresh reload goes to the marked address instead of reloading', async () => {
+    const replace = vi.fn();
+    vi.stubGlobal('window', {
+      location: { reload, replace, href: 'https://quewd.com/app/home' },
+    });
+    const app = await import('./reload');
+    app.reloadApp('user_recovery', Date.now(), { fresh: true });
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+    expect(reload).not.toHaveBeenCalled();
+    expect(replace.mock.calls[0]?.[0]).toMatch(
+      /^https:\/\/quewd\.com\/app\/home\?quewd-fresh=\d+$/
+    );
+  });
 });

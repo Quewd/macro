@@ -16,7 +16,9 @@ export interface ReloadPage {
   isOffline(): boolean;
   /** Whether focus is in a text field that holds text a reload would lose. */
   isEditingText(): boolean;
-  reload(reason: ReloadReason): void;
+  /** Loads the page again; `fresh` asks the edge to drop what the browser
+   * keeps for this site first (see FRESH_PARAM). */
+  reload(reason: ReloadReason, fresh?: boolean): void;
   /** Runs `callback` each time the page is hidden or comes back online. */
   onHiddenOrOnline(callback: () => void): void;
   /** Offers the user a reload now; `build` is the newer build, when known. */
@@ -68,7 +70,7 @@ const browserPage: ReloadPage = {
   isHidden: () => document.visibilityState === 'hidden',
   isOffline: deviceLooksOffline,
   isEditingText,
-  reload: reloadApp,
+  reload: (reason, fresh) => reloadApp(reason, Date.now(), { fresh }),
   onHiddenOrOnline(callback) {
     // Run a task later: a page being unloaded also turns hidden, and its
     // timers never run, so leaving the app never becomes a reload.
@@ -286,6 +288,11 @@ const sessionReloadOnce: ReloadOnce = {
   },
 };
 
+/** Whether this tab already reloaded once because a file of `build` failed. */
+export function reloadedForFailedLoad(build: string = currentBuild): boolean {
+  return sessionList(FAILED_LOAD_RELOAD_KEY)?.includes(build) ?? false;
+}
+
 const currentBuild = `${import.meta.env.__APP_VERSION__ ?? 'dev'}@${
   import.meta.env.__APP_BUILD_TIME__ ?? 0
 }`;
@@ -315,6 +322,18 @@ export async function recoverFromFailedLoad(
     return;
   }
   const newer = await page.newerBuild();
+  if (
+    newer === undefined &&
+    canReload() &&
+    reloadOnce.claim(`${build}#fresh`)
+  ) {
+    // The reload for this build already ran and a file failed again. WebKit
+    // keeps files cut off on a weak signal in the tab's memory, where reloads
+    // never replace them; a fresh load clears them. Once per build.
+    await repairSafely(page);
+    page.reload('failed_load_recovery', true);
+    return;
+  }
   if (newer === undefined) {
     // Reloading this same build only helps once a broken file is replaced;
     // each such reload fixes at least one file, and a few per build is the cap.

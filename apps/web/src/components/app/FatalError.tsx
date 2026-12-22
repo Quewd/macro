@@ -1,10 +1,12 @@
 import { AuthButton } from '@app/features/auth/components/form-fields';
 import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
+import { freshPageUrl } from '@app/observability/reload';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { loadReport } from '@core/util/loadReport';
+import { reloadedForFailedLoad } from '@core/util/reloadForNewerBuild';
 import { repairBeforeReload } from '@core/util/servedBuild';
 import { Telemetry } from '@quewd/observability';
-import { ResultAsync } from 'neverthrow';
+import { Result, ResultAsync } from 'neverthrow';
 import { createSignal, onMount, Show } from 'solid-js';
 
 interface FatalErrorProps {
@@ -25,11 +27,34 @@ export function fatalErrorDetails(error: unknown, report?: string): string {
     .join('\n');
 }
 
-/** Replaces app files the browser kept broken, then loads the page again, so
- * Reload fixes a screen whose code the browser kept as a broken copy. */
+const PRESSES_KEY = 'quewd:crash-reloads';
+
+/** Counts Reload presses on this screen in this tab; true from the second
+ * on. Without storage every press counts as a first. */
+function pressedBefore(): boolean {
+  const count = Result.fromThrowable(
+    () => {
+      const n = Number(sessionStorage.getItem(PRESSES_KEY) ?? '0') || 0;
+      sessionStorage.setItem(PRESSES_KEY, String(n + 1));
+      return n;
+    },
+    () => ({ kind: 'storage-unavailable' as const })
+  )();
+  return count.unwrapOr(0) > 0;
+}
+
+/**
+ * Replaces app files the browser kept broken, then loads the page again, so
+ * Reload fixes a screen whose code the browser kept as a broken copy. From
+ * the second press, or after the tab already reloaded for a failed file, it
+ * loads fresh: WebKit can keep cut-off files in the tab's memory, where a
+ * plain reload never replaces them.
+ */
 async function reloadRepaired(): Promise<void> {
+  const fresh = pressedBefore() || reloadedForFailedLoad();
   await repairBeforeReload();
-  window.location.reload();
+  if (fresh) window.location.replace(freshPageUrl());
+  else window.location.reload();
 }
 
 /**
