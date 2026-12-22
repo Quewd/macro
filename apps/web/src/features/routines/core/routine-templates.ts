@@ -25,13 +25,29 @@ function needsDecisions(template: RoutineTemplate): boolean {
   );
 }
 
+/**
+ * Catalog routines Quewd no longer offers, whatever a scheduler that predates
+ * the change still sends: tasks show no priority (Eric 2026-12-19), so
+ * "Triage new tasks" (Set priority with AI) is neither a template nor a
+ * suggestion. Routines already made from one keep it.
+ */
+const RETIRED_CATALOG_KEYS: ReadonlySet<string> = new Set(['triage']);
+
+/** Quewd still offers this catalog routine as a template or suggestion. */
+export function isOfferedCatalogRoutine(key: string): boolean {
+  return !RETIRED_CATALOG_KEYS.has(key);
+}
+
 /** The templates a new routine can start from. */
 export function availableTemplates(
   catalog: readonly RoutineTemplate[],
   decisions: boolean
 ): RoutineTemplate[] {
   return catalog.filter(
-    (template) => template.template && (decisions || !needsDecisions(template))
+    (template) =>
+      template.template &&
+      isOfferedCatalogRoutine(template.key) &&
+      (decisions || !needsDecisions(template))
   );
 }
 

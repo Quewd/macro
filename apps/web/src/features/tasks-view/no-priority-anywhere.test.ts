@@ -21,7 +21,10 @@ import {
   PROJECT_GRID_COLUMNS,
   PROJECT_TOUCH_GRID_COLUMNS,
 } from '@app/features/projects/views/shared/project-row-content';
+import { suggestionItem } from '@app/features/routine-suggestions/core/suggestions';
+import { availableTemplates } from '@app/features/routines/core/routine-templates';
 import { taskTriggerProperty } from '@app/features/routines/core/routine-triggers';
+import { TEST_CATALOG } from '@app/features/routines/tests/catalog';
 import { DEFAULT_TASK_COMPOSER_PROPERTY_IDS } from '@app/features/task-composer/property-defaults';
 import { normalizeSettings } from '@core/component/LexicalMarkdown/plugins/checklist-controls/model';
 import { getSortedKeyProperties } from '@entity/extractors-property/property-helpers';
@@ -99,6 +102,29 @@ describe('no priority on any task or project screen', () => {
     expect(read.terms).toEqual(['bug']);
     expect(readsAsSearchOperator('priority:urgent')).toBe(false);
     expect(readSearchOperators(['priority:low']).terms).toEqual([]);
+  });
+
+  it('offers no Set priority with AI routine, even from an older scheduler', () => {
+    const offered = [true, false].flatMap((decisions) =>
+      availableTemplates(TEST_CATALOG, decisions)
+    );
+    expect(offered.map((template) => template.action)).not.toContain(
+      'Set priority with AI'
+    );
+    expect(offered.map((template) => template.key)).not.toContain('triage');
+    expect(
+      suggestionItem(
+        {
+          kind: 'catalog',
+          id: 'suggestion-1',
+          key: 'triage',
+          from: 'for_you',
+          surfaces: ['tasks'],
+        } as never,
+        TEST_CATALOG,
+        { codeSteps: true } as never
+      )
+    ).toBeUndefined();
   });
 
   it('has no Set priority in a project menu', () => {

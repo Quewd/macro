@@ -89,9 +89,10 @@ describe('routine templates', () => {
       featuredTemplates(TEST_CATALOG, decisions).map(
         (template) => template.key
       );
-    expect(keys(true)).toEqual(['inbox', 'triage', 'brief', 'updates']);
-    // Without decisions Share updates can't run; Chase stuck tasks fills in.
-    expect(keys(false)).toEqual(['inbox', 'triage', 'brief', 'stuck']);
+    // Triage new tasks sets priority, which Quewd no longer shows.
+    expect(keys(true)).toEqual(['inbox', 'brief', 'updates', 'stuck']);
+    // Without decisions Share updates can't run; the next one fills in.
+    expect(keys(false)).toEqual(['inbox', 'brief', 'stuck']);
   });
 
   it('offers templates that need decisions only when decisions are available', () => {

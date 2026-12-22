@@ -14,6 +14,7 @@ import {
 import type { StepDraft } from '../../routines/core/routine-steps';
 import type { RoutineTarget } from '../../routines/core/routine-target';
 import {
+  isOfferedCatalogRoutine,
   type RoutineTemplate,
   templateChain,
   templateDraft,
@@ -168,7 +169,7 @@ export function suggestionItem(
   };
   if (suggestion.kind === 'catalog') {
     const entry = catalog.find((routine) => routine.key === suggestion.key);
-    if (!entry) return undefined;
+    if (!entry || !isOfferedCatalogRoutine(entry.key)) return undefined;
     const draft = catalogDraft(suggestion, entry, context);
     return {
       ...shared,
