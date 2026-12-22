@@ -42,7 +42,7 @@ describe('Quew status filters (legacy ⋯ menu)', () => {
   it('Late is open work past due, never delivered work', () => {
     const state = quewFilterState(base, 'late');
     expect(state.facets.status).not.toContain('in-review');
-    expect(state.dueDate).toEqual({ type: 'overdue' });
+    expect(state.dueDate).toEqual({ type: 'late' });
   });
   it('Past is not an Active filter', () => {
     expect(

@@ -15,6 +15,12 @@ export const TASK_DUE_DATE_BUCKETS = [
 export type TaskDueDateBucket = (typeof TASK_DUE_DATE_BUCKETS)[number]['id'];
 export type TaskDueDateFilter =
   | { type: TaskDueDateBucket | 'has_due_date' }
+  /**
+   * The quewd. page's Late: everything due before the end of today, trimmed
+   * on the client to the work already late (`keepLateTasks`), so a task that
+   * went late this morning is in it. Overdue keeps ending at the start of today.
+   */
+  | { type: 'late' }
   | { type: 'range'; start?: string; end?: string };
 
 /** Frozen viewer-local date-bucket boundaries shared by filtering and pagination. */
@@ -78,6 +84,7 @@ export function taskDueDatePredicate(
     .with({ type: 'has_due_date' }, () => ({ hasDate: true }))
     .with({ type: 'no_due_date' }, () => ({ hasDate: false }))
     .with({ type: 'overdue' }, () => ({ dateRange: { end: b.today } }))
+    .with({ type: 'late' }, () => ({ dateRange: { end: b.tomorrow } }))
     .with({ type: 'today' }, () => ({
       dateRange: { start: b.today, end: b.tomorrow },
     }))

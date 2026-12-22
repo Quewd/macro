@@ -50,6 +50,7 @@ export const tasksTabSearch = {
       .enum([
         'any',
         'overdue',
+        'late',
         'today',
         'tomorrow',
         'next_7_days',

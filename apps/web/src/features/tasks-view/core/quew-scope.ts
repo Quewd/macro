@@ -56,7 +56,7 @@ export function quewFilterOf(
   if (!sameSet(status, ['in-progress', 'not-started'])) {
     return quewScopeOf(facets) === 'active' && !dueDate ? 'all' : undefined;
   }
-  if (dueDate?.type === 'overdue') return 'late';
+  if (dueDate?.type === 'late' || dueDate?.type === 'overdue') return 'late';
   if (dueDate?.type === 'no_due_date') return 'incomplete';
   return undefined;
 }
@@ -72,7 +72,7 @@ export function quewFilterState(
     return { facets: { ...facets, status: ['in-review'] }, dueDate: undefined };
   return {
     facets: { ...facets, status: ['in-progress', 'not-started'] },
-    dueDate: { type: filter === 'late' ? 'overdue' : 'no_due_date' },
+    dueDate: { type: filter === 'late' ? 'late' : 'no_due_date' },
   };
 }
 
