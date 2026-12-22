@@ -608,7 +608,7 @@ export function TaskList(props: TaskListProps) {
                               quewEmpty()?.filter === 'all'
                                 ? {
                                     // Legacy: an empty Active tab points at Past.
-                                    label: 'Open Past',
+                                    label: t('tasks.quewOpenPast'),
                                     onClick: () => chooseQuewScope('past'),
                                   }
                                 : undefined

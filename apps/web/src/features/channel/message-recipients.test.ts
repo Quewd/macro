@@ -3,10 +3,10 @@ import type { RecipientSourceInput } from '@core/user/recipient-source';
 import { createRoot } from 'solid-js';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  asSendFailure,
   createMessageRecipients,
   type MessageRecipient,
   reuseCreatedChannel,
-  asSendFailure,
   SEND_FAILED_MESSAGE,
   sendToNewConversation,
 } from './message-recipients';

@@ -156,11 +156,11 @@ function DesktopDialog(props: DialogProps) {
               props.onEscapeKeyDown?.(event);
             }}
             onPointerDownOutside={(event) => {
-              if (inSheet(event.detail.originalEvent.target))
+              if (inSheetAbove(content, event.detail.originalEvent.target))
                 event.preventDefault();
             }}
             onFocusOutside={(event) => {
-              if (inSheet(event.detail.originalEvent.target))
+              if (inSheetAbove(content, event.detail.originalEvent.target))
                 event.preventDefault();
             }}
             onOpenAutoFocus={props.onOpenAutoFocus}
@@ -184,17 +184,29 @@ Dialog.Title = KobalteDialog.Title;
  */
 const SHEET = '[data-corvu-drawer-content]';
 
-function inSheet(target: EventTarget | null) {
-  return target instanceof Element && Boolean(target.closest(SHEET));
+/** A target inside a sheet opened after (so above) the dialog. */
+function inSheetAbove(
+  dialog: HTMLElement | undefined,
+  target: EventTarget | null
+) {
+  if (!(target instanceof Element)) return false;
+  const sheet = target.closest(SHEET);
+  return Boolean(sheet && dialog && opensAfter(dialog, sheet));
+}
+
+function opensAfter(dialog: HTMLElement, sheet: Element) {
+  return (
+    !dialog.contains(sheet) &&
+    (dialog.compareDocumentPosition(sheet) &
+      Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0
+  );
 }
 
 /** A sheet opened after the dialog: portaled later, so later in the page. */
 function sheetAbove(dialog: HTMLElement | undefined) {
   if (!dialog) return false;
-  return [...document.querySelectorAll(SHEET)].some(
-    (sheet) =>
-      (dialog.compareDocumentPosition(sheet) &
-        Node.DOCUMENT_POSITION_FOLLOWING) !==
-        0 && !dialog.contains(sheet)
+  return [...document.querySelectorAll(SHEET)].some((sheet) =>
+    opensAfter(dialog, sheet)
   );
 }

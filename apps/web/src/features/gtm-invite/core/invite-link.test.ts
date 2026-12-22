@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@core/util/platform', () => ({ isTauri: () => false }));
 
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import {
   buildInviteLinkUrl,
   clearPendingInviteToken,
@@ -18,7 +19,6 @@ import {
   PENDING_INVITE_TOKEN_STORAGE_KEY,
   savePendingInviteToken,
 } from './invite-link';
-import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUvWxYz012345';
 

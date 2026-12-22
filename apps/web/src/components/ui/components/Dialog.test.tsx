@@ -9,12 +9,13 @@ afterEach(() => {
 });
 
 /** A touch sheet (a picker) portaled beside the dialog, as corvu does. */
-function openSheet() {
+function openSheet(before = false) {
   const sheet = document.createElement('div');
   sheet.setAttribute('data-corvu-drawer-content', '');
   sheet.setAttribute('data-test-sheet', '');
   sheet.innerHTML = '<button>Tomorrow</button>';
-  document.body.append(sheet);
+  if (before) document.body.prepend(sheet);
+  else document.body.append(sheet);
   return sheet;
 }
 
@@ -55,6 +56,20 @@ describe('Dialog under a touch sheet', () => {
     renderDialog(onOpenChange);
     const inside = await screen.findByText('Inside');
     fireEvent.keyDown(inside, { key: 'Escape' });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('still closes on a tap in a sheet underneath it', async () => {
+    const sheet = openSheet(true);
+    const onOpenChange = vi.fn();
+    renderDialog(onOpenChange);
+    await screen.findByText('Inside');
+    const option = sheet.querySelector('button');
+    if (!option) throw new Error('no option');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    fireEvent.pointerDown(option);
+    fireEvent.pointerUp(option);
+    fireEvent.click(option);
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

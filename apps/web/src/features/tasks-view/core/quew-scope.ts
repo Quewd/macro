@@ -9,6 +9,7 @@ import type {
   SoupEntityIdentity,
   SoupRow,
 } from '@app/features/soup/collection/types';
+import { t } from '@app/lib/i18n';
 import type { TaskGroupBy } from '../types';
 import type { TaskDueDateFilter } from './task-due-date';
 
@@ -80,7 +81,7 @@ export function quewFilterState(
 
 /** Legacy's header meta: "3 open tasks", "1 open task". */
 export function quewOpenCountLabel(count: number): string {
-  return `${count} open ${count === 1 ? 'task' : 'tasks'}`;
+  return t('tasks.quewOpenCount', { count });
 }
 
 /** Legacy's empty list text for the tab or filter shown. */
@@ -91,11 +92,11 @@ export function quewEmptyText(input: {
   query?: string;
 }): string {
   if (input.searching)
-    return `No tasks match \u201c${input.query ?? ''}\u201d.`;
-  if (input.scope === 'past') return 'No finished tasks yet.';
+    return t('tasks.quewNoSearchMatch', { query: input.query ?? '' });
+  if (input.scope === 'past') return t('tasks.quewNoPast');
   if (input.scope === 'active' && input.filter === 'all')
-    return 'No open tasks.';
-  return 'Nothing matches this view.';
+    return t('tasks.quewNoOpen');
+  return t('tasks.quewNoMatch');
 }
 
 /** Groupings where one task can sit in several groups. */

@@ -493,7 +493,10 @@ export function createTaskComposer(
       setTemplateBaseline(currentTemplateState());
     }
     setIsDraftLoaded(false);
-    requestAnimationFrame(() => titleEditorRoot?.focus());
+    // Legacy create starts again at its brief.
+    requestAnimationFrame(() =>
+      isLegacyCreate() ? bodyEditor()?.focus() : titleEditorRoot?.focus()
+    );
   };
 
   const submit = async (inSplit: boolean) => {

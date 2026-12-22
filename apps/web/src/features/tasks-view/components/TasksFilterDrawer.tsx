@@ -8,7 +8,8 @@ import { useSelectedFirst } from '@core/util/useSelectedFirst';
 import { Accordion } from '@kobalte/core/accordion';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
 import { Key } from '@solid-primitives/keyed';
-import { type DialogHandle, Input } from '@ui';
+import { Button, type DialogHandle, Input } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,
@@ -127,16 +128,19 @@ export function TasksFilterDrawer(props: {
         <Show when={props.onSearch}>
           {(search) => (
             <MobileDrawer.Section>
-              <MobileFilterDrawer.Option
-                selectionMode="single"
-                checked={false}
-                onChange={() => {
-                  setSearchAfterClose(() => search());
+              <Button
+                variant="ghost"
+                fullWidth
+                class="justify-start"
+                onClick={() => {
+                  const run = search();
+                  setSearchAfterClose(() => run);
                   setOpen(false);
                 }}
               >
+                <SearchIcon class="size-5 shrink-0" aria-hidden="true" />
                 {t('viewMenus.quewSearch')}
-              </MobileFilterDrawer.Option>
+              </Button>
             </MobileDrawer.Section>
           )}
         </Show>
