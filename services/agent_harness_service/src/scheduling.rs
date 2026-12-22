@@ -821,8 +821,19 @@ where
         config.environment,
         quewd_env::Environment::Develop | quewd_env::Environment::Local
     );
+    // Quewd's own server runs as a local stack whose PostHog key is refused,
+    // so every read failed and event triggers (and, through the same failed
+    // read, the email-labeled and task-date triggers) were off for everyone
+    // while the app offered them. Locally the flags answer without PostHog:
+    // event routines on, the other keys unset so the defaults above decide.
     let event_routines = routine_flags.clone().map(|flags| {
-        FlaggedEventRoutines::new(flags)
+        FlaggedEventRoutines::new(
+            feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+                config.environment,
+                &[scheduled_action::domain::event_rollout::EVENT_ROUTINES_FLAG],
+                Some(flags),
+            ),
+        )
             .with_email_labels_without_flag(in_development)
             .with_task_dates_without_flag(in_development)
             .with_sub_routines_without_flag(matches!(

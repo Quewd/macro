@@ -2502,6 +2502,16 @@ pub async fn run() -> anyhow::Result<()> {
         })
         .transpose()
         .map_err(|error| anyhow::anyhow!("invalid feature flag configuration: {error}"))?;
+    // A local stack (Quewd's own server runs as one) has no PostHog project:
+    // its refused reads left Auto off while the composer offered it. Locally
+    // Auto is on for everyone; a deployment asks PostHog.
+    let mode_flags = Some(
+        feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+            config.environment,
+            &[agent_harness::domain::mode_choice::AUTO_MODE_FLAG],
+            mode_flags,
+        ),
+    );
     let mode_choice = agent_harness::inbound::mode_choice::agent_mode_choice_router(
         agent_harness::inbound::mode_choice::AgentModeChoiceRouterState::new(
             Arc::new(
