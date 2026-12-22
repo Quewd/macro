@@ -547,6 +547,7 @@ impl<R: QuipsRepo> QuipsService<R> {
             return Ok(QuipPage {
                 quips: Vec::new(),
                 next_cursor: None,
+                next_source_cursor: None,
             });
         }
         self.page(viewer, QuipFilter::Tag(tag), before).await
@@ -568,6 +569,7 @@ impl<R: QuipsRepo> QuipsService<R> {
                 quips: QuipPage {
                     quips: Vec::new(),
                     next_cursor: None,
+                    next_source_cursor: None,
                 },
             });
         }

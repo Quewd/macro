@@ -5,7 +5,7 @@
 //! fails is retried later with a growing wait and never holds up the rest),
 //! stores the posts that are new, and checks a few older posts are still up.
 
-use std::time::Duration;
+use std::{future::Future, time::Duration};
 
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
