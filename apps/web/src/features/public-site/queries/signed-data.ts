@@ -74,3 +74,8 @@ export function loadSignedExplore() {
   });
   return explore;
 }
+
+/** Drops the shared read, so the next one asks again (a pull-to-refresh). */
+export function forgetSignedExplore() {
+  explore = undefined;
+}

@@ -5,7 +5,6 @@ import { nativeNetworkStatus } from '@core/mobile/native-network-status';
 import { fireAndForget } from '@core/util/fireAndForget';
 import Spinner from '@icon/system/bold/spinner-bold.svg';
 import { cn } from '@ui';
-import { pullCanStart } from './pull-refresh-start';
 import {
   type Accessor,
   createEffect,
@@ -15,6 +14,7 @@ import {
   onCleanup,
   Show,
 } from 'solid-js';
+import { pullCanStart } from './pull-refresh-start';
 
 /** Movement (px) before a touch commits to a direction. Mirrors EntityRow. */
 const DIRECTIONALITY_THRESHOLD = 5;
@@ -33,10 +33,10 @@ const OVERDRAG_FADE = 40;
 const SETTLE_MS = 250;
 /** Spin floor so near-instant refreshes still read as a completed refresh. */
 const MIN_REFRESH_SPIN_MS = 200;
-/** Spinner display cap. A refresh still in flight past this retracts the
- * badge anyway — the list renders reactively, so rows that arrive later
- * still arrive. A slow refresh is not a failed one. */
-const REFRESH_SPIN_CAP_MS = 3000;
+/** The spinner stays until the refresh finishes, as in the platform controls;
+ * past this safety limit it retracts and says the refresh did not get
+ * through. Rows that still arrive later render as usual. */
+const REFRESH_SPIN_CAP_MS = 12_000;
 
 type PullPhase = 'idle' | 'pulling' | 'refreshing' | 'settling';
 
@@ -120,17 +120,12 @@ export function PullToRefresh(props: {
 
     fireAndForget(
       Promise.all([Promise.race([pending, cap]), minSpin]).then(([outcome]) => {
-        // Report a failure only when nothing reached the wire. A refresh
-        // still running at the cap says nothing either way, so it stays
-        // quiet unless the native monitor is certain there is no path out
-        // — that case is indistinguishable from success otherwise.
-        if (outcome === 'failed') {
-          toast.failure('Couldn’t refresh');
-        } else if (
-          outcome === 'pending' &&
-          nativeNetworkStatus() === 'offline'
-        ) {
+        // A refresh still running at the safety limit reads as one that did
+        // not get through; offline says why when the native monitor knows.
+        if (outcome === 'pending' && nativeNetworkStatus() === 'offline') {
           toast.failure("You're offline");
+        } else if (outcome !== 'ok') {
+          toast.failure('Couldn’t refresh');
         }
         retract();
       }),
@@ -144,7 +139,7 @@ export function PullToRefresh(props: {
 
     const container = props.scrollContainer();
     // Only from the very top: also of any list scrolling inside the target.
-    if (!container || !pullCanStart(e.target, container)) return;
+    if (!container || !pullCanStart(container)) return;
 
     const touch = e.touches[0];
     gesture = { startX: touch.clientX, startY: touch.clientY, pulling: null };

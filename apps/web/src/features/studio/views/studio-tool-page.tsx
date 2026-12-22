@@ -197,7 +197,7 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
                   </For>
                 </div>
               </Match>
-              <Match when={history.isError}>
+              <Match when={history.isError && rows().length === 0}>
                 <p class="px-4 text-ink-muted text-sm">
                   {t('studio.historyLoadFailed')}
                 </p>

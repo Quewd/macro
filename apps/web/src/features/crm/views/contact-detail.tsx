@@ -131,7 +131,13 @@ function ContactContent(props: ContactProps) {
         <div class="min-h-0 min-w-0 flex-1">
           <Switch>
             <Match when={section() === 'overview'}>
-              <RecordOverview onRefresh={() => contactQuery.refetch()}>
+              <RecordOverview
+                onRefresh={async () => {
+                  await contactQuery.refetch();
+                  if (contactQuery.isError)
+                    throw new Error('contact refresh failed');
+                }}
+              >
                 <ContactHeader
                   contact={contact()}
                   onOpenCompany={props.onOpenCompany}

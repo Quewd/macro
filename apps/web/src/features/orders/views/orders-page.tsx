@@ -144,9 +144,10 @@ function OrdersColumn(props: {
   children: JSX.Element;
   ref: (el: HTMLDivElement | undefined) => void;
 }) {
-  onCleanup(() => props.ref(undefined));
+  const ref = props.ref;
+  onCleanup(() => ref(undefined));
   return (
-    <div ref={(el) => props.ref(el)} class="min-h-0 flex-1 overflow-y-auto">
+    <div ref={ref} class="min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-2 pb-6 touch:pt-(--mobile-content-inset-top)">
         {props.children}
       </div>

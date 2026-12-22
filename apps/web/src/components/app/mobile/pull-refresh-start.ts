@@ -1,22 +1,16 @@
 import type { QueryClient, QueryKey } from '@tanstack/solid-query';
 
 /**
- * Whether a downward drag that began on `target` may become a pull-to-refresh
- * on `container`. Only from the very top: the container and every element
- * between the touch and the container must be scrolled to their top, so a
- * page body that wraps its own scrolling list (or a scrolled-up thread) keeps
- * the drag as a normal scroll.
+ * Whether a downward drag may become a pull-to-refresh on `container`. Only
+ * from the very top: the container and every list scrolling inside it must be
+ * at their top, so a page body that wraps its own scrolling list (or a
+ * scrolled-up thread) keeps the drag as a normal scroll, wherever on the page
+ * the finger lands, the list itself or a toolbar beside it.
  */
-export function pullCanStart(
-  target: EventTarget | null,
-  container: HTMLElement
-): boolean {
+export function pullCanStart(container: HTMLElement): boolean {
   if (container.scrollTop > 0) return false;
-  let node = target instanceof Element ? target : null;
-  while (node && node !== container) {
-    if (!container.contains(node)) return true;
-    if (node.scrollTop > 0) return false;
-    node = node.parentElement;
+  for (const el of container.querySelectorAll('*')) {
+    if (el.scrollTop > 0) return false;
   }
   return true;
 }

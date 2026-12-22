@@ -109,7 +109,8 @@ export function CheckoutPage(props: {
                   </span>
                   <span class="text-ink-muted text-xs">
                     {t('orders.checkout_delivery', {
-                      days: quote.data?.deliveryDays ?? pack()?.deliveryDays ?? 0,
+                      days:
+                        quote.data?.deliveryDays ?? pack()?.deliveryDays ?? 0,
                     })}
                   </span>
                 </div>
@@ -128,7 +129,9 @@ export function CheckoutPage(props: {
                           class="rounded-lg border border-edge-muted px-3 py-2.5"
                         >
                           <RadioGroup.ItemControl />
-                          <RadioGroup.ItemLabel>{entry.title}</RadioGroup.ItemLabel>
+                          <RadioGroup.ItemLabel>
+                            {entry.title}
+                          </RadioGroup.ItemLabel>
                         </RadioGroup.Item>
                       )}
                     </For>
@@ -198,7 +201,9 @@ export function CheckoutPage(props: {
                         </Show>
                       }
                     >
-                      {(priced) => money(priced().amountCents, priced().currency)}
+                      {(priced) =>
+                        money(priced().amountCents, priced().currency)
+                      }
                     </Show>
                   </span>
                 </div>

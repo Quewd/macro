@@ -133,7 +133,12 @@ function CompanyContent(props: CompanyProps) {
         <div class="min-h-0 min-w-0 flex-1">
           <Switch>
             <Match when={section() === 'overview'}>
-              <RecordOverview onRefresh={() => query.refetch()}>
+              <RecordOverview
+                onRefresh={async () => {
+                  await query.refetch();
+                  if (query.isError) throw new Error('company refresh failed');
+                }}
+              >
                 <CompanyHeader company={company()} />
                 <context.PipelineEntries
                   record={{ type: 'company', id: props.companyId }}

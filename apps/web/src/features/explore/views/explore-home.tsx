@@ -15,8 +15,10 @@ import {
   viewerSource,
 } from '@app/features/public-site/core/public-pages-model';
 import type { PublicPortfolioItem } from '@app/features/public-site/data/public-data';
+import { forgetSignedExplore } from '@app/features/public-site/queries/signed-data';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { toast } from '@core/component/Toast/Toast';
 import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -132,6 +134,9 @@ export function ExploreView() {
   const access = useExploreAccess();
   const returnTo = exploreReturnFor(access);
   let page!: HTMLDivElement;
+  // Pulled at the top, Explore reads again; unchanged tiles keep their
+  // identity (structural sharing), so a playing video keeps playing.
+  const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
   const navigate = useNavigate();
   const [video, setVideo] = createSignal<OpenVideo | null>(null);
   /** The loaded portfolio; reading a pending query here would suspend the page. */
@@ -213,8 +218,18 @@ export function ExploreView() {
           }}
         />
       </Show>
+      <PullToRefresh
+        scrollContainer={pullTarget}
+        onRefresh={() => {
+          forgetSignedExplore();
+          return query.refetch({ throwOnError: true });
+        }}
+      />
       <div
-        ref={page}
+        ref={(el) => {
+          page = el;
+          setPullTarget(el);
+        }}
         tabindex="-1"
         class="explore-page @container h-full min-h-0 overflow-y-auto pb-[var(--mobile-content-inset-bottom,0px)] outline-none"
         data-explore-scroll=""

@@ -223,7 +223,7 @@ function TasksViewRoot() {
     >
       <TasksHeader focusSearchResults={() => listElement()?.focus()} />
       <ViewTour tour={tasksTour} actions={<ImportLinearAction />} />
-      <ViewShell.Content class="relative flex flex-col">
+      <ViewShell.Content class="flex flex-col touch:relative">
         <PullToRefresh
           scrollContainer={pullTarget}
           onRefresh={() => source.refresh()}
