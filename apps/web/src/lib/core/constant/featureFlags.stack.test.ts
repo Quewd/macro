@@ -34,10 +34,9 @@ it('keeps agent teammates on by default for hosted dev services', async () => {
   expect(enableAgentTeammates.override).toBe(true);
 });
 
-// Routine suggestions are on: a Quewd stack's scheduler (local or the cloud
-// server, which runs as `local`) has them on for everyone
-// (agent_harness_service scheduling.rs, LocalDefaults).
-it('turns routine suggestions on for a single-origin stack', async () => {
+// Routine suggestions are decided the same way: the scheduled-action service
+// answers 404 ("suggestions are off") on every Routines step otherwise.
+it('leaves routine suggestions to the real flag on a single-origin stack', async () => {
   vi.stubEnv('MODE', 'development');
   vi.stubEnv('VITE_LOCAL_SERVERS', 'ALL');
   vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
@@ -45,5 +44,5 @@ it('turns routine suggestions on for a single-origin stack', async () => {
   vi.stubGlobal('location', new URL('http://localhost:3009/app/onboarding'));
   vi.resetModules();
   const { enableRoutineSuggestions } = await import('./featureFlags');
-  expect(enableRoutineSuggestions.override).toBe(true);
+  expect(enableRoutineSuggestions.override).toBeUndefined();
 });

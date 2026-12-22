@@ -1027,13 +1027,14 @@ export const enableRoutineStarterTemplates = defineFlag({
 
 // Routines AI picks for the user from the catalog: sidebar cards, the
 // Routines page and onboarding's last step. The scheduler checks the same
-// key before it reads mail or generates; Quewd's server runs as a local stack,
-// where it is on for everyone (agent_harness_service scheduling.rs), so it is
-// on in every app build.
+// PostHog flag before it reads mail or generates, so with it off there are
+// none to show. Quewd's server already has it on (a local stack); the app
+// keeps it off because the cards go into every view's sidebar, which waits
+// for Eric's yes.
 export const enableRoutineSuggestions = defineFlag({
   key: 'enable-routine-suggestions',
   env: 'ENABLE_ROUTINE_SUGGESTIONS',
-  default: onInApp,
+  default: onInDevOffStack,
 });
 
 // New routine drafts in the background: the dialog shows the draft's progress,
@@ -1166,13 +1167,13 @@ export const enableInAppTours = defineFlag({
 /**
  * Personal WhatsApp linked devices: the External tab, pairing, adding chats
  * to Quewd and sharing them by mention in channels. The only rollout gate;
- * the backend always serves the routes (whatsapp_session_service). On in
- * every app build; override with VITE_ENABLE_WHATSAPP_LINKED=false.
+ * the backend always serves the routes (whatsapp_session_service). Off: on
+ * adds an External link to the sidebar, which waits for Eric's yes. Override
+ * locally with VITE_ENABLE_WHATSAPP_LINKED=true.
  */
 export const enableWhatsappLinked = defineFlag({
   key: 'enable-whatsapp-linked',
   env: 'ENABLE_WHATSAPP_LINKED',
-  default: onInApp,
 });
 
 /**

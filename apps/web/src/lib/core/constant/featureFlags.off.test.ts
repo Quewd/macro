@@ -136,6 +136,16 @@ const OFF_IN_APP: Record<string, OffReason> = {
   },
 
   // Look choices (Eric: change only what he names).
+  enableRoutineSuggestions: {
+    reason:
+      'Server has it on, but on puts suggestion cards in every view\u2019s sidebar (Assets, Chat, Tasks, Calendar); needs Eric\u2019s yes.',
+    owner: 'Eric',
+  },
+  enableWhatsappLinked: {
+    reason:
+      'Finished and its service runs, but on adds an External link to the sidebar; needs Eric\u2019s yes (no unasked shell links).',
+    owner: 'Eric',
+  },
   enableCarouselCreateMenu: {
     reason:
       'Alternate look for the create menu; the current detailed menu stays.',
