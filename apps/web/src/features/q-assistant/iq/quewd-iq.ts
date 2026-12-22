@@ -272,7 +272,7 @@ function svgArt(h: HTMLElement, art: string) {
   h.innerHTML = art.trim().replaceAll('{{id}}', String(++uid));
 }
 
-/** The floating canvas characters: shadow on the floor, then `draw`. */
+/** The floating canvas characters: bobbing, with nothing under or behind them. */
 function cv(
   host: HTMLElement,
   live: Live,
@@ -301,25 +301,6 @@ function cv(
       cx = c.width / 2,
       cy = c.height * 0.46 + bob,
       R = s * 0.3;
-    const sh = x.createRadialGradient(
-      cx,
-      c.height * 0.86,
-      0,
-      cx,
-      c.height * 0.86,
-      R
-    );
-    sh.addColorStop(0, `rgba(25,194,255,${0.3 - (bob / s) * 2})`);
-    sh.addColorStop(1, 'rgba(25,194,255,0)');
-    x.save();
-    x.translate(cx, c.height * 0.86);
-    x.scale(1 - (bob / s) * 1.5, 0.16);
-    x.translate(-cx, -c.height * 0.86);
-    x.fillStyle = sh;
-    x.beginPath();
-    x.arc(cx, c.height * 0.86, R, 0, 7);
-    x.fill();
-    x.restore();
     draw(x, t, cx, cy, R, s, st);
     return true;
   });

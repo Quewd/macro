@@ -169,3 +169,40 @@ it('pauses while scrolled out of view and moves again when back', () => {
   tick(3);
   expect(frames.count).toBe(drawn + 3);
 });
+
+it('draws nothing under a character: no glowing shadow on the floor', () => {
+  // Where each light is centred, as a share of the canvas height.
+  const lights: number[] = [];
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    function (this: HTMLCanvasElement) {
+      const gradient = { addColorStop: () => {} };
+      return new Proxy(
+        {},
+        {
+          get: (_, key) => {
+            if (key === 'createRadialGradient')
+              return (_x: number, y: number) => {
+                lights.push(y / this.height);
+                return gradient;
+              };
+            if (typeof key === 'string' && key.startsWith('create'))
+              return () => gradient;
+            return () => {};
+          },
+          set: () => true,
+        }
+      ) as CanvasRenderingContext2D;
+    } as unknown as typeof HTMLCanvasElement.prototype.getContext
+  );
+  for (const kind of IQ_KINDS) {
+    const el = host();
+    mountIQ(el, kind, { still: true });
+    tick(1);
+    // An SVG character keeps only a dark shadow, never a coloured one.
+    for (const shadow of el.querySelectorAll('.b-sh'))
+      expect(shadow.getAttribute('fill'), kind).toBe('#000');
+  }
+  expect(lights.length).toBeGreaterThan(0);
+  // The bodies reach 0.8 of the way down at most; the old floor glow sat at 0.86.
+  expect(Math.max(...lights)).toBeLessThan(0.8);
+});
