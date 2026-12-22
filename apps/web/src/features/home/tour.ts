@@ -7,11 +7,6 @@ export const HOME_TOUR = defineTourTargets('home', ['list', 'filter']);
 export const homeTour = defineViewTour({
   id: 'home',
   title: 'Home',
-  video: {
-    youtubeId: 'Fn5hdzXsQQ8',
-    title: 'Quewd Product Demo',
-    duration: '4:45',
-  },
   steps: [
     {
       target: HOME_TOUR.list,

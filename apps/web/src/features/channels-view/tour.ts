@@ -20,11 +20,6 @@ const openConversation = {
 export const channelsTour = defineViewTour({
   id: 'channels',
   title: 'Channels',
-  video: {
-    youtubeId: '1gDOXUxHo0U',
-    title: 'What Quewd learned from Slack/Superhuman',
-    duration: '5:56',
-  },
   steps: [
     {
       target: CHANNELS_TOUR.list,

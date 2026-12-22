@@ -51,14 +51,14 @@ struct StarterTask {
 
 const STARTER_TASKS: [StarterTask; 3] = [
     StarterTask {
-        name: "Intro to tasks",
+        name: "Start here: tasks",
         template: include_str!("./template/learn_about_tasks.md"),
         id_placeholder: "LEARN_ABOUT_TASKS_ID",
         name_placeholder: "LEARN_ABOUT_TASKS_NAME",
         priority: PriorityOption::High,
     },
     StarterTask {
-        name: "Advanced task features",
+        name: "More you can do with tasks",
         template: include_str!("./template/advanced_task_features.md"),
         id_placeholder: "ADVANCED_TASK_FEATURES_ID",
         name_placeholder: "ADVANCED_TASK_FEATURES_NAME",

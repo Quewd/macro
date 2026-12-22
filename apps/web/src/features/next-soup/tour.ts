@@ -8,7 +8,6 @@ export const SOUP_TOUR = defineTourTargets('soup', ['list']);
 export const callsTour = defineViewTour({
   id: 'calls',
   title: 'Qonnect',
-  video: { youtubeId: 'MMG00RA7kU0', title: 'Qonnect', duration: '1:15' },
   steps: [
     {
       target: SOUP_TOUR.list,

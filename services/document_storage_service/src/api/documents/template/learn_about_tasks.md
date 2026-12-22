@@ -1,13 +1,11 @@
-Tasks are, essentially, *fancy* documents. They carry everything a regular document does, plus:
+A task is one job: what needs doing, who is doing it, and when it is due.
 
-- **You can *assign* tasks.** If you assign someone a task, a notification appears in their inbox.
-- __Tasks have a *status* and a *due date.*__ You'll see these in the pills beneath the task title, as well as anywhere a task is mentioned.
-- **Tasks live in the *Tasks View*.** Navigate to Tasks View with `g -> t` to see all your tasks.
+- **Give it to someone.** Assign a task and it shows up in their Quew, with a notification.
+- **Set a status and a due date.** Both sit at the top of the task. The clock counts down to the due date.
+- **Keep everything on it.** Notes, files, links and comments stay on the task, so nobody has to ask where things are.
 
-Create a task with `c -> t` or by typing `/task`.
+Make a task with `c` then `t`, or type `/task` anywhere you write.
 
-Find yourself craving additional properties, like *story points?* You can add them as a custom property, in the info panel.
+Next: <m-document-mention>{"documentId":"ADVANCED_TASK_FEATURES_ID","blockName":"task","documentName":"ADVANCED_TASK_FEATURES_NAME","blockParams":{},"collapsed":false}</m-document-mention>
 
-Learn more: <m-document-mention>{"documentId":"ADVANCED_TASK_FEATURES_ID","blockName":"task","documentName":"ADVANCED_TASK_FEATURES_NAME","blockParams":{},"collapsed":false}</m-document-mention>
-
-Or see: <m-document-mention>{"documentId":"HOW_WE_USE_TASKS_ID","blockName":"task","documentName":"HOW_WE_USE_TASKS_NAME","blockParams":{},"collapsed":false}</m-document-mention>
+Then: <m-document-mention>{"documentId":"HOW_WE_USE_TASKS_ID","blockName":"task","documentName":"HOW_WE_USE_TASKS_NAME","blockParams":{},"collapsed":false}</m-document-mention>

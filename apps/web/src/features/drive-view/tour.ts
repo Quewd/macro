@@ -4,8 +4,6 @@ import { defineViewTour } from '@app/features/tours/core/view-tour';
 export const documentsTour = defineViewTour({
   id: 'documents',
   title: 'Documents',
-  connector: { kind: 'mcp', label: 'Notion', apps: ['notion'] },
-  video: { youtubeId: 'V8wE8Hq5_qw', title: 'Quewd Docs', duration: '1:09' },
   steps: [
     {
       target: VIEW_SHELL_TOUR.aside,

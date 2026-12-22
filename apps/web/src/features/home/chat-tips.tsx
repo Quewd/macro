@@ -3,6 +3,7 @@ import { openAgentsPage } from '@app/features/agents-view/primitives/open-page';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import AtIcon from '@icon/system/regular/at.svg';
 import BookOpenIcon from '@icon/system/regular/book-open.svg';
@@ -47,22 +48,25 @@ export function ChatTipsSection() {
         <SetupRow
           icon={<AtIcon class="size-4" />}
           title="@mention anything"
-          desc="Attach files, documents, emails & more as context for the AI"
+          desc="Point iQ at a file, a task, an email or a person"
         />
-        <SetupRow
-          icon={<PaperPlaneTiltIcon class="size-4" />}
-          title="Send in the background"
-          desc={
-            <>
-              Press <Hotkey shortcut="meta+enter" theme="subtle" /> to send and
-              get notified when the AI responds
-            </>
-          }
-        />
+        {/* A keyboard shortcut means nothing on a phone. */}
+        <Show when={!isTouchDevice()}>
+          <SetupRow
+            icon={<PaperPlaneTiltIcon class="size-4" />}
+            title="Send in the background"
+            desc={
+              <>
+                Press <Hotkey shortcut="meta+enter" theme="subtle" /> to send
+                and get a notification when iQ answers
+              </>
+            }
+          />
+        </Show>
         <SetupRow
           icon={<PlugsConnectedIcon class="size-4" />}
           title="Connect your tools"
-          desc="Give the agent access to Linear, Notion, PostHog & more"
+          desc="Let iQ work in the apps you already use"
           trailing={
             /* The arrow MUST stay BLACK. See comment at top of file. */
             <ChevronRightIcon class={SETUP_ROW_ARROW_CLASSES} />
@@ -86,7 +90,7 @@ export function ChatTipsSection() {
           {(url) => (
             <SetupRow
               icon={<BookOpenIcon class="size-4" />}
-              title="Learn about the agent"
+              title="Learn about iQ"
               desc="What it can do and how to get the most out of it"
               trailing={
                 /* The arrow MUST stay BLACK. See comment at top of file. */

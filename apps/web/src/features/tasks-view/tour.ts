@@ -7,8 +7,6 @@ export const TASKS_TOUR = defineTourTargets('tasks', ['filter']);
 export const tasksTour = defineViewTour({
   id: 'tasks',
   title: 'quewd.',
-  connector: { kind: 'mcp', label: 'Linear', apps: ['linear'] },
-  video: { youtubeId: 'gxJquVXRX5A', title: 'Quewd Tasks', duration: '1:35' },
   steps: [
     {
       target: VIEW_SHELL_TOUR.aside,
@@ -16,7 +14,7 @@ export const tasksTour = defineViewTour({
       entryLabel: 'Show the task sidebar to continue',
       title: 'Turn plans into progress',
       description:
-        'Create a task with a clear next step, or connect Linear to bring your issues into Quewd.',
+        'Create a task with a clear next step, or turn a chat message or an email into one.',
     },
     {
       target: VIEW_SHELL_TOUR.main,

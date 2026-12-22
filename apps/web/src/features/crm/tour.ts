@@ -10,16 +10,6 @@ export const COMPANIES_TOUR = defineTourTargets('companies', [
 export const companiesTour = defineViewTour({
   id: 'companies',
   title: 'Customers',
-  connector: {
-    kind: 'mcp',
-    label: 'HubSpot or Attio',
-    apps: ['hubspot', 'attio'],
-  },
-  video: {
-    youtubeId: '5d2K_NYs50k',
-    title: 'Teams and CRM in Quewd',
-    duration: '2:33',
-  },
   steps: [
     {
       target: COMPANIES_TOUR.records,
