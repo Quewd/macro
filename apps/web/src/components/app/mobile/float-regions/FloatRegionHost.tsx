@@ -1,12 +1,26 @@
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
-import { keyboardBottomInset } from '@core/mobile/keyboardInset';
-import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
+import {
+  composerKeyboardInset,
+  keyboardBottomInset,
+} from '@core/mobile/keyboardInset';
+import {
+  restingKeyboardGap,
+  virtualKeyboardVisible,
+} from '@core/mobile/virtualKeyboard';
+import { isEditableInput } from '@core/util/isEditableInput';
 import { isPlatform } from '@core/util/platform';
 import { autoUpdate } from '@floating-ui/dom';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { cn, Layer } from '@ui';
-import { createEffect, createSignal, For, on, onCleanup } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  on,
+  onCleanup,
+} from 'solid-js';
 import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { FLOAT_REGIONS, FloatRegions } from './float-region-state';
 
@@ -83,24 +97,41 @@ export function FloatRegionHost(props: {
 
   // Phone website: ride above the on-screen keyboard by the part of the
   // layout the visual viewport no longer shows (browsers that overlay the
-  // keyboard instead of resizing the page).
-  const [keyboardInset, setKeyboardInset] = createSignal(0);
+  // keyboard instead of resizing the page), counted from the shared resting
+  // gap (useAppSquishHandlers learns it), so that gap never lifts anything.
+  const [coveredInset, setCoveredInset] = createSignal(0);
+  const [editing, setEditing] = createSignal(false);
+  const keyboardInset = createMemo<number>(
+    (lifted) =>
+      composerKeyboardInset({
+        inset: coveredInset(),
+        restingInset: restingKeyboardGap(),
+        editing: editing(),
+        lifted,
+      }),
+    0
+  );
   createEffect(() => {
     const host = hostRef();
     const viewport = window.visualViewport;
     if (!host || !viewport || !isMobileWeb()) return;
     const sync = () => {
       const container = host.offsetParent ?? document.documentElement;
-      setKeyboardInset(
+      setCoveredInset(
         keyboardBottomInset(container.getBoundingClientRect().bottom, viewport)
       );
+      setEditing(isEditableInput(document.activeElement) === true);
     };
     sync();
     viewport.addEventListener('resize', sync);
     viewport.addEventListener('scroll', sync);
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', sync);
     onCleanup(() => {
       viewport.removeEventListener('resize', sync);
       viewport.removeEventListener('scroll', sync);
+      document.removeEventListener('focusin', sync);
+      document.removeEventListener('focusout', sync);
     });
   });
   // The phone website's menu covers the page; nothing floats over it.

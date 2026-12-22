@@ -1,7 +1,10 @@
+import type { IQCharacter } from '@app/features/q-assistant/iq/look';
+import { iqCharacterOf } from '@app/features/q-assistant/iq/look-store';
+import { useUserId } from '@core/context/user';
 import PlanetIcon from '@phosphor/planet.svg';
 import PlanetFillIcon from '@phosphor-fill/planet-fill.svg';
 import { cn } from '@ui/utils/classname';
-import type { JSX, ParentProps } from 'solid-js';
+import { type JSX, type ParentProps, Show, splitProps } from 'solid-js';
 
 /**
  * The Quewd icon family, from quewd.com's video review pages
@@ -180,46 +183,88 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 );
 
 /**
- * iQ's no-fill icon, as Eric drew it (QUEWD Mascot Finals, "White icon",
- * outline): the helmet as a stroke, the ear nub, the two slit eyes. In the
- * current color; it goes in front of the iQ wordmark.
+ * iQ's no-fill icons, one per character (the Orb: its glass ring, the soft wave
+ * line across it and a small highlight), in the helmet's old white-outline
+ * style: a stroke in the current color with a few solid details, drawn to
+ * read at 16px. They go in front of the iQ wordmark.
  */
-export const IQOutlineIcon = (props: IconProps) => (
+export const IQOrbOutlineIcon = (props: IconProps) => (
   <svg
-    viewBox="0 0 104 92"
+    viewBox="0 0 96 96"
     fill="none"
     aria-hidden="true"
-    data-iq-icon="outline"
+    data-iq-icon="orb"
     {...props}
   >
-    <rect
-      x="8"
-      y="10"
-      width="80"
-      height="72"
-      rx="21"
-      fill="none"
+    <circle cx="48" cy="48" r="38" stroke="currentColor" stroke-width="7" />
+    <path
+      d="M17 53c8-9 15-9 21 0s15 9 21 0 14-9 20 0M27 33a24 24 0 0 1 11-8"
+      stroke="currentColor"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
+
+/** The Floater: its round body, the visor with its one eye, the thruster. */
+export const IQFloaterOutlineIcon = (props: IconProps) => (
+  <svg
+    viewBox="0 0 96 96"
+    fill="none"
+    aria-hidden="true"
+    data-iq-icon="floater"
+    {...props}
+  >
+    <ellipse
+      cx="48"
+      cy="42"
+      rx="40"
+      ry="30"
       stroke="currentColor"
       stroke-width="7"
     />
     <path
-      d="M88 40a6 6 0 0 1 0 12"
-      stroke="currentColor"
-      stroke-width="6"
-      stroke-linecap="round"
-    />
-    <path
-      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
-      transform="translate(32 42) scale(-.95 .95)"
       fill="currentColor"
+      fill-rule="evenodd"
+      d="M28 36h40a8.5 8.5 0 0 1 0 17H28a8.5 8.5 0 0 1 0-17Zm38 8.5a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"
     />
-    <path
-      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
-      transform="translate(64 42) scale(.95)"
-      fill="currentColor"
-    />
+    <rect x="36" y="80" width="24" height="8" rx="4" fill="currentColor" />
   </svg>
 );
+
+/** Whose iQ to draw; nobody signed in (or no user context) draws the default. */
+function currentUserId(): () => string | undefined {
+  try {
+    const userId = useUserId();
+    return () => userId() ?? undefined;
+  } catch {
+    return () => undefined;
+  }
+}
+
+/** One character's outline icon. */
+export const IQCharacterOutlineIcon = (
+  props: IconProps & { character: IQCharacter }
+) => {
+  const [local, rest] = splitProps(props, ['character']);
+  return (
+    <Show
+      when={local.character === 'floater'}
+      fallback={<IQOrbOutlineIcon {...rest} />}
+    >
+      <IQFloaterOutlineIcon {...rest} />
+    </Show>
+  );
+};
+
+/** iQ's icon: the character the signed-in person picked, as an outline. */
+export const IQOutlineIcon = (props: IconProps) => {
+  const userId = currentUserId();
+  return (
+    <IQCharacterOutlineIcon {...props} character={iqCharacterOf(userId())} />
+  );
+};
 
 /** A panel row's name: bold, but softer than the white wordmark in a header. */
 export const QuewdRowName = (props: ParentProps) => (

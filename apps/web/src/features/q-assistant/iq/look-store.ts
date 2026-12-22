@@ -4,9 +4,10 @@ import {
   type Accessor,
   createEffect,
   createMemo,
+  createRoot,
   createSignal,
 } from 'solid-js';
-import { type IQLook, parseIQLook, readIQLook } from './look';
+import { type IQCharacter, type IQLook, parseIQLook, readIQLook } from './look';
 
 /** Where one person's iQ is kept on this device. */
 export function iqLookKey(userId: string) {
@@ -93,6 +94,7 @@ function syncIQLook(userId: string, store: IQLookServer): Promise<void> {
 export function resetIQLookSync() {
   syncs.clear();
   picks.clear();
+  characters.clear();
 }
 
 /** The signed-in person's iQ: what they picked, on every device. */
@@ -119,4 +121,28 @@ export function createIQLookChoice(
     setVersion((n) => n + 1);
   };
   return { look, update };
+}
+
+/** One reader per person, shared by every iQ icon on the page. */
+const characters = new Map<string, Accessor<IQCharacter>>();
+
+/**
+ * The character a person picked, read once per page and shared: the icons in
+ * the sidebar, menus and lists all draw from the same reader instead of each
+ * keeping its own copy of the pick. Nobody signed in reads the default.
+ */
+export function iqCharacterOf(userId: string | undefined): IQCharacter {
+  if (!userId) return read(undefined).character;
+  let character = characters.get(userId);
+  if (!character) {
+    character = createRoot(() => {
+      fireAndForget(syncIQLook(userId, server), 'iq.look.sync');
+      return createMemo(() => {
+        version();
+        return read(userId).character;
+      });
+    });
+    characters.set(userId, character);
+  }
+  return character();
 }

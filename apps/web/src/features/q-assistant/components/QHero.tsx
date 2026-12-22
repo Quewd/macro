@@ -32,7 +32,13 @@ function tumble(element: HTMLElement) {
 }
 
 /** How far down iQ reaches from the top of its thread, name included. */
-export const Q_HERO_CLEARANCE = 88;
+export const Q_HERO_CLEARANCE = 112;
+
+/**
+ * On a phone iQ sits on the title bar's row, as large as ChatGPT draws its
+ * mascot, and its name reaches this far below the bar.
+ */
+export const Q_HERO_BELOW_HEADER = 36;
 
 /**
  * Runs the thread behind the title bar, to the very top of its split, for as
@@ -86,7 +92,7 @@ export function QHero(props: { mark?: JSX.Element }) {
         ref={follow}
         data-q-wash=""
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-scrim/60 to-transparent"
+        class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-scrim/30 via-scrim/10 to-transparent"
       />
       {/* Over the title bar, which would otherwise take iQ's clicks. */}
       <Show when={panel?.panelRef()} fallback={<Hero mark={props.mark} />}>
@@ -112,7 +118,7 @@ function Hero(props: { mark?: JSX.Element; span?: Span }) {
           width: `${props.span.width}px`,
         }
       }
-      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)+0.375rem)]"
+      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)-1rem)]"
     >
       <Show when={mark() === undefined} fallback={mark()}>
         <div
