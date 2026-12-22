@@ -43,6 +43,7 @@ export function TasksContent(props: TaskListProps) {
             loadingContent={props.loadingContent}
             errorContent={props.errorContent}
             listStart={props.listStart}
+            top={props.top}
             scrollContainer={props.scrollContainer}
             scrollStart={props.scrollStart}
             stickyInset={props.stickyInset}

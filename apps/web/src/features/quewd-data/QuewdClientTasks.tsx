@@ -1,6 +1,12 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import { For, Show } from 'solid-js';
-import { type QuewdClient, tasksForClient } from './model';
+import { Button } from '@ui';
+import { For, type JSX, Show } from 'solid-js';
+import {
+  type QuewdClient,
+  type QuewdTaskScope,
+  type QuewdTaskSlice,
+  quewdClientTaskRows,
+} from './model';
 import { useQuewdItems } from './queries';
 
 function isLate(deadline: string | undefined) {
@@ -18,15 +24,45 @@ function formatDeadline(deadline: string) {
   }).format(time);
 }
 
-/** A Quewd client's tasks, read from Quewd, in Quew's list. */
-export function QuewdClientTasks(props: { client: QuewdClient }) {
+/**
+ * A Quewd client's tasks, read from Quewd, in Quew's list: the tab and slice
+ * picked above (Active never lists finished work), under `start` (legacy's
+ * tabs), which scrolls with the rows under the phone's floating header.
+ */
+export function QuewdClientTasks(props: {
+  client: QuewdClient;
+  scope: QuewdTaskScope;
+  slice: QuewdTaskSlice;
+  start?: JSX.Element;
+  /** Legacy's pointer from an empty Active to Past, when Past has work. */
+  onOpenPast?: () => void;
+}) {
   const tasks = useQuewdItems('task');
-  const rows = () => tasksForClient(tasks.items(), props.client.id);
+  const rows = () =>
+    quewdClientTaskRows(
+      tasks.items(),
+      props.client.id,
+      props.scope,
+      props.scope === 'active' ? props.slice : 'all'
+    );
+  const hasPast = () =>
+    quewdClientTaskRows(tasks.items(), props.client.id, 'past').length > 0;
+  const emptyText = () =>
+    props.scope === 'past'
+      ? t('tasks.quewNoPast')
+      : props.slice === 'all'
+        ? t('tasks.quewNoOpen')
+        : t('tasks.quewNoMatch');
   return (
     <div
       class="flex h-full flex-col overflow-y-auto"
       data-quewd-client-tasks=""
     >
+      <div
+        aria-hidden="true"
+        class="h-0 touch:h-(--mobile-content-inset-top)"
+      />
+      {props.start}
       <Show
         when={tasks.ready()}
         fallback={
@@ -40,9 +76,25 @@ export function QuewdClientTasks(props: { client: QuewdClient }) {
         <Show
           when={rows().length > 0}
           fallback={
-            <p class="px-4 py-3 text-sm text-ink-muted">
-              {t('viewMenus.quewdTasksEmpty')}
-            </p>
+            <div class="flex flex-col items-center gap-3 px-4 py-6 text-sm text-ink-muted">
+              <p>{emptyText()}</p>
+              <Show
+                when={
+                  props.onOpenPast &&
+                  props.scope === 'active' &&
+                  props.slice === 'all' &&
+                  hasPast()
+                }
+              >
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => props.onOpenPast?.()}
+                >
+                  {t('tasks.quewOpenPast')}
+                </Button>
+              </Show>
+            </div>
           }
         >
           <ul class="flex flex-col">

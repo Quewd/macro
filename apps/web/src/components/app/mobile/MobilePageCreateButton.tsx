@@ -5,6 +5,7 @@ import {
   useCreateMenuBlocks,
 } from '@app/features/command/Launcher';
 import { openCreateCompanyModal } from '@app/features/crm/creation-adapter';
+import { TASK_REMINDERS_NOTIFY } from '@app/features/task-composer/core/reminders';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
@@ -159,18 +160,27 @@ export function MobilePageCreateButton() {
             },
           ]
         : []),
-      {
-        label: t('create.reminderLabel'),
-        icon: BellIcon,
-        raiseKeyboard: () =>
-          triggerFocusNewElement(NEW_TASK_TITLE_SELECTOR, { touchOnly: true }),
-        onSelect: () =>
-          layout.popoverSplit({
-            type: 'component',
-            id: 'task-compose',
-            params: { reminder: true, composerContext: { key: 'reminder' } },
-          }),
-      },
+      ...(TASK_REMINDERS_NOTIFY
+        ? [
+            {
+              label: t('create.reminderLabel'),
+              icon: BellIcon,
+              raiseKeyboard: () =>
+                triggerFocusNewElement(NEW_TASK_TITLE_SELECTOR, {
+                  touchOnly: true,
+                }),
+              onSelect: () =>
+                layout.popoverSplit({
+                  type: 'component',
+                  id: 'task-compose',
+                  params: {
+                    reminder: true,
+                    composerContext: { key: 'reminder' },
+                  },
+                }),
+            },
+          ]
+        : []),
     ];
   };
   // The desktop Chat menu's two entries: a new message, a new channel.
@@ -191,7 +201,8 @@ export function MobilePageCreateButton() {
     pageCreateControl(
       foregroundView(),
       viewAction() !== undefined,
-      isNotifications()
+      isNotifications(),
+      TASK_REMINDERS_NOTIFY
     );
   // The quewd. page holds tasks, orders and reminders: its button reads
   // "New", not the kind of item. Home's quick menu keeps "Task".
@@ -223,7 +234,12 @@ export function MobilePageCreateButton() {
             <MobileCreateButton
               ariaLabel={actionAriaLabel(action())}
               label={buttonLabel(action())}
-              onClick={() => action().onSelect()}
+              onClick={() =>
+                // The quewd. page's New opens legacy's create sheet.
+                foregroundView() === 'tasks'
+                  ? tasksActions()[0]?.onSelect()
+                  : action().onSelect()
+              }
             />
           )}
         </Match>

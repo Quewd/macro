@@ -238,7 +238,9 @@ function Title() {
               !composer.isLegacyCreate() &&
               composer.autofocusTitle
             }
-            placeholder={composer.isLegacyCreate() ? 'Title' : undefined}
+            placeholder={
+              composer.isLegacyCreate() ? t('create.legacyTitle') : undefined
+            }
             releaseEscape={composer.isPopover() || mode === 'template'}
           />
         )}
@@ -273,8 +275,8 @@ function Body() {
             (!composer.isLegacyCreate()
               ? 'Add description...'
               : composer.isReminder()
-                ? 'Remind me to\u2026'
-                : 'What do you need?')
+                ? t('create.legacyReminderBrief')
+                : t('create.legacyBrief'))
           }
           portalScope={composer.portalScope()}
         />
@@ -322,9 +324,9 @@ const LEGACY_PILLS = [
   SYSTEM_PROPERTY_IDS.ASSIGNEES,
   SYSTEM_PROPERTY_IDS.DUE_DATE,
 ] as const;
-const LEGACY_PILL_LABELS: Record<string, string> = {
-  [SYSTEM_PROPERTY_IDS.ASSIGNEES]: 'Assign',
-  [SYSTEM_PROPERTY_IDS.DUE_DATE]: 'Delivery time',
+const LEGACY_PILL_LABELS: Record<string, () => string> = {
+  [SYSTEM_PROPERTY_IDS.ASSIGNEES]: () => t('create.legacyAssign'),
+  [SYSTEM_PROPERTY_IDS.DUE_DATE]: () => t('create.legacyDeliveryTime'),
 };
 
 /** The property pills, tags, and Add property; `class` places the row. */
@@ -449,10 +451,10 @@ function Properties(props: { class?: string }) {
                       emptyLabel={
                         (legacy() &&
                           (composer.isReminder()
-                            ? 'Remind me at'
+                            ? t('create.legacyRemindAt')
                             : LEGACY_PILL_LABELS[
                                 property().propertyDefinitionId
-                              ])) ||
+                              ]?.())) ||
                         property().displayName
                       }
                       showLabel={

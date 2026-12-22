@@ -1,4 +1,5 @@
 import type { TemplateContents } from '@app/features/templates/core/contents';
+import { t } from '@app/lib/i18n';
 import {
   createTaskComposerProperties,
   createTaskWithProperties,
@@ -515,7 +516,7 @@ export function createTaskComposer(
       return;
     }
     if (props.reminder && !hasDueDate()) {
-      setErrorMessage('Pick when to remind you');
+      setErrorMessage(t('create.legacyPickReminderTime'));
       return;
     }
     const id = recovered?.id ?? crypto.randomUUID();

@@ -10,7 +10,9 @@ import type { MobileNavViewId } from './mobile-nav-views';
 export function pageCreateControl(
   view: MobileNavViewId | undefined,
   hasViewAction: boolean,
-  isNotifications = false
+  isNotifications = false,
+  /** The quewd. page offers Reminder beside Task (once reminders notify). */
+  tasksMenu = false
 ): 'menu' | 'button' | undefined {
   // Notifications reports itself as Home (the dock's bell) but creates nothing.
   if (isNotifications) return undefined;
@@ -22,7 +24,8 @@ export function pageCreateControl(
   // Chat starts a message or a channel, like the desktop Chat menu; New
   // channel is always there, so the menu shows even without a message action.
   if (view === 'channels') return 'menu';
-  // The quewd. page makes a task or a reminder, as its desktop New menu does.
-  if (view === 'tasks' && hasViewAction) return 'menu';
+  // The quewd. page makes a task or a reminder, as its desktop New menu does;
+  // with only Task to offer it is a button.
+  if (view === 'tasks' && hasViewAction && tasksMenu) return 'menu';
   return hasViewAction ? 'button' : undefined;
 }

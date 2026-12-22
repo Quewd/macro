@@ -3,9 +3,9 @@ import {
   quewEmptyText,
   quewFilterOf,
   quewFilterState,
-  quewOpenCount,
   quewOpenCountLabel,
   quewScopeOf,
+  showsQuewScope,
   withQuewScope,
 } from './quew-scope';
 
@@ -58,23 +58,15 @@ describe('Quew header and empty text', () => {
     expect(quewOpenCountLabel(12)).toBe('12 open tasks');
   });
   it('says what is empty', () => {
-    expect(
-      quewEmptyText({ scope: 'active', filter: 'all', searching: false })
-    ).toBe('No open tasks.');
-    expect(
-      quewEmptyText({ scope: 'past', filter: undefined, searching: false })
-    ).toBe('No finished tasks yet.');
-    expect(
-      quewEmptyText({ scope: undefined, filter: 'late', searching: false })
-    ).toBe('Nothing matches this view.');
-    expect(
-      quewEmptyText({
-        scope: 'active',
-        filter: 'all',
-        searching: true,
-        query: 'logo',
-      })
-    ).toBe('No tasks match \u201clogo\u201d.');
+    expect(quewEmptyText({ scope: 'active', filter: 'all' })).toBe(
+      'No open tasks.'
+    );
+    expect(quewEmptyText({ scope: 'past', filter: undefined })).toBe(
+      'No finished tasks yet.'
+    );
+    expect(quewEmptyText({ scope: undefined, filter: 'late' })).toBe(
+      'Nothing matches this view.'
+    );
   });
 });
 
@@ -94,45 +86,38 @@ describe('must not break: Active never shows finished work', () => {
   });
 });
 
-describe('quewOpenCount', () => {
-  const task = (id: string, groupId?: string) => ({
-    kind: 'entity' as const,
-    id: `${groupId ?? 'flat'}:${id}`,
-    entity: { id, type: 'task' },
-    groupId,
-  });
-  const header = (groupId: string, count: number) => ({
-    kind: 'group-header' as const,
-    id: `h:${groupId}`,
-    groupId,
-    label: groupId,
-    count,
-  });
-
-  it('sums group totals for a single-valued grouping', () => {
+describe('showsQuewScope', () => {
+  it('shows on the built-in tabs list and board only, never over a saved view', () => {
     expect(
-      quewOpenCount(
-        [header('late', 2), task('a', 'late'), header('today', 5)],
-        'due_window'
-      )
-    ).toBe(7);
-  });
-
-  it('counts listed tasks when the list is not grouped', () => {
-    expect(quewOpenCount([task('a'), task('b'), task('c')], 'none')).toBe(3);
-  });
-
-  it('counts a task in two assignee groups once', () => {
+      showsQuewScope({
+        savedViewActive: false,
+        tab: 'my-tasks',
+        layout: 'list',
+      })
+    ).toBe(true);
     expect(
-      quewOpenCount(
-        [
-          header('sam', 1),
-          task('a', 'sam'),
-          header('lee', 1),
-          task('a', 'lee'),
-        ],
-        'assignee'
-      )
-    ).toBe(1);
+      showsQuewScope({
+        savedViewActive: false,
+        tab: 'my-tasks',
+        layout: 'board',
+      })
+    ).toBe(true);
+    expect(
+      showsQuewScope({
+        savedViewActive: false,
+        tab: 'my-tasks',
+        layout: 'calendar',
+      })
+    ).toBe(false);
+    expect(
+      showsQuewScope({
+        savedViewActive: false,
+        tab: 'my-tasks',
+        layout: 'gantt',
+      })
+    ).toBe(false);
+    expect(
+      showsQuewScope({ savedViewActive: true, tab: 'my-tasks', layout: 'list' })
+    ).toBe(false);
   });
 });

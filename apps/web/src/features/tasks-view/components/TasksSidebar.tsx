@@ -252,10 +252,15 @@ export function TasksSidebar() {
             : t('tasks.newQuew')
         }
         onCreate={() =>
-          layout.popoverSplit({
-            type: 'component',
-            id: isProjectTab(state.tab) ? 'project-compose' : 'task-compose',
-          })
+          layout.popoverSplit(
+            isProjectTab(state.tab)
+              ? { type: 'component', id: 'project-compose' }
+              : {
+                  type: 'component',
+                  id: 'task-compose',
+                  params: { legacyCreate: true },
+                }
+          )
         }
       />
 

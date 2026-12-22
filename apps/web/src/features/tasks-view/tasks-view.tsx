@@ -41,11 +41,17 @@ import {
   untrack,
 } from 'solid-js';
 import { QuewFilterMenu } from './components/QuewFilterMenu';
-import { QuewScopeBar, useShowsQuewScope } from './components/QuewScopeBar';
+import {
+  QuewScopeBar,
+  useChooseQuewScope,
+  useQuewdClient,
+  useShowsQuewScope,
+} from './components/QuewScopeBar';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
 import { TasksMobileControls } from './components/TasksMobileControls';
 import { TasksSidebar } from './components/TasksSidebar';
 import { TASK_TABS } from './constants';
+import { quewFilterOf, quewScopeOf } from './core/quew-scope';
 import {
   isProjectTab,
   projectScopeForTab,
@@ -204,13 +210,9 @@ function TasksViewRoot() {
   };
 
   onMount(() => panel.handle.setDisplayName(t('nav.tasks')));
-  const quewClient = useQuewClientFilter();
-  const quewdClient = () => {
-    const picked = quewClient?.client();
-    return picked?.source === 'quewd' ? picked : undefined;
-  };
-
+  const quewdClient = useQuewdClient();
   const showQuewScope = useShowsQuewScope();
+  const chooseQuewScope = useChooseQuewScope();
   const taskList = () => (
     <MobileListLayout
       header={
@@ -222,10 +224,13 @@ function TasksViewRoot() {
       <TasksHeader focusSearchResults={() => listElement()?.focus()} />
       <ViewTour tour={tasksTour} actions={<ImportLinearAction />} />
       <ViewShell.Content class="flex flex-col">
-        {/* Legacy Quew's Active / Past tabs and heading; inside the content
-            so the phone's floating header never covers them. */}
-        <Show when={showQuewScope()}>
-          <QuewScopeBar />
+        {/* Legacy Quew's Active / Past tabs and heading. On the list they
+            scroll with the rows under the phone's floating header; the
+            board keeps them above its columns. */}
+        <Show when={showQuewScope() && state.layout === 'board'}>
+          <div class="touch:pt-(--mobile-content-inset-top)">
+            <QuewScopeBar />
+          </div>
         </Show>
         <Show
           when={savedViewReady()}
@@ -235,15 +240,12 @@ function TasksViewRoot() {
             </Show>
           }
         >
-          {/* The tabs take the phone's floating-header inset; the list
-              below them starts at its own top. */}
           <div
             class="min-h-0 flex-1"
-            style={
-              showQuewScope()
-                ? { '--mobile-content-inset-top': '0px' }
-                : undefined
-            }
+            classList={{
+              'touch:[--mobile-content-inset-top:0px]':
+                showQuewScope() && state.layout === 'board',
+            }}
           >
             <Show
               when={quewdClient()}
@@ -251,6 +253,11 @@ function TasksViewRoot() {
                 <TasksContent
                   cards
                   ref={setListElement}
+                  top={
+                    showQuewScope() && state.layout === 'list' ? (
+                      <QuewScopeBar />
+                    ) : undefined
+                  }
                   listStart={
                     // Task rows lead with priority and status icons; the inset
                     // puts the play icon over the status icon and the label
@@ -266,7 +273,19 @@ function TasksViewRoot() {
                 />
               }
             >
-              {(client) => <QuewdClientTasks client={client()} />}
+              {(client) => (
+                <QuewdClientTasks
+                  client={client()}
+                  scope={quewScopeOf(state.facets) ?? 'active'}
+                  slice={quewFilterOf(state.facets, state.dueDate) ?? 'all'}
+                  start={
+                    <Show when={showQuewScope()}>
+                      <QuewScopeBar />
+                    </Show>
+                  }
+                  onOpenPast={() => chooseQuewScope('past')}
+                />
+              )}
             </Show>
           </div>
         </Show>

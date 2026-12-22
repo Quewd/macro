@@ -5,12 +5,9 @@
  * Active tab points at Past.
  */
 import type { FacetSelection } from '@app/features/soup';
-import type {
-  SoupEntityIdentity,
-  SoupRow,
-} from '@app/features/soup/collection/types';
 import { t } from '@app/lib/i18n';
-import type { TaskGroupBy } from '../types';
+import { BUILT_IN_TASK_TABS } from '../constants';
+import type { TasksViewState } from '../types';
 import type { TaskDueDateFilter } from './task-due-date';
 
 export type QuewScope = 'active' | 'past';
@@ -88,34 +85,23 @@ export function quewOpenCountLabel(count: number): string {
 export function quewEmptyText(input: {
   scope: QuewScope | undefined;
   filter: QuewFilter | undefined;
-  searching: boolean;
-  query?: string;
 }): string {
-  if (input.searching)
-    return t('tasks.quewNoSearchMatch', { query: input.query ?? '' });
   if (input.scope === 'past') return t('tasks.quewNoPast');
   if (input.scope === 'active' && input.filter === 'all')
     return t('tasks.quewNoOpen');
   return t('tasks.quewNoMatch');
 }
 
-/** Groupings where one task can sit in several groups. */
-const MULTI_GROUPS: readonly TaskGroupBy[] = ['assignee'];
-
 /**
- * The open-task count for legacy's heading. A single-valued grouping's
- * headers carry each group's full total; otherwise (no grouping, or a task
- * in several groups) the distinct tasks listed are counted.
+ * Whether the list is legacy Quew's: a built-in tab with no saved view, on
+ * the list or the board (the calendar and timeline keep their own controls).
  */
-export function quewOpenCount(
-  rows: readonly SoupRow<SoupEntityIdentity>[],
-  groupBy: TaskGroupBy
-): number {
-  const headers = rows.filter((row) => row.kind === 'group-header');
-  if (headers.length > 0 && !MULTI_GROUPS.includes(groupBy)) {
-    return headers.reduce((total, row) => total + (row.count ?? 0), 0);
-  }
-  const ids = new Set<string>();
-  for (const row of rows) if (row.kind === 'entity') ids.add(row.entity.id);
-  return ids.size;
+export function showsQuewScope(
+  state: Pick<TasksViewState, 'savedViewActive' | 'tab' | 'layout'>
+): boolean {
+  return (
+    !state.savedViewActive &&
+    (state.layout === 'list' || state.layout === 'board') &&
+    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab)
+  );
 }

@@ -21,6 +21,7 @@ export default {
   quewNoOpen: 'No open tasks.',
   quewNoPast: 'No finished tasks yet.',
   quewNoMatch: 'Nothing matches this view.',
-  quewNoSearchMatch: 'No tasks match “{{query}}”.',
+  /** The status filter's name when the status or due choice is none of legacy's. */
+  quewFiltered: 'Filtered',
   quewOpenPast: 'Open Past',
 };

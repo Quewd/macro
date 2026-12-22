@@ -20,7 +20,9 @@ it('shows a create control only where the page creates something', () => {
   expect(pageCreateControl('channels', true)).toBe('menu');
   expect(pageCreateControl('channels', false)).toBe('menu');
   // Tasks, Email and the rest get their own New button.
-  expect(pageCreateControl('tasks', true)).toBe('menu');
+  // The quewd. page is a button (Task) until Reminder notifies, then a menu.
+  expect(pageCreateControl('tasks', true)).toBe('button');
+  expect(pageCreateControl('tasks', true, false, true)).toBe('menu');
   expect(pageCreateControl('mail', true)).toBe('button');
   // Assets has its own floating New, so the page row adds none.
   expect(pageCreateControl('documents', true)).toBeUndefined();

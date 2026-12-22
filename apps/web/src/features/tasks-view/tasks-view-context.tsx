@@ -71,6 +71,7 @@ import {
   TASK_DEFAULT_GROUP_BY,
   withoutRetiredTaskFacets,
 } from './constants';
+import { showsQuewScope } from './core/quew-scope';
 import { toTaskBoardGrouping } from './core/task-board';
 import { taskListGroupBy } from './core/task-card-face';
 import type { DateBucketBoundaries } from './core/task-due-date';
@@ -620,6 +621,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
       board: () => state.layout === 'board',
       calendar,
       wholeDayZone,
+      quewCounts: () => showsQuewScope(state),
     })
   );
   type ActivationHandler = (

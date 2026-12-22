@@ -266,6 +266,8 @@ export type QuewdTaskRow = {
   stage?: string;
   brandId?: string;
   deadline?: string;
+  /** When quewd.com last changed it; Past lists the newest first. */
+  updatedAt?: string;
 };
 
 export function toTask(item: QuewdItem): QuewdTaskRow {
@@ -277,6 +279,7 @@ export function toTask(item: QuewdItem): QuewdTaskRow {
     stage: str(m.stage),
     brandId: str(m.brandId),
     deadline: str(m.deadline),
+    updatedAt: str(m.updatedAt),
   };
 }
 
@@ -288,6 +291,80 @@ export function tasksForClient(
   return tasks
     .map(toTask)
     .filter((t) => clientId === undefined || t.brandId === clientId);
+}
+
+/** Legacy Quew's tabs and Active's slices, as the client list reads them. */
+export type QuewdTaskScope = 'active' | 'past';
+export type QuewdTaskSlice = 'all' | 'late' | 'incomplete' | 'delivered';
+
+const stageKey = (stage: string | undefined) =>
+  (stage ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * Stage names that mean the work is finished. quewd.com sends only the
+ * stage's name, which a workspace can rename, so this list errs toward Past:
+ * a finished task under Active is the failure that must not happen.
+ */
+const FINISHED_STAGES = new Set([
+  'complete',
+  'completed',
+  'done',
+  'approved',
+  'posted',
+  'archive',
+  'archived',
+  'canceled',
+  'cancelled',
+]);
+const CANCELED_STAGES = new Set(['canceled', 'cancelled']);
+const DELIVERED_STAGES = new Set([
+  'delivered',
+  'client approval',
+  'client review',
+  'ready to review',
+  'in review',
+]);
+
+/** Whether a Quewd task belongs under Past (finished or canceled). */
+export function isFinishedQuewdTask(task: QuewdTaskRow): boolean {
+  return FINISHED_STAGES.has(stageKey(task.stage));
+}
+
+function isLateDeadline(deadline: string | undefined, now: number) {
+  if (!deadline) return false;
+  const time = Date.parse(deadline);
+  return Number.isFinite(time) && time < now;
+}
+
+/**
+ * A client's tasks for a tab and slice, as legacy lists them: Active is the
+ * open work (Late, Incomplete and Delivered are slices of it, Late and
+ * Incomplete leaving delivered work out); Past is completed, then canceled.
+ */
+export function quewdClientTaskRows(
+  tasks: QuewdItem[],
+  clientId: string | undefined,
+  scope: QuewdTaskScope,
+  slice: QuewdTaskSlice = 'all',
+  now = Date.now()
+): QuewdTaskRow[] {
+  const rows = tasksForClient(tasks, clientId);
+  if (scope === 'past') {
+    const past = rows.filter(isFinishedQuewdTask);
+    const canceled = (row: QuewdTaskRow) =>
+      CANCELED_STAGES.has(stageKey(row.stage)) ? 1 : 0;
+    const time = (row: QuewdTaskRow) => Date.parse(row.updatedAt ?? '') || 0;
+    return past.sort((a, b) => canceled(a) - canceled(b) || time(b) - time(a));
+  }
+  const open = rows.filter((row) => !isFinishedQuewdTask(row));
+  if (slice === 'all') return open;
+  const delivered = (row: QuewdTaskRow) =>
+    DELIVERED_STAGES.has(stageKey(row.stage));
+  if (slice === 'delivered') return open.filter(delivered);
+  const undelivered = open.filter((row) => !delivered(row));
+  return slice === 'late'
+    ? undelivered.filter((row) => isLateDeadline(row.deadline, now))
+    : undelivered.filter((row) => !row.deadline);
 }
 
 /**

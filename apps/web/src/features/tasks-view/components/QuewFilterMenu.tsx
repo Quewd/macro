@@ -18,6 +18,7 @@ import { useQuewClientFilter } from '../quew-client-filter';
 import { useTasksView } from '../tasks-view-context';
 import { useTasksTimeView } from '../time-view';
 import type { TasksTab } from '../types';
+import { useShowsQuewScope } from './QuewScopeBar';
 
 type TimeView = 'week' | 'team';
 
@@ -33,6 +34,7 @@ export function QuewFilterMenu(props: {
   chip?: boolean;
 }) {
   const { state, setState, setTab } = useTasksView();
+  const showsQuewScope = useShowsQuewScope();
   const clientFilter = useQuewClientFilter();
   const { companies } = useQuickAccessCrmCompaniesQuery();
   const clients = () => companies().slice(0, CLIENT_LIMIT);
@@ -154,17 +156,24 @@ export function QuewFilterMenu(props: {
               </Dropdown.Group>
             </Show>
           </Dropdown.RadioGroup>
-          <Dropdown.Separator />
-          <Dropdown.RadioGroup value={due()} onChange={chooseDue}>
-            <Dropdown.Group>
-              <Dropdown.GroupLabel>
-                {t('viewMenus.quewDue')}
-              </Dropdown.GroupLabel>
-              <Option value="any" label={t('viewMenus.quewAnyTime')} />
-              <Option value="overdue" label={t('viewMenus.quewLate')} />
-              <Option value="next_7_days" label={t('viewMenus.quewThisWeek')} />
-            </Dropdown.Group>
-          </Dropdown.RadioGroup>
+          {/* On legacy Quew's tabs, Late and Incomplete are the status
+              filter's own: one control sets them, so they never disagree. */}
+          <Show when={!showsQuewScope()}>
+            <Dropdown.Separator />
+            <Dropdown.RadioGroup value={due()} onChange={chooseDue}>
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>
+                  {t('viewMenus.quewDue')}
+                </Dropdown.GroupLabel>
+                <Option value="any" label={t('viewMenus.quewAnyTime')} />
+                <Option value="overdue" label={t('viewMenus.quewLate')} />
+                <Option
+                  value="next_7_days"
+                  label={t('viewMenus.quewThisWeek')}
+                />
+              </Dropdown.Group>
+            </Dropdown.RadioGroup>
+          </Show>
           <Show when={clientFilter && hasClients()}>
             <Dropdown.Separator />
             <Dropdown.RadioGroup value={pickedValue()} onChange={chooseClient}>
