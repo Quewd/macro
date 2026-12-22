@@ -949,13 +949,14 @@ export const enableActivityFeed = defineFlag({
  * Notifications a person, agent or script writes with
  * `macro.notifications.send`: their "Agent pings" setting. The notification
  * service refuses to send while the same flag is off for the sender. On only
- * on a local stack, where that service is on for everyone; a deployment asks
- * PostHog on both sides. Override with VITE_ENABLE_AGENT_NOTIFICATIONS.
+ * on a local stack, where that service is on for everyone (Quewd's server is
+ * one), so it is on in every app build. Override with
+ * VITE_ENABLE_AGENT_NOTIFICATIONS.
  */
 export const enableAgentNotifications = defineFlag({
   key: 'enable-agent-notifications',
   env: 'ENABLE_AGENT_NOTIFICATIONS',
-  default: LOCAL_ONLY || undefined,
+  default: LOCAL_ONLY || onInApp,
 });
 
 // The unified notifications view: the /notifications route (redirects to Home
@@ -1008,12 +1009,13 @@ export const enableCursorAgents = defineFlag({
 });
 
 // Codex in the composer, @codex mentions and Settings → Harness, using the
-// person's own ChatGPT Codex account, like @cursor. On in every app build.
-// Override with VITE_ENABLE_CODEX_AGENTS.
+// person's own ChatGPT Codex account, like @cursor. Off: the server seals
+// each person's Codex sign-in with a KMS key that lives only in the LocalStack
+// emulator's memory, so a restart would lose every linked account. On once a
+// lasting key is in place. Override with VITE_ENABLE_CODEX_AGENTS.
 export const enableCodexAgents = defineFlag({
   key: 'enable-codex-agents',
   env: 'ENABLE_CODEX_AGENTS',
-  default: onInApp,
 });
 
 // Quewd's built-in routine templates (Sort my inbox, Morning brief, ...): the
@@ -1025,16 +1027,21 @@ export const enableRoutineStarterTemplates = defineFlag({
   default: onInApp,
 });
 
-// Routines AI picks for the user from the catalog: sidebar cards, the
-// Routines page and onboarding's last step. The scheduler checks the same
-// PostHog flag before it reads mail or generates, so with it off there are
-// none to show. Quewd's server already has it on (a local stack); the app
-// keeps it off because the cards go into every view's sidebar, which waits
-// for Eric's yes.
+// Routines AI picks for the user from the catalog, on the Routines page, in
+// For you and in onboarding's last step. The scheduler checks the same
+// PostHog flag before it reads mail or generates; Quewd's server has it on
+// (a local stack), so the app does too.
 export const enableRoutineSuggestions = defineFlag({
   key: 'enable-routine-suggestions',
   env: 'ENABLE_ROUTINE_SUGGESTIONS',
-  default: onInDevOffStack,
+  default: LOCAL_ONLY || onInApp,
+});
+
+// The same suggestions as a card at the foot of every view's sidebar. Off:
+// it would change the look of every page Eric has.
+export const enableRoutineSuggestionSidebarCards = defineFlag({
+  key: 'enable-routine-suggestion-sidebar-cards',
+  env: 'ENABLE_ROUTINE_SUGGESTION_SIDEBAR_CARDS',
 });
 
 // New routine drafts in the background: the dialog shows the draft's progress,
@@ -1062,12 +1069,14 @@ export const enableRoutineSharing = defineFlag({
   env: 'ENABLE_ROUTINE_SHARING',
 });
 
-// Event triggers (Quewd and GitHub events). The server checks the same key per
-// routine owner, on save and before each run, so follow PostHog even in
-// development.
+// Event triggers (Quewd and GitHub events, plus the email-labeled and task-date
+// triggers they carry). The server checks the same key per routine owner, on
+// save and before each run; a local stack, as Quewd's server is, has it on
+// (agent_harness_service scheduling.rs), so it is on in every app build.
 export const enableEventRoutines = defineFlag({
   key: 'enable-event-routines',
   env: 'ENABLE_EVENT_ROUTINES',
+  default: onInApp,
 });
 
 // The "Email labeled" routine trigger. The server checks the same key per
@@ -1167,9 +1176,10 @@ export const enableInAppTours = defineFlag({
 /**
  * Personal WhatsApp linked devices: the External tab, pairing, adding chats
  * to Quewd and sharing them by mention in channels. The only rollout gate;
- * the backend always serves the routes (whatsapp_session_service). Off: on
- * adds an External link to the sidebar, which waits for Eric's yes. Override
- * locally with VITE_ENABLE_WHATSAPP_LINKED=true.
+ * the backend always serves the routes (whatsapp_session_service). Off: the
+ * service seals each linked session with a KMS key that lives only in the
+ * LocalStack emulator's memory on live, so a restart would lose them all.
+ * Override locally with VITE_ENABLE_WHATSAPP_LINKED=true.
  */
 export const enableWhatsappLinked = defineFlag({
   key: 'enable-whatsapp-linked',

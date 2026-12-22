@@ -136,14 +136,19 @@ const OFF_IN_APP: Record<string, OffReason> = {
   },
 
   // Look choices (Eric: change only what he names).
-  enableRoutineSuggestions: {
+  enableCodexAgents: {
     reason:
-      'Server has it on, but on puts suggestion cards in every view\u2019s sidebar (Assets, Chat, Tasks, Calendar); needs Eric\u2019s yes.',
+      "The Codex sign-in is sealed with a KMS key that lives only in the LocalStack emulator's memory on live; a restart loses every linked account. On once a lasting key exists.",
+    owner: 'lead',
+  },
+  enableRoutineSuggestionSidebarCards: {
+    reason:
+      "Adds a suggestions card to every view's sidebar, changing the look of every page; suggestions show on the Routines page and For you instead.",
     owner: 'Eric',
   },
   enableWhatsappLinked: {
     reason:
-      'Finished and its service runs, but on adds an External link to the sidebar; needs Eric\u2019s yes (no unasked shell links).',
+      "Its service seals each linked WhatsApp session with a KMS key that lives only in the LocalStack emulator's memory on live; a restart loses every linked session. On once a lasting key exists.",
     owner: 'Eric',
   },
   enableCarouselCreateMenu: {
@@ -164,40 +169,29 @@ const OFF_IN_APP: Record<string, OffReason> = {
     owner: 'Eric',
   },
 
-  // The server refuses these while its PostHog read fails; batch 2 gives
-  // the server the same default.
-  enableAgentNotifications: {
-    reason:
-      'notification_service refuses sends with the key off; needs the server default.',
-    owner: 'lead',
-  },
-  enableEventRoutines: {
-    reason: 'Scheduler checks the key per owner; needs the server default.',
-    owner: 'lead',
-  },
+  // Importers: off upstream until each is proven on a real account.
   enableCrmMerge: {
-    reason:
-      'crm record_merge refuses with the key off; needs the server default.',
-    owner: 'lead',
+    reason: 'Merging is for team admins only (useIsTeamAdmin): a team feature.',
+    owner: 'Eric',
   },
   enableGoogleDriveImport: {
     reason:
-      'Importer refuses ImportFromGoogleDrive with the key off; needs the server default.',
+      'Reviewed Google Drive importer not yet proven on a real account; with it off the agent-led import handles Google Drive.',
     owner: 'lead',
   },
   enableAttioImport: {
     reason:
-      'Importer refuses ImportFromAttio with the key off; needs the server default.',
+      'Reviewed Attio importer not yet proven on a real account; with it off the agent-led import handles Attio.',
     owner: 'lead',
   },
   enableAsanaImport: {
     reason:
-      'Importer refuses ImportFromAsana with the key off; needs the server default.',
+      'Reviewed Asana importer not yet proven on a real account; with it off the agent-led import handles Asana.',
     owner: 'lead',
   },
   enableClickupImport: {
     reason:
-      'Importer refuses ImportFromClickup with the key off; needs the server default.',
+      'Reviewed ClickUp importer not yet proven on a real account; with it off the agent-led import handles ClickUp.',
     owner: 'lead',
   },
 };
