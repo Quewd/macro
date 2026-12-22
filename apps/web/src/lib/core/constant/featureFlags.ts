@@ -949,13 +949,14 @@ export const enableActivityFeed = defineFlag({
  * Notifications a person, agent or script writes with
  * `macro.notifications.send`: their "Agent pings" setting. The notification
  * service refuses to send while the same flag is off for the sender. On only
- * on a local stack, where that service is on for everyone; a deployment asks
- * PostHog on both sides. Override with VITE_ENABLE_AGENT_NOTIFICATIONS.
+ * on a local stack, where that service is on for everyone (Quewd's server is
+ * one), so it is on in every app build. Override with
+ * VITE_ENABLE_AGENT_NOTIFICATIONS.
  */
 export const enableAgentNotifications = defineFlag({
   key: 'enable-agent-notifications',
   env: 'ENABLE_AGENT_NOTIFICATIONS',
-  default: LOCAL_ONLY || undefined,
+  default: LOCAL_ONLY || onInApp,
 });
 
 // The unified notifications view: the /notifications route (redirects to Home
@@ -1062,12 +1063,14 @@ export const enableRoutineSharing = defineFlag({
   env: 'ENABLE_ROUTINE_SHARING',
 });
 
-// Event triggers (Quewd and GitHub events). The server checks the same key per
-// routine owner, on save and before each run, so follow PostHog even in
-// development.
+// Event triggers (Quewd and GitHub events, plus the email-labeled and task-date
+// triggers they carry). The server checks the same key per routine owner, on
+// save and before each run; a local stack, as Quewd's server is, has it on
+// (agent_harness_service scheduling.rs), so it is on in every app build.
 export const enableEventRoutines = defineFlag({
   key: 'enable-event-routines',
   env: 'ENABLE_EVENT_ROUTINES',
+  default: onInApp,
 });
 
 // The "Email labeled" routine trigger. The server checks the same key per

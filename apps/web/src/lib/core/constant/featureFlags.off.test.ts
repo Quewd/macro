@@ -164,40 +164,29 @@ const OFF_IN_APP: Record<string, OffReason> = {
     owner: 'Eric',
   },
 
-  // The server refuses these while its PostHog read fails; batch 2 gives
-  // the server the same default.
-  enableAgentNotifications: {
-    reason:
-      'notification_service refuses sends with the key off; needs the server default.',
-    owner: 'lead',
-  },
-  enableEventRoutines: {
-    reason: 'Scheduler checks the key per owner; needs the server default.',
-    owner: 'lead',
-  },
+  // Importers: off upstream until each is proven on a real account.
   enableCrmMerge: {
-    reason:
-      'crm record_merge refuses with the key off; needs the server default.',
-    owner: 'lead',
+    reason: 'Merging is for team admins only (useIsTeamAdmin): a team feature.',
+    owner: 'Eric',
   },
   enableGoogleDriveImport: {
     reason:
-      'Importer refuses ImportFromGoogleDrive with the key off; needs the server default.',
+      'Reviewed Google Drive importer not yet proven on a real account; with it off the agent-led import handles Google Drive.',
     owner: 'lead',
   },
   enableAttioImport: {
     reason:
-      'Importer refuses ImportFromAttio with the key off; needs the server default.',
+      'Reviewed Attio importer not yet proven on a real account; with it off the agent-led import handles Attio.',
     owner: 'lead',
   },
   enableAsanaImport: {
     reason:
-      'Importer refuses ImportFromAsana with the key off; needs the server default.',
+      'Reviewed Asana importer not yet proven on a real account; with it off the agent-led import handles Asana.',
     owner: 'lead',
   },
   enableClickupImport: {
     reason:
-      'Importer refuses ImportFromClickup with the key off; needs the server default.',
+      'Reviewed ClickUp importer not yet proven on a real account; with it off the agent-led import handles ClickUp.',
     owner: 'lead',
   },
 };
