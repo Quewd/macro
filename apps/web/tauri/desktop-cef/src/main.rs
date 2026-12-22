@@ -5,8 +5,9 @@ mod browser;
 #[cfg(target_os = "macos")]
 mod browser_agent;
 #[cfg(target_os = "macos")]
-mod teleprompter;
 mod media_permission;
+#[cfg(target_os = "macos")]
+mod teleprompter;
 
 // CEF re-launches this binary for its renderer, GPU, and utility processes;
 // the entry point runs those and returns before the app starts.
@@ -56,12 +57,14 @@ const COMMANDS: &[&str] = &[
     "quewd_teleprompter_close",
     "quewd_teleprompter_pedal_watch",
     "quewd_teleprompter_pedal_release",
+    "quewd_media_access",
 ];
 
 /// This build's own commands, for `app_lib::run_with_extensions`.
 #[cfg(target_os = "macos")]
 fn commands() -> app_lib::ExtraCommands {
     use browser::*;
+    use media_permission::*;
     use teleprompter::*;
     app_lib::ExtraCommands {
         names: COMMANDS,
@@ -78,6 +81,7 @@ fn commands() -> app_lib::ExtraCommands {
             quewd_teleprompter_close,
             quewd_teleprompter_pedal_watch,
             quewd_teleprompter_pedal_release,
+            quewd_media_access,
         ]),
     }
 }
@@ -120,18 +124,23 @@ fn configure_window<'a>(
     let tracked = main_frame.clone();
     window
         .background_color(WINDOW_BACKGROUND)
+        .initialization_script(media_permission::PAGE_SCRIPT)
+        .initialization_script_for_all_frames(include_str!("frame_guard.js"))
         .on_permission_request(move |_, kind| main_frame.decide(kind))
         .on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
-        // A page whose server or network was down: bring it back once the
-        // address answers again.
         .on_frame_event(move |event| {
-            if let (true, FrameEventKind::DocumentCommitted { url })
-            | (true, FrameEventKind::AddressChanged { url }) = (event.is_main, &event.kind)
-            {
-                tracked.set(url);
+            if !event.is_main {
+                return;
             }
-            if let (true, FrameEventKind::NavigationFailed { url }) = (event.is_main, &event.kind) {
-                app_lib::renderer_recovery::main_frame_failed(&label, url);
+            match &event.kind {
+                FrameEventKind::DocumentCommitted { url }
+                | FrameEventKind::AddressChanged { url } => tracked.set(url),
+                // A page whose server or network was down: bring it back once
+                // the address answers again.
+                FrameEventKind::NavigationFailed { url } => {
+                    app_lib::renderer_recovery::main_frame_failed(&label, url);
+                }
+                _ => {}
             }
         })
 }

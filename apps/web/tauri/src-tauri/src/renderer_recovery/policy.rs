@@ -26,29 +26,46 @@ pub fn is_error_page(url: &str) -> bool {
     url.starts_with("chrome-error:")
 }
 
+/// A scheduled reload: how long to wait, and the number to show when due.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Waiting {
+    pub delay: Duration,
+    pub ticket: u64,
+}
+
 /// One webview's recovery: the page to go back to and the backoff state.
 #[derive(Debug, Default)]
 pub struct Recovery {
     attempts: u32,
     last_failure: Option<Instant>,
     last_loaded: Option<Instant>,
-    pending: bool,
+    /// The reload that is waiting, by number; a page that came back or a newer
+    /// failure makes an older timer's number stale.
+    pending: Option<u64>,
+    tickets: u64,
     last_good: Option<String>,
 }
 
 impl Recovery {
-    /// A page of the app finished loading: the place to return to.
+    /// A page of the app finished loading: the place to return to. A reload
+    /// still waiting is off, so it cannot interrupt the page that came back.
     pub fn loaded(&mut self, url: &str, now: Instant) {
         if !is_error_page(url) {
             self.last_good = Some(url.to_owned());
             self.last_loaded = Some(now);
+            self.pending = None;
         }
+    }
+
+    /// A page failed to load: the address to try again.
+    pub fn return_to(&mut self, url: &str) {
+        self.last_good = Some(url.to_owned());
     }
 
     /// The renderer died or the page is broken. Returns how long to wait
     /// before reloading, or `None` when a reload is already scheduled.
-    pub fn failed(&mut self, now: Instant) -> Option<Duration> {
-        if self.pending {
+    pub fn failed(&mut self, now: Instant) -> Option<Waiting> {
+        if self.pending.is_some() {
             return None;
         }
         let calm = self
@@ -64,13 +81,25 @@ impl Recovery {
         let delay = backoff(self.attempts);
         self.attempts = self.attempts.saturating_add(1);
         self.last_failure = Some(now);
-        self.pending = true;
-        Some(delay)
+        self.tickets += 1;
+        self.pending = Some(self.tickets);
+        Some(Waiting {
+            delay,
+            ticket: self.tickets,
+        })
     }
 
-    /// The scheduled reload is due: where to load (`None`: reload in place).
-    pub fn due(&mut self) -> Option<&str> {
-        self.pending = false;
+    /// The reload numbered `ticket` is due. False when it is no longer wanted.
+    pub fn due(&mut self, ticket: u64) -> bool {
+        let wanted = self.pending == Some(ticket);
+        if wanted {
+            self.pending = None;
+        }
+        wanted
+    }
+
+    /// Where to load (`None`: reload in place).
+    pub fn last_good(&self) -> Option<&str> {
         self.last_good.as_deref()
     }
 
@@ -103,8 +132,10 @@ mod tests {
         let mut recovery = Recovery::default();
         recovery.loaded(HOME, Instant::now());
         let now = Instant::now();
-        assert_eq!(recovery.failed(now), Some(FIRST_DELAY));
-        assert_eq!(recovery.due(), Some(HOME));
+        let waiting = recovery.failed(now).unwrap();
+        assert_eq!(waiting.delay, FIRST_DELAY);
+        assert!(recovery.due(waiting.ticket));
+        assert_eq!(recovery.last_good(), Some(HOME));
     }
 
     #[test]
@@ -113,23 +144,23 @@ mod tests {
         recovery.loaded(HOME, Instant::now());
         recovery.loaded("chrome-error://chromewebdata/", Instant::now());
         recovery.failed(Instant::now());
-        assert_eq!(recovery.due(), Some(HOME));
+        assert_eq!(recovery.last_good(), Some(HOME));
     }
 
     #[test]
     fn reloads_in_place_before_any_page_loaded() {
         let mut recovery = Recovery::default();
         recovery.failed(Instant::now());
-        assert_eq!(recovery.due(), None);
+        assert_eq!(recovery.last_good(), None);
     }
 
     #[test]
     fn keeps_one_reload_scheduled_at_a_time() {
         let mut recovery = Recovery::default();
         let now = Instant::now();
-        assert!(recovery.failed(now).is_some());
+        let waiting = recovery.failed(now).unwrap();
         assert_eq!(recovery.failed(now), None);
-        recovery.due();
+        assert!(recovery.due(waiting.ticket));
         assert!(recovery.failed(now).is_some());
     }
 
@@ -139,8 +170,9 @@ mod tests {
         let start = Instant::now();
         let mut waits = Vec::new();
         for n in 0..4 {
-            waits.push(recovery.failed(start + Duration::from_secs(n)).unwrap());
-            recovery.due();
+            let waiting = recovery.failed(start + Duration::from_secs(n)).unwrap();
+            waits.push(waiting.delay);
+            recovery.due(waiting.ticket);
         }
         assert_eq!(waits, [backoff(0), backoff(1), backoff(2), backoff(3)]);
         assert_eq!(recovery.attempts(), 4);
@@ -151,12 +183,15 @@ mod tests {
         let mut recovery = Recovery::default();
         let start = Instant::now();
         for n in 0..3 {
-            recovery.failed(start + Duration::from_secs(n));
-            recovery.due();
+            let waiting = recovery.failed(start + Duration::from_secs(n)).unwrap();
+            recovery.due(waiting.ticket);
         }
         assert_eq!(
-            recovery.failed(start + Duration::from_secs(2) + CALM),
-            Some(FIRST_DELAY)
+            recovery
+                .failed(start + Duration::from_secs(2) + CALM)
+                .unwrap()
+                .delay,
+            FIRST_DELAY
         );
     }
 
@@ -164,12 +199,15 @@ mod tests {
     fn starts_over_when_the_page_stayed_up_after_its_reload() {
         let mut recovery = Recovery::default();
         let start = Instant::now();
-        recovery.failed(start);
-        recovery.due();
+        let waiting = recovery.failed(start).unwrap();
+        recovery.due(waiting.ticket);
         recovery.loaded(HOME, start + Duration::from_secs(1));
         assert_eq!(
-            recovery.failed(start + Duration::from_secs(1) + STABLE),
-            Some(FIRST_DELAY)
+            recovery
+                .failed(start + Duration::from_secs(1) + STABLE)
+                .unwrap()
+                .delay,
+            FIRST_DELAY
         );
     }
 
@@ -180,11 +218,35 @@ mod tests {
         let mut waits = Vec::new();
         for n in 0..4 {
             let at = start + Duration::from_secs(2 * n);
-            waits.push(recovery.failed(at).unwrap());
-            recovery.due();
+            let waiting = recovery.failed(at).unwrap();
+            waits.push(waiting.delay);
+            recovery.due(waiting.ticket);
             recovery.loaded(HOME, at + Duration::from_secs(1));
         }
         assert_eq!(waits, [backoff(0), backoff(1), backoff(2), backoff(3)]);
+    }
+
+    #[test]
+    fn a_page_that_came_back_cancels_the_waiting_reload() {
+        let mut recovery = Recovery::default();
+        let start = Instant::now();
+        let waiting = recovery.failed(start).unwrap();
+        recovery.loaded(HOME, start + Duration::from_millis(100));
+        assert!(!recovery.due(waiting.ticket));
+        // The next failure schedules its own reload, and the old timer still
+        // has no say.
+        let next = recovery.failed(start + Duration::from_secs(1)).unwrap();
+        assert!(!recovery.due(waiting.ticket));
+        assert!(recovery.due(next.ticket));
+    }
+
+    #[test]
+    fn a_failed_address_is_remembered_without_counting_as_loaded() {
+        let mut recovery = Recovery::default();
+        let waiting = recovery.failed(Instant::now()).unwrap();
+        recovery.return_to(HOME);
+        assert!(recovery.due(waiting.ticket));
+        assert_eq!(recovery.last_good(), Some(HOME));
     }
 
     #[test]

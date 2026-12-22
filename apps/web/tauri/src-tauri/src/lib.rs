@@ -48,6 +48,7 @@ mod desktop;
 mod desktop_update;
 mod device;
 mod diagnostics;
+mod hosted_app;
 #[cfg(target_os = "linux")]
 mod linux_notification;
 mod logging;
@@ -195,10 +196,15 @@ static APP_LINK_HOSTS: &[&str] = &[
 ];
 
 /// The navigation policy of every webview the app opens.
-fn navigation_plugin() -> QuewdNavigationPlugin {
-    QuewdNavigationPlugin::new(ALLOWED_DOMAINS)
+/// `hosted_app` is the app's page when the build shows the live site.
+fn navigation_plugin(hosted_app: Option<Url>) -> QuewdNavigationPlugin {
+    let plugin = QuewdNavigationPlugin::new(ALLOWED_DOMAINS)
         .expect("Domains must be valid urls")
-        .with_app_link_hosts(APP_LINK_HOSTS)
+        .with_app_link_hosts(APP_LINK_HOSTS);
+    match hosted_app {
+        Some(page) => plugin.with_hosted_app(page),
+        None => plugin,
+    }
 }
 
 type Type = std::sync::OnceLock<
@@ -333,7 +339,9 @@ pub fn run_with_extensions(
         }
         (context, windows)
     };
-    let navigation = navigation_plugin();
+    let hosted_app = hosted_app::page(context.config().build.frontend_dist.as_ref());
+    let shows_live_site = hosted_app.is_some();
+    let navigation = navigation_plugin(hosted_app);
     let mut builder = builder;
     // Only the macOS app menu has a Force Reload item to hook.
     #[cfg(target_os = "macos")]
@@ -674,6 +682,10 @@ pub fn run_with_extensions(
             }
         })
         .setup(move |app| {
+            // Before the windows, so the first page already has it.
+            if shows_live_site {
+                app.add_capability(hosted_app::CAPABILITY)?;
+            }
             if let Some(setup) = extra_setup {
                 setup(app);
             }
@@ -862,6 +874,18 @@ fn reset_http_connections(app: AppHandle) -> Result<(), String> {
     http.reset_connections().map_err(|error| error.to_string())
 }
 
+/// The `Origin` a socket to `host` carries, for services that check it. The
+/// native client sends none by itself, unlike a browser.
+fn socket_origin(host: &str) -> Option<&'static str> {
+    match host {
+        "quewd.com" => Some("https://quewd.com"),
+        "services.quewd.com" | "services-dev.quewd.com" | "quewd.invalid" => {
+            Some(AppEnvironment::current().web_origin())
+        }
+        _ => None,
+    }
+}
+
 /// fn to merge the headers from the http cookie store into the initial
 /// GET request to open a websocket
 fn merge_header_callback<R: Runtime>(url: String, headers: &mut HeaderMap, handle: &AppHandle<R>) {
@@ -872,16 +896,8 @@ fn merge_header_callback<R: Runtime>(url: String, headers: &mut HeaderMap, handl
     // These services (including the quewd.invalid sync service) validate
     // Origin for auth, so set it to our web origin unconditionally — independent of
     // whether cookie state is available.
-    match parsed_url.host_str() {
-        Some("services.quewd.com")
-        | Some("services-dev.quewd.com")
-        | Some("quewd.invalid") => {
-            headers.insert(
-                ORIGIN,
-                HeaderValue::from_static(AppEnvironment::current().web_origin()),
-            );
-        }
-        _ => {}
+    if let Some(origin) = parsed_url.host_str().and_then(socket_origin) {
+        headers.insert(ORIGIN, HeaderValue::from_static(origin));
     }
 
     // Cookie forwarding requires the HTTP plugin's cookie jar.
@@ -934,6 +950,49 @@ enum LaunchState {
     PendingNavigation(Url),
     /// Frontend is ready; links emit directly.
     Ready,
+    /// The offline screen took the frontend's place; no link has arrived since.
+    /// The launch link was delivered long ago, so the flush must not repeat it.
+    Away,
+}
+
+impl LaunchState {
+    /// A link arrived: the link to emit now, or `None` when it is held.
+    fn arrived(&mut self, url: Url) -> Option<Url> {
+        match self {
+            Self::NotReady | Self::PendingNavigation(_) | Self::Away => {
+                tracing::trace!("frontend not ready; buffering deep link");
+                *self = Self::PendingNavigation(url);
+                None
+            }
+            Self::Ready => Some(url),
+        }
+    }
+
+    /// The frontend can receive links: the one to emit, if any.
+    fn ready(&mut self, launch_url: Option<Url>) -> Option<Url> {
+        match std::mem::replace(self, Self::Ready) {
+            // A buffered link is newer than the launch link, so it wins.
+            Self::PendingNavigation(url) => Some(url),
+            Self::NotReady => launch_url,
+            Self::Ready | Self::Away => None,
+        }
+    }
+
+    /// The frontend is gone until it loads again.
+    fn away(&mut self) {
+        if matches!(self, Self::Ready) {
+            *self = Self::Away;
+        }
+    }
+}
+
+/// The offline screen is replacing the frontend: holds links until it is back.
+fn hold_deep_links<R: tauri::Runtime>(app: &AppHandle<R>) {
+    if let Some(delivery) = app.try_state::<DeepLinkDelivery>()
+        && let Ok(mut state) = delivery.launch.lock()
+    {
+        state.away();
+    }
 }
 
 /// Opens a URL from `openExternalUrl` on desktop through the navigation
@@ -991,15 +1050,8 @@ fn deliver_deep_link(url: Url, handle: &AppHandle) {
             tracing::error!("deep link state mutex poisoned; dropping deep link");
             return;
         };
-        match &*state {
-            // Emitting now would be lost — hold the link for the flush.
-            LaunchState::NotReady | LaunchState::PendingNavigation(_) => {
-                tracing::trace!("frontend not ready; buffering deep link");
-                *state = LaunchState::PendingNavigation(url);
-                None
-            }
-            LaunchState::Ready => Some(url),
-        }
+        // Emitting before the frontend listens would lose the link.
+        state.arrived(url)
     };
     if let Some(url) = to_emit {
         emit_navigate_for_deep_link(url, handle).log_and_consume();
@@ -1056,16 +1108,40 @@ fn flush_launch_deep_link(app: AppHandle, delivery: tauri::State<'_, DeepLinkDel
             tracing::error!("deep link state mutex poisoned; dropping launch deep link");
             return;
         };
-        match std::mem::replace(&mut *state, LaunchState::Ready) {
-            // A buffered link is newer than the launch link, so it wins.
-            LaunchState::PendingNavigation(url) => Some(url),
-            LaunchState::NotReady => launch_url,
-            LaunchState::Ready => None,
-        }
+        state.ready(launch_url)
     };
 
     if let Some(url) = to_emit {
         tracing::debug!("flushing launch deep link");
         emit_navigate_for_deep_link(url, &app).log_and_consume();
+    }
+}
+
+#[cfg(test)]
+mod deep_link_delivery_tests {
+    use super::*;
+
+    #[test]
+    fn a_link_that_arrives_on_the_offline_screen_waits_for_the_app() {
+        let link = Url::parse("macro:///inbox-link-callback?link_id=1").unwrap();
+        let launch = Url::parse("macro:///login").unwrap();
+        let mut state = LaunchState::default();
+        assert_eq!(state.ready(Some(launch.clone())), Some(launch.clone()));
+        state.away();
+        assert_eq!(state.arrived(link.clone()), None);
+        assert_eq!(state.ready(Some(launch.clone())), Some(link.clone()));
+        assert_eq!(state.arrived(link.clone()), Some(link));
+        // Back from the offline screen without a new link: no old one repeats.
+        state.away();
+        assert_eq!(state.ready(Some(launch)), None);
+    }
+
+    #[test]
+    fn a_link_held_before_the_first_page_survives_the_offline_screen() {
+        let link = Url::parse("macro:///inbox-link-callback?link_id=1").unwrap();
+        let mut state = LaunchState::default();
+        assert_eq!(state.arrived(link.clone()), None);
+        state.away();
+        assert_eq!(state.ready(None), Some(link));
     }
 }

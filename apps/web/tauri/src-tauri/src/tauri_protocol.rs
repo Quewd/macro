@@ -15,6 +15,10 @@ use quewd_bundle_updater_plugin::domain::{
 use std::time::Duration;
 use tauri::{Runtime, UriSchemeResponder};
 
+/// Shown when the page cannot be reached. Compiled in, because an app that
+/// shows the live site embeds no assets.
+const OFFLINE_PAGE: &str = include_str!("../../../public/offline.html");
+
 const ASSET_RESOLUTION_TIMEOUT: Duration = Duration::from_secs(30);
 
 type ProtocolHandlerFn = dyn Fn(&str, http::Request<Vec<u8>>, UriSchemeResponder) + Send + Sync;
@@ -42,6 +46,10 @@ fn strip_app_prefix(path: &str) -> &str {
         return "";
     }
     path
+}
+
+fn is_offline_page(path: &BundleAssetPath) -> bool {
+    path.as_path() == std::path::Path::new("offline.html")
 }
 
 fn request_asset_path(uri: &http::Uri) -> Result<BundleAssetPath, RequestPathError> {
@@ -248,6 +256,14 @@ async fn resolve_request<Assets: BundleAssetRepo>(
                     .header("Access-Control-Allow-Origin", origin)
                     .body(bytes)
                     .expect("valid OTA asset response"),
+            );
+        }
+        BundleAssetResolution::Embedded if is_offline_page(&asset_path) => {
+            responder.respond(
+                HttpResponse::builder()
+                    .header(CONTENT_TYPE, "text/html; charset=utf-8")
+                    .body(OFFLINE_PAGE.as_bytes().to_vec())
+                    .expect("valid offline page response"),
             );
         }
         BundleAssetResolution::Embedded => {

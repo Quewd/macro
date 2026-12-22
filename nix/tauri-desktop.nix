@@ -517,6 +517,8 @@
           # cache-core embeds its unrecorded-schema marker with `include_bytes!`.
           ../crates/client/cache-core/src/schema_change/unrecorded.schema
           ../apps/web/tauri/src-tauri/tauri.macos.conf.json
+          # The offline screen is compiled into the app.
+          ../apps/web/public/offline.html
         ];
         inherit frontend;
 
@@ -1112,6 +1114,8 @@
           ../apps/web/tauri/desktop-cef/entitlements.plist
           ../apps/web/tauri/src-tauri/tauri.conf.json
           ../apps/web/tauri/src-tauri/tauri.macos.conf.json
+          # The offline screen is compiled into the app.
+          ../apps/web/public/offline.html
           ../apps/web/tauri/src-tauri/capabilities
           ../apps/web/tauri/src-tauri/icons
         ];

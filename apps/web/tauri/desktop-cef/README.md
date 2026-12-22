@@ -33,6 +33,31 @@ build against a Vite server and connect Playwright via `connectOverCDP`:
 6. Attach via `chromium.connectOverCDP('http://127.0.0.1:9334')`. CDP enters
    Chromium's renderer input pipeline directly and skips AppKit event timing.
 
+## Building the app that shows the live site
+
+`tauri.release.conf.json` makes the app open `https://quewd.com/app/` as its own
+page instead of packing a copy of the site, so website releases reach the app
+without a new build. From the repo root, with the release's tag:
+
+```sh
+node apps/web/scripts/desktop-release.mjs prepare refs/tags/v2026.12.16.0
+node apps/web/scripts/desktop-release.mjs tauri-config /tmp/stamp.json
+cd apps/web/tauri/desktop-cef
+RUSTUP_TOOLCHAIN=1.95.0 <cli>/cargo-tauri build --target aarch64-apple-darwin \
+  --bundles app -c /tmp/stamp.json -c tauri.release.conf.json
+git checkout ../desktop-release.json   # `prepare` rewrote it for this build
+```
+
+`prepare` turns updates on and numbers the build; a release build without them
+fails (`../src-tauri/build_checks/hosted_release.rs`). Native requests to the
+whole site (`../src-tauri/hosted-app-capability.json`) exist only in this build.
+
+`binaries/macrod-<target>` must exist here and in `../src-tauri`, and
+`../src-tauri/.macro-tauri-env` must be absent or say `production`. `build.rs` refuses any other address: the origin
+named there gets the app's native commands. The navigation rules are
+`MacroNavigationPlugin::with_hosted_app`; adding the site to `ALLOWED_DOMAINS`
+instead opens an empty window. The Nix release still packs its own copy.
+
 ## Bumping CEF with proprietary codecs
 
 Releases embed CEF built with H.264/HEVC/AAC codecs, pinned per architecture in

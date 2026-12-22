@@ -75,6 +75,7 @@ pub enum Platform {
 pub struct QuewdNavigationPlugin {
     internal_domains: Arc<[Url]>,
     app_link_hosts: &'static [&'static str],
+    hosted_app: Option<Url>,
     allowed_file_prefix: Option<PathBuf>,
 }
 
@@ -100,6 +101,7 @@ impl QuewdNavigationPlugin {
                 .map(|s| s.parse())
                 .collect::<Result<Arc<_>, _>>()?,
             app_link_hosts: &[],
+            hosted_app: None,
             allowed_file_prefix: None,
         })
     }
@@ -108,6 +110,17 @@ impl QuewdNavigationPlugin {
     /// via the `navigate` event instead of loading the remote site
     pub fn with_app_link_hosts(mut self, hosts: &'static [&'static str]) -> Self {
         self.app_link_hosts = hosts;
+        self
+    }
+
+    /// For a build whose own page is the live site: `page` (the app's address,
+    /// `https://quewd.com/app/`) and the standalone `.html` documents next to
+    /// it load in the webview. Nothing else on that origin does: links to the
+    /// app's screens go to the SPA router, and other pages of the site to the
+    /// system browser. Allowlisting the origin instead would not work: app
+    /// links are checked first and would cancel the app's own page load.
+    pub fn with_hosted_app(mut self, page: Url) -> Self {
+        self.hosted_app = Some(page);
         self
     }
 
@@ -131,12 +144,16 @@ impl QuewdNavigationPlugin {
         let app_origin = self
             .internal_domains
             .iter()
+            .chain(&self.hosted_app)
             .any(|domain| domain.origin() == url.origin());
         Some(web_page && !app_origin)
     }
 
     #[tracing::instrument(ret, level = tracing::Level::DEBUG, skip(self))]
     fn get_destination<'a>(&self, url: &'a Url) -> NavigationOutput<'a> {
+        if self.is_hosted_document(url) {
+            return NavigationOutput::Internal;
+        }
         // checked before the allowlist: app link hosts (e.g. dev.quewd.com)
         // are not necessarily allowlisted webview domains
         if let Some(scheme) = self.as_app_link(url) {
@@ -153,6 +170,25 @@ impl QuewdNavigationPlugin {
                 NavigationOutput::Blocked
             }
             Err(external) => NavigationOutput::External(external),
+        }
+    }
+
+    /// Whether `url` is a document of the hosted app: its page, with any query
+    /// or fragment, or an `.html` file directly beside it.
+    fn is_hosted_document(&self, url: &Url) -> bool {
+        let Some(page) = &self.hosted_app else {
+            return false;
+        };
+        if url.origin() != page.origin() {
+            return false;
+        }
+        let base = page.path().trim_end_matches('/');
+        match url.path().strip_prefix(base) {
+            Some("" | "/") => true,
+            Some(rest) => rest
+                .strip_prefix('/')
+                .is_some_and(|file| file.ends_with(".html") && !file.contains(['/', '%'])),
+            None => false,
         }
     }
 

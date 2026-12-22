@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "com.quewd.desktop",
+  "build": {
+    "frontendDist": "https://quewd.com/app/",
+    "beforeBuildCommand": ""
+  },
+  "bundle": {
+    "targets": ["app"],
+    "externalBin": ["binaries/macrod"]
+  }
+}
