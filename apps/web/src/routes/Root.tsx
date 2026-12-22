@@ -2,7 +2,7 @@ import { ROUTER_BASE } from '@app/constants/routerBase';
 import { usePendingInviteRedemption } from '@app/features/gtm-invite/usePendingInviteRedemption';
 import { GlobalShareInboxConflictDialog } from '@app/features/inbox/ShareInboxConflictDialog';
 import { MeetingSessionProvider } from '@app/features/meetings/meeting-session-provider';
-import { quewdViewer } from '@app/features/quewd-data/open-file';
+import { quewdViewer } from '@app/features/quewd-data/viewer-state';
 import { useRecordSuggestionsActivity } from '@app/features/suggestions/queries/use-record-suggestions-activity';
 import { YapMenu } from '@app/features/yap/components/yap-menu';
 import {
@@ -70,6 +70,7 @@ import {
   onCleanup,
   onMount,
   Show,
+  Suspense,
 } from 'solid-js';
 import { perfMark } from '../observability/perf-marks';
 import { AppRouterView } from './app-router-view';
@@ -291,7 +292,9 @@ export function Root() {
                         <ToastRegion />
                         <YapMenu />
                         <Show when={quewdViewerUsed()}>
-                          <QuewdFileViewer />
+                          <Suspense>
+                            <QuewdFileViewer />
+                          </Suspense>
                         </Show>
                       </QuickAccessProvider>
                     </CallProvider>

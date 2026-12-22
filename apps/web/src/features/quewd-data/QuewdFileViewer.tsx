@@ -19,9 +19,11 @@ import {
 export function QuewdFileViewer() {
   // Only the file on screen gets its message and buttons; a folder can hold
   // thousands of files, and the rest only need to be counted.
-  const items = createMemo(() => {
+  // While closing, the last files stay so the dialog can animate out.
+  const items = createMemo((last: MediaItem[]) => {
     const viewer = quewdViewer();
-    return (viewer?.files ?? []).map((entry, index): MediaItem => {
+    if (!viewer) return last;
+    return viewer.files.map((entry, index): MediaItem => {
       const src = entry.problem ? '' : (entry.url ?? '');
       const item: MediaItem = {
         id: entry.file.id,
@@ -31,7 +33,7 @@ export function QuewdFileViewer() {
         title: entry.file.name,
         download: null,
       };
-      if (index !== viewer?.index) return item;
+      if (index !== viewer.index) return item;
       return {
         ...item,
         startAt: entry.startAt,
@@ -60,7 +62,7 @@ export function QuewdFileViewer() {
         ),
       };
     });
-  });
+  }, []);
   return (
     <MediaViewerDialog
       items={items}

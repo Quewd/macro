@@ -1,36 +1,25 @@
 import { getNativeMobilePlatform, isTauri } from '@core/util/platform';
 import { openExternalUrl } from '@core/util/url';
-import { createSignal } from 'solid-js';
 import { quewdFileUrl } from './api';
 import { quewdFileAlbum } from './imported-media';
 import type { QuewdFile } from './model';
+import {
+  type QuewdFileView,
+  type QuewdViewer,
+  quewdViewer,
+  setQuewdViewer,
+  type ViewedQuewdFile,
+} from './viewer-state';
 
-/** How the viewer shows a file: as a picture, in the player, or not at all. */
-export type QuewdFileView = 'image' | 'video' | 'other';
-
-/** One file in the viewer. Its address is fresh for this opening and never stored. */
-export type ViewedQuewdFile = {
-  file: QuewdFile;
-  view: QuewdFileView;
-  url?: string;
-  /** When the address was signed; it works for an hour. */
-  signedAt?: number;
-  /** No address could be had, or the browser could not draw what it got. */
-  problem?: 'address' | 'format';
-  /** Where a video continues once its address was renewed. */
-  startAt?: number;
-  /** Renewed after a failure and not played since: a second failure is final. */
-  renewed?: boolean;
-};
-
-export type QuewdViewer = { files: ViewedQuewdFile[]; index: number };
+export type { QuewdFileView, QuewdViewer, ViewedQuewdFile };
 
 /** A link this old is renewed before it fails (it works for an hour). */
 export const RENEW_AFTER_MS = 50 * 60_000;
 
-const [viewer, setViewer] = createSignal<QuewdViewer | undefined>();
+const viewer = quewdViewer;
+const setViewer = setQuewdViewer;
 
-export { viewer as quewdViewer };
+export { quewdViewer };
 
 export function quewdFileView(file: QuewdFile): QuewdFileView {
   const album = quewdFileAlbum(file);
@@ -121,6 +110,8 @@ export async function openQuewdFile(
   siblings: readonly QuewdFile[] = [file],
   options: { startAt?: number } = {}
 ) {
+  // The viewer is its own chunk; start loading it with the file's address.
+  void import('./QuewdFileViewer');
   const view = quewdFileView(file);
   // A browser allows a new tab only during the click, so before the address is known.
   const inBrowser = !isTauri() && !getNativeMobilePlatform();
@@ -211,7 +202,9 @@ export function quewdFileFailed(id: string, at = 0, network = false) {
 /** The file played: a later failure may renew its link again. */
 export function quewdFilePlayed(id: string) {
   const entry = viewer()?.files.find((other) => other.file.id === id);
-  if (entry?.renewed) update(id, { renewed: false });
+  // Played from its start time: stepping away and back starts it over.
+  if (entry?.renewed || entry?.startAt)
+    update(id, { renewed: false, startAt: undefined });
 }
 
 /**
