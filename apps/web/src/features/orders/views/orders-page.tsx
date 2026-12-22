@@ -4,6 +4,7 @@ import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-part
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
 import { For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
@@ -70,9 +71,12 @@ export function OrdersPage() {
       <SplitPanel.Body>
         <ViewShell.Root aside={false}>
           <ViewShell.Main class="relative" data-testid="orders-page">
-            <ViewShell.TopBar touch>
-              {/* The phone website's menu, where every other page has it. */}
-              <MobileWebMenuButton />
+            {/* The phone website leads with its menu, where every other page
+                has it; elsewhere the bar keeps its own navigation. */}
+            <ViewShell.TopBar
+              touch
+              navigation={isMobileWeb() ? <MobileWebMenuButton /> : undefined}
+            >
               <ViewShell.TopBarTitle>
                 <h1 class="truncate text-sm font-semibold tracking-[-0.02em] text-ink touch:px-3 touch:text-base">
                   {t('orders.title')}

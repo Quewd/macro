@@ -1100,8 +1100,12 @@ html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar
   min-height: var(--mobile-header-button-size);
   min-width: var(--mobile-header-button-size);
   border-radius: 9999px;
-  background-color: color-mix(in oklch, var(--color-page) 91%, var(--color-ink));
   --glass-rim-background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+}
+/* A chosen tab pill (Mail's Focus, a Companies tab, All/Unread) keeps its own
+   filled look; only resting buttons take the header fill. */
+html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button]):not([data-checked], [aria-pressed="true"], [aria-selected="true"], [data-selected]) {
+  background-color: color-mix(in oklch, var(--color-page) 91%, var(--color-ink));
 }
 html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button]):where([data-header-icon], .aspect-square, .size-10, .w-10) {
   width: var(--mobile-header-button-size);
