@@ -50,7 +50,7 @@ export function useQuewdClient() {
  * Active, whichever slice was showing.
  */
 export function useChooseQuewScope() {
-  const { state, setState, setFacets } = useTasksView();
+  const { state, setState, setFacets, setPrimarySort } = useTasksView();
   return (scope: QuewScope) =>
     batch(() => {
       // Late and Incomplete are Active's own slices; another due filter
@@ -63,10 +63,10 @@ export function useChooseQuewScope() {
       // due windows belong to Active.
       if (scope === 'past') {
         setState('groupBy', 'status');
-        setState('sort', [{ id: 'updated_at' }]);
+        setPrimarySort('updated_at');
       } else {
         setState('groupBy', TASK_DEFAULT_GROUP_BY[state.tab]);
-        setState('sort', [{ id: 'due_date_earliest' }]);
+        setPrimarySort('due_date_earliest');
       }
     });
 }
