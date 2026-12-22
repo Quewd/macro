@@ -120,3 +120,102 @@ async fn live_feeds_read() {
     }
     assert!(read > 0, "no feed could be read");
 }
+
+/// Turns saved raw feeds into the feed API's own JSON with the real parsers,
+/// labels and quip text, for the Quips lab page: set `QUIPS_LAB_RAW` to a
+/// folder holding `manifest.tsv` (slug, name, platform, topic, home url) and
+/// `<slug>.xml`, then run with `--ignored lab_`.
+#[test]
+#[ignore = "writes the lab's sample feed"]
+fn lab_feed_from_saved_feeds() {
+    use crate::domain::{
+        models::{
+            Origin, Quip, QuipAuthor, QuipPage, SourceLabel, SourceTopic, platform_name,
+            source_label_text,
+        },
+        sources::{body_for, quip_id_at},
+    };
+    let Ok(dir) = std::env::var("QUIPS_LAB_RAW") else {
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    let manifest = std::fs::read_to_string(dir.join("manifest.tsv")).expect("manifest");
+    let now = chrono::Utc::now();
+    let mut quips = Vec::new();
+    for line in manifest.lines().filter(|l| !l.trim().is_empty()) {
+        let cols: Vec<&str> = line.split('\t').collect();
+        let [slug, name, platform, topic, home] = cols[..] else {
+            panic!("bad manifest line {line}");
+        };
+        let Ok(raw) = std::fs::read(dir.join(format!("{slug}.xml"))) else {
+            continue;
+        };
+        let posts = match parse_feed(&raw) {
+            Ok(posts) => posts,
+            Err(error) => {
+                println!("{slug}: {error}");
+                continue;
+            }
+        };
+        let author = QuipAuthor {
+            profile_id: uuid::Uuid::now_v7(),
+            handle: format!("feed_{slug}"),
+            name: format!(
+                "{name} · {} feed",
+                if platform == "rss" { "Web" } else { platform_name(platform) }
+            ),
+            avatar_url: None,
+            avatar_file_id: None,
+            official: false,
+            source: Some(SourceLabel {
+                platform: platform.into(),
+                platform_name: platform_name(platform).into(),
+                person_name: name.into(),
+                label: source_label_text(platform, name),
+                home_url: home.into(),
+                topic: SourceTopic::parse(topic).expect("topic"),
+            }),
+        };
+        let mut sorted = posts;
+        sorted.sort_by(|a, b| b.published_at.cmp(&a.published_at));
+        for post in sorted.into_iter().take(2) {
+            let id = quip_id_at(post.published_at, now);
+            quips.push(Quip {
+                id,
+                parent_id: None,
+                body: body_for(&post),
+                created_at: post.published_at.min(now),
+                author: author.clone(),
+                like_count: 0,
+                reply_count: 0,
+                liked_by_me: false,
+                is_mine: false,
+                repost_count: 0,
+                reposted_by_me: false,
+                media: Vec::new(),
+                quote: None,
+                reposted_by: None,
+                pinned: false,
+                origin: Some(Origin {
+                    url: post.url.clone(),
+                    title: post.title.clone(),
+                    preview_image_url: post.preview_image_url.clone(),
+                    published_at: post.published_at,
+                    likes: post.likes,
+                    replies: post.replies,
+                    views: post.views,
+                }),
+                cursor: id,
+            });
+        }
+    }
+    quips.sort_by(|a, b| b.id.cmp(&a.id));
+    let page = QuipPage {
+        quips,
+        next_cursor: None,
+        next_source_cursor: None,
+    };
+    let out = dir.join("../feed.json");
+    std::fs::write(&out, serde_json::to_string_pretty(&page).expect("json")).expect("write");
+    println!("wrote {} quips to {}", page.quips.len(), out.display());
+}

@@ -171,12 +171,10 @@ pub const NEW_PER_READ: usize = 5;
 pub const MAX_AGE_DAYS: i64 = 14;
 const LEASE: Duration = Duration::from_secs(10 * 60);
 
-/// How long until a source is read again after a good read.
-pub fn interval(platform: &str) -> Duration {
-    match platform {
-        "bluesky" => Duration::from_secs(15 * 60),
-        _ => Duration::from_secs(30 * 60),
-    }
+/// How long until a source is read again after a good read: once an hour,
+/// light on the sites we read from.
+pub fn interval(_platform: &str) -> Duration {
+    Duration::from_secs(60 * 60)
 }
 
 /// How long until a failed source is tried again: 15 minutes, doubling with
