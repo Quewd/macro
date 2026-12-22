@@ -186,7 +186,13 @@ function Title() {
   const composer = useTaskComposer();
   const pickers = useContext(TaskComposerPickersContext);
   return (
-    <EntityComposer.Title {...{ [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' }}>
+    // A task's brief comes first and takes the focus (legacy create); a
+    // template still starts at its title.
+    <EntityComposer.Title
+      {...(composer.isTemplateMode()
+        ? { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' }
+        : {})}
+    >
       <Show
         when={
           !composer.isTemplateMode() && composer.tagLayoutMode() === 'title'
@@ -228,7 +234,8 @@ function Title() {
             }
             portalScope={composer.portalScope()}
             ref={composer.setTitleEditorRoot}
-            autofocus={mode === 'task' && composer.autofocusTitle}
+            autofocus={false}
+            placeholder={mode === 'task' ? 'Title' : undefined}
             releaseEscape={composer.isPopover() || mode === 'template'}
           />
         )}
@@ -245,14 +252,25 @@ function Body() {
   const initialValue = composer.content();
   const editorConfig = composer.createEditorConfig();
   return (
-    <EntityComposer.Body class="mb-0">
+    <EntityComposer.Body
+      class="mb-0"
+      {...(composer.isTemplateMode()
+        ? {}
+        : { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' })}
+    >
       <Scroll>
         <MarkdownShell
           config={editorConfig}
           onConnect={composer.onBodyReady}
+          autofocus={!composer.isTemplateMode() && composer.autofocusTitle}
           initialState={initialState}
           initialValue={initialState ? undefined : initialValue || undefined}
-          placeholder={composer.props.placeholder ?? 'Add description...'}
+          placeholder={
+            composer.props.placeholder ??
+            (composer.isTemplateMode()
+              ? 'Add description...'
+              : 'What do you need?')
+          }
           portalScope={composer.portalScope()}
         />
       </Scroll>
@@ -294,6 +312,16 @@ function Attach() {
   );
 }
 
+/** Legacy create's two pills, in order: who does it, and the delivery time. */
+const LEGACY_PILLS = [
+  SYSTEM_PROPERTY_IDS.ASSIGNEES,
+  SYSTEM_PROPERTY_IDS.DUE_DATE,
+] as const;
+const LEGACY_PILL_LABELS: Record<string, string> = {
+  [SYSTEM_PROPERTY_IDS.ASSIGNEES]: 'Assign',
+  [SYSTEM_PROPERTY_IDS.DUE_DATE]: 'Delivery time',
+};
+
 /** The property pills, tags, and Add property; `class` places the row. */
 function Properties(props: { class?: string }) {
   const composer = useTaskComposer();
@@ -314,8 +342,15 @@ function Properties(props: { class?: string }) {
     if (!startDateEnabled() || !start) return shown;
     return withStartDateBeforeDue(shown, start);
   };
+  // Legacy create asks only who does it and when it is due; status, project,
+  // tags and the rest are set on the task page (no "Add property").
+  const legacy = () => !composer.isTemplateMode();
   const shownPills = () => {
     const values = pills();
+    if (legacy())
+      return LEGACY_PILLS.flatMap((id) =>
+        values.filter((property) => property.propertyDefinitionId === id)
+      );
     if (
       !composer.isTemplateMode() ||
       !draftDate(SYSTEM_PROPERTY_IDS.START_DATE)
@@ -353,7 +388,7 @@ function Properties(props: { class?: string }) {
     return field ? editors[field] : pickers.propertyEditor;
   };
   const datePrefix = (property: PropertyType) => {
-    if (!startDateEnabled()) return undefined;
+    if (legacy() || !startDateEnabled()) return undefined;
     const field = dateFieldOf(property.propertyDefinitionId);
     if (!field) return undefined;
     return field === 'start' ? t('taskDates.start') : t('taskDates.due');
@@ -403,7 +438,13 @@ function Properties(props: { class?: string }) {
                   fallback={
                     <InlinePropertyValue
                       property={property()}
-                      emptyLabel={property().displayName}
+                      emptyLabel={
+                        (legacy() &&
+                          LEGACY_PILL_LABELS[
+                            property().propertyDefinitionId
+                          ]) ||
+                        property().displayName
+                      }
                       showLabel={datePrefix(property()) ? false : undefined}
                       editor={editorFor(property())}
                       prefix={datePrefix(property())}
@@ -434,26 +475,28 @@ function Properties(props: { class?: string }) {
               );
             }}
           </Key>
-          <CustomerContactPill
-            values={composer.propertyValues}
-            onChange={composer.setPropertyValues}
-            editor={pickers.propertyEditor}
-          />
-          <Show when={composer.tagLayoutMode() === 'bottom'}>
-            <Dynamic
-              component={pickers.tagsPill}
-              docTags={composer.composerTags}
-              variant="secondary"
-              size="xs"
-              showPlaceholder
+          <Show when={!legacy()}>
+            <CustomerContactPill
+              values={composer.propertyValues}
+              onChange={composer.setPropertyValues}
+              editor={pickers.propertyEditor}
+            />
+            <Show when={composer.tagLayoutMode() === 'bottom'}>
+              <Dynamic
+                component={pickers.tagsPill}
+                docTags={composer.composerTags}
+                variant="secondary"
+                size="xs"
+                showPlaceholder
+              />
+            </Show>
+            <TaskComposerPropertyEditor
+              definitions={composer.availableProperties()}
+              properties={composer.draftProperties()}
+              onAdd={composer.addProperty}
+              onSave={composer.setPropertyValue}
             />
           </Show>
-          <TaskComposerPropertyEditor
-            definitions={composer.availableProperties()}
-            properties={composer.draftProperties()}
-            onAdd={composer.addProperty}
-            onSave={composer.setPropertyValue}
-          />
         </EntityComposer.Properties>
         <Modals />
       </PropertiesProvider>

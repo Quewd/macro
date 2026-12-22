@@ -67,6 +67,7 @@ import {
   taskTemplateSharing,
   areTemplateFieldsDirty as templateFieldsDiffer,
 } from '../core/template-state';
+import { titleFromBrief } from '../core/title-from-brief';
 import type { ComposeTaskProps, ComposeTaskSuccess } from '../core/types';
 import { CUSTOMER_CONTACT_PROPERTY_IDS } from '../customer-contact';
 import {
@@ -876,12 +877,21 @@ export function createTaskComposer(
     });
   };
 
+  // Legacy create: the title is made from the brief until the person writes
+  // their own (a title that no longer matches the brief stays).
+  const setBriefFromEditor = (markdown: string) => {
+    const followsBrief =
+      !templateWorkflow.isTemplateMode() &&
+      (!title().trim() || title() === titleFromBrief(content()));
+    setContent(markdown);
+    if (followsBrief) setTitle(titleFromBrief(markdown));
+  };
   const [bodyReady, setBodyReady] = createSignal(false);
   const createEditorConfig = () => {
     const config = createTaskBodyEditor({
       resolveAppLink: host.resolveAppLink,
       tags: composerTags,
-      onChange: setContent,
+      onChange: setBriefFromEditor,
       editor: bodyEditor,
       container: containerRef,
     });
