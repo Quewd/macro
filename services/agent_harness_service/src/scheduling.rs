@@ -809,6 +809,9 @@ where
         &[
             scheduled_action::domain::suggestions::ROUTINE_SUGGESTIONS_FLAG,
             suggestions::domain::service::SUGGESTIONS_FLAG,
+            // Event routines are on locally (below), so suggestions may
+            // propose them too.
+            scheduled_action::domain::event_rollout::EVENT_ROUTINES_FLAG,
         ],
         routine_flags.clone(),
     );

@@ -136,14 +136,19 @@ const OFF_IN_APP: Record<string, OffReason> = {
   },
 
   // Look choices (Eric: change only what he names).
-  enableRoutineSuggestions: {
+  enableCodexAgents: {
     reason:
-      'Server has it on, but on puts suggestion cards in every view\u2019s sidebar (Assets, Chat, Tasks, Calendar); needs Eric\u2019s yes.',
+      "The Codex sign-in is sealed with a KMS key that lives only in the LocalStack emulator's memory on live; a restart loses every linked account. On once a lasting key exists.",
+    owner: 'lead',
+  },
+  enableRoutineSuggestionSidebarCards: {
+    reason:
+      "Adds a suggestions card to every view's sidebar, changing the look of every page; suggestions show on the Routines page and For you instead.",
     owner: 'Eric',
   },
   enableWhatsappLinked: {
     reason:
-      'Finished and its service runs, but on adds an External link to the sidebar; needs Eric\u2019s yes (no unasked shell links).',
+      "Its service seals each linked WhatsApp session with a KMS key that lives only in the LocalStack emulator's memory on live; a restart loses every linked session. On once a lasting key exists.",
     owner: 'Eric',
   },
   enableCarouselCreateMenu: {
