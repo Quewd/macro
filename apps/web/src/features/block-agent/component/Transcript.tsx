@@ -186,7 +186,7 @@ export function Transcript(props: {
       class={cn(
         'relative flex-1 min-h-0',
         props.topClearance !== undefined &&
-          '[mask-image:linear-gradient(to_bottom,transparent,black_5rem)]'
+          '[mask-image:linear-gradient(to_bottom,transparent,black_5rem)] touch:[mask-image:none]'
       )}
       data-fades-at-top={props.topClearance !== undefined ? '' : undefined}
       ref={setTranscriptEl}

@@ -20,6 +20,7 @@ import {
   For,
   on,
   onCleanup,
+  Show,
 } from 'solid-js';
 import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { FLOAT_REGIONS, FloatRegions } from './float-region-state';
@@ -172,6 +173,17 @@ export function FloatRegionHost(props: {
           hiddenByMenu() && 'invisible'
         )}
       >
+        {/* Messages end at the message box: none show through the strip below
+            it (Eric's iPhone, 2026-12-21). */}
+        <Show when={isMobileWeb() && (size.height ?? 0) > 0}>
+          <Layer depth={0}>
+            <div
+              aria-hidden="true"
+              data-composer-foot=""
+              class="absolute inset-x-0 bottom-0 -z-1 h-[calc(max(var(--mobile-chrome-gutter),var(--safe-bottom,0px)-14px)+1.5rem)] bg-linear-to-t from-surface from-60% to-transparent"
+            />
+          </Layer>
+        </Show>
         <For each={FLOAT_REGIONS}>
           {(region) => (
             <div

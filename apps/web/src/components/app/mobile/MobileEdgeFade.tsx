@@ -38,9 +38,9 @@ const TOP_FADE_BACKGROUND = mobileEdgeFade('top');
 const TOP_SHADE =
   'linear-gradient(to bottom, color-mix(in oklch, var(--color-surface) 45%, transparent), color-mix(in oklch, var(--color-surface) 38%, transparent) 55%, transparent)';
 const TOP_BLURS = [
-  { blur: 1, solid: 78, end: 100 },
-  { blur: 3, solid: 52, end: 84 },
-  { blur: 5, solid: 22, end: 60 },
+  { blur: 1.5, solid: 76, end: 97 },
+  { blur: 3, solid: 62, end: 82 },
+  { blur: 5, solid: 30, end: 62 },
 ];
 
 type SafeColumn = { left: number; width: number };

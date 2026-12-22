@@ -225,7 +225,7 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
               </div>
             </Show>
           </header>
-          <div class="flex-1 pb-64">
+          <div class="flex-1 pb-4">
             <Switch>
               <Match when={history.isPending}>
                 <div class="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-5">
