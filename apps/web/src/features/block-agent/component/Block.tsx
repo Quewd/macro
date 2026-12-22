@@ -301,7 +301,10 @@ function AgentBlockContent(props: {
   const splitPanel = useSplitPanel();
   const heroClearance = () =>
     isTouchDevice()
-      ? (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER
+      ? Math.max(
+          (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER,
+          Q_HERO_CLEARANCE
+        )
       : Q_HERO_CLEARANCE;
 
   // Nothing loaded and no way forward: the load failed outright, or the

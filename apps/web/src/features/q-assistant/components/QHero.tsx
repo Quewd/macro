@@ -36,7 +36,9 @@ export const Q_HERO_CLEARANCE = 112;
 
 /**
  * On a phone iQ sits on the title bar's row, as large as ChatGPT draws its
- * mascot, and its name reaches this far below the bar.
+ * mascot, and its name reaches this far below the bar. With no top safe area
+ * (a browser tab) iQ stops 4px under the screen's edge instead of rising past
+ * it, and reaches Q_HERO_CLEARANCE down, as on the desktop.
  */
 export const Q_HERO_BELOW_HEADER = 36;
 
@@ -118,7 +120,7 @@ function Hero(props: { mark?: JSX.Element; span?: Span }) {
           width: `${props.span.width}px`,
         }
       }
-      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)-1rem)]"
+      class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[max(0.25rem,calc(var(--safe-top,0px)-1rem))]"
     >
       <Show when={mark() === undefined} fallback={mark()}>
         <div
