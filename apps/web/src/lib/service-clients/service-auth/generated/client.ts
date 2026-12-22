@@ -16,6 +16,8 @@ import type {
   AgentSetupResponse,
   AgentVoice,
   AiBillingErrorBody,
+  AiConsent,
+  AiConsentAgreement,
   AppleLoginRequest,
   BrowserCountry,
   ChangePlanRequest,
@@ -8613,6 +8615,135 @@ export const agentSetup = async (
     status: res.status,
     headers: res.headers,
   } as agentSetupResponse;
+};
+
+/**
+ * @summary Whether the caller agreed to share what they submit with AI providers.
+ */
+export type getAiConsentResponse200 = {
+  data: AiConsent;
+  status: 200;
+};
+
+export type getAiConsentResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type getAiConsentResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type getAiConsentResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type getAiConsentResponseSuccess = getAiConsentResponse200 & {
+  headers: Headers;
+};
+export type getAiConsentResponseError = (
+  | getAiConsentResponse401
+  | getAiConsentResponse404
+  | getAiConsentResponse500
+) & {
+  headers: Headers;
+};
+
+export type getAiConsentResponse =
+  | getAiConsentResponseSuccess
+  | getAiConsentResponseError;
+
+export const getGetAiConsentUrl = () => {
+  return `/user/ai-consent`;
+};
+
+export const getAiConsent = async (
+  options?: RequestInit
+): Promise<getAiConsentResponse> => {
+  const res = await fetch(getGetAiConsentUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAiConsentResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getAiConsentResponse;
+};
+
+/**
+ * @summary Record that the caller agreed to the AI providers notice of a version.
+ */
+export type putAiConsentResponse200 = {
+  data: AiConsent;
+  status: 200;
+};
+
+export type putAiConsentResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type putAiConsentResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type putAiConsentResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type putAiConsentResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type putAiConsentResponseSuccess = putAiConsentResponse200 & {
+  headers: Headers;
+};
+export type putAiConsentResponseError = (
+  | putAiConsentResponse400
+  | putAiConsentResponse401
+  | putAiConsentResponse404
+  | putAiConsentResponse500
+) & {
+  headers: Headers;
+};
+
+export type putAiConsentResponse =
+  | putAiConsentResponseSuccess
+  | putAiConsentResponseError;
+
+export const getPutAiConsentUrl = () => {
+  return `/user/ai-consent`;
+};
+
+export const putAiConsent = async (
+  aiConsentAgreement: AiConsentAgreement,
+  options?: RequestInit
+): Promise<putAiConsentResponse> => {
+  const res = await fetch(getPutAiConsentUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(aiConsentAgreement),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putAiConsentResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putAiConsentResponse;
 };
 
 /**
