@@ -28,6 +28,8 @@
       "!tauri/desktop-cef/vendor",
       "**/generated/tools",
       "!wireframe",
+      // The opening, generated from its source outside this repo; served as is.
+      "!public/opening",
       "!dist",
       "!build",
       "!**/node_modules"
