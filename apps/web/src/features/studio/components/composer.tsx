@@ -21,6 +21,8 @@ export function Composer(props: {
   onRemoveReference: (generation: StudioGeneration) => void;
   generating: boolean;
   error: string | undefined;
+  /** Offered beside the error when it can be retried without a new charge. */
+  onRetry?: () => void;
   onGenerate: () => void;
 }) {
   const ready = () => isToolReady(props.tool);
@@ -140,13 +142,27 @@ export function Composer(props: {
       </div>
       <Show when={props.error}>
         {(error) => (
-          <p
-            class="text-failure text-sm"
-            role="alert"
-            data-testid="studio-error"
-          >
-            {error()}
-          </p>
+          <div class="flex items-center gap-2">
+            <p
+              class="text-failure text-sm"
+              role="alert"
+              data-testid="studio-error"
+            >
+              {error()}
+            </p>
+            <Show when={props.onRetry}>
+              {(onRetry) => (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => onRetry()()}
+                  data-testid="studio-retry-record"
+                >
+                  {t('studio.tryAgain')}
+                </Button>
+              )}
+            </Show>
+          </div>
         )}
       </Show>
     </form>

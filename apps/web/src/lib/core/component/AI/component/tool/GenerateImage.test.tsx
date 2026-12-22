@@ -6,9 +6,9 @@ import { createSignal } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const studio = vi.hoisted(() => ({ saveToAssets: vi.fn() }));
+const studio = vi.hoisted(() => ({ saveToAssets: vi.fn(), record: vi.fn() }));
 vi.mock('@app/features/studio/queries/client', () => ({
-  studioClient: { saveToAssets: studio.saveToAssets },
+  studioClient: { saveToAssets: studio.saveToAssets, record: studio.record },
 }));
 vi.mock('@ui', () => ({
   Layer: (props: ParentProps) => props.children,
@@ -27,6 +27,7 @@ type Data = {
   height?: number;
   studioGenerationId?: string;
   savedToAssets?: boolean;
+  historyRetry?: Record<string, unknown>;
 };
 
 const IMAGE = {
@@ -111,4 +112,27 @@ it('shows a failed Assets copy and saves it again on request', async () => {
     expect(screen.queryByText(/Not saved to Assets/)).toBeNull()
   );
   expect(studio.saveToAssets).toHaveBeenCalledTimes(2);
+});
+
+it('an image not written to Studio History says so and records it on Try again', async () => {
+  const pending = {
+    generationId: 'gen-2',
+    staticFileId: 'sf-2',
+    url: IMAGE.url,
+    prompt: 'a fox',
+    documentId: 'doc-2',
+  };
+  studio.record.mockResolvedValueOnce(
+    ok({ id: 'gen-2', tool: 'image', documentId: 'doc-2' })
+  );
+  renderCard({ ...IMAGE, savedToAssets: true, historyRetry: pending });
+  expect(screen.getByRole('img')).toBeTruthy();
+  expect(screen.getByText('Not saved to Studio History.')).toBeTruthy();
+
+  fireEvent.click(screen.getByText('Try again'));
+  await vi.waitFor(() =>
+    expect(screen.queryByText(/Not saved to Studio History/)).toBeNull()
+  );
+  expect(studio.record).toHaveBeenCalledExactlyOnceWith(pending);
+  expect(studio.saveToAssets).not.toHaveBeenCalled();
 });

@@ -8,6 +8,7 @@ import {
 } from '../images/namespace';
 import { Project } from '../projects/project';
 import { StudioGeneration } from './generation';
+import { notRecorded, recordHistory } from './record';
 
 /** A picture to make with Studio's image tool. */
 export interface StudioImageOptions {
@@ -59,17 +60,19 @@ export class StudioNamespace {
    * @write
    */
   async generateImage(options: StudioImageOptions): Promise<StudioGeneration> {
-    const body = unwrap(
-      await this.client.cognition.studioGenerateImage({
-        body: {
-          prompt: options.prompt,
-          aspectRatio: options.aspectRatio ?? null,
-          referenceImages: (options.referenceImages ?? []).map(
-            toImageReference,
-          ),
-        },
-      }),
-    );
+    const made = await this.client.cognition.studioGenerateImage({
+      body: {
+        prompt: options.prompt,
+        aspectRatio: options.aspectRatio ?? null,
+        referenceImages: (options.referenceImages ?? []).map(toImageReference),
+      },
+    });
+    // Made and charged, but History was not written: record it once rather
+    // than lose the image (no new charge).
+    const pending = notRecorded(made.error);
+    const body = pending
+      ? await recordHistory(this.client, pending)
+      : unwrap(made);
     return StudioGeneration.fromBody(this.client, body);
   }
 

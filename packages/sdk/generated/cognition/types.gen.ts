@@ -1169,6 +1169,7 @@ export type GenerateImageResponse = {
      * Intrinsic pixel height.
      */
     height: number;
+    historyRetry?: null | PendingHistoryRecord;
     /**
      * IANA media type of the image, e.g. `image/png`.
      */
@@ -2255,6 +2256,46 @@ export type PatchChatRequest = {
 };
 
 /**
+ * A made (and paid for) image whose Studio History row could not be
+ * written. Sent back as is, it records the row and links the Assets copy
+ * already made, so a retry never uploads a second copy.
+ */
+export type PendingHistoryRecord = {
+    /**
+     * The `width:height` shape asked for, when one was.
+     */
+    aspectRatio?: string | null;
+    /**
+     * The copy already filed in the person's Studio folder in Assets.
+     */
+    documentId?: string | null;
+    /**
+     * The History row's id, kept so a retry writes the same row once.
+     */
+    generationId: string;
+    /**
+     * Intrinsic pixel height.
+     */
+    height?: number | null;
+    /**
+     * What the image was made from.
+     */
+    prompt: string;
+    /**
+     * The stored image.
+     */
+    staticFileId: string;
+    /**
+     * The stored image's permanent URL, as it was answered.
+     */
+    url: string;
+    /**
+     * Intrinsic pixel width.
+     */
+    width?: number | null;
+};
+
+/**
  * Rates applied to an invocation and its resolved dollar cost.
  */
 export type Price = {
@@ -2717,6 +2758,7 @@ export type StudioErrorBody = {
      * What went wrong, for the person.
      */
     error: string;
+    record?: null | PendingHistoryRecord;
 };
 
 /**
@@ -5343,6 +5385,26 @@ export type StudioGenerateImageResponses = {
 };
 
 export type StudioGenerateImageResponse = StudioGenerateImageResponses[keyof StudioGenerateImageResponses];
+
+export type StudioRecordData = {
+    body: PendingHistoryRecord;
+    path?: never;
+    query?: never;
+    url: '/studio/generations/record';
+};
+
+export type StudioRecordErrors = {
+    400: StudioErrorBody;
+    503: StudioErrorBody;
+};
+
+export type StudioRecordError = StudioRecordErrors[keyof StudioRecordErrors];
+
+export type StudioRecordResponses = {
+    200: StudioGeneration;
+};
+
+export type StudioRecordResponse = StudioRecordResponses[keyof StudioRecordResponses];
 
 export type StudioDeleteGenerationData = {
     body?: never;

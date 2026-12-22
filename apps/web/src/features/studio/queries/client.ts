@@ -6,12 +6,16 @@
 import { SERVER_HOSTS } from '@core/constant/servers';
 import { fetchWithToken } from '@core/util/fetchWithToken';
 import type { ObjectLike, ResultError } from '@core/util/result';
+import { err } from 'neverthrow';
+import { z } from 'zod';
 import {
   type GenerateFailure,
   generateFailureFor,
   HISTORY_PAGE_SCHEMA,
   HISTORY_PAGE_SIZE,
   type HistoryCursor,
+  PENDING_RECORD_SCHEMA,
+  type PendingRecord,
   STUDIO_GENERATION_SCHEMA,
   serverAspect,
 } from '../core/history';
@@ -22,12 +26,36 @@ const host = () => SERVER_HOSTS['cognition-service'];
 /** The code a failed generation carries, one per {@link GenerateFailure}. */
 export type GenerateErrorCode = `STUDIO_${GenerateFailure}`;
 
-const generateError = async (
-  response: Response
-): Promise<ResultError<GenerateErrorCode>> => ({
-  code: `STUDIO_${generateFailureFor(response.status)}`,
-  message: `Studio generation failed with ${response.status}`,
+/**
+ * A failed generation; `record` is set when the image was made but its
+ * History row was not written, so sending it to `record` keeps the image.
+ */
+export type GenerateError = ResultError<GenerateErrorCode> & {
+  record?: PendingRecord;
+};
+
+const NOT_RECORDED_SCHEMA = z.object({
+  code: z.literal('history_unavailable'),
+  record: PENDING_RECORD_SCHEMA,
 });
+
+const generateError = async (response: Response): Promise<GenerateError> => {
+  if (response.status === 503) {
+    const body = await response.json().catch(() => undefined);
+    const notRecorded = NOT_RECORDED_SCHEMA.safeParse(body);
+    if (notRecorded.success) {
+      return {
+        code: 'STUDIO_notRecorded',
+        message: 'The image was made but not saved to Studio History',
+        record: notRecorded.data.record,
+      };
+    }
+  }
+  return {
+    code: `STUDIO_${generateFailureFor(response.status)}`,
+    message: `Studio generation failed with ${response.status}`,
+  };
+};
 
 export type ImageRequest = {
   prompt: string;
@@ -54,6 +82,7 @@ export const studioClient = {
   },
 
   async generateImage(request: ImageRequest) {
+    let notRecorded: PendingRecord | undefined;
     const result = await fetchWithToken<ObjectLike, GenerateErrorCode>(
       `${host()}/studio/generations/image`,
       {
@@ -69,7 +98,34 @@ export const studioClient = {
         }),
         // A generation is paid for: never sent twice by a retry.
         retry: { maxTries: 1 },
-        errorResponseHandler: generateError,
+        errorResponseHandler: async (response) => {
+          const error = await generateError(response);
+          notRecorded = error.record;
+          return error;
+        },
+      }
+    );
+    if (result.isErr() && notRecorded) {
+      // Made and paid for: write its History row now rather than lose it.
+      const pending = notRecorded;
+      const recorded = await studioClient.record(pending);
+      if (recorded.isOk()) return recorded;
+      return err(result.error.map((error) => ({ ...error, record: pending })));
+    }
+    return result.map((body) => STUDIO_GENERATION_SCHEMA.parse(body));
+  },
+
+  /**
+   * Write the History row of an image that was made but not recorded. Safe to
+   * repeat: a row already written is answered as it is.
+   */
+  async record(pending: PendingRecord) {
+    const result = await fetchWithToken<ObjectLike>(
+      `${host()}/studio/generations/record`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pending),
       }
     );
     return result.map((body) => STUDIO_GENERATION_SCHEMA.parse(body));

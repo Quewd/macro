@@ -5,7 +5,7 @@ import { SplitPanel } from '@components/app/split-panel';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadImage } from '@core/util/imageActions';
-import { thrownResultErrorHasCode } from '@core/util/result';
+import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
 import { Button } from '@ui/components/Button';
 import { ConfirmDialog } from '@ui/components/ConfirmDialog';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
@@ -17,6 +17,7 @@ import { ToolMediaIcon, toolLabel } from '../components/tool-card';
 import {
   type GenerateFailure,
   MAX_REFERENCES,
+  type PendingRecord,
   type StudioGeneration,
 } from '../core/history';
 import {
@@ -29,6 +30,7 @@ import { createSaveToAssets } from '../primitives/save-to-assets';
 import {
   useGenerateImage,
   useHistory,
+  useRecordImage,
   useRemoveGeneration,
 } from '../queries/history';
 import { studioContent, studioToolContent } from '../studio-navigation';
@@ -38,6 +40,7 @@ const FAILURES: readonly GenerateFailure[] = [
   'refused',
   'unavailable',
   'badRequest',
+  'notRecorded',
 ];
 
 function failureMessage(error: unknown): string {
@@ -45,6 +48,14 @@ function failureMessage(error: unknown): string {
     thrownResultErrorHasCode(error, `STUDIO_${kind}`)
   );
   return t(`studio.error_${failure ?? 'generic'}`);
+}
+
+/** The image a failed generation made but did not record, if any. */
+function unrecorded(error: unknown): PendingRecord | undefined {
+  if (!(error instanceof ThrownResultError)) return;
+  for (const failure of error.errors as { record?: PendingRecord }[]) {
+    if (failure.record) return failure.record;
+  }
 }
 
 async function download(generation: StudioGeneration) {
@@ -61,6 +72,7 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
   const layout = useSplitLayout();
   const history = useHistory(() => props.tool);
   const generate = useGenerateImage();
+  const record = useRecordImage();
   const remove = useRemoveGeneration();
   const assets = createSaveToAssets();
 
@@ -108,6 +120,20 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
           fireAndForget(assets.save(generation), 'studio'),
       }
     );
+  };
+
+  // A paid image whose History row failed: keep it without charging again.
+  const pendingRecord = () =>
+    generate.isError ? unrecorded(generate.error) : undefined;
+  const retryRecord = () => {
+    const pending = pendingRecord();
+    if (!pending || record.isPending) return;
+    record.mutate(pending, {
+      onSuccess: (generation) => {
+        generate.reset();
+        fireAndForget(assets.save(generation), 'studio');
+      },
+    });
   };
 
   const recreate = (generation: StudioGeneration) => {
@@ -215,10 +241,11 @@ export function StudioToolPage(props: { tool: StudioToolId }) {
                     current.filter((item) => item.id !== row.id)
                   )
                 }
-                generating={generate.isPending}
+                generating={generate.isPending || record.isPending}
                 error={
                   generate.isError ? failureMessage(generate.error) : undefined
                 }
+                onRetry={pendingRecord() ? retryRecord : undefined}
                 onGenerate={runGenerate}
               />
             </div>

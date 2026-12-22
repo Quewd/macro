@@ -3561,6 +3561,55 @@
         }
       }
     },
+    "/studio/generations/record": {
+      "post": {
+        "tags": ["studio"],
+        "summary": "Keep a made image whose History row could not be written, as the image\ncall answered it (`historyRetry`): writes the caller's row once and\nlinks the Assets copy already made when the caller owns it.",
+        "operationId": "studio_record",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingHistoryRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioGeneration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/studio/generations/{id}": {
       "delete": {
         "tags": ["studio"],
@@ -6752,6 +6801,17 @@
             "description": "Intrinsic pixel height.",
             "minimum": 0
           },
+          "historyRetry": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PendingHistoryRecord",
+                "description": "Present when the image could not be written to Studio History: send\nit to `POST /studio/generations/record` to keep it there."
+              }
+            ]
+          },
           "mimeType": {
             "type": "string",
             "description": "IANA media type of the image, e.g. `image/png`."
@@ -8390,6 +8450,51 @@
           }
         }
       },
+      "PendingHistoryRecord": {
+        "type": "object",
+        "description": "A made (and paid for) image whose Studio History row could not be\nwritten. Sent back as is, it records the row and links the Assets copy\nalready made, so a retry never uploads a second copy.",
+        "required": ["generationId", "staticFileId", "url", "prompt"],
+        "properties": {
+          "aspectRatio": {
+            "type": ["string", "null"],
+            "description": "The `width:height` shape asked for, when one was."
+          },
+          "documentId": {
+            "type": ["string", "null"],
+            "description": "The copy already filed in the person's Studio folder in Assets."
+          },
+          "generationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The History row's id, kept so a retry writes the same row once."
+          },
+          "height": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Intrinsic pixel height.",
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string",
+            "description": "What the image was made from."
+          },
+          "staticFileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The stored image."
+          },
+          "url": {
+            "type": "string",
+            "description": "The stored image's permanent URL, as it was answered."
+          },
+          "width": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Intrinsic pixel width.",
+            "minimum": 0
+          }
+        }
+      },
       "Price": {
         "type": "object",
         "description": "Rates applied to an invocation and its resolved dollar cost.",
@@ -9063,6 +9168,17 @@
           "error": {
             "type": "string",
             "description": "What went wrong, for the person."
+          },
+          "record": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PendingHistoryRecord",
+                "description": "With `history_unavailable`: the made image, to send to\n`POST /studio/generations/record` so it is kept."
+              }
+            ]
           }
         }
       },

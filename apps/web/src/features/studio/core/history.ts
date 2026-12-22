@@ -30,6 +30,23 @@ export const HISTORY_PAGE_SCHEMA = z.object({
 
 export type HistoryPage = z.infer<typeof HISTORY_PAGE_SCHEMA>;
 
+/**
+ * An image that was made and paid for but whose History row the server could
+ * not write (`PendingHistoryRecord`). Sent back to record it, once.
+ */
+export const PENDING_RECORD_SCHEMA = z.object({
+  generationId: z.string(),
+  staticFileId: z.string(),
+  url: z.string(),
+  prompt: z.string(),
+  aspectRatio: z.string().nullish(),
+  width: z.number().int().nullish(),
+  height: z.number().int().nullish(),
+  documentId: z.string().nullish(),
+});
+
+export type PendingRecord = z.infer<typeof PENDING_RECORD_SCHEMA>;
+
 /** Where the next History page starts: strictly older than this row. */
 export type HistoryCursor = { createdAt: string; id: string };
 
@@ -78,6 +95,7 @@ export type GenerateFailure =
   | 'refused'
   | 'unavailable'
   | 'badRequest'
+  | 'notRecorded'
   | 'generic';
 
 /** The failure a server status means (`GenerateImageFailure`). */

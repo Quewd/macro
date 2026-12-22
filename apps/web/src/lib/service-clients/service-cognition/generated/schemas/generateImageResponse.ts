@@ -4,6 +4,7 @@
  * Document Cognition Service
  * OpenAPI spec version: 1.0.0
  */
+import type { GenerateImageResponseHistoryRetry } from './generateImageResponseHistoryRetry';
 import type { GenerateImageResponseNote } from './generateImageResponseNote';
 import type { GenerateImageResponseSavedToAssets } from './generateImageResponseSavedToAssets';
 import type { GenerateImageResponseStudioGenerationId } from './generateImageResponseStudioGenerationId';
@@ -17,6 +18,7 @@ export interface GenerateImageResponse {
    * @minimum 0
    */
   height: number;
+  historyRetry?: GenerateImageResponseHistoryRetry;
   /** IANA media type of the image, e.g. `image/png`. */
   mimeType: string;
   /** Commentary the model produced alongside the image, when any. */

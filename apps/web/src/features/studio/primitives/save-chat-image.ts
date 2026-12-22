@@ -1,12 +1,13 @@
 /**
  * An image iQ or chat makes is filed by the server into the person's Studio
  * History and their "Studio" folder in Assets. A chat card only refreshes
- * Studio's History, and retries the Assets copy when the server reports it
- * failed.
+ * Studio's History, and retries what the server reports failed: the History
+ * row (without a new charge) or the Assets copy.
  */
 
 import { useQueryClient } from '@tanstack/solid-query';
 import { createSignal } from 'solid-js';
+import type { PendingRecord } from '../core/history';
 import { studioClient } from '../queries/client';
 import { refreshStudioHistory, rememberDocument } from '../queries/history';
 
@@ -34,6 +35,19 @@ export function createChatImageAssets() {
       }
       set(generationId, 'saved');
       rememberDocument(client, saved.value);
+      await refresh();
+    },
+    /** Write a History row the server could not; links its Assets copy. */
+    async record(pending: PendingRecord) {
+      const id = pending.generationId;
+      if (states()[id] === 'saving') return;
+      set(id, 'saving');
+      const recorded = await studioClient.record(pending);
+      if (recorded.isErr()) {
+        set(id, 'failed');
+        return;
+      }
+      set(id, 'saved');
       await refresh();
     },
   };

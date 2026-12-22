@@ -5,6 +5,7 @@ import type {
 import { QuewdError, unwrap } from '../../utils';
 import type { QuewdClient } from '../../utils/client';
 import { Document } from '../documents/document';
+import { recordHistory } from '../studio/record';
 import { GeneratedImage, StaticImage } from './image';
 
 export type { GenerateImageAspectRatio };
@@ -152,6 +153,13 @@ export class ImagesNamespace {
         },
       }),
     );
+    // Kept in Studio History, except when its row could not be written:
+    // record it once; the image is returned either way.
+    if (image.historyRetry) {
+      await recordHistory(this.client, image.historyRetry).catch(
+        () => undefined,
+      );
+    }
     return new GeneratedImage(
       image.staticFileId,
       image.url,

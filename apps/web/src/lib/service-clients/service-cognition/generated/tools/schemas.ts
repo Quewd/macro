@@ -10908,6 +10908,21 @@ export const GenerateImageResponse = z.object({
   note: z.union([z.string(), z.null()]).optional(),
   studioGenerationId: z.union([z.string(), z.null()]).optional(),
   savedToAssets: z.union([z.boolean(), z.null()]).optional(),
+  historyRetry: z
+    .union([
+      z.object({
+        generationId: z.string().uuid(),
+        staticFileId: z.string().uuid(),
+        url: z.string(),
+        prompt: z.string(),
+        aspectRatio: z.union([z.string(), z.null()]).optional(),
+        width: z.union([z.number().int().gte(0), z.null()]).optional(),
+        height: z.union([z.number().int().gte(0), z.null()]).optional(),
+        documentId: z.union([z.string(), z.null()]).optional(),
+      }),
+      z.null(),
+    ])
+    .optional(),
 });
 
 export const GenerateObject = z.intersection(

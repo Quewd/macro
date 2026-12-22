@@ -34,6 +34,9 @@ export default {
   error_unavailable: 'Image making is off on this server right now.',
   error_badRequest: 'That prompt can’t be used. Shorten it and try again.',
   error_generic: 'That didn’t work. Try again.',
+  error_notRecorded:
+    'Your image was made but not saved to History. Try again to keep it.',
+  tryAgain: 'Try again',
   viewer_prompt: 'Prompt',
   viewer_details: 'Details',
   viewer_size: 'Size',

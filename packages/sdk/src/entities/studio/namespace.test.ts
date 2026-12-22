@@ -195,4 +195,49 @@ describe('studio', () => {
     await studio.clearAssetsFolder(first);
     expect(await studio.assetsFolder()).toBeUndefined();
   });
+
+  test('generateImage keeps an image whose History row failed, with no second charge', async () => {
+    const made = row('g9', '2026-12-21T10:00:00Z');
+    const pending = {
+      generationId: 'g9',
+      staticFileId: 'sf-g9',
+      url: made.url,
+      prompt: made.prompt,
+      documentId: 'doc-1',
+    };
+    const calls: string[] = [];
+    const client = fakeClient({
+      studioGenerateImage: async () => {
+        calls.push('generate');
+        return {
+          error: {
+            code: 'history_unavailable',
+            error: 'down',
+            record: pending,
+          },
+          response: new Response(null, { status: 503 }),
+        };
+      },
+      studioRecord: async ({ body }: { body: unknown }) => {
+        calls.push('record');
+        expect(body).toEqual(pending);
+        return { data: { ...made, documentId: 'doc-1' } };
+      },
+    });
+    const kept = await new StudioNamespace(client).generateImage({
+      prompt: made.prompt,
+    });
+    expect(calls).toEqual(['generate', 'record']);
+    expect(kept.id).toBe('g9');
+  });
+
+  test('saveToAssets copies a row on the server', async () => {
+    const client = fakeClient({
+      studioSaveToAssets: async ({ path }: { path: { id: string } }) => ({
+        data: { ...row(path.id, '2026-12-21T10:00:00Z'), documentId: 'doc-1' },
+      }),
+    });
+    const saved = await new StudioNamespace(client).byId('g1').saveToAssets();
+    expect(saved.id).toBe('g1');
+  });
 });

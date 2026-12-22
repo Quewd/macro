@@ -52,9 +52,15 @@ type Server = {
   toolRuns: unknown[];
   /** Whether the server's copy into Assets goes through as the image is made. */
   filesIntoAssets: boolean;
+  /** Whether the History row is written as the image is made. */
+  writesHistory: boolean;
+  /** Retried History writes (POST /studio/generations/record), by row id. */
+  records: string[];
   /** Retries of a failed copy (POST .../assets), by row id. */
   assetsSaves: string[];
   historyReads: number;
+  /** A made image whose row is not written yet. */
+  pending?: Row;
   dssCalls: string[];
   offMachine: string[];
 };
@@ -86,6 +92,8 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
     rows,
     toolRuns: [],
     filesIntoAssets: true,
+    writesHistory: true,
+    records: [],
     assetsSaves: [],
     historyReads: 0,
     dssCalls: [],
@@ -125,17 +133,35 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
           ? `doc-${server.toolRuns.length}`
           : null,
       });
-      server.rows.unshift(made);
-      return json(200, {
+      const result = {
         staticFileId: made.staticFileId,
         url: made.url,
         mimeType: 'image/png',
         sizeBytes: 1234,
         width: made.width,
         height: made.height,
-        studioGenerationId: made.id,
         savedToAssets: server.filesIntoAssets,
-      });
+      };
+      if (!server.writesHistory) {
+        // Filed into Assets, but the History row could not be written: the
+        // tool still answers the image, with what a retry needs.
+        server.pending = made;
+        return json(200, {
+          ...result,
+          historyRetry: {
+            generationId: made.id,
+            staticFileId: made.staticFileId,
+            url: made.url,
+            prompt: made.prompt,
+            aspectRatio: made.aspectRatio,
+            width: made.width,
+            height: made.height,
+            documentId: made.documentId,
+          },
+        });
+      }
+      server.rows.unshift(made);
+      return json(200, { ...result, studioGenerationId: made.id });
     }
     const studio = url.pathname.search(/\/studio\/(generations|assets-folder)/);
     if (studio !== -1) {
@@ -143,6 +169,23 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
       if (path === '/studio/generations' && request.method() === 'GET') {
         server.historyReads += 1;
         return json(200, { generations: server.rows, hasMore: false });
+      }
+      // Try again on a failed History write: the row is written once, linked
+      // to the copy already in Assets.
+      if (
+        path === '/studio/generations/record' &&
+        request.method() === 'POST'
+      ) {
+        const { generationId } = request.postDataJSON() as {
+          generationId: string;
+        };
+        server.records.push(generationId);
+        const pending = server.pending;
+        if (!pending || pending.id !== generationId) return json(404, {});
+        if (!server.rows.some((r) => r.id === pending.id)) {
+          server.rows.unshift(pending);
+        }
+        return json(200, pending);
       }
       // Try again on a failed copy: the server files it and links the row.
       if (path.endsWith('/assets') && request.method() === 'POST') {
@@ -271,6 +314,45 @@ for (const viewport of [
         page.getByTestId('studio-viewer').getByTestId('studio-in-assets')
       ).toBeVisible();
       await shot(page, '4-saved-after-retry');
+      expect(server.dssCalls).toEqual([]);
+      expect(server.offMachine).toEqual([]);
+    });
+
+    test('a History write that failed says so in chat and records on Try again', async ({
+      page,
+    }) => {
+      const server = await serve(page, [row(0)]);
+      server.writesHistory = false;
+      await page.goto(PAGE, { waitUntil: 'commit' });
+      const tiles = page.getByTestId('studio-history-tile');
+      await expect(tiles).toHaveCount(1, { timeout: 90_000 });
+
+      await page.evaluate((prompt) => window.iqAsk(prompt), ASK);
+      const thread = page.getByTestId('iq-thread');
+      // The paid image still shows in chat; History does not have it yet.
+      await expect(
+        thread.getByRole('img', { name: 'Generated image' })
+      ).toBeVisible();
+      await expect(
+        thread.getByText('Not saved to Studio History.')
+      ).toBeVisible();
+      await expect(tiles).toHaveCount(1);
+      await shot(page, '5-not-in-history');
+
+      await thread.getByRole('button', { name: 'Try again' }).click();
+      await expect(thread.getByText(/Not saved to Studio History/)).toHaveCount(
+        0
+      );
+      await expect(tiles).toHaveCount(2);
+      await expect(tiles.first()).toHaveAttribute('aria-label', ASK);
+      // Recorded once, linked to the copy already filed: no new upload.
+      expect(server.records).toEqual([server.rows[0]!.id]);
+      await tiles.first().click();
+      await expect(
+        page.getByTestId('studio-viewer').getByTestId('studio-in-assets')
+      ).toBeVisible();
+      expect(server.assetsSaves).toEqual([]);
+      await shot(page, '6-in-history-after-retry');
       expect(server.dssCalls).toEqual([]);
       expect(server.offMachine).toEqual([]);
     });

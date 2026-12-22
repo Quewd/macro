@@ -10549,6 +10549,50 @@ export interface GenerateImageResponse {
    * saved again.
    */
   savedToAssets?: boolean | null;
+  /**
+   * Present when the image could not be written to Studio History: send
+   * it to `POST /studio/generations/record` to keep it there.
+   */
+  historyRetry?: PendingHistoryRecord | null;
+}
+/**
+ * A made (and paid for) image whose Studio History row could not be
+ * written. Sent back as is, it records the row and links the Assets copy
+ * already made, so a retry never uploads a second copy.
+ */
+export interface PendingHistoryRecord {
+  /**
+   * The History row's id, kept so a retry writes the same row once.
+   */
+  generationId: string;
+  /**
+   * The stored image.
+   */
+  staticFileId: string;
+  /**
+   * The stored image's permanent URL, as it was answered.
+   */
+  url: string;
+  /**
+   * What the image was made from.
+   */
+  prompt: string;
+  /**
+   * The `width:height` shape asked for, when one was.
+   */
+  aspectRatio?: string | null;
+  /**
+   * Intrinsic pixel width.
+   */
+  width?: number | null;
+  /**
+   * Intrinsic pixel height.
+   */
+  height?: number | null;
+  /**
+   * The copy already filed in the person's Studio folder in Assets.
+   */
+  documentId?: string | null;
 }
 /**
  * Generate structured data from supplied context, without running any tools.

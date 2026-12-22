@@ -4,6 +4,7 @@
  * Document Cognition Service
  * OpenAPI spec version: 1.0.0
  */
+import type { StudioErrorBodyRecord } from './studioErrorBodyRecord';
 
 /**
  * A failed Studio request.
@@ -13,4 +14,5 @@ export interface StudioErrorBody {
   code: string;
   /** What went wrong, for the person. */
   error: string;
+  record?: StudioErrorBodyRecord;
 }

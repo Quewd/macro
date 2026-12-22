@@ -65,6 +65,7 @@ import type {
   OnboardingRow,
   OnboardingState,
   PatchChatRequest,
+  PendingHistoryRecord,
   ReadActivityResponse,
   ReadMyActivityParams,
   RejectToolCallRequest,
@@ -4268,6 +4269,65 @@ export const studioGenerateImage = async (
     status: res.status,
     headers: res.headers,
   } as studioGenerateImageResponse;
+};
+
+/**
+ * @summary Keep a made image whose History row could not be written, as the image
+call answered it (`historyRetry`): writes the caller's row once and
+links the Assets copy already made when the caller owns it.
+ */
+export type studioRecordResponse200 = {
+  data: StudioGeneration;
+  status: 200;
+};
+
+export type studioRecordResponse400 = {
+  data: StudioErrorBody;
+  status: 400;
+};
+
+export type studioRecordResponse503 = {
+  data: StudioErrorBody;
+  status: 503;
+};
+
+export type studioRecordResponseSuccess = studioRecordResponse200 & {
+  headers: Headers;
+};
+export type studioRecordResponseError = (
+  | studioRecordResponse400
+  | studioRecordResponse503
+) & {
+  headers: Headers;
+};
+
+export type studioRecordResponse =
+  | studioRecordResponseSuccess
+  | studioRecordResponseError;
+
+export const getStudioRecordUrl = () => {
+  return `/studio/generations/record`;
+};
+
+export const studioRecord = async (
+  pendingHistoryRecord: PendingHistoryRecord,
+  options?: RequestInit
+): Promise<studioRecordResponse> => {
+  const res = await fetch(getStudioRecordUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pendingHistoryRecord),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: studioRecordResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as studioRecordResponse;
 };
 
 /**

@@ -112,6 +112,22 @@ export class StudioGeneration {
   }
 
   /**
+   * Copy this generation into the Studio folder in Assets, on the server.
+   * Safe to repeat: one already saved is returned as it is. Returns the
+   * updated generation.
+   *
+   * @write
+   */
+  async saveToAssets(): Promise<StudioGeneration> {
+    const body = unwrap(
+      await this.client.cognition.studioSaveToAssets({
+        path: { id: this.id },
+      }),
+    );
+    return StudioGeneration.fromBody(this.client, body);
+  }
+
+  /**
    * Remove this generation from Studio History. A copy saved to Assets is
    * kept.
    *

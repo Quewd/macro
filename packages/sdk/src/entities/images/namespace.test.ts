@@ -11,6 +11,44 @@ import { ImagesNamespace } from './namespace';
 const STATIC_FILES = 'https://static.example';
 
 describe('images.generate', () => {
+  test('an image whose History row was not written is recorded once and still returned', async () => {
+    const pending = {
+      generationId: 'g1',
+      staticFileId: 'generated',
+      url: `${STATIC_FILES}/file/generated`,
+      prompt: 'a lighthouse',
+      documentId: 'doc-1',
+    };
+    const recorded: unknown[] = [];
+    const client = {
+      hosts: { 'static-files': STATIC_FILES },
+      cognition: {
+        generateImage: async () => ({
+          data: {
+            staticFileId: 'generated',
+            url: `${STATIC_FILES}/file/generated`,
+            mimeType: 'image/png',
+            sizeBytes: 2048,
+            width: 1024,
+            height: 1024,
+            savedToAssets: true,
+            historyRetry: pending,
+          },
+        }),
+        studioRecord: async ({ body }: { body: unknown }) => {
+          recorded.push(body);
+          return { error: { code: 'history_unavailable', error: 'down' } };
+        },
+      },
+    } as unknown as QuewdClient;
+
+    const image = await new ImagesNamespace(client).generate({
+      prompt: 'a lighthouse',
+    });
+    expect(recorded).toEqual([pending]);
+    expect(image.id).toBe('generated');
+  });
+
   test('sends references as typed handles and returns a sized image', async () => {
     const requests: GenerateImageRequest[] = [];
     const client = {

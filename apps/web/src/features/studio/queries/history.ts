@@ -11,6 +11,7 @@ import {
   type HistoryCursor,
   type HistoryPage,
   nextHistoryCursor,
+  type PendingRecord,
   type StudioGeneration,
 } from '../core/history';
 import { type ImageRequest, studioClient } from './client';
@@ -51,25 +52,40 @@ export function useHistory(tool: () => string) {
   return useInfiniteQuery(() => historyQueryOptions(tool()));
 }
 
+/** Put a newly made row at the top of its tool's History. */
+function addToHistory(client: QueryClient, generation: StudioGeneration) {
+  const loaded = client.getQueryData<HistoryData>(
+    studioKeys.history(generation.tool).queryKey
+  );
+  if (!loaded) {
+    return client.invalidateQueries({
+      queryKey: studioKeys.history(generation.tool).queryKey,
+    });
+  }
+  patchHistory(client, generation.tool, (rows, index) =>
+    index === 0 ? [generation, ...rows] : rows
+  );
+}
+
 /** Make a picture; the new row goes to the top of the image History. */
 export function useGenerateImage() {
   const client = useQueryClient();
   return useMutation(() => ({
     mutationFn: (request: ImageRequest) =>
       throwOnErr(() => studioClient.generateImage(request)),
-    onSuccess: (generation: StudioGeneration) => {
-      const loaded = client.getQueryData<HistoryData>(
-        studioKeys.history(generation.tool).queryKey
-      );
-      if (!loaded) {
-        return client.invalidateQueries({
-          queryKey: studioKeys.history(generation.tool).queryKey,
-        });
-      }
-      patchHistory(client, generation.tool, (rows, index) =>
-        index === 0 ? [generation, ...rows] : rows
-      );
-    },
+    onSuccess: (generation: StudioGeneration) =>
+      addToHistory(client, generation),
+  }));
+}
+
+/** Write the History row of an image made but not recorded (no new charge). */
+export function useRecordImage() {
+  const client = useQueryClient();
+  return useMutation(() => ({
+    mutationFn: (pending: PendingRecord) =>
+      throwOnErr(() => studioClient.record(pending)),
+    onSuccess: (generation: StudioGeneration) =>
+      addToHistory(client, generation),
   }));
 }
 

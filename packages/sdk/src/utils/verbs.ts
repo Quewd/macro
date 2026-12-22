@@ -145,7 +145,7 @@ const methods: Record<string, Partial<Record<SdkVerb, string>>> = {
   },
   cognition: {
     listed: 'listSkills listImportEntities studioHistory',
-    added: 'trackImportEntity',
+    added: 'trackImportEntity studioRecord',
     rejected: 'declineImportEntity',
     imported: 'importNotionPage',
     read: `
@@ -162,7 +162,7 @@ const methods: Record<string, Partial<Record<SdkVerb, string>>> = {
       editExplicitMemory
       studioPutAssetsFolder
     `,
-    copied: 'copyChat',
+    copied: 'copyChat studioSaveToAssets',
     restored: 'revertDeleteChat',
     sent: 'sendConfirmedEmail sendChatMessage',
     generated: 'generateImage studioGenerateImage',

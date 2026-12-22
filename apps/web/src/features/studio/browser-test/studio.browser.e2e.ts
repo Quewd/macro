@@ -55,6 +55,9 @@ type Server = {
   rows: Row[];
   generateBodies: unknown[];
   generateStatus: number;
+  /** History writes that fail before one goes through (POST .../record). */
+  historyDown: number;
+  records: string[];
   deleted: string[];
   deleteStatus: number;
   assetsSaves: string[];
@@ -88,6 +91,8 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
     rows,
     generateBodies: [],
     generateStatus: 200,
+    historyDown: 0,
+    records: [],
     deleted: [],
     deleteStatus: 204,
     assetsSaves: [],
@@ -139,8 +144,62 @@ async function serve(page: Page, rows: Row[]): Promise<Server> {
           height: 768,
           createdAt: new Date().toISOString(),
         });
+        if (server.historyDown > 0) {
+          // Made and charged, but History was not written: the server answers
+          // the image's record so it can be kept without a new charge.
+          server.historyDown -= 1;
+          return json(503, {
+            error: 'Made, but not saved to Studio History; try again',
+            code: 'history_unavailable',
+            record: {
+              generationId: made.id,
+              staticFileId: made.staticFileId,
+              url: made.url,
+              prompt: made.prompt,
+              aspectRatio: made.aspectRatio,
+              width: made.width,
+              height: made.height,
+              documentId: 'doc-made',
+            },
+          });
+        }
         server.rows.unshift(made);
         return json(200, made);
+      }
+      if (
+        path === '/studio/generations/record' &&
+        request.method() === 'POST'
+      ) {
+        const pending = request.postDataJSON() as {
+          generationId: string;
+          staticFileId: string;
+          url: string;
+          prompt: string;
+          aspectRatio: string;
+          width: number;
+          height: number;
+          documentId: string;
+        };
+        server.records.push(pending.generationId);
+        if (server.historyDown > 0) {
+          server.historyDown -= 1;
+          return json(503, { error: 'down', code: 'history_unavailable' });
+        }
+        const existing = server.rows.find((r) => r.id === pending.generationId);
+        if (existing) return json(200, existing);
+        const kept = row(0, {
+          id: pending.generationId,
+          prompt: pending.prompt,
+          aspectRatio: pending.aspectRatio,
+          url: pending.url,
+          staticFileId: pending.staticFileId,
+          width: pending.width,
+          height: pending.height,
+          documentId: pending.documentId,
+          createdAt: new Date().toISOString(),
+        });
+        server.rows.unshift(kept);
+        return json(200, kept);
       }
       if (request.method() === 'DELETE') {
         if (server.deleteStatus !== 204) {
@@ -333,6 +392,38 @@ for (const viewport of [
       await page.getByTestId('studio-generate').click();
       await expect(page.getByTestId('studio-error')).toContainText('make that');
       await shot(page, '4-refused');
+    });
+
+    test('image: a History write that failed says so and keeps the image on Try again', async ({
+      page,
+    }) => {
+      const server = await serve(page, [row(0)]);
+      // The generate's own write and its automatic retry both fail.
+      server.historyDown = 2;
+      await page.goto(`${PAGE}?tool=image`, { waitUntil: 'commit' });
+      const tiles = page.getByTestId('studio-history-tile');
+      await expect(tiles).toHaveCount(1, { timeout: 90_000 });
+      await page.getByTestId('studio-prompt').fill('A kite over the dunes');
+      await page.getByTestId('studio-generate').click();
+      await expect(page.getByTestId('studio-error')).toContainText(
+        'not saved to History'
+      );
+      await expect(tiles).toHaveCount(1);
+      await shot(page, '5-not-recorded');
+
+      await page.getByTestId('studio-retry-record').click();
+      await expect(tiles).toHaveCount(2);
+      await expect(tiles.first()).toHaveAttribute(
+        'aria-label',
+        'A kite over the dunes'
+      );
+      await expect(page.getByTestId('studio-error')).toHaveCount(0);
+      // Charged once; the same image recorded under one id, no second copy.
+      expect(server.generateBodies).toHaveLength(1);
+      expect(new Set(server.records).size).toBe(1);
+      expect(server.records).toHaveLength(2);
+      await shot(page, '6-kept-after-retry');
+      expect(server.offMachine).toEqual([]);
     });
 
     test('video: same composer, Generate off until connected', async ({
