@@ -82,7 +82,7 @@ export function TasksCreateAction(props: {
     layout.popoverSplit({
       type: 'component',
       id: 'task-compose',
-      params: { createTask: create },
+      params: { createTask: create, legacyCreate: true },
     });
   };
   return (
@@ -90,7 +90,11 @@ export function TasksCreateAction(props: {
       <TasksCreateMenu
         presentation={props.presentation}
         onCreateTask={() =>
-          layout.popoverSplit({ type: 'component', id: 'task-compose' })
+          layout.popoverSplit({
+            type: 'component',
+            id: 'task-compose',
+            params: { legacyCreate: true },
+          })
         }
         onCreateProject={() =>
           layout.popoverSplit({ type: 'component', id: 'project-compose' })

@@ -186,12 +186,11 @@ function Title() {
   const composer = useTaskComposer();
   const pickers = useContext(TaskComposerPickersContext);
   return (
-    // A task's brief comes first and takes the focus (legacy create); a
-    // template still starts at its title.
+    // Legacy create's brief comes first and takes the focus.
     <EntityComposer.Title
-      {...(composer.isTemplateMode()
-        ? { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' }
-        : {})}
+      {...(composer.isLegacyCreate()
+        ? {}
+        : { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' })}
     >
       <Show
         when={
@@ -234,8 +233,12 @@ function Title() {
             }
             portalScope={composer.portalScope()}
             ref={composer.setTitleEditorRoot}
-            autofocus={false}
-            placeholder={mode === 'task' ? 'Title' : undefined}
+            autofocus={
+              mode === 'task' &&
+              !composer.isLegacyCreate() &&
+              composer.autofocusTitle
+            }
+            placeholder={composer.isLegacyCreate() ? 'Title' : undefined}
             releaseEscape={composer.isPopover() || mode === 'template'}
           />
         )}
@@ -254,20 +257,20 @@ function Body() {
   return (
     <EntityComposer.Body
       class="mb-0"
-      {...(composer.isTemplateMode()
-        ? {}
-        : { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' })}
+      {...(composer.isLegacyCreate()
+        ? { [TASK_COMPOSER_TITLE_ATTRIBUTE]: '' }
+        : {})}
     >
       <Scroll>
         <MarkdownShell
           config={editorConfig}
           onConnect={composer.onBodyReady}
-          autofocus={!composer.isTemplateMode() && composer.autofocusTitle}
+          autofocus={composer.isLegacyCreate() && composer.autofocusTitle}
           initialState={initialState}
           initialValue={initialState ? undefined : initialValue || undefined}
           placeholder={
             composer.props.placeholder ??
-            (composer.isTemplateMode()
+            (!composer.isLegacyCreate()
               ? 'Add description...'
               : composer.isReminder()
                 ? 'Remind me to\u2026'
@@ -346,7 +349,7 @@ function Properties(props: { class?: string }) {
   };
   // Legacy create asks only who does it and when it is due; status, project,
   // tags and the rest are set on the task page (no "Add property").
-  const legacy = () => !composer.isTemplateMode();
+  const legacy = composer.isLegacyCreate;
   const shownPills = () => {
     const values = pills();
     if (legacy())

@@ -889,9 +889,12 @@ export function createTaskComposer(
 
   // Legacy create: the title is made from the brief until the person writes
   // their own (a title that no longer matches the brief stays).
+  const isLegacyCreate = () =>
+    Boolean(props.legacyCreate || props.reminder) &&
+    !templateWorkflow.isTemplateMode();
   const setBriefFromEditor = (markdown: string) => {
     const followsBrief =
-      !templateWorkflow.isTemplateMode() &&
+      isLegacyCreate() &&
       (!title().trim() || title() === titleFromBrief(content()));
     setContent(markdown);
     if (followsBrief) setTitle(titleFromBrief(markdown));
@@ -943,6 +946,7 @@ export function createTaskComposer(
   };
   return {
     isReminder: () => Boolean(props.reminder),
+    isLegacyCreate,
     props,
     draftOwner,
     templatesEnabled: host.templatesEnabled,

@@ -5,6 +5,11 @@
  * Active tab points at Past.
  */
 import type { FacetSelection } from '@app/features/soup';
+import type {
+  SoupEntityIdentity,
+  SoupRow,
+} from '@app/features/soup/collection/types';
+import type { TaskGroupBy } from '../types';
 import type { TaskDueDateFilter } from './task-due-date';
 
 export type QuewScope = 'active' | 'past';
@@ -91,4 +96,25 @@ export function quewEmptyText(input: {
   if (input.scope === 'active' && input.filter === 'all')
     return 'No open tasks.';
   return 'Nothing matches this view.';
+}
+
+/** Groupings where one task can sit in several groups. */
+const MULTI_GROUPS: readonly TaskGroupBy[] = ['assignee'];
+
+/**
+ * The open-task count for legacy's heading. A single-valued grouping's
+ * headers carry each group's full total; otherwise (no grouping, or a task
+ * in several groups) the distinct tasks listed are counted.
+ */
+export function quewOpenCount(
+  rows: readonly SoupRow<SoupEntityIdentity>[],
+  groupBy: TaskGroupBy
+): number {
+  const headers = rows.filter((row) => row.kind === 'group-header');
+  if (headers.length > 0 && !MULTI_GROUPS.includes(groupBy)) {
+    return headers.reduce((total, row) => total + (row.count ?? 0), 0);
+  }
+  const ids = new Set<string>();
+  for (const row of rows) if (row.kind === 'entity') ids.add(row.entity.id);
+  return ids.size;
 }

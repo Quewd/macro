@@ -139,13 +139,25 @@ export function MobilePageCreateButton() {
     ];
   };
   const viewAction = () => actionForView(foregroundView());
-  // The quewd. page's New: a task, or a reminder (a private task that
-  // notifies its maker at the time they pick).
+  // The quewd. page's New: a task in legacy's create sheet, or a reminder
+  // (a private task timed for its maker).
   const tasksActions = (): MobileCreateMenuItem[] => {
     const task = viewAction();
     return [
       ...(task
-        ? [{ ...task, label: t('create.taskLabel'), icon: TaskIcon }]
+        ? [
+            {
+              ...task,
+              label: t('create.taskLabel'),
+              icon: TaskIcon,
+              onSelect: () =>
+                layout.popoverSplit({
+                  type: 'component',
+                  id: 'task-compose',
+                  params: { legacyCreate: true },
+                }),
+            },
+          ]
         : []),
       {
         label: t('create.reminderLabel'),

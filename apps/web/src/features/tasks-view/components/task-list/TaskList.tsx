@@ -59,7 +59,6 @@ import {
   quewEmptyText,
   quewFilterOf,
   quewScopeOf,
-  withQuewScope,
 } from '../../core/quew-scope';
 import {
   createTasksListEntryStorage,
@@ -71,6 +70,7 @@ import {
   type TasksListActivationMetadata,
   useTasksView,
 } from '../../tasks-view-context';
+import { useChooseQuewScope } from '../QuewScopeBar';
 import { createMinuteClock } from './QuewCardParts';
 import { TaskGroupHeader } from './TaskGroupHeader';
 import { TaskListContinuationRow } from './TaskListContinuationRow';
@@ -132,8 +132,8 @@ export function TaskList(props: TaskListProps) {
     scopeKey,
     filterByTag,
     filterByAssignee,
-    setFacets,
   } = useTasksView();
+  const chooseQuewScope = useChooseQuewScope();
   // The quewd. card list reads legacy's empty text for its tab or filter.
   const quewEmpty = () =>
     props.cards &&
@@ -609,10 +609,7 @@ export function TaskList(props: TaskListProps) {
                                 ? {
                                     // Legacy: an empty Active tab points at Past.
                                     label: 'Open Past',
-                                    onClick: () =>
-                                      setFacets(
-                                        withQuewScope(state.facets, 'past')
-                                      ),
+                                    onClick: () => chooseQuewScope('past'),
                                   }
                                 : undefined
                             }

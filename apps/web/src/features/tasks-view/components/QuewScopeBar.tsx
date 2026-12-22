@@ -2,11 +2,13 @@ import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import { Dropdown, Tabs } from '@ui';
 import { CheckIcon } from '@ui/icons';
 import { createMemo, For, Show } from 'solid-js';
-import { BUILT_IN_TASK_TABS } from '../constants';
+import { BUILT_IN_TASK_TABS, TASK_DEFAULT_GROUP_BY } from '../constants';
 import {
   type QuewFilter,
+  type QuewScope,
   quewFilterOf,
   quewFilterState,
+  quewOpenCount,
   quewOpenCountLabel,
   quewScopeOf,
   withQuewScope,
@@ -21,10 +23,6 @@ const FILTERS: { value: QuewFilter; label: string }[] = [
 ];
 
 /**
- * Legacy Quew's tabs and heading: Active / Past, then the filter shown and
- * "N open tasks". The filter name opens legacy's status filters.
- */
-/**
  * Whether the list is legacy Quew's (a built-in tab, no saved view): the
  * Active / Past bar shows, and V2's extra filters and search sit in the ⋯
  * menu rather than the title row.
@@ -36,19 +34,35 @@ export function useShowsQuewScope() {
     BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab);
 }
 
+/**
+ * Legacy Quew's tabs and heading: Active / Past, then the filter shown and
+ * "N open tasks". The filter name opens legacy's status filters.
+ */
+/** Opens Active or Past, as legacy's tabs do. */
+export function useChooseQuewScope() {
+  const { state, setState, setFacets } = useTasksView();
+  return (scope: QuewScope) => {
+    setFacets(withQuewScope(state.facets, scope));
+    setState('dueDate', undefined);
+    // Legacy's Past lists completed, then canceled work; Active keeps the
+    // tab's own grouping (the due windows).
+    setState(
+      'groupBy',
+      scope === 'past' ? 'status' : TASK_DEFAULT_GROUP_BY[state.tab]
+    );
+  };
+}
+
 export function QuewScopeBar() {
   const { state, setState, setFacets, source } = useTasksView();
+  const chooseScope = useChooseQuewScope();
   const scope = () => quewScopeOf(state.facets);
   const filter = () => quewFilterOf(state.facets, state.dueDate);
   // Late, Incomplete and Delivered are slices of Active.
   const tab = () =>
     scope() === 'past' ? 'past' : filter() ? 'active' : scope();
   const openCount = createMemo(() =>
-    (source.boardRows?.() ?? source.items()).reduce(
-      (total, row) =>
-        row.kind === 'group-header' ? total + (row.count ?? 0) : total,
-      0
-    )
+    quewOpenCount(source.boardRows?.() ?? source.items(), state.groupBy)
   );
   const chooseFilter = (value: QuewFilter) => {
     const next = quewFilterState(state.facets, value);
@@ -64,10 +78,7 @@ export function QuewScopeBar() {
       <Tabs
         aria-label="Quewd"
         value={tab()}
-        onChange={(value) => {
-          setFacets(withQuewScope(state.facets, value));
-          setState('dueDate', undefined);
-        }}
+        onChange={chooseScope}
         options={[
           {
             value: 'active',

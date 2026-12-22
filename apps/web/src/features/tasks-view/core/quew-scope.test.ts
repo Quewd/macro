@@ -3,6 +3,7 @@ import {
   quewEmptyText,
   quewFilterOf,
   quewFilterState,
+  quewOpenCount,
   quewOpenCountLabel,
   quewScopeOf,
   withQuewScope,
@@ -90,5 +91,48 @@ describe('must not break: Active never shows finished work', () => {
       expect(facets.status).not.toContain('canceled');
     }
     expect(withQuewScope({}, 'past').status).toEqual(['canceled', 'completed']);
+  });
+});
+
+describe('quewOpenCount', () => {
+  const task = (id: string, groupId?: string) => ({
+    kind: 'entity' as const,
+    id: `${groupId ?? 'flat'}:${id}`,
+    entity: { id, type: 'task' },
+    groupId,
+  });
+  const header = (groupId: string, count: number) => ({
+    kind: 'group-header' as const,
+    id: `h:${groupId}`,
+    groupId,
+    label: groupId,
+    count,
+  });
+
+  it('sums group totals for a single-valued grouping', () => {
+    expect(
+      quewOpenCount(
+        [header('late', 2), task('a', 'late'), header('today', 5)],
+        'due_window'
+      )
+    ).toBe(7);
+  });
+
+  it('counts listed tasks when the list is not grouped', () => {
+    expect(quewOpenCount([task('a'), task('b'), task('c')], 'none')).toBe(3);
+  });
+
+  it('counts a task in two assignee groups once', () => {
+    expect(
+      quewOpenCount(
+        [
+          header('sam', 1),
+          task('a', 'sam'),
+          header('lee', 1),
+          task('a', 'lee'),
+        ],
+        'assignee'
+      )
+    ).toBe(1);
   });
 });

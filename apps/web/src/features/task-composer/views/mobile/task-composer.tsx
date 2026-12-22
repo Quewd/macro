@@ -106,10 +106,10 @@ export function MobileTaskComposer(props: {
             />
           </div>
         </Show>
-        {/* Legacy create: the brief first; its title is made from it and
-            stays editable below. A template still leads with its title. */}
+        {/* Legacy create (the quewd. page): the brief first; its title is
+            made from it and stays editable below. */}
         <Show
-          when={!props.composer.isTemplateMode()}
+          when={props.composer.isLegacyCreate()}
           fallback={
             <>
               <TaskComposerParts.Title />

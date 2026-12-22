@@ -474,7 +474,7 @@ export default {
   guideBookingLink:
     'Share your availability so others can book a time with you.',
   guideTask: 'Track a standalone piece of work.',
-  guideReminder: 'A private task that notifies you at the time you pick.',
+  guideReminder: 'A private task for you, due at the time you pick.',
   guideSubtask: 'Choose a parent task and break its work into a smaller step.',
   guideProject: 'Group related tasks around a shared goal.',
   guideTag: 'Label work so you can organize and filter it across projects.',
