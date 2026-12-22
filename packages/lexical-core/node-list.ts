@@ -50,6 +50,7 @@ import { SnapshotNode } from './nodes/SnapshotNode';
 import { TagMentionNode } from './nodes/TagMentionNode';
 import { TaskListNode } from './nodes/TaskListNode';
 import { ThemeMentionNode } from './nodes/ThemeMentionNode';
+import { ToolMentionNode } from './nodes/ToolMentionNode';
 import { UnknownMentionNode } from './nodes/UnknownMentionNode';
 import { UnlinkedTextNode } from './nodes/UnlinkedTextNode';
 import { UserMentionNode } from './nodes/UserMentionNode';
@@ -124,6 +125,7 @@ export const SupportedNodeTypes = [
   ThemeMentionNode,
   TagMentionNode,
   ConnectAppNode,
+  ToolMentionNode,
   AccountManagerRequestNode,
   UnknownMentionNode,
   AwaitNode,

@@ -91,6 +91,10 @@ import type {
   ThemeMentionNode,
 } from './nodes/ThemeMentionNode';
 import type {
+  ToolMentionDecoratorProps,
+  ToolMentionNode,
+} from './nodes/ToolMentionNode';
+import type {
   UnknownMentionDecoratorProps,
   UnknownMentionNode,
 } from './nodes/UnknownMentionNode';
@@ -202,6 +206,10 @@ export interface NodeDecoratorMap {
   ConnectAppNode: {
     klass: typeof ConnectAppNode;
     props: ConnectAppDecoratorProps;
+  };
+  ToolMentionNode: {
+    klass: typeof ToolMentionNode;
+    props: ToolMentionDecoratorProps;
   };
   WatermarkNode: {
     klass: typeof WatermarkNode;

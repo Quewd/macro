@@ -1,10 +1,17 @@
+import { ToolRow } from '@app/features/composer-tools/components/ToolRow';
+import {
+  useComposerTools,
+  useToolPicker,
+} from '@app/features/composer-tools/primitives/composer-tools';
 import { makeDeleteAction } from '@app/features/next-soup/actions/make-delete-action';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
+import { t } from '@app/lib/i18n';
 import type {
   ComposeSkillProps,
   ComposeSkillSuccess,
 } from '@block-md/component/ComposeSkill';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { type PortalScope, ScopedPortal } from '@core/component/ScopedPortal';
 import type { EntityItem } from '@core/context/quickAccess';
 import { searchQuickAccessEntities } from '@core/context/quickAccess/entity-search';
@@ -26,6 +33,7 @@ import {
   createMemo,
   createSignal,
   For,
+  on,
   onCleanup,
   onMount,
   Show,
@@ -96,6 +104,8 @@ type SkillsMenuProps = {
   portalScope?: PortalScope;
   /** Enables the combined agent menu, even before any commands arrive. */
   agentCommands?: () => AgentCommandItem[];
+  /** The AI's built-in tools, listed after connections; absent, none. */
+  composerTools?: ComposerToolsConfig;
 };
 
 /**
@@ -103,6 +113,8 @@ type SkillsMenuProps = {
  * documents the user can access; selecting one inserts a document mention
  * for the skill at the cursor, which the AI reads with its document tools.
  * Also lists the user's connected MCPs; selecting one names it in the prompt.
+ * In AI message boxes, the AI's built-in tools follow; selecting one inserts
+ * a tool chip the AI is told to use.
  */
 export function SkillsMenu(props: SkillsMenuProps) {
   return (
@@ -143,7 +155,17 @@ function SkillsMenuInner(props: SkillsMenuProps) {
     const term = activeSearchTerm().trim().toLowerCase();
     return allMcps().filter((item) => item.name.toLowerCase().includes(term));
   });
-  const pullRequestOffset = () => skills().length + mcps().length;
+  const toolOffset = () => skills().length + mcps().length;
+  const { tools } = useComposerTools(
+    () => props.composerTools,
+    activeSearchTerm,
+    props.menu.isOpen
+  );
+  const pickTool = useToolPicker(
+    () => props.editor,
+    () => props.composerTools
+  );
+  const pullRequestOffset = () => toolOffset() + tools().length;
 
   const commands = createMemo(() =>
     filterCommands(props.agentCommands?.() ?? [], activeSearchTerm())
@@ -194,6 +216,9 @@ function SkillsMenuInner(props: SkillsMenuProps) {
   });
 
   const itemCount = () => newSkillIndex() + 1;
+  // Rows above load on their own time; when the list grows or shrinks, the
+  // highlight goes back to the top so Enter never lands on a row that moved.
+  createEffect(on(itemCount, () => setSelectedIndex(0), { defer: true }));
 
   createEffect(() => {
     if (selectedIndex() >= itemCount()) {
@@ -314,6 +339,7 @@ function SkillsMenuInner(props: SkillsMenuProps) {
     onSelect: () => {
       const selectedItem = skills()[selectedIndex()];
       const selectedMcp = mcps()[selectedIndex() - skills().length];
+      const selectedTool = tools()[selectedIndex() - toolOffset()];
       const selectedPullRequest =
         pullRequests()[selectedIndex() - pullRequestOffset()];
       const selectedCommand = commands()[selectedIndex() - commandOffset()];
@@ -321,6 +347,8 @@ function SkillsMenuInner(props: SkillsMenuProps) {
         itemAction(selectedItem);
       } else if (selectedMcp) {
         insertMcp(selectedMcp);
+      } else if (selectedTool) {
+        pickTool(selectedTool, removeSearch);
       } else if (selectedPullRequest) {
         insertPullRequest(selectedPullRequest);
       } else if (selectedCommand) {
@@ -483,6 +511,31 @@ function SkillsMenuInner(props: SkillsMenuProps) {
                   </Show>
                 </ItemBin>
               </div>
+              <Show when={tools().length > 0}>
+                <div class="mt-2 border-t border-edge pt-2">
+                  <ItemBin
+                    label={t('composerTools.group')}
+                    binType="tools"
+                    isSelected={
+                      selectedIndex() >= toolOffset() &&
+                      selectedIndex() < pullRequestOffset()
+                    }
+                  >
+                    <For each={tools()}>
+                      {(tool, index) => (
+                        <ToolRow
+                          tool={tool}
+                          selected={selectedIndex() === toolOffset() + index()}
+                          onHover={() =>
+                            setSelectedIndexFromMouse(toolOffset() + index())
+                          }
+                          onSelect={() => pickTool(tool, removeSearch)}
+                        />
+                      )}
+                    </For>
+                  </ItemBin>
+                </div>
+              </Show>
               <Show when={props.agentCommands}>
                 <div class="mt-2 border-t border-edge pt-2">
                   <ItemBin

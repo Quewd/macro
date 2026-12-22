@@ -38,7 +38,11 @@ export default defineConfig({
     },
     {
       name: 'phone',
-      testMatch: ['*.touch.browser.e2e.ts', 'session-composer.browser.e2e.ts'],
+      testMatch: [
+        '*.touch.browser.e2e.ts',
+        'session-composer.browser.e2e.ts',
+        'composer-tools.browser.e2e.ts',
+      ],
       use: { ...devices['iPhone 13'], browserName: 'chromium' },
     },
     {

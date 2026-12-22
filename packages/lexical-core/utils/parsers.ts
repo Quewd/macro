@@ -162,6 +162,18 @@ export function parseConnectApps(text: string): string {
   });
 }
 
+/** `<m-tool-mention>` chips read as the tool's name. */
+export function parseToolMentions(text: string): string {
+  return text.replace(/<m-tool-mention>(.*?)<\/m-tool-mention>/g, (_, json) => {
+    try {
+      const data = JSON.parse(json);
+      return typeof data.name === 'string' ? data.name : '';
+    } catch {
+      return '';
+    }
+  });
+}
+
 export function parseDatabaseQueries(text: string): string {
   return text.replace(/<m-db-query>(.*?)<\/m-db-query>/g, (_, json) => {
     const data = parseDatabaseQueryJson(json);
@@ -333,6 +345,7 @@ function flattenMarkdown(
     parseAgentSessionMentions,
     parseTagMentions,
     parseConnectApps,
+    parseToolMentions,
     parseAccountManagerRequests,
     parseCursorSystemNotifications,
     parseDatabaseQueries,
@@ -536,6 +549,7 @@ export function markdownToEmbeddingText(markdown: string): string {
   text = replaceJsonTag(text, 'm-connect-app', (data) =>
     data.name ? `Connect ${data.name}` : ''
   );
+  text = replaceJsonTag(text, 'm-tool-mention', (data) => data.name || '');
   text = replaceJsonTag(
     text,
     'm-account-manager-request',

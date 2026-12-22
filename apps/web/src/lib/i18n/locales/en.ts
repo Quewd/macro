@@ -24,6 +24,7 @@ import channelSections from './en/channel-sections';
 import commandMenu from './en/command-menu';
 import commands from './en/commands';
 import common from './en/common';
+import composerTools from './en/composer-tools';
 import computers from './en/computers';
 import conversationSections from './en/conversation-sections';
 import create from './en/create';
@@ -122,6 +123,7 @@ export default {
   crmRecord,
   commands,
   common,
+  composerTools,
   computers,
   create,
   crm,

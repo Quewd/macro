@@ -1,5 +1,7 @@
 import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
+import type { ComposerRuntime } from '../../composer-tools/core/tools';
+import { isQuewdHarness } from './agent-kind';
 import { QUEWD_PERSONA_ID, type RosterAgent } from './roster';
 
 /** The agents Quewd Desktop runs on a paired computer, as people name them. */
@@ -47,6 +49,20 @@ export function localAgentKind(agent: {
   const name = agent.name;
   if (!name) return undefined;
   return LOCAL_AGENT_KINDS.find((kind) => kind.match.test(name))?.slug;
+}
+
+/**
+ * Which runtime answers an agent's message box, for the tools its menus may
+ * offer. Unknown (still loading) promises nothing.
+ */
+export function composerRuntimeOf(
+  agent:
+    | { id: string; botId?: string; name?: string; harness?: string }
+    | undefined
+): ComposerRuntime {
+  if (!agent) return 'other';
+  if (isQuewdHarness(agent.harness)) return 'quewd';
+  return localAgentKind(agent) === 'claude-code' ? 'claude-code' : 'other';
 }
 
 /**

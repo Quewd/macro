@@ -384,6 +384,7 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
             <SkillsMenu
               editor={editor}
               menu={menu()}
+              composerTools={builderConfig.composerTools}
               useBlockBoundary={false}
               portalScope={props.portalScope}
             />
@@ -399,6 +400,7 @@ export const MarkdownShell: Component<MarkdownShellProps> = (props) => {
               agentCommands={
                 builderConfig.agentCommands?.commands ?? (() => [])
               }
+              composerTools={builderConfig.composerTools}
               useBlockBoundary={false}
               portalScope={props.portalScope}
             />

@@ -287,6 +287,7 @@ vi.mock(
         withRestoreFocus: () => builder,
         withFilePaste: () => builder,
         withSkills: () => builder,
+        withComposerTools: () => builder,
         onEnter: () => builder,
         onFocusLeave: () => builder,
         onChange: () => builder,

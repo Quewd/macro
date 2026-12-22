@@ -77,6 +77,7 @@ vi.mock(
         withCode: () => builder,
         withRestoreFocus: () => builder,
         withAgentCommands: () => builder,
+        withComposerTools: () => builder,
         withFilePaste: () => builder,
         onEnter: (
           callback: (event: KeyboardEvent, markdown: string) => boolean

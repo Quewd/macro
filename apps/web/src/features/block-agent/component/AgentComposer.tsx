@@ -19,6 +19,7 @@ import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
  */
 
 import { isQuewdHarness } from '@app/features/agents-view/core/agent-kind';
+import { composerRuntimeOf } from '@app/features/agents-view/core/local-agent-kinds';
 import { useOptionalChanges } from '@app/features/changes/context/changes-controller';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import {
@@ -26,6 +27,7 @@ import {
   uploadInputAttachments,
 } from '@channel/Input';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import type { ComposerToolsConfig } from '@core/component/LexicalMarkdown/builder/types';
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -251,6 +253,22 @@ export function AgentComposer(props: {
   const sessionModel = (): string | undefined => {
     const model = metadata()?.model ?? undefined;
     return model && shownSessionModel(model, session()?.harness);
+  };
+
+  // Quewd's own agent has every Quewd tool; Claude Code only the web tools of
+  // its own; another agent, or one still loading, none.
+  const composerTools: ComposerToolsConfig = {
+    runtime: () => {
+      const current = session();
+      return current
+        ? composerRuntimeOf({
+            id: current.botId,
+            botId: current.botId,
+            name: bot()?.name,
+            harness: current.harness,
+          })
+        : 'other';
+    },
   };
 
   const runtimeModels = createMemo(() =>
@@ -536,6 +554,7 @@ export function AgentComposer(props: {
         )}
       </For>
       <Input
+        tools={composerTools}
         initialInput={initialInput}
         draft={persistedDraft.draft()}
         onDraftChange={persistedDraft.setDraft}

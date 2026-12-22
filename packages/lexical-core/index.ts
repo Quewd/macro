@@ -12,6 +12,7 @@ export * from './nodes/ClassedBlockNode';
 export * from './nodes/CommentNode';
 export * from './nodes/CompletionNode';
 export * from './nodes/ConnectAppNode';
+export * from './nodes/ToolMentionNode';
 export * from './nodes/ContactMentionNode';
 export * from './nodes/CursorSystemNotificationNode';
 export * from './nodes/CustomCodeNode';
