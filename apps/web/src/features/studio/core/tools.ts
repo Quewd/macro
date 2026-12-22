@@ -231,9 +231,49 @@ export function isToolReady(tool: StudioTool): boolean {
   return tool.models.length > 0;
 }
 
-/** The hub's tools in one group, in catalog order. */
-export function toolsInGroup(group: StudioGroup): StudioTool[] {
-  return STUDIO_TOOLS.filter((tool) => tool.group === group);
+/**
+ * The tools that work on this server, in catalog order. Only these are
+ * shown: Studio never lists a tool it cannot run (no "coming soon").
+ */
+export function workingTools(
+  tools: readonly StudioTool[] = STUDIO_TOOLS
+): StudioTool[] {
+  return tools.filter(isToolReady);
+}
+
+/** The hub's working tools in one group, in catalog order. */
+export function toolsInGroup(
+  group: StudioGroup,
+  tools: readonly StudioTool[] = STUDIO_TOOLS
+): StudioTool[] {
+  return workingTools(tools).filter((tool) => tool.group === group);
+}
+
+/**
+ * What `/app/studio` opens: with one working tool, that tool itself; with
+ * more, the hub. The hub comes back by itself when a second tool works.
+ */
+export function studioLanding(
+  tools: readonly StudioTool[] = STUDIO_TOOLS
+): { kind: 'tool'; tool: StudioToolId } | { kind: 'hub' } {
+  const working = workingTools(tools);
+  return working.length === 1
+    ? { kind: 'tool', tool: working[0].id }
+    : { kind: 'hub' };
+}
+
+/**
+ * The tool a `/app/studio/:tool` address shows: the tool itself when it
+ * works, otherwise Studio's landing tool, so an old link to a tool that is
+ * not switched on yet still opens something that works.
+ */
+export function shownTool(
+  id: StudioToolId,
+  tools: readonly StudioTool[] = STUDIO_TOOLS
+): StudioToolId | undefined {
+  const tool = tools.find((candidate) => candidate.id === id);
+  if (tool && isToolReady(tool)) return id;
+  return workingTools(tools)[0]?.id;
 }
 
 /**
