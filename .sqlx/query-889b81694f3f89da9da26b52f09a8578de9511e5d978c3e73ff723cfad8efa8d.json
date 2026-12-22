@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO user_ai_consent (user_id, version)\n            SELECT id, $2 FROM \"User\" WHERE id = $1\n            ON CONFLICT (user_id) DO UPDATE\n            SET version = EXCLUDED.version,\n                accepted_at = now()\n            RETURNING version, accepted_at\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "accepted_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "889b81694f3f89da9da26b52f09a8578de9511e5d978c3e73ff723cfad8efa8d"
+}

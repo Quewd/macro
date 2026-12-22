@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                u.id AS \"user_id!\",\n                c.version AS \"version?\",\n                c.accepted_at AS \"accepted_at?\"\n            FROM \"User\" u\n            LEFT JOIN user_ai_consent c ON c.user_id = u.id\n            WHERE u.id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "version?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "accepted_at?",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f507b8393af343b28cddbfa65796bfd7315625fb8d703e75de09ec8392ead0de"
+}
