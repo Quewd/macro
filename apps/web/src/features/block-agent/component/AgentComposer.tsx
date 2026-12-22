@@ -87,6 +87,8 @@ export function AgentComposer(props: {
   input?: Component<AgentInputProps>;
   /** Replaces the default hint, as Q's own thread does. */
   placeholder?: string;
+  /** iQ's own thread: iQ picks its model, so the box has no model picker. */
+  hideModelPicker?: boolean;
   /** Ref-style: how files dropped elsewhere on the chat pane reach the
    *  composer's attachments; `undefined` again when the input unmounts. */
   registerDropFiles?: (drop: ((files: File[]) => void) | undefined) => void;
@@ -585,45 +587,47 @@ export function AgentComposer(props: {
           <div class="flex min-w-0 items-center gap-1">
             {/* On desktop the side panel's footer shows usage. */}
             <Show when={isTouchDevice()}>{usage.meter()}</Show>
-            <div class="min-w-0">
-              <UnifiedModelSelector
-                state={{
-                  model:
-                    changingModel(messages(), metadata()?.model ?? null) ??
-                    sessionModel(),
-                  models: catalog(),
-                  suggestedModels: catalog(),
-                  effort: effort(),
-                  effortValue: changingEffort(),
-                  defaultEffortValue: defaultEffortValue(),
-                  effortDisabled:
-                    changingModel(messages(), metadata()?.model ?? null) !==
-                    undefined,
-                  speeds: speedOption()?.option.options.map(
-                    (option) => option.value
-                  ),
-                  speedValue: speed(),
-                  disabled:
-                    loadFailed() ||
-                    readOnly() ||
-                    pending() ||
-                    configuring() ||
-                    changingEffort() !== undefined,
-                  onModel: chooseModel,
-                  onEffort: (choice) => {
-                    if (
+            <Show when={!props.hideModelPicker}>
+              <div class="min-w-0">
+                <UnifiedModelSelector
+                  state={{
+                    model:
+                      changingModel(messages(), metadata()?.model ?? null) ??
+                      sessionModel(),
+                    models: catalog(),
+                    suggestedModels: catalog(),
+                    effort: effort(),
+                    effortValue: changingEffort(),
+                    defaultEffortValue: defaultEffortValue(),
+                    effortDisabled:
                       changingModel(messages(), metadata()?.model ?? null) !==
-                      undefined
-                    )
-                      return;
-                    const model = sessionModel();
-                    if (model) return chooseModel(model, choice);
-                  },
-                  onSpeed: setPreferredSpeed,
-                  onCloseAutoFocus: restoreInputFocus,
-                }}
-              />
-            </div>
+                      undefined,
+                    speeds: speedOption()?.option.options.map(
+                      (option) => option.value
+                    ),
+                    speedValue: speed(),
+                    disabled:
+                      loadFailed() ||
+                      readOnly() ||
+                      pending() ||
+                      configuring() ||
+                      changingEffort() !== undefined,
+                    onModel: chooseModel,
+                    onEffort: (choice) => {
+                      if (
+                        changingModel(messages(), metadata()?.model ?? null) !==
+                        undefined
+                      )
+                        return;
+                      const model = sessionModel();
+                      if (model) return chooseModel(model, choice);
+                    },
+                    onSpeed: setPreferredSpeed,
+                    onCloseAutoFocus: restoreInputFocus,
+                  }}
+                />
+              </div>
+            </Show>
           </div>
         }
       />

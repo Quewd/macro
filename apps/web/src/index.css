@@ -76,6 +76,12 @@
   --mobile-chrome-button-size: 46px;
   /* Icon inside a dock button / touch-menu trigger. */
   --mobile-chrome-icon-size: 27px;
+  /* The phone header, measured from ChatGPT's (Eric 2026-12-21): round 44px
+     buttons 20px from each edge, centred 22px under the top safe area, an
+     18px glyph. Every page's header bar and header buttons use these. */
+  --mobile-header-button-size: 44px;
+  --mobile-header-edge: 20px;
+  --mobile-header-glyph: 18px;
 
   /* chat vars */
   --left-of-connector: calc(var(--message-padding-x) + var(--user-icon-width) * 0.5);
@@ -1083,6 +1089,27 @@ html:not([data-touch-device='true']) {
     --glass-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
       var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+}
+
+/* The one phone header button (MobileHeaderButton, and every island in a
+   header bar): 44px tall, a circle when it holds one icon and wider when it
+   holds a count or text, a fill a step lighter than the page and a faint rim.
+   Pages never size their own; header-button.test.ts guards that. */
+html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button]) {
+  height: var(--mobile-header-button-size);
+  min-height: var(--mobile-header-button-size);
+  min-width: var(--mobile-header-button-size);
+  border-radius: 9999px;
+  background-color: color-mix(in oklch, var(--color-page) 91%, var(--color-ink));
+  --glass-rim-background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+}
+html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button]):where([data-header-icon], .aspect-square, .size-10, .w-10) {
+  width: var(--mobile-header-button-size);
+  padding-inline: 0;
+}
+html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button])[data-header-icon] svg {
+  width: var(--mobile-header-glyph);
+  height: var(--mobile-header-glyph);
 }
 
 /* Glass chrome: backdrop blur, a soft cast shadow, and a flat 1px rim masked

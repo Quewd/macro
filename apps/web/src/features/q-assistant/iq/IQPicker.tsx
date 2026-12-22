@@ -25,7 +25,8 @@ function Tile(props: {
       data-iq-tile
       onClick={() => props.onClick()}
       class={cn(
-        'flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-ink/5 p-2 outline-none hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-accent',
+        // No tinted box: each character stands on the panel as it does on the page.
+        'flex min-w-0 flex-col items-center gap-1.5 rounded-2xl p-2 outline-none hover:ring-1 hover:ring-ink/20 focus-visible:ring-2 focus-visible:ring-accent',
         props.on && 'ring-2 ring-accent'
       )}
     >

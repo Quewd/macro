@@ -13,7 +13,10 @@ import {
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
 import { setPickerOpen } from '@app/features/q-assistant/iq/composer-activity';
 import { IQTop } from '@app/features/q-assistant/iq/IQTop';
-import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
+import {
+  qModelToApply,
+  qPoweredByModel,
+} from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
@@ -38,6 +41,8 @@ import {
 import { useNavigatedFromJK } from '@components/app/useNavigatedFromJK';
 import { useHasPaidAccess } from '@core/auth/license';
 import { useBlockId } from '@core/block';
+import { ProviderIcon } from '@core/component/AI/component/ProviderIcon';
+import { modelLabel } from '@core/component/AI/constant/model-label';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { toast } from '@core/component/Toast/Toast';
@@ -50,6 +55,7 @@ import { createMethodRegistration } from '@core/orchestrator';
 import { blockHandleSignal } from '@core/signal/load';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
+import ClockCounterClockwiseIcon from '@icon/system/regular/clock-counter-clockwise.svg';
 import PauseIcon from '@icon/system/regular/pause.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
 import type { NotificationSource } from '@notifications/notification-source';
@@ -101,7 +107,12 @@ import { Transcript } from './Transcript';
  * the title bar's side panel toggle, so it is not repeated.
  */
 function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
-  const { sessionId, turn, issue } = useAgentSession();
+  const { sessionId, turn, issue, metadata } = useAgentSession();
+  const hasPaidAccess = useHasPaidAccess();
+  const sidePanel = useSidePanel();
+  // A model the person chose (or their own Claude or ChatGPT) stays theirs,
+  // named quietly here; iQ's own pick is not shown.
+  const poweredBy = () => qPoweredByModel(metadata()?.model, hasPaidAccess());
   const { openSettings } = useSettingsState();
   const { openWithSplit } = useSplitLayout();
   const running = () => {
@@ -146,6 +157,22 @@ function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
         icon: PauseIcon,
         action: () => fireAndForget(pause(), 'q-pause'),
         condition: running,
+      },
+      // On a phone the header's ⋯ holds what its ⓘ opened.
+      {
+        label: () => t('qAssistant.activity'),
+        icon: ClockCounterClockwiseIcon,
+        action: () => sidePanel?.toggle(),
+        condition: () => isTouchDevice() && !!sidePanel?.hasSections(),
+      },
+      {
+        label: () =>
+          t('qAssistant.poweredBy', { model: modelLabel(poweredBy() ?? '') }),
+        icon: () => (
+          <ProviderIcon model={poweredBy()} class="size-4 shrink-0" />
+        ),
+        action: () => {},
+        condition: () => poweredBy() !== undefined,
       },
     ],
   };
@@ -434,6 +461,7 @@ function AgentBlockContent(props: {
                       <Transcript
                         searchTarget={searchTarget()}
                         topClearance={heroClearance()}
+                        hideModelLines
                       />
                     </QThreadWelcome>
                   </Show>
@@ -475,6 +503,7 @@ function AgentBlockContent(props: {
                         placeholder={
                           qThread() ? t('qAssistant.messageQ') : undefined
                         }
+                        hideModelPicker={qThread()}
                         registerDropFiles={(drop) => {
                           dropFiles = drop;
                         }}
