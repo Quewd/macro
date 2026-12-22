@@ -326,11 +326,14 @@ function SettingsMainContent(props: SettingsMainContentProps) {
           <SettingsNavigationBar />
         </Match>
         <Match when={showPills()}>
-          <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 pt-[calc(var(--safe-top,0px)+0.5rem)]">
+          <header
+            data-mobile-header-bar=""
+            class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 pt-(--safe-top)"
+          >
             <PillTabs
               scrollable
               class="w-full"
-              contentClass="px-(--mobile-chrome-gutter)"
+              contentClass="px-(--mobile-header-edge)"
               leading={
                 <ViewSidebar.Toggle action="expand" presentation="pill" />
               }

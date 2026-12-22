@@ -1107,7 +1107,7 @@ html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar
   width: var(--mobile-header-button-size);
   padding-inline: 0;
 }
-html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button])[data-header-icon] svg {
+html[data-touch-device="true"] :is([data-split-header], [data-mobile-web-top-bar], [data-mobile-header-bar]) :is(.island, [data-header-button]):is([data-header-icon], .aspect-square, .size-10, .w-10) svg {
   width: var(--mobile-header-glyph);
   height: var(--mobile-header-glyph);
 }
