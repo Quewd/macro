@@ -1375,6 +1375,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "ai_consent"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "model-error-response",
+ "quewd_authorization",
+ "quewd_db_migrator",
+ "quewd_user_id",
+ "rootcause",
+ "serde",
+ "sqlx",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "utoipa",
+ "workspace-hack",
+]
+
+[[package]]
 name = "ai_engine"
 version = "0.1.0"
 dependencies = [
@@ -2476,6 +2496,7 @@ dependencies = [
  "agent_git",
  "agent_mailbox",
  "ai_billing",
+ "ai_consent",
  "ai_usage",
  "analytics_client",
  "anyhow",

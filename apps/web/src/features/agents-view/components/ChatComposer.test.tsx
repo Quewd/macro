@@ -428,8 +428,8 @@ describe('Chat session input', () => {
     setMarkdown('Hello agent');
     editor.enter?.(undefined, 'Hello agent');
     expect(send).not.toHaveBeenCalled();
-    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
-    fireEvent.click(screen.getByText('Agree and continue'));
+    expect(await screen.findByText('Use AI features?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Agree'));
     await waitFor(() => expect(send).toHaveBeenCalledWith('Hello agent', []));
   });
 

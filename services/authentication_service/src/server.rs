@@ -93,6 +93,9 @@ use system_status::{
         pg_system_status_repo::PgSystemStatusRepo,
     },
 };
+use ai_consent::{
+    domain::service::AiConsentServiceImpl, outbound::pg_ai_consent_repo::PgAiConsentRepo,
+};
 use voice_vocabulary::{
     domain::service::VoiceVocabularyServiceImpl,
     outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
@@ -621,6 +624,9 @@ async fn run_server() -> anyhow::Result<()> {
     let voice_vocabulary_service = Arc::new(VoiceVocabularyServiceImpl::new(
         PgVoiceVocabularyRepo::new(db.clone()),
     ));
+    let ai_consent_service = Arc::new(AiConsentServiceImpl::new(PgAiConsentRepo::new(
+        db.clone(),
+    )));
 
     // Invites that turn into teammates and referrals that sign up earn the
     // inviter AI credit (or more free allowance).
@@ -1237,6 +1243,7 @@ async fn run_server() -> anyhow::Result<()> {
             referral_service: Arc::new(referral_service),
             user_language_service,
             voice_vocabulary_service,
+            ai_consent_service,
             gtm_invite_service,
             system_status_service,
             staff_admin_service,

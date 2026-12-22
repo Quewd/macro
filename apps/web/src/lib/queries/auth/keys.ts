@@ -16,6 +16,7 @@ export const authKeys = createQueryKeys('auth', {
   userInfo: null,
   userLanguage: null,
   voiceVocabulary: null,
+  aiConsent: null,
   userName: (
     viewerId: string,
     session: number,

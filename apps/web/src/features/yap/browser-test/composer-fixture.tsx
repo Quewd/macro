@@ -14,14 +14,19 @@ import { createAppChannelDirectory } from '@queries/channel/directory';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
 import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 
 /** The real iQ composer (ChatComposer) on its own page, for the mic + Yap wave check. */
-for (const [key, token] of Object.entries(themeCssVars(quewdLightTheme)))
+// `?theme=dark` shows the phone app's dark look.
+const dark = new URLSearchParams(location.search).get('theme') === 'dark';
+for (const [key, token] of Object.entries(
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
+))
   document.documentElement.style.setProperty(key, token);
-document.documentElement.style.colorScheme = 'light';
-document.documentElement.dataset.themeLight = 'true';
+document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+document.documentElement.dataset.themeLight = String(!dark);
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 
 /** Nothing to mention: the check is the composer's end button, not the @ menu. */

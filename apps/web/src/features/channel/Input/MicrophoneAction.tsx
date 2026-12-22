@@ -13,9 +13,9 @@ import type { VoiceMemoController } from '../../dictation/core/voice-memo';
 const PRESS_TO_CLICK_MS = 1000;
 
 /**
- * The channel composer's microphone. Touch keyboards dictate on their own, so
- * on touch it records a voice memo; on desktop it asks whether to dictate into
- * the draft or record a memo, unless only one of them is offered.
+ * The channel composer's microphone, on phones and desktop alike: it asks
+ * whether to dictate into the draft or record a memo, unless only one of them
+ * is offered.
  */
 export function MicrophoneAction(props: {
   dictation: DictationController;
@@ -30,7 +30,6 @@ export function MicrophoneAction(props: {
   // `detail` 0). Touch fires pointerleave before the click, so the press is
   // matched by time rather than cleared on leave.
   let pressedAt: number | undefined;
-  // Dictation is unavailable on touch devices, whose keyboards dictate.
   const canDictate = () =>
     props.showDictation && props.dictation.phase() !== 'unavailable';
 
@@ -74,7 +73,7 @@ export function MicrophoneAction(props: {
         />
       </Match>
       <Match when={props.showDictation}>
-        <DictationButton dictation={props.dictation} />
+        <DictationButton dictation={props.dictation} allowTouch />
       </Match>
     </Switch>
   );

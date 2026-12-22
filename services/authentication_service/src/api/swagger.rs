@@ -256,6 +256,8 @@ use model::user::{
                 /// /user/voice-vocabulary
                 voice_vocabulary::inbound::axum_router::get_voice_vocabulary_handler::<crate::api::context::VoiceVocabularyServiceType, crate::api::context::AuthorizationService>,
                 voice_vocabulary::inbound::axum_router::put_voice_vocabulary_handler::<crate::api::context::VoiceVocabularyServiceType, crate::api::context::AuthorizationService>,
+                ai_consent::inbound::axum_router::get_ai_consent_handler::<crate::api::context::AiConsentServiceType, crate::api::context::AuthorizationService>,
+                ai_consent::inbound::axum_router::put_ai_consent_handler::<crate::api::context::AiConsentServiceType, crate::api::context::AuthorizationService>,
                 /// /referral
                 referral::inbound::axum_router::get_referral_code_handler::<crate::api::context::ReferralServiceType, crate::api::context::RateLimiter, crate::api::context::AuthorizationService>,
                 referral::inbound::axum_router::post_referral_invite_handler::<crate::api::context::ReferralServiceType, crate::api::context::RateLimiter, crate::api::context::AuthorizationService>,
@@ -311,6 +313,8 @@ use model::user::{
                         AccountStatus,
                         UserLanguage,
                         voice_vocabulary::domain::models::VoiceVocabulary,
+                        ai_consent::domain::models::AiConsent,
+                        ai_consent::domain::models::AiConsentAgreement,
                         Language,
                         UserNames,
                         GetNamesWithEmailRequestBody,

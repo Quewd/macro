@@ -60,6 +60,8 @@ import type {
 import type { AgentApiKey } from './generated/schemas/agentApiKey';
 import type { AgentSetupParams } from './generated/schemas/agentSetupParams';
 import type { AgentSetupResponse } from './generated/schemas/agentSetupResponse';
+import type { AiConsent } from './generated/schemas/aiConsent';
+import type { AiConsentAgreement } from './generated/schemas/aiConsentAgreement';
 import type { AppleLoginRequest } from './generated/schemas/appleLoginRequest';
 import type { BillingInterval } from './generated/schemas/billingInterval';
 import type { CreatedTeamInviteLinkResponse } from './generated/schemas/createdTeamInviteLinkResponse';
@@ -696,6 +698,21 @@ export const authServiceClient = {
   async putVoiceVocabulary(args: VoiceVocabulary) {
     return (
       await fetchWithAuth<EmptyResponse>(`${authHost}/user/voice-vocabulary`, {
+        method: 'PUT',
+        body: JSON.stringify(args),
+      })
+    ).map((result) => result);
+  },
+  async getAiConsent() {
+    return (
+      await fetchWithAuth<AiConsent>(`${authHost}/user/ai-consent`, {
+        method: 'GET',
+      })
+    ).map((result) => result);
+  },
+  async putAiConsent(args: AiConsentAgreement) {
+    return (
+      await fetchWithAuth<AiConsent>(`${authHost}/user/ai-consent`, {
         method: 'PUT',
         body: JSON.stringify(args),
       })
