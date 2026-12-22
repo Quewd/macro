@@ -217,9 +217,9 @@ describe('routines list', () => {
         .map((card) => card.getAttribute('aria-label'))
     ).toEqual([
       'Start a routine from Sort my inbox',
-      'Start a routine from Triage new tasks',
       'Start a routine from Morning brief',
       'Start a routine from Share updates',
+      'Start a routine from Chase stuck tasks',
     ]);
     // Each card says what starts it and what it does.
     expect(strip.getByText('New email received')).toBeTruthy();
