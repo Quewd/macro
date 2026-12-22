@@ -11,6 +11,36 @@ const REASONS = [
   'user_recovery',
   'logout',
 ] satisfies ReloadReason[];
+/**
+ * A one-time marker on the page address for a load that must not reuse what
+ * the tab keeps. WebKit can keep script files cut off on a weak signal in the
+ * tab's memory; reloads and fetches never replace them, so every reload of the
+ * tab fails the same way until it is closed. The edge answers an address with
+ * this marker with `Clear-Site-Data: "cache"`, which drops them. The app
+ * removes the marker from the address as it starts.
+ */
+export const FRESH_PARAM = 'quewd-fresh';
+
+/** `href` with the one-time fresh-load marker. */
+export function freshPageUrl(
+  href: string = window.location.href,
+  now: number = Date.now()
+): string {
+  const url = new URL(href);
+  url.searchParams.set(FRESH_PARAM, String(now));
+  return url.toString();
+}
+
+/** Removes the fresh-load marker from the address bar, keeping the page;
+ * true when the page came with it. */
+export function stripFreshMarker(): boolean {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(FRESH_PARAM)) return false;
+  url.searchParams.delete(FRESH_PARAM);
+  window.history.replaceState(window.history.state, '', url.toString());
+  return true;
+}
+
 /** When the last automatic reload was asked for. */
 let automaticAt: number | undefined;
 const REPEAT_WINDOW_MS = 3000;
@@ -25,7 +55,11 @@ const AUTOMATIC: readonly ReloadReason[] = [
  * frozen in the background, or kept in the back-forward cache) must never make
  * Reload do nothing. Automatic reloads asked again within a moment are one.
  */
-export function reloadApp(reason: ReloadReason, now = Date.now()): void {
+export function reloadApp(
+  reason: ReloadReason,
+  now = Date.now(),
+  { fresh = false }: { fresh?: boolean } = {}
+): void {
   if (AUTOMATIC.includes(reason)) {
     if (automaticAt !== undefined && now - automaticAt < REPEAT_WINDOW_MS) {
       return;
@@ -46,10 +80,14 @@ export function reloadApp(reason: ReloadReason, now = Date.now()): void {
   } catch {
     /* Storage restrictions must not prevent recovery. */
   }
-  fireAndForget(reloadAfterRecording(reloadId, reason), 'app-reload');
+  fireAndForget(reloadAfterRecording(reloadId, reason, fresh), 'app-reload');
 }
 
-async function reloadAfterRecording(reloadId: string, reason: ReloadReason) {
+async function reloadAfterRecording(
+  reloadId: string,
+  reason: ReloadReason,
+  fresh: boolean
+) {
   try {
     const recording = sendNativeDiagnostic({
       kind: 'reload_requested',
@@ -64,7 +102,8 @@ async function reloadAfterRecording(reloadId: string, reason: ReloadReason) {
       await recording;
     }
   } finally {
-    window.location.reload();
+    if (fresh) window.location.replace(freshPageUrl());
+    else window.location.reload();
   }
 }
 

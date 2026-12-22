@@ -21,16 +21,20 @@ vi.mock('./platform', async (importOriginal) => ({
 import { createRoot, createSignal } from 'solid-js';
 import {
   createAutomaticReloadHold,
+  freshLoadedThisBuild,
   hasAutomaticReloadHolds,
   holdAutomaticReload,
+  noteFreshLoad,
   onAutomaticReloadHoldsReleased,
   pendingWebUpdate,
   promptReloadForFailedLoad,
   type ReloadOnce,
   type ReloadPage,
   recoverFromFailedLoad,
+  reloadedForFailedLoad,
   reloadForNewerBuild,
   reloadForSupersededCache,
+  reloadingAfterFailedLoad,
   resetReloadForNewerBuildForTests,
   syncNativeReloadHold,
   updateNotice,
@@ -44,6 +48,8 @@ function fakePage(state: {
   newer?: string;
   /** How many broken files the next repair replaces. */
   repairs?: number;
+  /** WebKit: a plain reload never replaces a kept cut-off file. */
+  webkit?: boolean;
 }) {
   const listeners: Array<() => void> = [];
   const prompts: Array<() => void> = [];
@@ -65,6 +71,7 @@ function fakePage(state: {
       events.push('repair');
       return state.repairs ?? 0;
     }),
+    keepsBrokenFiles: () => state.webkit ?? false,
   };
   const notify = () => {
     for (const listener of listeners) listener();
@@ -377,6 +384,16 @@ describe('recoverFromFailedLoad', () => {
     await recoverFromFailedLoad(first.page, once, 'build-a');
     expect(first.page.reload).toHaveBeenCalledOnce();
 
+    // It failed again after that reload: one fresh load, which clears what
+    // WebKit keeps in the tab, and never another.
+    resetReloadForNewerBuildForTests();
+    const second = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(second.page, once, 'build-a');
+    expect(second.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+
     // The reload landed on build-a again and a chunk still fails: Reload
     // can't fix that, so it is not offered, now or on later failures or
     // boots. Kept files are repaired for the next reload.
@@ -437,7 +454,8 @@ describe('recoverFromFailedLoad', () => {
     const first = fakePage({ hidden: true, offline: false, newer: 'next' });
     await recoverFromFailedLoad(first.page, once, 'build-a');
     expect(first.page.reload).toHaveBeenCalledExactlyOnceWith(
-      'failed_load_recovery'
+      'failed_load_recovery',
+      false
     );
 
     // The move to the newer build has its own allowance, used once.
@@ -475,6 +493,14 @@ describe('recoverFromFailedLoad', () => {
     expect(first.page.reload).toHaveBeenCalledOnce();
 
     resetReloadForNewerBuildForTests();
+    const fresh = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(fresh.page, undefined, 'build-a');
+    expect(fresh.page.reload).toHaveBeenCalledWith(
+      'failed_load_recovery',
+      true
+    );
+
+    resetReloadForNewerBuildForTests();
     const again = fakePage({ hidden: false, offline: false });
     await recoverFromFailedLoad(again.page, undefined, 'build-a');
     expect(again.page.reload).not.toHaveBeenCalled();
@@ -484,6 +510,7 @@ describe('recoverFromFailedLoad', () => {
     await recoverFromFailedLoad(next.page, undefined, 'build-c');
     expect(next.page.reload).toHaveBeenCalledOnce();
     resetReloadForNewerBuildForTests();
+    // build-a used both of its reloads above.
     const back = fakePage({ hidden: false, offline: false });
     await recoverFromFailedLoad(back.page, undefined, 'build-a');
     expect(back.page.reload).not.toHaveBeenCalled();
@@ -518,6 +545,7 @@ describe('recoverFromFailedLoad after a repair', () => {
   it('reloads this same build again only when a broken file was replaced, a few times at most', async () => {
     const once = reloadOnce();
     once.claim('build-a');
+    once.claim('build-a#fresh');
     // Nothing replaced: reloading would land on the same failure.
     const none = fakePage({ hidden: false, offline: false, repairs: 0 });
     await recoverFromFailedLoad(none.page, once, 'build-a');
@@ -546,6 +574,114 @@ describe('recoverFromFailedLoad after a repair', () => {
     });
     await recoverFromFailedLoad(writing.page, once, 'build-a');
     expect(writing.page.reload).not.toHaveBeenCalled();
+  });
+});
+
+function memoryOnce() {
+  const claimed = new Set<string>();
+  return {
+    claimed,
+    claim: (build: string) => !claimed.has(build) && !!claimed.add(build),
+  };
+}
+
+describe('WebKit, which keeps cut-off files in the tab', () => {
+  beforeEach(() => {
+    resetReloadForNewerBuildForTests();
+    sessionStorage.clear();
+  });
+
+  it('spends the one automatic recovery on a fresh load, then leaves it to the crash screen', async () => {
+    const once = memoryOnce();
+    const first = fakePage({ hidden: false, offline: false, webkit: true });
+    await recoverFromFailedLoad(first.page, once, 'build-w');
+    expect(first.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(reloadingAfterFailedLoad()).toBe(true);
+
+    // The fresh load failed too (no edge header, or still no signal): no
+    // more automatic reloads of any kind, even after a repair.
+    for (let boot = 0; boot < 3; boot++) {
+      resetReloadForNewerBuildForTests();
+      const again = fakePage({
+        hidden: false,
+        offline: false,
+        webkit: true,
+        repairs: 4,
+      });
+      await recoverFromFailedLoad(again.page, once, 'build-w');
+      expect(again.page.reload).not.toHaveBeenCalled();
+      expect(reloadingAfterFailedLoad()).toBe(false);
+    }
+  });
+
+  it('elsewhere the first recovery is a plain reload', async () => {
+    const tab = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(tab.page, memoryOnce(), 'build-c');
+    expect(tab.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      false
+    );
+  });
+
+  it('records a fresh load per build', () => {
+    expect(freshLoadedThisBuild('build-f')).toBe(false);
+    noteFreshLoad('build-f');
+    expect(freshLoadedThisBuild('build-f')).toBe(true);
+    expect(freshLoadedThisBuild('build-g')).toBe(false);
+  });
+});
+
+describe('a tab that keeps failing the same files', () => {
+  beforeEach(() => {
+    resetReloadForNewerBuildForTests();
+    sessionStorage.clear();
+  });
+
+  it('loads fresh once after the first reload did not help, and not over typing or offline', async () => {
+    const once = memoryOnce();
+    once.claim('build-a');
+    const typing = fakePage({
+      hidden: false,
+      offline: false,
+      editingText: true,
+    });
+    await recoverFromFailedLoad(typing.page, once, 'build-a');
+    expect(typing.page.reload).not.toHaveBeenCalled();
+    const offline = fakePage({ hidden: false, offline: true });
+    await recoverFromFailedLoad(offline.page, once, 'build-a');
+    expect(offline.page.reload).not.toHaveBeenCalled();
+    const tab = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(tab.page, once, 'build-a');
+    expect(tab.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(tab.page.repairFiles).toHaveBeenCalled();
+  });
+
+  it('offers a newer build instead of loading fresh', async () => {
+    const once = memoryOnce();
+    once.claim('build-a');
+    const tab = fakePage({ hidden: false, offline: false, newer: 'next' });
+    await recoverFromFailedLoad(tab.page, once, 'build-a');
+    expect(tab.page.reload).not.toHaveBeenCalledWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(tab.prompts).toHaveLength(1);
+  });
+
+  it('knows when the tab already reloaded for a failed file', async () => {
+    expect(reloadedForFailedLoad('build-q')).toBe(false);
+    await recoverFromFailedLoad(
+      fakePage({ hidden: false, offline: false }).page,
+      undefined,
+      'build-q'
+    );
+    expect(reloadedForFailedLoad('build-q')).toBe(true);
   });
 });
 
@@ -591,7 +727,7 @@ describe('review fixes', () => {
     const tab = fakePage({ hidden: false, offline: false });
     tab.page.repairFiles.mockRejectedValueOnce(new TypeError('Load failed'));
     await recoverFromFailedLoad(tab.page, undefined, 'build-z');
-    expect(tab.page.reload).toHaveBeenCalledWith('failed_load_recovery');
+    expect(tab.page.reload).toHaveBeenCalledWith('failed_load_recovery', false);
   });
 });
 
