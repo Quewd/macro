@@ -53,7 +53,7 @@ export function MobileTopEdgeFade() {
           {/* Content blurs away under the header's buttons, which sit above. */}
           <div
             data-mobile-top-edge-blur=""
-            class="absolute inset-0 backdrop-blur-[6px] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+            class="absolute inset-0 backdrop-blur-[8px] [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
           />
         </div>
         <SafeAreaColumnFades fade={fade} />

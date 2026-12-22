@@ -5,6 +5,7 @@ import {
   keyboardBottomInset,
 } from '@core/mobile/keyboardInset';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
+import { isEditableInput } from '@core/util/isEditableInput';
 import { isPlatform } from '@core/util/platform';
 import { autoUpdate } from '@floating-ui/dom';
 import { createElementSize } from '@solid-primitives/resize-observer';
@@ -86,27 +87,34 @@ export function FloatRegionHost(props: {
 
   // Phone website: ride above the on-screen keyboard by the part of the
   // layout the visual viewport no longer shows (browsers that overlay the
-  // keyboard instead of resizing the page). A shrink too small to be a
-  // keyboard is not one.
-  const [rawKeyboardInset, setKeyboardInset] = createSignal(0);
-  const keyboardInset = () =>
-    composerKeyboardInset(rawKeyboardInset(), virtualKeyboardVisible());
+  // keyboard instead of resizing the page), counted from where the viewport
+  // sits with no text field focused, so a resting gap never lifts anything.
+  const [keyboardInset, setKeyboardInset] = createSignal(0);
   createEffect(() => {
     const host = hostRef();
     const viewport = window.visualViewport;
     if (!host || !viewport || !isMobileWeb()) return;
+    let restingInset = 0;
     const sync = () => {
       const container = host.offsetParent ?? document.documentElement;
-      setKeyboardInset(
-        keyboardBottomInset(container.getBoundingClientRect().bottom, viewport)
+      const inset = keyboardBottomInset(
+        container.getBoundingClientRect().bottom,
+        viewport
       );
+      const editing = isEditableInput(document.activeElement) === true;
+      if (!editing) restingInset = inset;
+      setKeyboardInset(composerKeyboardInset({ inset, restingInset, editing }));
     };
     sync();
     viewport.addEventListener('resize', sync);
     viewport.addEventListener('scroll', sync);
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', sync);
     onCleanup(() => {
       viewport.removeEventListener('resize', sync);
       viewport.removeEventListener('scroll', sync);
+      document.removeEventListener('focusin', sync);
+      document.removeEventListener('focusout', sync);
     });
   });
   // The phone website's menu covers the page; nothing floats over it.

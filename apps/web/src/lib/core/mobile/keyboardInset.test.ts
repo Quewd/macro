@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  composerKeyboardInset,
-  KEYBOARD_MIN_INSET,
-  keyboardBottomInset,
-} from './keyboardInset';
+import { composerKeyboardInset, keyboardBottomInset } from './keyboardInset';
 
 describe('keyboardBottomInset', () => {
   it('lifts by the height the keyboard covers', () => {
@@ -25,16 +21,37 @@ describe('keyboardBottomInset', () => {
 });
 
 describe('composerKeyboardInset', () => {
-  it('ignores a shrink too small to be a keyboard', () => {
-    expect(composerKeyboardInset(62, false)).toBe(0);
-    expect(composerKeyboardInset(KEYBOARD_MIN_INSET, false)).toBe(0);
+  it('lifts nothing at rest, whatever the gap', () => {
+    expect(
+      composerKeyboardInset({ inset: 62, restingInset: 62, editing: false })
+    ).toBe(0);
+    expect(
+      composerKeyboardInset({ inset: 336, restingInset: 0, editing: false })
+    ).toBe(0);
   });
 
-  it('lifts above a real keyboard', () => {
-    expect(composerKeyboardInset(336, false)).toBe(336);
+  it('lifts by the keyboard alone over a resting status-bar gap', () => {
+    expect(
+      composerKeyboardInset({
+        inset: 62 + 336,
+        restingInset: 62,
+        editing: true,
+      })
+    ).toBe(336);
   });
 
-  it('keeps any inset while the keyboard is known to be up', () => {
-    expect(composerKeyboardInset(40, true)).toBe(40);
+  it('lifts above a hardware keyboard shortcut bar shorter than a keyboard', () => {
+    expect(
+      composerKeyboardInset({ inset: 55, restingInset: 0, editing: true })
+    ).toBe(55);
+    expect(
+      composerKeyboardInset({ inset: 62 + 55, restingInset: 62, editing: true })
+    ).toBe(55);
+  });
+
+  it('never lifts below where it rests', () => {
+    expect(
+      composerKeyboardInset({ inset: 20, restingInset: 62, editing: true })
+    ).toBe(0);
   });
 });

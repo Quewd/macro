@@ -34,13 +34,17 @@ export function layoutKeyboardInset(): number {
 }
 
 /**
- * The inset a floating composer should rise by. A shrink too small to be a
- * keyboard (an installed iOS app's visual viewport runs a status bar short of
- * the page) lifts nothing unless the keyboard is known to be up.
+ * The inset a floating composer should rise by, measured from where the
+ * visual viewport sits at rest. An installed iOS app's viewport runs a status
+ * bar short of the page even with no keyboard: that resting gap lifts nothing,
+ * and a keyboard opened on top of it lifts by the keyboard alone. While a text
+ * field has focus anything past the resting gap counts, a hardware keyboard's
+ * short shortcut bar included; with no field focused nothing is a keyboard.
  */
-export function composerKeyboardInset(
-  inset: number,
-  keyboardVisible: boolean
-): number {
-  return keyboardVisible || inset > KEYBOARD_MIN_INSET ? inset : 0;
+export function composerKeyboardInset(state: {
+  inset: number;
+  restingInset: number;
+  editing: boolean;
+}): number {
+  return state.editing ? Math.max(0, state.inset - state.restingInset) : 0;
 }

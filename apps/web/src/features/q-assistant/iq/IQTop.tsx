@@ -63,11 +63,11 @@ export function IQTop(props: ParentProps) {
           <IQCharacter
             kind={choice.look().style}
             state={activity()}
-            class="size-16 touch:size-22"
+            class="size-22"
           />
           <span
             data-iq-label
-            class="-mt-1 rounded-full bg-panel/90 px-2 py-0.5 text-[13px] font-semibold leading-4 text-ink shadow-sm touch:-mt-4 touch:bg-ink/15 touch:backdrop-blur-md touch:px-4 touch:py-1 touch:text-[17px] touch:leading-6"
+            class="-mt-4 rounded-full bg-ink/20 px-4 py-1 text-[17px] font-semibold leading-6 text-ink shadow-[0_1px_3px_rgb(0_0_0/0.35)] ring-1 ring-ink/10 ring-inset backdrop-blur-md"
           >
             iQ
           </span>

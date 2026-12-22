@@ -186,14 +186,25 @@ export function useAppSquishHandlers() {
 function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
   let viewportHeightBeforeFocus: number | undefined;
   let deferredResetTimeoutId: number | undefined;
+  // An installed iOS app reports a visual viewport a status bar short of the
+  // page with no keyboard up, though that strip stays on screen. Measured at
+  // rest, it is added back so the keyboard alone moves the frame.
+  let restingGap = 0;
+  const noteRestingGap = () => {
+    if (virtualKeyboardVisible() || isEditableInput(document.activeElement))
+      return;
+    const gap = layoutKeyboardInset();
+    restingGap = gap <= KEYBOARD_MIN_INSET ? gap : 0;
+  };
 
   const syncViewportHeight = () => {
     if (!options.squishDvh) return;
-    const vh = getViewportHeight() * 0.01;
+    const vh = (getViewportHeight() + restingGap) * 0.01;
     document.documentElement.style.setProperty('--dvh', `${vh}px`);
   };
 
-  const publishInset = (inset: number) => {
+  const publishInset = (measured: number) => {
+    const inset = Math.max(0, measured - restingGap);
     document.documentElement.style.setProperty(
       '--virtual-keyboard-height',
       `${inset}px`
@@ -232,6 +243,7 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
   };
 
   const handleViewportChange = () => {
+    noteRestingGap();
     const inset = layoutKeyboardInset();
     const editable = isEditableInput(document.activeElement);
 
@@ -299,6 +311,7 @@ function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
       '0px'
     );
     document.documentElement.style.setProperty('--dvh', '1dvh');
+    noteRestingGap();
     window.visualViewport?.addEventListener('resize', handleViewportChange);
     window.visualViewport?.addEventListener('scroll', handleViewportChange);
     document.addEventListener('focusin', handleFocusIn, { capture: true });
