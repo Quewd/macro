@@ -175,9 +175,6 @@ const ASPECT_LABELS: [&str; 5] = ["1:1", "4:3", "3:4", "16:9", "9:16"];
 /// Longest prompt a retried record carries.
 const MAX_RECORD_PROMPT_BYTES: usize = 20_000;
 
-/// Longest stored-image URL a retried record carries.
-const MAX_RECORD_URL_BYTES: usize = 2_048;
-
 /// Largest side a retried record may claim.
 const MAX_RECORD_PIXELS: u32 = 16_384;
 
@@ -243,10 +240,7 @@ impl AssetsCopy {
 
     /// The copy, if it is done within `limit`; otherwise `None` and the
     /// sender to tell the copy whether its row was written.
-    async fn within(
-        mut self,
-        limit: Duration,
-    ) -> (Option<String>, Option<oneshot::Sender<bool>>) {
+    async fn within(mut self, limit: Duration) -> (Option<String>, Option<oneshot::Sender<bool>>) {
         match tokio::time::timeout(limit, &mut self.document).await {
             Ok(Ok(document)) => (document, None),
             Ok(Err(_)) => (None, None),
@@ -284,15 +278,7 @@ fn validate_record(record: &PendingHistoryRecord) -> Result<(), StudioError> {
     {
         return bad("image size out of range");
     }
-    // The URL the image was answered with: the stored file's own address.
-    let own_url = record.url.len() <= MAX_RECORD_URL_BYTES
-        && (record.url.starts_with("https://") || record.url.starts_with("http://"))
-        && record
-            .url
-            .ends_with(&format!("/file/{}", record.static_file_id));
-    if !own_url {
-        return bad("url is not the stored image's");
-    }
+    // `record.url` is never read: the address is built from the stored file.
     if let Some(document) = &record.document_id {
         validate_assets_id(document)?;
     }
@@ -518,7 +504,9 @@ impl<R: StudioRepo + Clone, I: ImageGenerationService + 'static> StudioService
         let document_id = match &record.document_id {
             Some(document) if shelf.owns(principal, document).await => Some(document.clone()),
             Some(_) => {
-                tracing::warn!("retried record names a document the person does not own; not linked");
+                tracing::warn!(
+                    "retried record names a document the person does not own; not linked"
+                );
                 None
             }
             None => None,
@@ -530,7 +518,8 @@ impl<R: StudioRepo + Clone, I: ImageGenerationService + 'static> StudioService
             media_type: StudioMediaType::Image,
             prompt: record.prompt.clone(),
             aspect_ratio: record.aspect_ratio.clone(),
-            url: record.url.clone(),
+            // Never the caller's address: the stored file's own, built here.
+            url: shelf.stored_image_url(record.static_file_id),
             static_file_id: Some(record.static_file_id),
             width: record.width.and_then(pixels),
             height: record.height.and_then(pixels),

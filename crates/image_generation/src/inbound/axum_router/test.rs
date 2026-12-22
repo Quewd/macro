@@ -376,7 +376,11 @@ async fn each_image_is_kept_only_by_the_person_charged_for_it() {
         history: Some(kept.clone()),
     });
     let mut expected = Vec::new();
-    for (token, person) in [("b-agent", PERSON_B), ("a", PERSON_A), ("b-manager", PERSON_B)] {
+    for (token, person) in [
+        ("b-agent", PERSON_B),
+        ("a", PERSON_A),
+        ("b-manager", PERSON_B),
+    ] {
         let response = router
             .clone()
             .oneshot(request(Some(token), json!({"prompt": "a lighthouse"})))
@@ -401,7 +405,10 @@ async fn each_image_is_kept_only_by_the_person_charged_for_it() {
         .map(|principal| principal.user().unwrap().as_ref().to_string())
         .collect();
     assert_eq!(charged, expected, "each call is charged to its own person");
-    assert_eq!(kept_by, expected, "each image is kept only by the person charged");
+    assert_eq!(
+        kept_by, expected,
+        "each image is kept only by the person charged"
+    );
     // B's agent acts for B, and is named as who did it.
     assert!(matches!(
         kept.owners.lock().unwrap()[0],
@@ -458,6 +465,9 @@ async fn an_image_not_written_to_history_is_still_answered_with_its_retry() {
     let body = json_body(response).await;
     assert_eq!(body["url"], json!("https://static.example/file/123"));
     assert_eq!(body.get("studioGenerationId"), None);
-    assert_eq!(body["historyRetry"]["generationId"], json!(Uuid::from_u128(0x43)));
+    assert_eq!(
+        body["historyRetry"]["generationId"],
+        json!(Uuid::from_u128(0x43))
+    );
     assert_eq!(body["historyRetry"]["documentId"], json!("doc-1"));
 }

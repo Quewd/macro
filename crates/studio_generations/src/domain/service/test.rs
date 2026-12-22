@@ -47,7 +47,13 @@ impl StudioRepo for Arc<MemoryRepo> {
             return Err(MemoryErr);
         }
         // As in Postgres: a row id is taken once, whoever holds it.
-        if self.rows.lock().unwrap().iter().any(|(_, row)| row.id == g.id) {
+        if self
+            .rows
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(_, row)| row.id == g.id)
+        {
             return Err(MemoryErr);
         }
         let row = StudioGeneration {
@@ -436,6 +442,10 @@ impl AssetsShelf for FakeShelf {
         Ok(true)
     }
 
+    fn stored_image_url(&self, static_file_id: uuid::Uuid) -> String {
+        format!("https://static.example.test/file/{static_file_id}")
+    }
+
     async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool {
         // Copies are named doc-1, doc-2, ... in filing order.
         let Some(index) = document_id
@@ -733,7 +743,11 @@ async fn a_slow_copy_never_holds_up_the_image_and_is_linked_when_it_lands() {
     hold.notify_one();
     repo.linked.notified().await;
     let who = QuewdUserIdStr::parse_from_str("macro|studio-b@test.com").unwrap();
-    let row = repo.get(&who, recorded.generation_id).await.unwrap().unwrap();
+    let row = repo
+        .get(&who, recorded.generation_id)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(row.document_id.as_deref(), Some("doc-1"));
     assert!(shelf.removed.lock().unwrap().is_empty());
 }
@@ -751,7 +765,12 @@ async fn a_late_copy_with_no_row_to_link_is_taken_back() {
     let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
 
     let recorded = assistant
-        .record(&person("studio-b@test.com"), "a whale", None, &made_image().await)
+        .record(
+            &person("studio-b@test.com"),
+            "a whale",
+            None,
+            &made_image().await,
+        )
         .await
         .unwrap();
     assert!(recorded.not_in_history.is_some());
@@ -786,7 +805,10 @@ async fn a_row_that_cannot_be_written_comes_back_with_its_copy_and_a_retry_links
     assert_eq!(row.id, pending.generation_id);
     assert_eq!(row.document_id.as_deref(), Some("doc-1"));
     assert_eq!(shelf.filed.lock().unwrap().len(), 1, "never a second copy");
-    assert!(shelf.removed.lock().unwrap().is_empty(), "no copy left behind");
+    assert!(
+        shelf.removed.lock().unwrap().is_empty(),
+        "no copy left behind"
+    );
 
     // Sent again (two devices), it is still one row.
     let again = service.record(&b, pending).await.unwrap();
@@ -820,7 +842,10 @@ async fn a_retry_never_writes_links_or_reads_another_persons_rows_or_copies() {
     let error = service.record(&b, a_record.clone()).await.unwrap_err();
     assert!(matches!(error, StudioError::NotRecorded(_)), "{error:?}");
     let a_now = repo.rows.lock().unwrap().clone();
-    assert_eq!(a_now, [("macro|studio-a@test.com".to_string(), a_row.clone())]);
+    assert_eq!(
+        a_now,
+        [("macro|studio-a@test.com".to_string(), a_row.clone())]
+    );
 
     // B sends A's copy under a fresh row: B's row never links A's document.
     let b_row = service
@@ -869,10 +894,6 @@ async fn a_retried_record_must_be_a_stored_image_plainly_described() {
     };
     for bad in [
         image_generation::domain::models::PendingHistoryRecord {
-            url: "https://elsewhere.example/whale.png".into(),
-            ..good.clone()
-        },
-        image_generation::domain::models::PendingHistoryRecord {
             aspect_ratio: Some("2:1".into()),
             ..good.clone()
         },
@@ -888,4 +909,41 @@ async fn a_retried_record_must_be_a_stored_image_plainly_described() {
         assert!(matches!(error, StudioError::BadRequest(_)));
     }
     assert!(repo.rows.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_retried_record_never_stores_an_address_the_caller_sent() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let service = studio_service(&repo, &shelf);
+    let id = uuid::Uuid::now_v7();
+    for (n, url) in [
+        format!("https://anything.example/file/{id}"),
+        "javascript:alert(1)".to_string(),
+        String::new(),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let generation_id = uuid::Uuid::now_v7();
+        let row = service
+            .record(
+                &person("studio-a@test.com"),
+                image_generation::domain::models::PendingHistoryRecord {
+                    generation_id,
+                    static_file_id: id,
+                    url,
+                    prompt: format!("a whale {n}"),
+                    aspect_ratio: None,
+                    width: None,
+                    height: None,
+                    document_id: None,
+                },
+            )
+            .await
+            .unwrap();
+        // The row's address is the stored file's own, built on the server.
+        assert_eq!(row.url, format!("https://static.example.test/file/{id}"));
+        assert_eq!(row.static_file_id, Some(id));
+    }
 }

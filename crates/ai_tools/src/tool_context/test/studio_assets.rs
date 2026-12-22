@@ -90,10 +90,17 @@ async fn an_image_is_filed_into_the_persons_own_studio_folder(pool: PgPool) -> a
         std::sync::Arc::new(static_file::outbound::CdnStaticFileRepo::new(
             host.http.uri(),
         )),
+        host.http.uri(),
     );
     let alice = person(&pool, "alice").await?;
     let bob = person(&pool, "bob").await?;
     let as_alice = CreationPrincipal::User(alice.clone());
+    // A stored image's address is the static file service's own permalink.
+    let stored = Uuid::now_v7();
+    assert_eq!(
+        shelf.stored_image_url(stored),
+        format!("{}/file/{stored}", host.http.uri())
+    );
 
     let folder = shelf.make_folder(&as_alice).await?;
     let filed = shelf
@@ -170,6 +177,7 @@ async fn a_trashed_studio_folder_counts_as_gone(pool: PgPool) -> anyhow::Result<
         std::sync::Arc::new(static_file::outbound::CdnStaticFileRepo::new(
             host.http.uri(),
         )),
+        host.http.uri(),
     );
     let alice = person(&pool, "alice").await?;
     let as_alice = CreationPrincipal::User(alice);

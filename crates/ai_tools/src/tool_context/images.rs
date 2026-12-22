@@ -59,6 +59,7 @@ pub fn build_image_generation_tool_context(
         documents,
         projects,
         cdn_base.clone(),
+        public_base()?,
     )));
     Ok(
         build_with_cdn(documents, generator, recorder, cdn_base, storage)
@@ -72,19 +73,31 @@ pub fn build_studio_assets_shelf(
     documents: &ToolDocumentToolContext,
     projects: Arc<ToolProjectService>,
 ) -> anyhow::Result<super::studio_assets::StudioAssetsShelf> {
-    Ok(studio_assets_shelf(documents, projects, cdn_base()?))
+    Ok(studio_assets_shelf(
+        documents,
+        projects,
+        cdn_base()?,
+        public_base()?,
+    ))
 }
 
 fn studio_assets_shelf(
     documents: &ToolDocumentToolContext,
     projects: Arc<ToolProjectService>,
     cdn_base: String,
+    public_base: String,
 ) -> super::studio_assets::StudioAssetsShelf {
     super::studio_assets::StudioAssetsShelf::new(
         documents.clone(),
         projects,
         Arc::new(static_file::outbound::CdnStaticFileRepo::new(cdn_base)),
+        public_base,
     )
+}
+
+/// The base the static file service stamps stored files' addresses with.
+fn public_base() -> anyhow::Result<String> {
+    Ok(quewd_service_urls::StaticFilePublicUrl::new()?.to_string())
 }
 
 /// Local service URLs address the API container, while public file bytes

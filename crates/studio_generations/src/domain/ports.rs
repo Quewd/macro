@@ -183,4 +183,8 @@ pub trait AssetsShelf: Send + Sync + 'static {
 
     /// Whether the person `principal` acts for owns `document_id`.
     async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool;
+
+    /// The stored image's permanent address, built here from its id: the same
+    /// address the static file service answers when the image is saved.
+    fn stored_image_url(&self, static_file_id: uuid::Uuid) -> String;
 }

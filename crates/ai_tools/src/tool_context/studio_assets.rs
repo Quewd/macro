@@ -32,19 +32,26 @@ pub struct StudioAssetsShelf {
     /// The made image's own bytes, exactly as stored (reference reads
     /// re-encode them for the model).
     images: Arc<static_file::outbound::CdnStaticFileRepo>,
+    /// The browser-facing static file base the static file service stamps
+    /// every stored file's permanent address with.
+    public_base: String,
 }
 
 impl StudioAssetsShelf {
     /// A shelf over the document and project services the tools use.
+    /// `public_base` is the static file service's public URL
+    /// (`StaticFilePublicUrl`), the base of every stored file's address.
     pub fn new(
         documents: ToolDocumentToolContext,
         projects: Arc<ToolProjectService>,
         images: Arc<static_file::outbound::CdnStaticFileRepo>,
+        public_base: String,
     ) -> Self {
         Self {
             documents,
             projects,
             images,
+            public_base,
         }
     }
 
@@ -192,6 +199,15 @@ impl AssetsShelf for StudioAssetsShelf {
             .content_type(&static_file_id.to_string())
             .await?;
         Ok(content_type.type_().as_str() == "image")
+    }
+
+    fn stored_image_url(&self, static_file_id: uuid::Uuid) -> String {
+        // The same address the static file service answers on upload:
+        // `{public_url}/file/{id}`.
+        format!(
+            "{}/file/{static_file_id}",
+            self.public_base.trim_end_matches('/')
+        )
     }
 
     async fn owns(&self, principal: &CreationPrincipal, document_id: &str) -> bool {

@@ -49,7 +49,10 @@ impl QuewdAuthorizationService for TwoAccounts {
         &self,
         jwt: &str,
     ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
-        let mut credential = self.authorize(jwt).await.map(ValidatedCredential::session)?;
+        let mut credential = self
+            .authorize(jwt)
+            .await
+            .map(ValidatedCredential::session)?;
         if jwt == "m" {
             credential.origin = quewd_authorization::CredentialOrigin::AccountManager(
                 quewd_authorization::AccountManagerCredential {
@@ -307,6 +310,10 @@ impl crate::domain::ports::AssetsShelf for SlowShelf {
     async fn owns(&self, _principal: &CreationPrincipal, _document_id: &str) -> bool {
         false
     }
+
+    fn stored_image_url(&self, static_file_id: uuid::Uuid) -> String {
+        format!("https://static.example.test/file/{static_file_id}")
+    }
 }
 
 #[sqlx::test(
@@ -388,7 +395,9 @@ async fn no_one_records_into_or_retries_another_accounts_history(pool: Pool<Post
     .await;
     assert_eq!(status, StatusCode::OK, "{made}");
     let id = made["id"].as_str().unwrap().to_owned();
-    let a_before = send(&app, "GET", "/studio/generations", Some("a"), None).await.1;
+    let a_before = send(&app, "GET", "/studio/generations", Some("a"), None)
+        .await
+        .1;
 
     // B replays A's row: never answered A's row, never changes it.
     let (status, body) = send(
@@ -402,7 +411,10 @@ async fn no_one_records_into_or_retries_another_accounts_history(pool: Pool<Post
     assert_ne!(status, StatusCode::OK, "{body}");
     assert_ne!(body["id"], json!(id), "B was answered A's row");
     // A manager holding B's credential can neither record nor save for B.
-    for path in ["/studio/generations/record".to_string(), format!("/studio/generations/{id}/assets")] {
+    for path in [
+        "/studio/generations/record".to_string(),
+        format!("/studio/generations/{id}/assets"),
+    ] {
         let (status, _) = send(
             &with_shelf,
             "POST",
@@ -414,7 +426,9 @@ async fn no_one_records_into_or_retries_another_accounts_history(pool: Pool<Post
         assert_eq!(status, StatusCode::FORBIDDEN, "{path}");
     }
     assert_eq!(
-        send(&app, "GET", "/studio/generations", Some("a"), None).await.1,
+        send(&app, "GET", "/studio/generations", Some("a"), None)
+            .await
+            .1,
         a_before
     );
     let (_, b_page) = send(&app, "GET", "/studio/generations", Some("b"), None).await;
@@ -434,4 +448,42 @@ async fn no_one_records_into_or_retries_another_accounts_history(pool: Pool<Post
     assert_eq!(kept["id"], json!(fresh));
     let (_, b_page) = send(&app, "GET", "/studio/generations", Some("b"), None).await;
     assert_eq!(b_page["generations"], json!([]));
+}
+
+#[sqlx::test(
+    migrator = "QUEWD_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("studio_users"))
+)]
+async fn a_recorded_image_keeps_its_own_address_not_one_the_caller_sends(pool: Pool<Postgres>) {
+    let shelf = Arc::new(SlowShelf::waiting_for(1));
+    let service = StudioServiceImpl::new(PgStudioRepo::new(pool.clone()), Arc::new(FakeImages))
+        .with_shelf(shelf);
+    let app = studio_router(StudioRouterState::new(
+        Arc::new(service),
+        QuewdAuthorizationState::new(Arc::new(TwoAccounts)),
+    ));
+    let file = uuid::Uuid::now_v7();
+    let (status, kept) = send(
+        &app,
+        "POST",
+        "/studio/generations/record",
+        Some("a"),
+        Some(json!({
+            "generationId": uuid::Uuid::now_v7(),
+            "staticFileId": file,
+            "url": format!("https://anything.example/file/{file}"),
+            "prompt": "a red fox",
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{kept}");
+    assert_eq!(
+        kept["url"],
+        json!(format!("https://static.example.test/file/{file}"))
+    );
+    let (_, page) = send(&app, "GET", "/studio/generations", Some("a"), None).await;
+    assert_eq!(
+        page["generations"][0]["url"],
+        json!(format!("https://static.example.test/file/{file}"))
+    );
 }
