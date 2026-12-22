@@ -1,10 +1,9 @@
 {
-  "version": "2026.1221.0",
-  "nativeBuild": 202612210000,
-  "bundleBuild": 1797911512000,
-  "gitSha": "99281011b6730a3bc16c94ce2347f180f28916e8",
-  "enabled": true,
+  "version": "2.5.0",
+  "nativeBuild": 0,
+  "bundleBuild": 1,
+  "gitSha": "",
+  "enabled": false,
   "endpoint": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/quewd-desktop/latest.json",
-  "publicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlGNzNCREI1NzUzOUNGRDUKUldUVnp6bDF0YjF6bnpXa0Ntck1xZ2l5ZjNSZ0tBYjVNMEQwamdiekVkMTdGUVAwdm13SDRWblkK",
-  "tag": "v2026.12.21.0"
+  "publicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlGNzNCREI1NzUzOUNGRDUKUldUVnp6bDF0YjF6bnpXa0Ntck1xZ2l5ZjNSZ0tBYjVNMEQwamdiekVkMTdGUVAwdm13SDRWblkK"
 }
