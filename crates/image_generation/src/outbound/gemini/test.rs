@@ -471,3 +471,81 @@ async fn uses_total_minus_prompt_when_candidate_count_is_absent() {
         }
     );
 }
+
+#[test]
+fn calls_gemini_nano_banana_3_by_default() {
+    assert_eq!(NANO_BANANA_MODEL, "gemini-nano-banana-3");
+}
+
+#[test]
+fn skips_interim_thought_images_and_keeps_the_final_one() {
+    // Gemini 3 image models think in pictures: interim drafts come back as
+    // parts marked `thought`, before the final image.
+    let mut draft = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(16, 16)
+        .write_to(&mut draft, image::ImageFormat::Png)
+        .unwrap();
+    let response: GenerateContentResponse = serde_json::from_value(image_response(
+        serde_json::json!([
+            { "text": "Planning the composition.", "thought": true },
+            { "inlineData": { "mimeType": "image/png", "data": base64::engine::general_purpose::STANDARD.encode(draft.into_inner()) }, "thought": true },
+            { "inlineData": { "mimeType": "image/png", "data": base64::engine::general_purpose::STANDARD.encode(&*PNG) }, "thoughtSignature": "c2ln" }
+        ]),
+    ))
+    .unwrap();
+    let image = response.into_image().unwrap();
+    assert_eq!((image.width, image.height), (96, 64));
+    assert_eq!(image.note, None, "thought text is not the image's note");
+}
+
+#[tokio::test]
+async fn meters_image_tokens_and_thinking_at_their_own_rates() {
+    let server = MockServer::start().await;
+    let mut body = image_response(serde_json::json!([
+        { "inlineData": { "mimeType": "image/png", "data": base64::engine::general_purpose::STANDARD.encode(&*PNG) } }
+    ]));
+    body["usageMetadata"] = serde_json::json!({
+        "promptTokenCount": 8,
+        "candidatesTokenCount": 1150,
+        "thoughtsTokenCount": 400,
+        "totalTokenCount": 1558,
+        "candidatesTokensDetails": [
+            { "modality": "IMAGE", "tokenCount": 1120 },
+            { "modality": "TEXT", "tokenCount": 30 }
+        ]
+    });
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
+        .mount(&server)
+        .await;
+    let recorder = RecordingUsage::default();
+    generator(&server)
+        .generate_image(
+            &request(None),
+            &UsageContext::system(ai_usage::AiFeature::ImageGeneration),
+            &recorder,
+        )
+        .await
+        .unwrap();
+    let events = recorder.0.lock().unwrap();
+    let metered: Vec<_> = events
+        .iter()
+        .map(|event| (event.model.clone(), event.amount))
+        .collect();
+    let tokens = |input, output| ai_usage::UsageAmount::Tokens {
+        input,
+        output,
+        cache_read: 0,
+        cache_write: 0,
+    };
+    assert_eq!(
+        metered,
+        vec![
+            (NANO_BANANA_MODEL.to_string(), tokens(8, 1120)),
+            (
+                format!("{NANO_BANANA_MODEL}{TEXT_OUTPUT_SUFFIX}"),
+                tokens(0, 430)
+            ),
+        ]
+    );
+}

@@ -72,7 +72,7 @@ export const IMAGE_ASPECTS: readonly StudioAspect[] = [
 
 const VIDEO_ASPECTS: readonly StudioAspect[] = ['16:9', '9:16', '1:1'];
 
-/** Google's Gemini image model, which this server runs (`gemini-2.5-flash-image`). */
+/** Google's Gemini image models (Nano Banana); the server runs `gemini-nano-banana-3`. */
 export const NANO_BANANA: StudioModel = {
   id: 'nano-banana',
   label: 'Nano Banana',

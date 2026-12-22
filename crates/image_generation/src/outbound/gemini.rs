@@ -14,8 +14,13 @@ use crate::domain::ports::ImageGenerator;
 #[cfg(test)]
 mod test;
 
-/// Gemini's native image model, marketed as Nano Banana.
-pub const NANO_BANANA_MODEL: &str = "gemini-2.5-flash-image";
+/// Gemini's current image model, Nano Banana 3 (released 2026-12-08).
+pub const NANO_BANANA_MODEL: &str = "gemini-nano-banana-3";
+
+/// Appended to the model id for the usage row of its text and thinking
+/// output, which Google bills at the text rate, not the image rate
+/// (`ai_pricing` has one output price per model).
+pub const TEXT_OUTPUT_SUFFIX: &str = ":text";
 
 const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -126,20 +131,27 @@ impl ImageGenerator for GeminiImageGenerator {
         if let Some(metadata) = &parsed.usage_metadata {
             // The image model publishes no cached-input rate, so implicit
             // cache reads stay inside the prompt count at the input rate.
+            let (image_output, text_output) = metadata.split_output();
             recorder.record(usage.clone().into_event(
                 self.model.clone(),
                 UsageAmount::Tokens {
                     input: metadata.prompt_token_count,
-                    output: metadata.candidates_token_count.unwrap_or_else(|| {
-                        metadata
-                            .total_token_count
-                            .unwrap_or(metadata.prompt_token_count)
-                            .saturating_sub(metadata.prompt_token_count)
-                    }),
+                    output: image_output,
                     cache_read: 0,
                     cache_write: 0,
                 },
             ));
+            if text_output > 0 {
+                recorder.record(usage.clone().into_event(
+                    format!("{}{TEXT_OUTPUT_SUFFIX}", self.model),
+                    UsageAmount::Tokens {
+                        input: 0,
+                        output: text_output,
+                        cache_read: 0,
+                        cache_write: 0,
+                    },
+                ));
+            }
         } else {
             tracing::warn!(model = %self.model, "Gemini image response omitted usage metadata");
         }
@@ -175,6 +187,45 @@ struct UsageMetadata {
     // can also recover output usage from the reported total minus prompt.
     candidates_token_count: Option<u64>,
     total_token_count: Option<u64>,
+    /// Thinking tokens, billed at the text rate. Not part of the candidates.
+    thoughts_token_count: Option<u64>,
+    /// The candidates' tokens by modality, when the model reports them.
+    #[serde(default)]
+    candidates_tokens_details: Vec<ModalityTokenCount>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ModalityTokenCount {
+    #[serde(default)]
+    modality: String,
+    #[serde(default)]
+    token_count: u64,
+}
+
+impl UsageMetadata {
+    /// Output tokens billed at the image rate and at the text rate. Without
+    /// a per-modality breakdown every candidate token counts as image output,
+    /// as before; thinking is always text.
+    fn split_output(&self) -> (u64, u64) {
+        let thoughts = self.thoughts_token_count.unwrap_or(0);
+        let candidates = self.candidates_token_count.unwrap_or_else(|| {
+            self.total_token_count
+                .unwrap_or(self.prompt_token_count)
+                .saturating_sub(self.prompt_token_count)
+                .saturating_sub(thoughts)
+        });
+        if self.candidates_tokens_details.is_empty() {
+            return (candidates, thoughts);
+        }
+        let image: u64 = self
+            .candidates_tokens_details
+            .iter()
+            .filter(|detail| detail.modality.eq_ignore_ascii_case("IMAGE"))
+            .map(|detail| detail.token_count)
+            .sum();
+        (image, thoughts + candidates.saturating_sub(image))
+    }
 }
 
 #[derive(Deserialize)]
@@ -201,6 +252,10 @@ struct Content {
 struct Part {
     text: Option<String>,
     inline_data: Option<InlineData>,
+    /// Set on the model's thinking: interim draft images and reasoning text,
+    /// never the answer.
+    #[serde(default)]
+    thought: bool,
 }
 
 #[derive(Deserialize)]
@@ -233,6 +288,7 @@ impl GenerateContentResponse {
                 .content
                 .into_iter()
                 .flat_map(|content| content.parts)
+                .filter(|part| !part.thought)
             {
                 match part {
                     Part {
