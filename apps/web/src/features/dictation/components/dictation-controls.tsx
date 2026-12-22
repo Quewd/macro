@@ -2,19 +2,13 @@ import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-
 import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
 import type { VoiceMode } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
-import { makePersistedState } from '@app/lib/persistence';
 import { fireAndForget } from '@core/util/fireAndForget';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
 import { Button } from '@ui';
 import { CheckIcon, YapIcon } from '@ui/icons';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { isDictationAvailable } from '../availability';
-import {
-  modeHintKey,
-  parseModeHintUses,
-  showModeHint,
-} from '../core/mode-hint';
 import type { DictationController } from '../core/types';
 import { formatRecordingTime } from '../core/voice-memo';
 import { ComposerFeedback } from './composer-feedback';
@@ -52,21 +46,10 @@ export function DictationButton(props: {
 }
 
 /**
- * Which button started the recording, at a glance: a mic for your exact
- * words, the blue wave for Yap. The first few recordings in a mode also name
- * it in words; after that the icon is enough.
+ * Which button started the recording, at a glance and in words every time:
+ * a mic and "Exact words", or the blue wave and "Yap".
  */
 function ModeMark(props: { mode: VoiceMode }) {
-  const key = () => modeHintKey(props.mode);
-  const [uses, setUses] = makePersistedState(createSignal(0), {
-    storages: {
-      restore: () => parseModeHintUses(localStorage.getItem(key())),
-      write: (value) => localStorage.setItem(key(), String(value)),
-    },
-  });
-  // Shown for this recording; counting it must not hide it mid-recording.
-  const named = showModeHint(uses());
-  setUses(uses() + 1);
   const yap = () => props.mode !== 'plain';
   return (
     <span
@@ -77,11 +60,9 @@ function ModeMark(props: { mode: VoiceMode }) {
       <Show when={yap()} fallback={<MicrophoneIcon class="size-4 shrink-0" />}>
         <YapIcon class="size-4 shrink-0" />
       </Show>
-      <Show when={named}>
-        <span class="whitespace-nowrap">
-          {yap() ? t('dictation.modeYapShort') : t('dictation.modePlainShort')}
-        </span>
-      </Show>
+      <span class="whitespace-nowrap">
+        {yap() ? t('dictation.modeYapShort') : t('dictation.modePlainShort')}
+      </span>
     </span>
   );
 }

@@ -34,10 +34,13 @@ export function useAiConsentGate(): AiConsentGate {
         if (query.isPending || query.isError) return undefined;
         return query.data?.version === AI_CONSENT_VERSION;
       },
+      // Only a signed-in account is asked unprompted; signed out, a tap asks.
       settled: () =>
-        authenticated() === false || (!query.isPending && !query.isFetching),
-      record: (version) =>
-        fireAndForget(agree.mutateAsync(version), 'ai-consent'),
+        authenticated() === true && query.isSuccess && !query.isFetching,
+      record: (version) => {
+        if (authenticated() !== true) return;
+        fireAndForget(agree.mutateAsync(version), 'ai-consent');
+      },
     };
   } catch {
     // No UserContext or query client above this composer.

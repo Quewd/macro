@@ -7,6 +7,8 @@ import { toast } from '@core/component/Toast/Toast';
 import { Telemetry } from '@quewd/observability';
 import type { LexicalEditor } from 'lexical';
 import {
+  $createParagraphNode,
+  $createTextNode,
   $getRoot,
   $isTextNode,
   COMMAND_PRIORITY_LOW,
@@ -33,8 +35,8 @@ export type ComposerDictation = DictationController & {
   consent: AiConsentGate;
   /** The mode of the recording open now (or the last one). */
   mode: () => VoiceMode;
-  /** Put the last Yap's spoken words back in its place. */
-  showOriginal(): void;
+  /** Put a Yap's spoken words back in its place. */
+  showOriginal(yap: string, original: string): void;
 };
 
 /**
@@ -57,7 +59,10 @@ export function replaceYapWithOriginal(
         last.selectEnd();
         return;
       }
-      root.selectEnd().insertText(`\n${original}`);
+      const paragraph = $createParagraphNode();
+      paragraph.append($createTextNode(original));
+      root.append(paragraph);
+      paragraph.selectEnd();
     },
     { discrete: true }
   );
@@ -93,8 +98,6 @@ export function createComposerDictation(
     | { result: ProcessedTranscript; mode: VoiceMode }
     | undefined;
   let lastOriginal = '';
-  // The last Yap put in the box and the words it came from, for Show original.
-  let lastYap: { yap: string; original: string } | undefined;
   const dictation = createRecordedDictation({
     // Off means the recorder is never created: no microphone prompt, no audio
     // in memory, and no transcription request.
@@ -132,7 +135,8 @@ export function createComposerDictation(
       lastProcessed = undefined;
       if (!processed) return;
       if (processed.result.rewritten) {
-        lastYap = { yap: text, original: lastOriginal };
+        // Each toast keeps its own Yap, so a later one never answers for it.
+        const original = lastOriginal;
         toast.success(
           t('dictation.yapped', {
             before: processed.result.wordsBefore,
@@ -143,7 +147,7 @@ export function createComposerDictation(
             actions: [
               {
                 label: t('dictation.showOriginal'),
-                onClick: () => controller.showOriginal(),
+                onClick: () => controller.showOriginal(text, original),
               },
             ],
           }
@@ -175,11 +179,8 @@ export function createComposerDictation(
     ...noted,
     consent,
     mode: take,
-    showOriginal: () => {
-      const last = lastYap;
-      lastYap = undefined;
-      if (!last) return;
-      replaceYapWithOriginal(editor(), last.yap, last.original);
+    showOriginal: (yap, original) => {
+      replaceYapWithOriginal(editor(), yap, original);
       editor().focus();
     },
     // A tap while a recording is open changes nothing, so it keeps its mode.
