@@ -22,5 +22,7 @@ export function pageCreateControl(
   // Chat starts a message or a channel, like the desktop Chat menu; New
   // channel is always there, so the menu shows even without a message action.
   if (view === 'channels') return 'menu';
+  // The quewd. page makes a task or a reminder, as its desktop New menu does.
+  if (view === 'tasks' && hasViewAction) return 'menu';
   return hasViewAction ? 'button' : undefined;
 }

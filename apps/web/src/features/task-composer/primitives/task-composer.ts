@@ -204,7 +204,8 @@ export function createTaskComposer(
     const savingTemplate =
       host.templatesEnabled() &&
       (selection.kind === 'new' || selection.kind === 'editing');
-    if (!savingTemplate) return Boolean(title().trim());
+    if (!savingTemplate)
+      return Boolean(title().trim()) && (!props.reminder || hasDueDate());
     if (!definitionsReady() || !selection.name.trim()) return false;
     if (
       selection.kind === 'new' &&
@@ -241,7 +242,8 @@ export function createTaskComposer(
   const team = () =>
     queryReadyGate(userTeams) ? userTeams.data.at(0) : undefined;
   // Without a team there is nobody to share with, whatever was last toggled.
-  const sharesWithTeam = () => (team() ? shareWithTeam() : false);
+  const sharesWithTeam = () =>
+    !props.reminder && (team() ? shareWithTeam() : false);
   const sharingHint = () =>
     shareWithTeam()
       ? 'Visible to your whole team'
@@ -283,6 +285,10 @@ export function createTaskComposer(
     hiddenPropertyIds: CUSTOMER_CONTACT_PROPERTY_IDS,
     allDefinitions: true,
   });
+  const hasDueDate = () => {
+    const due = propertyValues[SYSTEM_PROPERTY_IDS.DUE_DATE];
+    return due?.valueType === 'DATE' && Boolean(due.value);
+  };
   const dateDefaults = createTaskTemplateDates({
     values: propertyValues,
     write: (id, value) => {
@@ -503,6 +509,10 @@ export function createTaskComposer(
     const taskContent = content().trim();
     if (!taskTitle && !inSplit) {
       setErrorMessage('Please give this task a title');
+      return;
+    }
+    if (props.reminder && !hasDueDate()) {
+      setErrorMessage('Pick when to remind you');
       return;
     }
     const id = recovered?.id ?? crypto.randomUUID();
@@ -932,6 +942,7 @@ export function createTaskComposer(
     );
   };
   return {
+    isReminder: () => Boolean(props.reminder),
     props,
     draftOwner,
     templatesEnabled: host.templatesEnabled,

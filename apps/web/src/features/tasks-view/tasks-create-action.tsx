@@ -11,6 +11,12 @@ import { Dialog } from '@ui';
 import { createSignal } from 'solid-js';
 import { TasksCreateMenu } from './components/TasksCreateMenu';
 
+/** A reminder keeps its own draft apart from a task's. */
+const REMINDER_COMPOSE_PARAMS = {
+  reminder: true,
+  composerContext: { key: 'reminder' },
+};
+
 /** Task and project composers plus the shared tag editor, owned by this view. */
 export function TasksCreateAction(props: {
   presentation: 'sidebar' | 'toolbar' | 'panel';
@@ -90,6 +96,13 @@ export function TasksCreateAction(props: {
           layout.popoverSplit({ type: 'component', id: 'project-compose' })
         }
         onCreateSubtask={() => setParentPickerOpen(true)}
+        onCreateReminder={() =>
+          layout.popoverSplit({
+            type: 'component',
+            id: 'task-compose',
+            params: REMINDER_COMPOSE_PARAMS,
+          })
+        }
         onCreateTag={() => setCreatingTag(true)}
       />
       <Dialog

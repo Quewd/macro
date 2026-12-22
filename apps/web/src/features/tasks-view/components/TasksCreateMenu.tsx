@@ -1,6 +1,7 @@
 import { CreateMenuItem } from '@app/components/view-shell/CreateMenuItem';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { t } from '@app/lib/i18n';
+import BellIcon from '@icon/system/regular/bell.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import SubtaskIcon from '@icon/system/regular/tree-structure.svg';
@@ -12,6 +13,8 @@ export function TasksCreateMenu(props: {
   presentation: 'sidebar' | 'toolbar' | 'panel';
   onCreateTask: () => void;
   onCreateSubtask: () => void;
+  /** A private task that notifies its maker at its time. */
+  onCreateReminder?: () => void;
   onCreateProject?: () => void;
   onCreateTag: () => void;
 }) {
@@ -50,6 +53,18 @@ export function TasksCreateMenu(props: {
               selectedAction = props.onCreateTask;
             }}
           />
+          <Show when={props.onCreateReminder}>
+            {(createReminder) => (
+              <CreateMenuItem
+                icon={BellIcon}
+                title={t('create.reminderLabel')}
+                description={t('create.guideReminder')}
+                onSelect={() => {
+                  selectedAction = createReminder();
+                }}
+              />
+            )}
+          </Show>
           <CreateMenuItem
             icon={SubtaskIcon}
             title={t('create.subtaskLabel')}

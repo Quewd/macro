@@ -11,6 +11,7 @@ import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
+import BellIcon from '@icon/system/regular/bell.svg';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
 import {
   CalendarIcon,
@@ -23,6 +24,7 @@ import {
   TaskIcon,
 } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
+import { useSplitLayout } from '../split-layout/layout';
 import { MobileCreateButton } from './MobileCreateButton';
 import {
   MobileCreateMenu,
@@ -70,6 +72,7 @@ export function MobilePageCreateButton() {
   const createBlocks = useCreateMenuBlocks();
   const openEventComposer = useOpenEventComposer();
   const openCreateMenu = () => setCreateMenuOpen(true);
+  const layout = useSplitLayout();
 
   const actionForView = (
     view: MobileNavViewId | undefined
@@ -136,6 +139,28 @@ export function MobilePageCreateButton() {
     ];
   };
   const viewAction = () => actionForView(foregroundView());
+  // The quewd. page's New: a task, or a reminder (a private task that
+  // notifies its maker at the time they pick).
+  const tasksActions = (): MobileCreateMenuItem[] => {
+    const task = viewAction();
+    return [
+      ...(task
+        ? [{ ...task, label: t('create.taskLabel'), icon: TaskIcon }]
+        : []),
+      {
+        label: t('create.reminderLabel'),
+        icon: BellIcon,
+        raiseKeyboard: () =>
+          triggerFocusNewElement(NEW_TASK_TITLE_SELECTOR, { touchOnly: true }),
+        onSelect: () =>
+          layout.popoverSplit({
+            type: 'component',
+            id: 'task-compose',
+            params: { reminder: true, composerContext: { key: 'reminder' } },
+          }),
+      },
+    ];
+  };
   // The desktop Chat menu's two entries: a new message, a new channel.
   const channelsActions = (): MobileCreateMenuItem[] => {
     const message = viewAction();
@@ -174,6 +199,9 @@ export function MobilePageCreateButton() {
         </Match>
         <Match when={control() === 'menu' && foregroundView() === 'channels'}>
           <MobileCreateMenu items={channelsActions()} />
+        </Match>
+        <Match when={control() === 'menu' && foregroundView() === 'tasks'}>
+          <MobileCreateMenu items={tasksActions()} label={t('tasks.newItem')} />
         </Match>
         <Match when={control() === 'menu' && foregroundView() === 'calendar'}>
           <MobileCreateMenu items={calendarActions()} />

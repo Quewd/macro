@@ -269,7 +269,9 @@ function Body() {
             composer.props.placeholder ??
             (composer.isTemplateMode()
               ? 'Add description...'
-              : 'What do you need?')
+              : composer.isReminder()
+                ? 'Remind me to\u2026'
+                : 'What do you need?')
           }
           portalScope={composer.portalScope()}
         />
@@ -348,7 +350,10 @@ function Properties(props: { class?: string }) {
   const shownPills = () => {
     const values = pills();
     if (legacy())
-      return LEGACY_PILLS.flatMap((id) =>
+      // A reminder is the maker's own: only when it reminds them.
+      return (
+        composer.isReminder() ? [SYSTEM_PROPERTY_IDS.DUE_DATE] : LEGACY_PILLS
+      ).flatMap((id) =>
         values.filter((property) => property.propertyDefinitionId === id)
       );
     if (
@@ -440,9 +445,11 @@ function Properties(props: { class?: string }) {
                       property={property()}
                       emptyLabel={
                         (legacy() &&
-                          LEGACY_PILL_LABELS[
-                            property().propertyDefinitionId
-                          ]) ||
+                          (composer.isReminder()
+                            ? 'Remind me at'
+                            : LEGACY_PILL_LABELS[
+                                property().propertyDefinitionId
+                              ])) ||
                         property().displayName
                       }
                       showLabel={datePrefix(property()) ? false : undefined}
