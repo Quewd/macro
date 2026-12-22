@@ -1121,7 +1121,11 @@ export function getGraphqlSoupClient(): Client {
                 rolloutCohort: rollout.cohort,
                 // A newer deploy took the local cache over: move to it.
                 onSuperseded: reportInitialization
-                  ? () => reloadForSupersededCache()
+                  ? () =>
+                      fireAndForget(
+                        reloadForSupersededCache(),
+                        'graphql-cache-superseded'
+                      )
                   : undefined,
                 onUnavailable: reportInitialization ? onUnavailable : undefined,
                 onAvailable: reportInitialization ? onAvailable : undefined,

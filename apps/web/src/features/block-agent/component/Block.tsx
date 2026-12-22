@@ -6,6 +6,7 @@ import {
 } from '@app/features/changes/changes';
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import {
+  Q_HERO_BELOW_HEADER,
   Q_HERO_CLEARANCE,
   QHero,
 } from '@app/features/q-assistant/components/QHero';
@@ -26,7 +27,10 @@ import {
 } from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
+import {
+  useCanAutofocusSplitContent,
+  useSplitPanel,
+} from '@components/app/split-layout/layoutUtils';
 import {
   canOpenInNewTab,
   openInNewTab,
@@ -292,6 +296,13 @@ function AgentBlockContent(props: {
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
   const persistentFloating = () => activityFlag().enabled;
+  // The thread starts below iQ and its name: on a phone iQ sits on the title
+  // bar's row, so that is the bar plus the part of iQ below it.
+  const splitPanel = useSplitPanel();
+  const heroClearance = () =>
+    isTouchDevice()
+      ? (splitPanel?.contentOffsetTop() ?? 0) + Q_HERO_BELOW_HEADER
+      : Q_HERO_CLEARANCE;
 
   // Nothing loaded and no way forward: the load failed outright, or the
   // device is offline and the pending load cannot complete until
@@ -416,10 +427,10 @@ function AgentBlockContent(props: {
                     when={qThread()}
                     fallback={<Transcript searchTarget={searchTarget()} />}
                   >
-                    <QThreadWelcome topClearance={Q_HERO_CLEARANCE}>
+                    <QThreadWelcome topClearance={heroClearance()}>
                       <Transcript
                         searchTarget={searchTarget()}
-                        topClearance={Q_HERO_CLEARANCE}
+                        topClearance={heroClearance()}
                       />
                     </QThreadWelcome>
                   </Show>

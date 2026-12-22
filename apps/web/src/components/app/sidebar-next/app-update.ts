@@ -149,10 +149,10 @@ export function useAppUpdate(): Accessor<AppUpdate | undefined> {
 
     const web = pendingWebUpdate();
     if (web) {
-      // Each failed load is a new id, so the popover opens again.
-      const failed = web.failedLoads ? `:failed-${web.failedLoads}` : '';
+      // One id per newer build: dismissed once, the popover stays closed for
+      // it, however many loads fail after.
       return {
-        id: `web:${web.build ?? runningBuild()}${failed}`,
+        id: `web:${web.build ?? runningBuild()}`,
         ...(web.failedLoads ? UPDATE_COPY.webFailedLoad : UPDATE_COPY.web),
         busy: false,
         waiting: false,
