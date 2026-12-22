@@ -6,6 +6,7 @@ import {
   type ThreadListScrollState,
 } from '@channel/Channel/ThreadList';
 import { FloatRegions } from '@components/app/mobile/float-regions/float-region-state';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { cn } from '@ui';
@@ -43,6 +44,7 @@ export function Transcript(props: {
     messages,
     metadata,
     quoteSelection,
+    refreshSession,
     runtimeRefusal,
     sessionId,
     turn,
@@ -174,6 +176,14 @@ export function Transcript(props: {
     };
   };
 
+  // The thread's own scroller, once ThreadList has laid out. Pulled at its
+  // very top it reads the log again; the messages stay on screen meanwhile.
+  const pullScroller = () =>
+    navigation()
+      ? (transcriptEl()?.querySelector<HTMLElement>('[data-channel-scroll]') ??
+        undefined)
+      : undefined;
+
   return (
     <div
       class={cn(
@@ -270,6 +280,13 @@ export function Transcript(props: {
           setHighlightedId(undefined);
           navigation()?.scrollToLatest(behavior);
         }}
+      />
+      {/* Rests where the first message does: below the header, past the
+          fade at the top of iQ's thread. */}
+      <PullToRefresh
+        scrollContainer={pullScroller}
+        onRefresh={refreshSession}
+        spinnerTop={`${insets().start}px`}
       />
       <ReplyToSelection container={transcriptEl()} onReply={quoteSelection} />
     </div>

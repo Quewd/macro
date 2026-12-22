@@ -69,6 +69,12 @@ export type AgentSessionHandle = {
   /** Re-runs a failed load. */
   retry: () => void;
   /**
+   * Pull-to-refresh: read the log and the row again from the server and fold
+   * them in, keeping the transcript on screen. Rejects when the row could not
+   * be read, so the pull can say it couldn't refresh.
+   */
+  refresh: () => Promise<void>;
+  /**
    * Do something to the agent. Folded speculatively at once; settled by the
    * log. `undefined` while the block has no session to act on.
    */
@@ -380,20 +386,21 @@ export function createAgentSession(
    * refusal ends the reopen as a denied load would have; a newer rename or
    * update wins over this read.
    */
-  async function revalidateRow(session: AgentSession): Promise<void> {
+  async function revalidateRow(session: AgentSession): Promise<boolean> {
     const run = ++updateRefresh;
     const renameRefreshAtStart = renameRefresh;
     const row = await session.readRow();
-    if (run !== updateRefresh || superseded(session)) return;
+    if (run !== updateRefresh || superseded(session)) return true;
     if (row.isErr()) {
       if (row.error === 'denied') {
         forgetRecentlyViewed(session.id);
         setSettleFailure(new AgentSessionAccessDenied(session.id));
       }
-      return;
+      return false;
     }
-    if (renameRefresh !== renameRefreshAtStart) return;
+    if (renameRefresh !== renameRefreshAtStart) return true;
     mutate((current) => (current ? row.value : current));
+    return true;
   }
 
   // A first fetch would suspend; see `openedPending`.
@@ -418,6 +425,15 @@ export function createAgentSession(
     loadFailed: () => failure() !== undefined,
     accessDenied: () => failure() instanceof AgentSessionAccessDenied,
     retry: () => fireAndForget(refetch(), 'agent-session'),
+    refresh: async () => {
+      const current = live();
+      if (!current) return;
+      const [, rowRead] = await Promise.all([
+        current.refresh(),
+        revalidateRow(current),
+      ]);
+      if (!rowRead) throw new Error('agent session refresh failed');
+    },
     issue: (action) => {
       const current = live();
       return current

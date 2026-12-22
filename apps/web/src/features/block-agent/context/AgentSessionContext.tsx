@@ -60,6 +60,8 @@ export type AgentSessionState = {
   loadRetryable: Accessor<boolean>;
   /** Re-runs a failed load. */
   retryLoad: () => void;
+  /** Pull-to-refresh: refetch the transcript without clearing it. */
+  refreshSession: () => Promise<void>;
   /**
    * Where the newest turn stands, as the fold reports it: the block's one
    * answer to "what is the agent doing". Every consumer — composer, working

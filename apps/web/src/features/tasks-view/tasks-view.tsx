@@ -23,6 +23,7 @@ import { TutorialRow } from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
 import { SplitRouter, useNavigate, useParams } from '@app/lib/split-router';
 import { projectDetailRoute, tasksProjectsRoute } from '@app/routes/routes';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
@@ -186,7 +187,10 @@ function TasksViewRoot() {
     savedViewsList,
     discardNewSavedView,
     openTask,
+    source,
   } = useTasksView();
+  // Any layout, pulled from the top of its list, reads again.
+  const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
   const params = useParams<{ projectId?: string }>();
   const timeView = useTasksTimeView();
   const navigate = useNavigate();
@@ -219,7 +223,11 @@ function TasksViewRoot() {
     >
       <TasksHeader focusSearchResults={() => listElement()?.focus()} />
       <ViewTour tour={tasksTour} actions={<ImportLinearAction />} />
-      <ViewShell.Content class="flex flex-col">
+      <ViewShell.Content class="relative flex flex-col">
+        <PullToRefresh
+          scrollContainer={pullTarget}
+          onRefresh={() => source.refresh()}
+        />
         <Show
           when={savedViewReady()}
           fallback={
@@ -228,7 +236,7 @@ function TasksViewRoot() {
             </Show>
           }
         >
-          <div class="min-h-0 flex-1">
+          <div ref={setPullTarget} class="min-h-0 flex-1">
             <Show
               when={quewdClient()}
               fallback={

@@ -1,6 +1,8 @@
 import { uploadAttachmentDocuments } from '@app/features/email-compose/upload-documents';
 import { quewdOrderFileUrl } from '@app/features/quewd-data/api';
 import { t } from '@app/lib/i18n';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
+import { refetchQueries } from '@components/app/mobile/pull-refresh-start';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
@@ -9,6 +11,7 @@ import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
+import { queryClient } from '@queries/client';
 import { Button } from '@ui/components/Button';
 import { TextField } from '@ui/components/TextField';
 import {
@@ -34,6 +37,7 @@ import {
   type OrderDetail,
   orderErrorKey,
 } from '../core/orders-model';
+import { orderKeys } from '../queries/keys';
 import {
   ordersApi,
   useOrderQuery,
@@ -434,11 +438,20 @@ export function OrderPage(props: {
       }
     )
   );
+  const [scroller, setScroller] = createSignal<HTMLDivElement>();
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>
+        {/* The order, its messages and deliveries read again. */}
+        <PullToRefresh
+          scrollContainer={scroller}
+          onRefresh={() =>
+            refetchQueries(queryClient, [orderKeys.detail(props.id).queryKey])
+          }
+        />
         <div
-          class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 touch:pt-(--mobile-content-inset-top)"
+          ref={setScroller}
+          class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 touch:h-full touch:overflow-y-auto touch:pt-(--mobile-content-inset-top)"
           data-testid="order-page"
         >
           <Switch>

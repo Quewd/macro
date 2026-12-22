@@ -219,6 +219,7 @@ export function AgentSessionProvider(
           // reports a load that can be tried again if it never clears.
           loadRetryable: () => live.loadFailed() && !live.accessDenied(),
           retryLoad: live.retry,
+          refreshSession: live.refresh,
           turn,
           issue,
           runtimeRefusal,

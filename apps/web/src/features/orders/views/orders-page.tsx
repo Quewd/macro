@@ -1,10 +1,21 @@
 import { ViewShell } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
+import { refetchQueries } from '@components/app/mobile/pull-refresh-start';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
+import { queryClient } from '@queries/client';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
-import { For, type JSX, Match, Show, Switch } from 'solid-js';
+import {
+  createSignal,
+  For,
+  type JSX,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   counterparty,
   formatDate,
@@ -13,6 +24,7 @@ import {
 } from '../components/order-parts';
 import { type OrderView, sortOrders } from '../core/orders-model';
 import { orderContent } from '../order-navigation';
+import { orderKeys } from '../queries/keys';
 import { useOrdersQuery } from '../queries/orders';
 
 function OrderRow(props: { order: OrderView }) {
@@ -62,6 +74,10 @@ export function OrdersPage() {
     !orders.isPending && orders.data ? sortOrders(orders.data) : [];
   const buying = () => sorted().filter((order) => order.role === 'buyer');
   const selling = () => sorted().filter((order) => order.role === 'seller');
+  // Pulled from the top of the list, or from the empty page, the orders read
+  // again; what is listed stays meanwhile.
+  const [column, setColumn] = createSignal<HTMLDivElement>();
+  const [empty, setEmpty] = createSignal<HTMLDivElement>();
   // The page bar holds the title on every device, as on the other pages; the
   // list and the empty state share one column below it.
   return (
@@ -76,9 +92,15 @@ export function OrdersPage() {
                 </h1>
               </ViewShell.TopBarTitle>
             </ViewShell.TopBar>
+            <PullToRefresh
+              scrollContainer={() => column() ?? empty()}
+              onRefresh={() =>
+                refetchQueries(queryClient, [orderKeys.list.queryKey])
+              }
+            />
             <Switch>
               <Match when={orders.isPending}>
-                <OrdersColumn>
+                <OrdersColumn ref={setColumn}>
                   <For each={[0, 1, 2]}>
                     {() => (
                       <div class="skeleton-shimmer h-16 rounded-xl bg-skeleton" />
@@ -87,19 +109,21 @@ export function OrdersPage() {
                 </OrdersColumn>
               </Match>
               <Match when={!orders.data}>
-                <OrdersColumn>
+                <OrdersColumn ref={setColumn}>
                   <p class="text-ink-muted text-sm">{t('orders.loadFailed')}</p>
                 </OrdersColumn>
               </Match>
               <Match when={sorted().length === 0}>
-                <EmptyStatePanel
-                  centered
-                  title={t('orders.empty')}
-                  description={t('orders.emptyBody')}
-                />
+                <div ref={setEmpty} class="flex min-h-0 flex-1 flex-col">
+                  <EmptyStatePanel
+                    centered
+                    title={t('orders.empty')}
+                    description={t('orders.emptyBody')}
+                  />
+                </div>
               </Match>
               <Match when={sorted().length > 0}>
-                <OrdersColumn>
+                <OrdersColumn ref={setColumn}>
                   <OrderSection title={t('orders.buying')} orders={buying()} />
                   <OrderSection
                     title={t('orders.selling')}
@@ -116,9 +140,13 @@ export function OrdersPage() {
 }
 
 /** The one scrolling column the list, its loading rows and errors sit in. */
-function OrdersColumn(props: { children: JSX.Element }) {
+function OrdersColumn(props: {
+  children: JSX.Element;
+  ref: (el: HTMLDivElement | undefined) => void;
+}) {
+  onCleanup(() => props.ref(undefined));
   return (
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <div ref={(el) => props.ref(el)} class="min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-2 pb-6 touch:pt-(--mobile-content-inset-top)">
         {props.children}
       </div>

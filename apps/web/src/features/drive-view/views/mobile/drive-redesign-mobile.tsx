@@ -31,6 +31,7 @@ import { t } from '@app/lib/i18n';
 import { SplitRouter } from '@app/lib/split-router';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
+import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import { SplitPanel } from '@components/app/split-panel';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
@@ -777,7 +778,18 @@ function assetsMobileTitle(args: {
  */
 export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const { state, source, sidebar, actions } = useDriveView();
-  const { preferences, inlineEdit, host } = useDriveRedesign();
+  const { preferences, inlineEdit, host, trash } = useDriveRedesign();
+  // Pulled from the top of any Assets view (or its empty page), what it lists
+  // reads again; the rows stay meanwhile.
+  const [pullTarget, setPullTarget] = createSignal<HTMLDivElement>();
+  const pullRefresh = async () => {
+    if (isTrash()) {
+      await trash.refresh();
+      return;
+    }
+    display.refreshShareProvenance();
+    await source.refresh();
+  };
   const display = useDriveDisplayItems();
   const startNewFolderHere = useStartNewFolder(display.clientsRootId);
   const imported = useImportedContents({
@@ -1312,7 +1324,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                 {props.tour}
                 {/* A flex column, so each view's `flex-1` scroller fills the
                     pane and scrolls instead of growing to its content. */}
-                <ViewShell.Content class="flex flex-col">
+                <PullToRefresh
+                  scrollContainer={pullTarget}
+                  onRefresh={pullRefresh}
+                />
+                <ViewShell.Content ref={setPullTarget} class="flex flex-col">
                   <Suspense fallback={<MobileLoading />}>
                     <TypeAlbumFrame album={frameAlbum()}>
                       <Switch>
