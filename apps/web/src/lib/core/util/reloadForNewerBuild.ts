@@ -7,6 +7,7 @@ import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { deviceLooksOffline } from './connectivity';
 import { fireAndForget } from './fireAndForget';
 import { isEditableInput } from './isEditableInput';
+import { keepsBrokenFiles } from './keepsBrokenFiles';
 import { getNativeMobilePlatform } from './platform';
 import { newerBuildServed, repairBeforeReload } from './servedBuild';
 
@@ -28,6 +29,9 @@ export interface ReloadPage {
   newerBuild(): Promise<string | undefined>;
   /** Replaces app files the browser keeps broken; returns how many. */
   repairFiles(): Promise<number>;
+  /** Whether a plain reload can't replace a file cut off mid-download
+   * (WebKit); then only a fresh load helps. */
+  keepsBrokenFiles(): boolean;
 }
 
 /** A newer web build this tab can reload into. */
@@ -90,7 +94,15 @@ const browserPage: ReloadPage = {
   },
   newerBuild: () => newerBuildServed(),
   repairFiles: repairBeforeReload,
+  keepsBrokenFiles: () => keepsBrokenFiles(),
 };
+
+const [reloadingAfterFailedLoad, setReloadingAfterFailedLoad] =
+  createSignal(false);
+
+/** True once this page started a reload to recover from a failed file; the
+ * crash screen then says the app is loading again instead of failing. */
+export { reloadingAfterFailedLoad };
 
 const UPDATE_OFFERED_KEY = 'quewd:update-offered';
 
@@ -293,6 +305,23 @@ export function reloadedForFailedLoad(build: string = currentBuild): boolean {
   return sessionList(FAILED_LOAD_RELOAD_KEY)?.includes(build) ?? false;
 }
 
+const FRESH_LOADED_KEY = 'quewd:fresh-loaded';
+
+/** Records that this page is a fresh load of `build` (it came with the
+ * marker); called as the app starts. */
+export function noteFreshLoad(build: string = currentBuild): void {
+  const loaded = sessionList(FRESH_LOADED_KEY);
+  if (loaded && !loaded.includes(build)) {
+    saveSessionList(FRESH_LOADED_KEY, [...loaded, build]);
+  }
+}
+
+/** Whether this tab already loaded `build` fresh, so another failure is the
+ * connection, not anything the browser kept. */
+export function freshLoadedThisBuild(build: string = currentBuild): boolean {
+  return sessionList(FRESH_LOADED_KEY)?.includes(build) ?? false;
+}
+
 const currentBuild = `${import.meta.env.__APP_VERSION__ ?? 'dev'}@${
   import.meta.env.__APP_BUILD_TIME__ ?? 0
 }`;
@@ -317,8 +346,14 @@ export async function recoverFromFailedLoad(
   const canReload = () =>
     !page.isOffline() && holds.size === 0 && !page.isEditingText();
   if (canReload() && reloadOnce.claim(build)) {
+    // WebKit: a plain reload would land on the same kept broken file, so the
+    // one automatic recovery is the fresh load, and the person never stays
+    // on the crash screen. Elsewhere a plain reload first, fresh if needed.
+    const fresh = page.keepsBrokenFiles();
+    if (fresh) reloadOnce.claim(`${build}#fresh`);
     await repairSafely(page);
-    page.reload('failed_load_recovery');
+    setReloadingAfterFailedLoad(true);
+    page.reload('failed_load_recovery', fresh);
     return;
   }
   const newer = await page.newerBuild();
@@ -331,6 +366,7 @@ export async function recoverFromFailedLoad(
     // keeps files cut off on a weak signal in the tab's memory, where reloads
     // never replace them; a fresh load clears them. Once per build.
     await repairSafely(page);
+    setReloadingAfterFailedLoad(true);
     page.reload('failed_load_recovery', true);
     return;
   }
@@ -338,7 +374,14 @@ export async function recoverFromFailedLoad(
     // Reloading this same build only helps once a broken file is replaced;
     // each such reload fixes at least one file, and a few per build is the cap.
     const repaired = await repairSafely(page);
-    if (repaired > 0 && canReload() && claimRepairReload(reloadOnce, build)) {
+    // Not on WebKit, where a plain reload never replaces the kept file.
+    if (
+      repaired > 0 &&
+      !page.keepsBrokenFiles() &&
+      canReload() &&
+      claimRepairReload(reloadOnce, build)
+    ) {
+      setReloadingAfterFailedLoad(true);
       page.reload('failed_load_recovery');
     }
     return;
@@ -407,6 +450,7 @@ export async function reloadForSupersededCache(
 export function resetReloadForNewerBuildForTests(): void {
   scheduled.clear();
   offeredInMemory.clear();
+  setReloadingAfterFailedLoad(false);
   setUpdateNotice(undefined);
   setPendingWebUpdate(undefined);
   nativeHoldSyncing = false;

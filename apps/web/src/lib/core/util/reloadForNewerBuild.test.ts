@@ -21,8 +21,10 @@ vi.mock('./platform', async (importOriginal) => ({
 import { createRoot, createSignal } from 'solid-js';
 import {
   createAutomaticReloadHold,
+  freshLoadedThisBuild,
   hasAutomaticReloadHolds,
   holdAutomaticReload,
+  noteFreshLoad,
   onAutomaticReloadHoldsReleased,
   pendingWebUpdate,
   promptReloadForFailedLoad,
@@ -32,6 +34,7 @@ import {
   reloadedForFailedLoad,
   reloadForNewerBuild,
   reloadForSupersededCache,
+  reloadingAfterFailedLoad,
   resetReloadForNewerBuildForTests,
   syncNativeReloadHold,
   updateNotice,
@@ -45,6 +48,8 @@ function fakePage(state: {
   newer?: string;
   /** How many broken files the next repair replaces. */
   repairs?: number;
+  /** WebKit: a plain reload never replaces a kept cut-off file. */
+  webkit?: boolean;
 }) {
   const listeners: Array<() => void> = [];
   const prompts: Array<() => void> = [];
@@ -66,6 +71,7 @@ function fakePage(state: {
       events.push('repair');
       return state.repairs ?? 0;
     }),
+    keepsBrokenFiles: () => state.webkit ?? false,
   };
   const notify = () => {
     for (const listener of listeners) listener();
@@ -448,7 +454,8 @@ describe('recoverFromFailedLoad', () => {
     const first = fakePage({ hidden: true, offline: false, newer: 'next' });
     await recoverFromFailedLoad(first.page, once, 'build-a');
     expect(first.page.reload).toHaveBeenCalledExactlyOnceWith(
-      'failed_load_recovery'
+      'failed_load_recovery',
+      false
     );
 
     // The move to the newer build has its own allowance, used once.
@@ -578,6 +585,55 @@ function memoryOnce() {
   };
 }
 
+describe('WebKit, which keeps cut-off files in the tab', () => {
+  beforeEach(() => {
+    resetReloadForNewerBuildForTests();
+    sessionStorage.clear();
+  });
+
+  it('spends the one automatic recovery on a fresh load, then leaves it to the crash screen', async () => {
+    const once = memoryOnce();
+    const first = fakePage({ hidden: false, offline: false, webkit: true });
+    await recoverFromFailedLoad(first.page, once, 'build-w');
+    expect(first.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      true
+    );
+    expect(reloadingAfterFailedLoad()).toBe(true);
+
+    // The fresh load failed too (no edge header, or still no signal): no
+    // more automatic reloads of any kind, even after a repair.
+    for (let boot = 0; boot < 3; boot++) {
+      resetReloadForNewerBuildForTests();
+      const again = fakePage({
+        hidden: false,
+        offline: false,
+        webkit: true,
+        repairs: 4,
+      });
+      await recoverFromFailedLoad(again.page, once, 'build-w');
+      expect(again.page.reload).not.toHaveBeenCalled();
+      expect(reloadingAfterFailedLoad()).toBe(false);
+    }
+  });
+
+  it('elsewhere the first recovery is a plain reload', async () => {
+    const tab = fakePage({ hidden: false, offline: false });
+    await recoverFromFailedLoad(tab.page, memoryOnce(), 'build-c');
+    expect(tab.page.reload).toHaveBeenCalledExactlyOnceWith(
+      'failed_load_recovery',
+      false
+    );
+  });
+
+  it('records a fresh load per build', () => {
+    expect(freshLoadedThisBuild('build-f')).toBe(false);
+    noteFreshLoad('build-f');
+    expect(freshLoadedThisBuild('build-f')).toBe(true);
+    expect(freshLoadedThisBuild('build-g')).toBe(false);
+  });
+});
+
 describe('a tab that keeps failing the same files', () => {
   beforeEach(() => {
     resetReloadForNewerBuildForTests();
@@ -671,7 +727,7 @@ describe('review fixes', () => {
     const tab = fakePage({ hidden: false, offline: false });
     tab.page.repairFiles.mockRejectedValueOnce(new TypeError('Load failed'));
     await recoverFromFailedLoad(tab.page, undefined, 'build-z');
-    expect(tab.page.reload).toHaveBeenCalledWith('failed_load_recovery');
+    expect(tab.page.reload).toHaveBeenCalledWith('failed_load_recovery', false);
   });
 });
 

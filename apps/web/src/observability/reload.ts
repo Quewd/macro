@@ -31,12 +31,14 @@ export function freshPageUrl(
   return url.toString();
 }
 
-/** Removes the fresh-load marker from the address bar, keeping the page. */
-export function stripFreshMarker(): void {
+/** Removes the fresh-load marker from the address bar, keeping the page;
+ * true when the page came with it. */
+export function stripFreshMarker(): boolean {
   const url = new URL(window.location.href);
-  if (!url.searchParams.has(FRESH_PARAM)) return;
+  if (!url.searchParams.has(FRESH_PARAM)) return false;
   url.searchParams.delete(FRESH_PARAM);
   window.history.replaceState(window.history.state, '', url.toString());
+  return true;
 }
 
 /** When the last automatic reload was asked for. */

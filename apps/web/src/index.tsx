@@ -16,7 +16,10 @@ import { noteFailedLoad } from '@core/util/loadReport';
 import { getPlatform } from '@core/util/platform';
 import { installPlatformFetch } from '@core/util/platformFetch';
 import { installPressFeedback } from '@core/util/pressFeedback';
-import { recoverFromFailedLoad } from '@core/util/reloadForNewerBuild';
+import {
+  noteFreshLoad,
+  recoverFromFailedLoad,
+} from '@core/util/reloadForNewerBuild';
 import { Telemetry } from '@quewd/observability';
 import { initializeGraphqlSoupCache } from '@service-storage/graphql-soup';
 import { initMonochromeIcons } from '@ui/utils/monochromeIcons';
@@ -34,7 +37,7 @@ perfMark('boot.entry-evaluated');
 // Not from `vite dev`: a developer's own machine is not a visit.
 if (!import.meta.hot) startSpeedBeacon();
 
-stripFreshMarker();
+if (stripFreshMarker()) noteFreshLoad();
 installPlatformFetch();
 installEarlyIdentity();
 
