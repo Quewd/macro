@@ -3,7 +3,10 @@ import type { QuipOrigin, SourceLabel } from '@queries/quips/types';
 import { For, Show } from 'solid-js';
 
 /** The permanent "From YouTube · not run by …" line on every source quip and profile. */
-export function SourceLabelChip(props: { source: SourceLabel; class?: string }) {
+export function SourceLabelChip(props: {
+  source: SourceLabel;
+  class?: string;
+}) {
   return (
     <p
       data-testid="quip-source-label"

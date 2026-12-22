@@ -22,7 +22,12 @@ export type SourceLabel = {
   topic: SourceTopic;
 };
 
-export type SourceTopic = 'tech_ai' | 'news' | 'creators' | 'music' | 'politics';
+export type SourceTopic =
+  | 'tech_ai'
+  | 'news'
+  | 'creators'
+  | 'music'
+  | 'politics';
 
 /** The original post a source quip comes from, with the site's own counts. */
 export type QuipOrigin = {

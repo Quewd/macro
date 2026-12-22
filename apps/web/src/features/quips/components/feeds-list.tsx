@@ -67,8 +67,7 @@ export function FeedsList() {
                       set.mutate(
                         { topic: topic.topic, enabled: !topic.enabled },
                         {
-                          onError: () =>
-                            toast.failure(t('quips.actionFailed')),
+                          onError: () => toast.failure(t('quips.actionFailed')),
                         }
                       )
                     }
